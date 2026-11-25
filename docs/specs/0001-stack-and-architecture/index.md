@@ -102,7 +102,80 @@ docs/
 
 **Модули сервера** (`apps/server/src/modules/`): `auth` · `access` · `invites` · `applications` · `membership` · `profiles` · `venues` · `files` · `events` · `tournaments` · `rating` · `notifications` · `content` · `leads` (заявки интереса с сайта) · `audit` · `settings` (значения BR) · `admin`.
 
-Каждый модуль делится на `http` (контроллеры, только в роли `api`), `application` (сценарии), `domain` (правила без NestJS и БД), `infra` (Drizzle, клиенты). Наружу модуль отдаёт только `index.ts`. Роль `worker` подключает те же модули без `http` и с обработчиками очередей.
+### Канон модульности (NFR10, AC-4)
+
+Цель: агент правит один модуль и не размазывает логику по репозиторию. Границы жёсткие, проверяются CI.
+
+**Слои внутри модуля** (сверху вниз; стрелка импорта только вниз):
+
+```
+http/          контроллеры, DTO из packages/contracts, guards; только роль api
+application/   сценарии (use cases): оркестрация, транзакции, outbox
+domain/        чистые правила и типы; без NestJS, Drizzle, HTTP, очереди
+infra/         репозитории Drizzle, адаптеры S3 / Telegram / push
+index.ts       единственный публичный API модуля (exports Nest module + порты)
+```
+
+Правила слоёв:
+- `domain` не импортирует ничего из Nest, Drizzle, `infra`, `http`, других модулей.
+- `application` вызывает `domain` и порты (интерфейсы); реализации портов живут в `infra` и подключаются в Nest module.
+- `http` вызывает только `application`, не `infra` и не чужой `domain`.
+- `infra` не вызывает `http` и не знает про HTTP статус-коды.
+
+**Связь между модулями:**
+- Импорт только из чужого `index.ts` (публичный API). Прямой импорт `modules/events/infra/...` из другого модуля запрещён (`dependency-cruiser`).
+- Модуль A не пишет в таблицы модуля B. Нужны данные чужой области: вызов публичного метода или событие в outbox, которое обрабатывает владелец данных.
+- Циклические зависимости модулей запрещены. Если два модуля тянут друг друга: вынести общее в третий (обычно `access`, `audit`, `settings`) или общаться через событие.
+- `admin` это тонкий HTTP-слой поверх чужих `application` сценариев, не отдельная бизнес-логика.
+- `notifications` единственный, кто отправляет в Telegram и Web Push. Остальные модули только кладут событие в outbox / вызывают порт «запросить уведомление».
+- `rating` единственный, кто пишет в `rating_ledger`. `tournaments` публикует результат; пересчёт делает `rating`.
+- `settings` единственный источник значений BR; сроки и лимиты не хардкодятся в других модулях.
+
+**Карта допустимых зависимостей** (кто кого может импортировать):
+
+| Модуль | Может зависеть от |
+|---|---|
+| `auth` | `access`, `settings`, `audit` |
+| `access` | `settings`, `audit` |
+| `invites` | `access`, `settings`, `audit`, `notifications` (порт) |
+| `applications` | `access`, `invites`, `membership`, `settings`, `audit`, `notifications` |
+| `membership` | `access`, `settings`, `audit`, `notifications` |
+| `profiles` | `access`, `files`, `membership`, `audit` |
+| `venues` | `access`, `files`, `audit` |
+| `files` | `access`, `audit` |
+| `events` | `access`, `membership`, `venues`, `settings`, `audit`, `notifications` |
+| `tournaments` | `access`, `events`, `membership`, `audit` |
+| `rating` | `access`, `tournaments` (чтение результатов), `membership`, `settings`, `audit` |
+| `notifications` | `access`, `settings`, `audit` |
+| `content` | `access`, `audit`, `notifications` |
+| `leads` | `access`, `invites`, `settings`, `audit`, `notifications` |
+| `audit` | (никого из домена; только своя запись) |
+| `settings` | `audit` |
+| `admin` | публичные API нужных модулей выше |
+
+Новый модуль добавляется только через `/architect` (спека + строка в этой таблице + правило `dependency-cruiser`).
+
+**Клиент `apps/web`** (и зеркально `admin`):
+- Экраны по фичам: `src/features/<name>/` (ui, hooks, api-клиент фичи).
+- Общие компоненты только в `packages/ui`; строки только в `packages/i18n`.
+- Слой платформы: `src/platform/telegram` и `src/platform/pwa`. Экраны не импортируют Telegram SDK напрямую.
+- Маршруты и layout отдельно от фич; фича не знает про соседние фичи (связь через маршруты и общий query-клиент).
+- Типы запросов и ответов только из `packages/contracts`, не дублировать руками.
+
+**Публичный сайт `apps/site`:** только презентация и вызов `POST /v1/public/leads`; без cookie сессий и без импорта `apps/web`.
+
+**Запрещено (агент не делает):**
+- «Утилита на всё» (`utils.ts` / `helpers.ts` с доменной логикой в корне).
+- Бизнес-правила в контроллере или в React-компоненте.
+- Обход публичного API модуля ради «быстрее поправить».
+- Новая сущность БД без владельца-модуля.
+- Копипаст формулы рейтинга / проверки прав в двух местах (одна реализация в `domain` владельца).
+- Импорт `apps/server` из любого клиента и наоборот.
+
+**Как это держится в CI (каркас фичи 1–2):**
+- `dependency-cruiser`: слои, публичный API модулей, запрет циклов, запрет server↔client.
+- `tsc --noEmit` + ESLint boundaries (если пакет boundaries доступен; иначе cruiser).
+- Тесты `domain` без БД; тесты `application` с Testcontainers; e2e не заменяют доменные.
 
 **Маршруты** (домены Assumed до Q21)
 
