@@ -61,6 +61,7 @@
 | Клиент (Mini App и PWA) | React 19, Vite, TanStack Router, TanStack Query; Telegram через официальный `telegram-web-app.js` за слоем платформы, обёртка `@telegram-apps/sdk-react` (библиотека сообщества) допустима только внутри слоя платформы | Быстрая сборка, контроль кэша данных, замена обёртки не затрагивает экраны |
 | PWA | `vite-plugin-pwa` (Workbox), кэш только оболочки | Ответы API и ПДн не кэшируются (ТЗ §11); детали в спеке фичи 29 |
 | Админка | Отдельное приложение React + Vite, TanStack Table | Тот же стек, свой хост и cookie |
+| Публичный сайт | Astro (статическая сборка, `@astrojs/sitemap`), Tailwind с токенами `packages/ui`, форма без фреймворка (небольшой скрипт поверх обычного HTML) | Готовый HTML без JavaScript для поиска и NFR15; запасной вариант Vite с пререндером React, если команде нужен один инструмент |
 | UI и стили | Tailwind CSS v4 с токенами Modern Heritage, Radix primitives в `packages/ui` | Одна дизайн система, доступность из коробки |
 | Переводы | i18next в `packages/i18n` | Русский сейчас, английский без перестройки |
 | Бот | grammY: webhook в `api`, отправка из `worker` | Зрелая библиотека для TypeScript |
@@ -85,6 +86,7 @@ apps/
   server/     NestJS: src/main.api.ts, src/main.worker.ts, src/modules/*
   web/        Mini App и PWA (слой платформы в src/platform/telegram и src/platform/pwa)
   admin/      админка
+  site/       публичный сайт (Astro, статика)
 packages/
   contracts/  Zod схемы, коды ошибок, openapi.json
   ui/         дизайн система
@@ -98,7 +100,7 @@ infra/
 docs/
 ```
 
-**Модули сервера** (`apps/server/src/modules/`): `auth` · `access` · `invites` · `applications` · `membership` · `profiles` · `venues` · `files` · `events` · `tournaments` · `rating` · `notifications` · `content` · `audit` · `settings` (значения BR) · `admin`.
+**Модули сервера** (`apps/server/src/modules/`): `auth` · `access` · `invites` · `applications` · `membership` · `profiles` · `venues` · `files` · `events` · `tournaments` · `rating` · `notifications` · `content` · `leads` (заявки интереса с сайта) · `audit` · `settings` (значения BR) · `admin`.
 
 Каждый модуль делится на `http` (контроллеры, только в роли `api`), `application` (сценарии), `domain` (правила без NestJS и БД), `infra` (Drizzle, клиенты). Наружу модуль отдаёт только `index.ts`. Роль `worker` подключает те же модули без `http` и с обработчиками очередей.
 
@@ -106,9 +108,11 @@ docs/
 
 | Хост и путь | Куда | Примечание |
 |---|---|---|
-| `app.<домен>/` | статика `web` | SPA, fallback на `index.html` |
+| `<домен>/` | статика `site` | индексируется; `www.` → 301 на корень; cookie нет |
+| `<домен>/api/v1/public/*` | `api` | только `POST /leads`; без сессии; CORS не нужен (тот же хост) |
+| `app.<домен>/` | статика `web` | SPA, fallback на `index.html`; `X-Robots-Tag: noindex, nofollow` |
 | `app.<домен>/api/v1/*` | `api` (префикс `/api` снимается) | cookie `__Host-lcc_app` |
-| `admin.<домен>/` | статика `admin` | |
+| `admin.<домен>/` | статика `admin` | `X-Robots-Tag: noindex, nofollow` |
 | `admin.<домен>/api/v1/admin/*` | `api` | cookie `__Host-lcc_admin`; другие пути API с этого хоста запрещены |
 | `app.<домен>/api/v1/telegram/webhook` | `api` | только с заголовком секрета |
 | `/live`, `/ready` | `api` | только из внутренней сети и для Caddy, снаружи 404 |
@@ -167,7 +171,8 @@ Cookie обеих сессий: префикс `__Host-`, `Path=/`, без `Doma
 - `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`
 - `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET_FILES`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`
 - `WALG_S3_PREFIX`, `WALG_S3_ACCESS_KEY`, `WALG_S3_SECRET_KEY`, `WALG_LIBSODIUM_KEY` (только у контейнера бэкапа, ключ с правом только на запись)
-- `APP_ORIGIN`, `ADMIN_ORIGIN`
+- `APP_ORIGIN`, `ADMIN_ORIGIN`, `SITE_ORIGIN`
+- `SMARTCAPTCHA_SERVER_KEY` (секрет); при сборке сайта `PUBLIC_SMARTCAPTCHA_CLIENT_KEY`, `PUBLIC_YANDEX_METRIKA_ID`, коды подтверждения Вебмастера и Search Console (не секреты)
 - `GLITCHTIP_DSN`, `VITE_GLITCHTIP_DSN` (клиентский, без секретов)
 - `UPTIME_KUMA_PUSH_URL_BACKUP`, `UPTIME_KUMA_PUSH_URL_QUEUE`
 - `LOG_LEVEL`
@@ -197,12 +202,13 @@ Cookie обеих сессий: префикс `__Host-`, `Path=/`, без `Doma
 ## Follow-up
 
 - [ ] Q17: выбрать VPS провайдера в РФ с S3 хранилищем; проверить условия хранения ПДн.
-- [ ] Q21: подтвердить домены; до ответа действует схема `app.` и `admin.` (Assumed).
+- [ ] Q21: подтвердить домены; до ответа действует схема: корень для сайта, `app.` и `admin.` (Assumed).
 - [ ] Q31: заказчик принимает риск одного production VPS или добавляет третий.
 - [ ] Фича 5 и 7: детали сессий (сроки, продление, отзыв, число сессий), вход администратора (первый фактор по Q09, первый суперадмин, восстановление доступа, резервные коды, шифрование секрета TOTP).
 - [ ] Фича 6: защита от повторного использования initData и данных Telegram Login (хэш в БД с TTL), проверка cookie в Telegram WebView на iOS, Android, Desktop.
 - [ ] Фича 29: жизненный цикл service worker, список кэшируемого, обновление версии, очистка при выходе.
 - [ ] Фича 31: политика бакета, срок жизни ссылок не больше 5 минут и выдача только после проверки прав, удаление файлов.
+- [ ] Фича 33: тексты и структура W01, схема формы и `leads`, ответы на повтор и спам, CSP сайта с капчей и Метрикой, баннер cookie, удаление по BR15, проверка NFR15 в CI.
 - [ ] Фича 27: сценарии k6 (вход, календарь, пик записи на одно мероприятие), runbook обновлений, ротации секретов и восстановления.
 - [ ] `/sync`: внести в `AGENTS.md` стек, команды, установленные скиллы (`nestjs/agent-skills`, `ssheleg/telegram-dev`) и MCP (Context7, GitHub); отказ от Drizzle скилла до каркаса; Observe MCP отклонён (152-ФЗ).
 - [ ] После каркаса: `drizzle-kit skills` для официального скилла Drizzle.
