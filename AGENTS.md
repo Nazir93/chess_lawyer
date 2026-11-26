@@ -13,8 +13,29 @@ Tracer Bullet (каждый срез сквозной: БД → API → Mini App
 ## Commands
 
 ```bash
-# <to be filled после каркаса: pnpm dev:up, test, lint, contracts:openapi>
+pnpm install
+pnpm build:apps
+pnpm dev:up          # сборка + Docker Compose local (Postgres, Valkey, api, worker, web, admin, site)
+pnpm dev:down
+pnpm typecheck
+pnpm lint
+pnpm format:check
+pnpm test
+pnpm depcruise       # границы модулей server + clients + packages
+pnpm contracts:openapi
+pnpm --filter @lcc/server db:generate
+pnpm --filter @lcc/server db:migrate
 ```
+
+## Tooling
+
+ESLint 9 flat config + Prettier (shared under `packages/config`), `tsc --noEmit`, `dependency-cruiser`, gitleaks (CI action + local if installed), Husky + lint-staged, Vitest. OpenAPI from Zod via `pnpm contracts:openapi` (CI diff). Secrets layout: SOPS + age under `infra/secrets` (keys issued later). CI: `.github/workflows/ci.yml` on push/PR. Line endings: LF via `.gitattributes`.
+
+## Git
+
+- integration: on
+- branch prefix: `feat/`
+- commit: per-milestone (confirm before push and PR)
 
 ## Workflow
 
@@ -32,7 +53,7 @@ Tracer Bullet (каждый срез сквозной: БД → API → Mini App
 - `domain` без NestJS и БД. Бизнес-правила не живут в контроллерах и не в React.
 - Модуль пишет только в свои таблицы; чужие данные через публичный API модуля или outbox. Циклы модулей запрещены. Новый модуль только через `/architect` и обновление карты зависимостей в спеке 0001.
 - `notifications` единственный шлёт в Telegram/push; `rating` единственный пишет протокол рейтинга; `settings` единственный источник BR.
-- Клиент: фичи в `src/features/<name>/`; Telegram SDK только в `src/platform/*`; типы API только из `packages/contracts`; строки только в `packages/i18n`; UI примитивы в `packages/ui`.
+- Клиент: фичи в `src/features/<name>/`; Telegram SDK только в `src/platform/*`; типы API только из `packages/contracts`; строки только в `packages/i18n`; UI примитивы в `packages/ui` (токены/темы: [docs/design/design.md](docs/design/design.md), пакет [packages/ui/AGENTS.md](packages/ui/AGENTS.md)).
 - Не создавать «общие утилиты» с доменной логикой, не копировать правила в два места, не импортировать сервер из клиента и наоборот. `dependency-cruiser` в CI обязан падать на нарушение границ (AC-4).
 
 ### Безопасность и данные
@@ -65,4 +86,8 @@ Tracer Bullet (каждый срез сквозной: БД → API → Mini App
 
 ## Context files
 
-<!-- Nested AGENTS.md files are listed here as they are created (apps/server, apps/web, …) -->
+- [apps/server/AGENTS.md](apps/server/AGENTS.md): модули NestJS, слои, depcruise
+- [apps/web/AGENTS.md](apps/web/AGENTS.md): Mini App / PWA, слой платформы
+- [apps/admin/AGENTS.md](apps/admin/AGENTS.md): админка
+- [apps/site/AGENTS.md](apps/site/AGENTS.md): публичный Astro сайт
+- [packages/contracts/AGENTS.md](packages/contracts/AGENTS.md): Zod контракты API

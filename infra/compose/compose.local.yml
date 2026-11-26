@@ -1,0 +1,116 @@
+name: lcc-local
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: lcc
+      POSTGRES_PASSWORD: lcc
+      POSTGRES_DB: lcc
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lcc -d lcc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:8
+    command:
+      ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    environment:
+      APP_ENV: local
+      NODE_ENV: production
+      PORT: 3000
+      ROLE: api
+      DATABASE_URL: postgresql://lcc:lcc@postgres:5432/lcc
+      DATABASE_POOL_MAX: 10
+      VALKEY_URL: redis://valkey:6379
+      LOG_LEVEL: log
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    command: ["node", "dist/main.worker.js"]
+    restart: unless-stopped
+    environment:
+      APP_ENV: local
+      NODE_ENV: production
+      ROLE: worker
+      DATABASE_URL: postgresql://lcc:lcc@postgres:5432/lcc
+      DATABASE_POOL_MAX: 5
+      VALKEY_URL: redis://valkey:6379
+      LOG_LEVEL: log
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  admin:
+    build:
+      context: ../..
+      dockerfile: apps/admin/Dockerfile
+    ports:
+      - "5174:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  site:
+    build:
+      context: ../..
+      dockerfile: apps/site/Dockerfile
+    ports:
+      - "4321:80"
+
+volumes:
+  postgres_data:
+  valkey_data:
