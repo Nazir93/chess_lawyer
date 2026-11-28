@@ -14,8 +14,8 @@ Empty «Сейчас» на Home + face-to-face часы (клиент толь�
   - [x] Home Now section + CTAs (AC-1)
   - [x] OpponentPicker + presets confirm (AC-4, AC-6)
   - [x] sessionStorage + a11y + typecheck/depcruise (AC-7)
-- [ ] Verify it: `/check verify Live Сейчас и face-to-face часы`
-- [ ] Test it: `/test Live Сейчас и face-to-face часы`
+- [x] Verify it: `/check verify Live Сейчас и face-to-face часы`
+- [x] Test it: `/test Live Сейчас и face-to-face часы`
 - [ ] Review it (fresh model): `/check review Live Сейчас и face-to-face часы`
 - [ ] Document it: `/document Live Сейчас и face-to-face часы`
 
