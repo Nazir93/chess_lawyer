@@ -1,0 +1,8 @@
+#!/usr/bin/env sh
+pnpm exec lint-staged --concurrent false
+
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --pre-commit --redact --staged
+else
+  echo "gitleaks not installed locally; CI still runs gitleaks-action"
+fi

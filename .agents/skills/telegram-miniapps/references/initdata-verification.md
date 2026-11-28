@@ -3,9 +3,9 @@
 **Load this when** implementing or reviewing verification, or when a correct-looking
 implementation rejects everything (or accepts everything).
 
-*Read from `core.telegram.org/bots/webapps` on 2026-08-25. The runnable version of
+_Read from `core.telegram.org/bots/webapps` on 2026-08-25. The runnable version of
 everything below is [`../fixtures/verify_initdata.py`](../fixtures/verify_initdata.py),
-whose nine checks watch each rule refuse its own defect.*
+whose nine checks watch each rule refuse its own defect._
 
 ## Contents
 
@@ -24,14 +24,14 @@ whose nine checks watch each rule refuse its own defect.*
 query_id=AAH…&user=%7B%22id%22%3A100200300%2C…%7D&auth_date=1756100000&signature=…&hash=…
 ```
 
-| Field | Note |
-|---|---|
-| `user` | a **JSON string**. Keep it as the string that arrived — see the trap below |
-| `auth_date` | unix seconds; the freshness check has nothing else to use |
-| `query_id` | present when the app was opened from an inline button; needed by `answerWebAppQuery` |
-| `hash` | the HMAC. Removed before building the check string |
-| `signature` | the Ed25519 signature for third parties. **Also removed** before the HMAC check string |
-| `start_param`, `chat_type`, `chat_instance`, `receiver`, `chat` | present depending on how the app was opened |
+| Field                                                           | Note                                                                                   |
+| --------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `user`                                                          | a **JSON string**. Keep it as the string that arrived — see the trap below             |
+| `auth_date`                                                     | unix seconds; the freshness check has nothing else to use                              |
+| `query_id`                                                      | present when the app was opened from an inline button; needed by `answerWebAppQuery`   |
+| `hash`                                                          | the HMAC. Removed before building the check string                                     |
+| `signature`                                                     | the Ed25519 signature for third parties. **Also removed** before the HMAC check string |
+| `start_param`, `chat_type`, `chat_instance`, `receiver`, `chat` | present depending on how the app was opened                                            |
 
 ## The bot-token algorithm
 
@@ -50,29 +50,31 @@ before copying, which is the point of shipping it rather than describing it.
 ## Node and Go
 
 ```js
-import crypto from 'node:crypto';
+import crypto from "node:crypto";
 
 export function verify(initData, botToken, maxAgeSeconds = 300) {
   const params = new URLSearchParams(initData);
-  const hash = params.get('hash');
-  if (!hash) throw new Error('no hash');
-  params.delete('hash');
-  params.delete('signature');
+  const hash = params.get("hash");
+  if (!hash) throw new Error("no hash");
+  params.delete("hash");
+  params.delete("signature");
 
   const check = [...params.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([k, v]) => `${k}=${v}`)
-    .join('\n');
+    .join("\n");
 
-  const secret = crypto.createHmac('sha256', 'WebAppData').update(botToken).digest();
-  const expected = crypto.createHmac('sha256', secret).update(check).digest('hex');
+  const secret = crypto.createHmac("sha256", "WebAppData").update(botToken).digest();
+  const expected = crypto.createHmac("sha256", secret).update(check).digest("hex");
 
-  const a = Buffer.from(expected, 'hex');
-  const b = Buffer.from(hash, 'hex');
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) throw new Error('bad signature');
+  const a = Buffer.from(expected, "hex");
+  const b = Buffer.from(hash, "hex");
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b))
+    throw new Error("bad signature");
 
-  const authDate = Number(params.get('auth_date'));
-  if (!authDate || Date.now() / 1000 - authDate > maxAgeSeconds) throw new Error('stale');
+  const authDate = Number(params.get("auth_date"));
+  if (!authDate || Date.now() / 1000 - authDate > maxAgeSeconds)
+    throw new Error("stale");
   return Object.fromEntries(params);
 }
 ```
@@ -103,15 +105,15 @@ HMAC path has one fewer key to distribute and one fewer environment to get wrong
 
 ## Failure cases, and which of them still return "valid"
 
-| Mistake | Symptom |
-|---|---|
-| Key and message swapped in the derivation | never matches; the usual "fix" is to delete the check |
-| `signature` left in the check string | fails only for newer clients — a partial outage that looks random |
-| `user` re-serialised (`json.dumps(json.loads(...))`) | fails for every user, immediately |
-| Values decoded twice | fails only for users whose name or username contains `+` or `%` |
-| `hash` compared with `==` | works, and leaks the digest a byte at a time |
-| `auth_date` unchecked | **works forever** — the captured blob is a permanent bearer token |
-| Identity read from `initDataUnsafe` on the server | **works, for everybody, as anybody** |
+| Mistake                                              | Symptom                                                           |
+| ---------------------------------------------------- | ----------------------------------------------------------------- |
+| Key and message swapped in the derivation            | never matches; the usual "fix" is to delete the check             |
+| `signature` left in the check string                 | fails only for newer clients — a partial outage that looks random |
+| `user` re-serialised (`json.dumps(json.loads(...))`) | fails for every user, immediately                                 |
+| Values decoded twice                                 | fails only for users whose name or username contains `+` or `%`   |
+| `hash` compared with `==`                            | works, and leaks the digest a byte at a time                      |
+| `auth_date` unchecked                                | **works forever** — the captured blob is a permanent bearer token |
+| Identity read from `initDataUnsafe` on the server    | **works, for everybody, as anybody**                              |
 
 The last two are the dangerous rows: nothing errors, no test fails, and the app
 is fully functional while being fully open.

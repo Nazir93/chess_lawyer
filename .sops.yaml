@@ -1,0 +1,9 @@
+# Recipients are filled when age keys are issued (owner, env server, CI).
+# Until then this file documents the creation rule; encrypt with:
+#   sops -e infra/secrets/staging.env > infra/secrets/staging.sops.env
+creation_rules:
+  - path_regex: infra/secrets/.*\.sops\.env$
+    # age:
+    #   - age1owner…
+    #   - age1server…
+    #   - age1ci…

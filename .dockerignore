@@ -1,0 +1,12 @@
+node_modules
+**/node_modules
+.git
+.turbo
+**/.turbo
+**/coverage
+apps/web/dev-dist
+apps/admin/dev-dist
+docs
+.agents
+*.md
+!package.json

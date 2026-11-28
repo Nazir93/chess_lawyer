@@ -1,0 +1,258 @@
+html,
+body,
+#root {
+  margin: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Cormorant Garamond", "Times New Roman", serif;
+  background:
+    radial-gradient(
+      ellipse at top,
+      color-mix(in srgb, var(--lcc-accent) 12%, transparent),
+      transparent 55%
+    ),
+    var(--lcc-bg);
+  color: var(--lcc-fg);
+}
+
+.eyebrow {
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lcc-accent);
+  margin: 0;
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  font-size: 0.75rem;
+}
+
+h1 {
+  margin: 0.25rem 0 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+}
+
+.admin-auth {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  gap: 0.75rem;
+  padding: 2rem;
+  text-align: center;
+  max-width: 28rem;
+  margin: 0 auto;
+}
+
+.admin-form {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: stretch;
+}
+
+.admin-form input {
+  font: inherit;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid color-mix(in srgb, var(--lcc-fg) 20%, transparent);
+  border-radius: 0.35rem;
+  background: color-mix(in srgb, var(--lcc-bg) 90%, white);
+}
+
+button {
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+  font-size: 0.95rem;
+  padding: 0.55rem 1rem;
+  border-radius: 0.35rem;
+  border: 1px solid color-mix(in srgb, var(--lcc-accent) 55%, transparent);
+  background: var(--lcc-accent);
+  color: #fff;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.error {
+  color: #9b1c1c;
+}
+
+.mono,
+code {
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 0.85rem;
+}
+
+.break {
+  word-break: break-all;
+}
+
+.backup-codes {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.35rem;
+  text-align: left;
+}
+
+.tg-widget {
+  min-height: 2.5rem;
+  display: grid;
+  place-items: center;
+}
+
+.admin-shell {
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.admin-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--lcc-fg) 12%, transparent);
+}
+
+.admin-layout {
+  display: grid;
+  grid-template-columns: 14rem 1fr;
+  min-height: 0;
+}
+
+.admin-nav ul {
+  list-style: none;
+  margin: 0;
+  padding: 1rem;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.admin-nav button {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--lcc-fg);
+  border-color: transparent;
+}
+
+.admin-main {
+  padding: 1.5rem;
+  font-family: "Segoe UI", "Helvetica Neue", sans-serif;
+}
+
+.muted {
+  color: color-mix(in srgb, var(--lcc-fg) 55%, transparent);
+}
+
+.invites-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.invites-panel {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--lcc-fg) 12%, transparent);
+}
+
+.invites-panel h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.invites-panel.issued {
+  background: color-mix(in srgb, var(--lcc-accent) 8%, transparent);
+  padding: 1rem;
+  border-radius: 0.35rem;
+  border-top: none;
+}
+
+.invites-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.invites-table th,
+.invites-table td {
+  text-align: left;
+  padding: 0.55rem 0.4rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--lcc-fg) 10%, transparent);
+  vertical-align: top;
+}
+
+.admin-nav button[aria-current="page"] {
+  border-color: color-mix(in srgb, var(--lcc-accent) 55%, transparent);
+  background: color-mix(in srgb, var(--lcc-accent) 12%, transparent);
+}
+
+.dashboard-page {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.dashboard-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.75rem;
+}
+
+.dashboard-kpi {
+  padding: 0.75rem 0;
+  border-top: 1px solid color-mix(in srgb, var(--lcc-fg) 12%, transparent);
+}
+
+.dashboard-kpi-value {
+  margin: 0.15rem 0 0;
+  font-size: 1.6rem;
+  font-weight: 600;
+}
+
+.dashboard-panel h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+}
+
+.dashboard-actions {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.dashboard-actions button {
+  width: 100%;
+  text-align: left;
+  display: grid;
+  gap: 0.15rem;
+  background: transparent;
+  color: var(--lcc-fg);
+  border-color: color-mix(in srgb, var(--lcc-fg) 12%, transparent);
+}
+
+.severity-warning {
+  color: color-mix(in srgb, #b45309 80%, var(--lcc-fg));
+  font-size: 0.85rem;
+}
+
+.severity-info {
+  color: color-mix(in srgb, var(--lcc-accent) 70%, var(--lcc-fg));
+  font-size: 0.85rem;
+}
+
+@media (max-width: 720px) {
+  .admin-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .admin-nav ul {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}

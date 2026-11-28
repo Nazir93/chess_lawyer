@@ -1,0 +1,23 @@
+# Web (`apps/web`)
+
+React 19 Mini App and PWA, one codebase. Shared screens and features; platform differences only under `src/platform/telegram` and `src/platform/pwa`.
+
+## Conventions
+
+- Features in `src/features/<name>/`.
+- API types from `@lcc/contracts` only; UI strings from `@lcc/i18n`; primitives from `@lcc/ui`.
+- Never import `@lcc/server` or anything under `apps/server`.
+- Telegram SDK stays in the platform layer, not in features.
+- Auth bootstrap (`features/auth`): `GET /v1/me` first. Mini App → `getInitData()` + `POST /v1/auth/telegram/miniapp`. PWA → Login Widget (`platform/pwa`) + `POST /v1/auth/telegram/login`. Same-origin API via Vite proxy / Caddy. Map auth error codes to i18n; never show raw server English. PWA: `vite-plugin-pwa` `injectManifest` (`src/sw.ts`) shell precache only (never `/v1`); push via `platform/pwa/push.ts` (standalone/iOS guard); logout revokes push then clears runtime caches, keeps Workbox precache.
+- Invites S03 (`features/invites`): deep link from Mini App `start_param` (also when a session already exists, via `getStartParamForRouting` on signed initData) or PWA `?invite=` (stripped after read, one-shot auto-submit); redeem via `POST /v1/invites/redeem`.
+- Application S04/S05 (`features/application`): draft/submit/status against `/v1/applications`; approved shows CTA to home.
+- Home S06 (`features/home`): `GET /v1/home` greeting/number/status; published announcements preview + feed/detail (`GET /v1/announcements`, feature 25); `nextEvent` opens calendar detail; `myRating` + `recentResults`; link to my events; reminder + webPush prefs; P03 push explain CTA; S16 bell → `features/notifications` inbox; bottom nav opens S12 rating and S15 profile.
+- Rating S12 (`features/rating`): `GET /v1/ratings` leaderboard (`RatingRow`, Q30 Δ, provisional); opens catalog detail for visible members; `MemberRatingBlock` for W/D/L + history.
+- Events S08/S09/S10 (`features/events`): upcoming/past tabs, type filters, detail + ICS, register/unregister/offers; S09 standings after publish (`GET /v1/events/:id/standings`); S11 `MyEventsScreen` (`GET /v1/me/events` tabs).
+- Profile S15 (`features/profile`): `GET/PATCH /v1/me/profile`, settings/visibility, avatar upload/delete, erasure request; webPush toggle + device enable; LCC Rating summary; opens S14 catalog, S07 card, S17 scanner.
+- Catalog S14/S13 (`features/catalog`): `GET /v1/catalog/members` search/filter + member card with privacy mask, rating summary, tournament/game history.
+- Card S07 / S17 (`features/card`): membership QR (`GET /v1/me/card`) + door scanner (`POST /v1/checkin/verify`).
+- Notifications S16 (`features/notifications`): `GET /v1/notifications` + mark read; deep links to event/application; API `cache: no-store`.
+- Env: `VITE_TELEGRAM_BOT_USERNAME` (public) for the Login Widget.
+
+_Drafted by /audit from the scaffold, worth a quick human pass._

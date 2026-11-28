@@ -1,0 +1,2 @@
+/* Alias for older imports; prefer @lcc/ui/theme.css */
+@import "./theme.css";

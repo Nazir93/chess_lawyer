@@ -1,0 +1,53 @@
+# CI / local MinIO restore smoke (spec 0031 AC-1). Not for production data.
+# Prefer pinned tags when registry auth works; latest is a local/offline fallback.
+name: lcc-backup-smoke
+
+services:
+  minio:
+    image: minio/minio:latest
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minio
+      MINIO_ROOT_PASSWORD: minio-secret
+    ports:
+      - "19000:9000"
+    volumes:
+      - minio_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://127.0.0.1:9000/minio/health/live"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  postgres:
+    image: lcc-backup-smoke-postgres:latest
+    build:
+      context: ../postgres
+      dockerfile: Dockerfile
+    environment:
+      POSTGRES_USER: lcc
+      POSTGRES_PASSWORD: lcc
+      POSTGRES_DB: lcc
+      AWS_ACCESS_KEY_ID: minio
+      AWS_SECRET_ACCESS_KEY: minio-secret
+      AWS_REGION: us-east-1
+      AWS_ENDPOINT: http://minio:9000
+      AWS_S3_FORCE_PATH_STYLE: "true"
+      WALG_S3_PREFIX: s3://lcc-backups/smoke
+      WALG_LIBSODIUM_KEY: "dGVzdC1saWJzb2RpdW0ta2V5LWZvci1zbW9rZSE="
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - smoke_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lcc -d lcc"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      minio:
+        condition: service_healthy
+
+volumes:
+  minio_data:
+  smoke_pg:

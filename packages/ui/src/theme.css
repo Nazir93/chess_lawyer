@@ -1,0 +1,266 @@
+/* Lawyer Chess Club · Modern Heritage tokens (spec 0003) */
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+    U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin-ext.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-cyrillic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF,
+    U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4-latin-ext.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("../fonts/source-serif-4-cyrillic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+:root {
+  --lcc-emerald: #142b25;
+  --lcc-champagne: #c6a66d;
+  --lcc-ivory: #f4f0e8;
+  --lcc-graphite: #252a2b;
+
+  --lcc-space-1: 4px;
+  --lcc-space-2: 8px;
+  --lcc-space-3: 12px;
+  --lcc-space-4: 16px;
+  --lcc-space-5: 24px;
+  --lcc-space-6: 32px;
+  --lcc-space-7: 48px;
+
+  --lcc-radius-sm: 4px;
+  --lcc-radius-md: 8px;
+  --lcc-radius-lg: 12px;
+  --lcc-radius-xl: 16px;
+
+  --lcc-font-ui: "Source Sans 3", system-ui, sans-serif;
+  --lcc-font-display: "Source Serif 4", Georgia, serif;
+
+  --lcc-text-xs: 0.75rem;
+  --lcc-text-sm: 0.875rem;
+  --lcc-text-base: 1rem;
+  --lcc-text-lg: 1.125rem;
+  --lcc-text-xl: 1.25rem;
+  --lcc-text-2xl: 1.5rem;
+  --lcc-text-3xl: 1.875rem;
+
+  --tg-safe-area-inset-top: 0px;
+  --tg-safe-area-inset-right: 0px;
+  --tg-safe-area-inset-bottom: 0px;
+  --tg-safe-area-inset-left: 0px;
+  --tg-content-safe-area-inset-top: 0px;
+  --tg-content-safe-area-inset-right: 0px;
+  --tg-content-safe-area-inset-bottom: 0px;
+  --tg-content-safe-area-inset-left: 0px;
+
+  --lcc-safe-top: max(
+    env(safe-area-inset-top, 0px),
+    calc(var(--tg-safe-area-inset-top) + var(--tg-content-safe-area-inset-top))
+  );
+  --lcc-safe-right: max(
+    env(safe-area-inset-right, 0px),
+    calc(var(--tg-safe-area-inset-right) + var(--tg-content-safe-area-inset-right))
+  );
+  --lcc-safe-bottom: max(
+    env(safe-area-inset-bottom, 0px),
+    calc(var(--tg-safe-area-inset-bottom) + var(--tg-content-safe-area-inset-bottom))
+  );
+  --lcc-safe-left: max(
+    env(safe-area-inset-left, 0px),
+    calc(var(--tg-safe-area-inset-left) + var(--tg-content-safe-area-inset-left))
+  );
+}
+
+/* Light (default + FOUC when no data-theme and system light) */
+:root,
+:root[data-theme="light"],
+:root:not([data-theme]) {
+  --lcc-bg: var(--lcc-ivory);
+  --lcc-fg: var(--lcc-graphite);
+  --lcc-surface: #fffcf7;
+  --lcc-muted: #5c6366;
+  --lcc-border: #d9d2c5;
+  --lcc-border-strong: #8a8275;
+  --lcc-primary: var(--lcc-emerald);
+  --lcc-on-primary: var(--lcc-ivory);
+  --lcc-accent: var(--lcc-champagne);
+  --lcc-on-accent: var(--lcc-graphite);
+  --lcc-success: #1f6b4a;
+  --lcc-warning: #8a6420;
+  --lcc-danger: #a33b3b;
+  --lcc-success-subtle: #e3f0ea;
+  --lcc-warning-subtle: #f5ebd8;
+  --lcc-danger-subtle: #f5e4e4;
+  --lcc-neutral-subtle: #ebe6dc;
+  --lcc-focus: #2a5a8c;
+  --lcc-skeleton: #e4ddd0;
+  --lcc-skeleton-shine: #f7f3ea;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --lcc-bg: var(--lcc-emerald);
+    --lcc-fg: var(--lcc-ivory);
+    --lcc-surface: #243d36;
+    --lcc-muted: #a8b0b2;
+    --lcc-border: #2f453d;
+    --lcc-border-strong: #738f86;
+    --lcc-primary: var(--lcc-champagne);
+    --lcc-on-primary: var(--lcc-graphite);
+    --lcc-accent: var(--lcc-champagne);
+    --lcc-on-accent: var(--lcc-graphite);
+    --lcc-success: #5cb88a;
+    --lcc-warning: #d4b06a;
+    --lcc-danger: #e07a7a;
+    --lcc-success-subtle: #1e3d32;
+    --lcc-warning-subtle: #3d3420;
+    --lcc-danger-subtle: #3d2424;
+    --lcc-neutral-subtle: #2a3a35;
+    --lcc-focus: #7eb6e8;
+    --lcc-skeleton: #1e332c;
+    --lcc-skeleton-shine: #2a453c;
+  }
+}
+
+:root[data-theme="dark"] {
+  --lcc-bg: var(--lcc-emerald);
+  --lcc-fg: var(--lcc-ivory);
+  --lcc-surface: #243d36;
+  --lcc-muted: #a8b0b2;
+  --lcc-border: #2f453d;
+  --lcc-border-strong: #738f86;
+  --lcc-primary: var(--lcc-champagne);
+  --lcc-on-primary: var(--lcc-graphite);
+  --lcc-accent: var(--lcc-champagne);
+  --lcc-on-accent: var(--lcc-graphite);
+  --lcc-success: #5cb88a;
+  --lcc-warning: #d4b06a;
+  --lcc-danger: #e07a7a;
+  --lcc-success-subtle: #1e3d32;
+  --lcc-warning-subtle: #3d3420;
+  --lcc-danger-subtle: #3d2424;
+  --lcc-neutral-subtle: #2a3a35;
+  --lcc-focus: #7eb6e8;
+  --lcc-skeleton: #1e332c;
+  --lcc-skeleton-shine: #2a453c;
+}
+
+:root[data-density="compact"] {
+  --lcc-space-1: 4px;
+  --lcc-space-2: 6px;
+  --lcc-space-3: 10px;
+  --lcc-space-4: 12px;
+  --lcc-space-5: 20px;
+  --lcc-space-6: 28px;
+  --lcc-space-7: 40px;
+}
+
+/* Tailwind v4 bridge (apps that load Tailwind) */
+@theme {
+  --color-lcc-bg: var(--lcc-bg);
+  --color-lcc-fg: var(--lcc-fg);
+  --color-lcc-surface: var(--lcc-surface);
+  --color-lcc-primary: var(--lcc-primary);
+  --color-lcc-on-primary: var(--lcc-on-primary);
+  --color-lcc-accent: var(--lcc-accent);
+  --color-lcc-muted: var(--lcc-muted);
+  --color-lcc-border: var(--lcc-border-strong);
+  --color-lcc-success: var(--lcc-success);
+  --color-lcc-warning: var(--lcc-warning);
+  --color-lcc-danger: var(--lcc-danger);
+  --font-lcc-ui: var(--lcc-font-ui);
+  --font-lcc-display: var(--lcc-font-display);
+  --radius-lcc-md: var(--lcc-radius-md);
+  --radius-lcc-lg: var(--lcc-radius-lg);
+}
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@keyframes lcc-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcc-skeleton {
+    animation: none !important;
+    background: var(--lcc-skeleton) !important;
+  }
+}
+
+.lcc-skeleton {
+  display: block;
+  border-radius: var(--lcc-radius-md);
+  background: linear-gradient(
+    90deg,
+    var(--lcc-skeleton) 0%,
+    var(--lcc-skeleton-shine) 50%,
+    var(--lcc-skeleton) 100%
+  );
+  background-size: 200% 100%;
+  animation: lcc-shimmer 1.4s ease-in-out infinite;
+}
+
+body {
+  margin: 0;
+  font-family: var(--lcc-font-ui);
+  font-size: var(--lcc-text-base);
+  background: var(--lcc-bg);
+  color: var(--lcc-fg);
+}

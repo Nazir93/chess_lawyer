@@ -1,0 +1,360 @@
+import {
+  Bell,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  Trophy,
+  User,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import { formatDuration, t } from "@lcc/i18n";
+import { Avatar, AvatarStack, Button, Switch } from "./primitives.js";
+import { cn } from "../lib/cn.js";
+
+export function BrandMark({ showWordmark = true }: { showWordmark?: boolean }) {
+  return (
+    <div className="lcc-brand">
+      <svg className="lcc-brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path
+          d="M8 34h32v4H8v-4Zm2-4 6-14 8 10 8-10 6 14H10Z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <circle cx="10" cy="16" r="2.5" fill="currentColor" />
+        <circle cx="24" cy="12" r="2.5" fill="currentColor" />
+        <circle cx="38" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+      {showWordmark ? (
+        <div>
+          <p className="lcc-brand__meta">{t("brand.meta")}</p>
+          <h1 className="lcc-brand__title">{t("brand.name")}</h1>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function EventCard({
+  title,
+  placeLine,
+  dateLine,
+  coverUrl,
+  hostName,
+  spotsLabel,
+  ctaLabel,
+  avatars = [],
+  onCta,
+  past,
+  statusSlot,
+}: {
+  title: string;
+  placeLine: string;
+  dateLine: string;
+  coverUrl?: string;
+  hostName?: string;
+  spotsLabel?: string;
+  ctaLabel?: string;
+  avatars?: Array<{ name: string; src?: string }>;
+  onCta?: () => void;
+  past?: boolean;
+  statusSlot?: ReactNode;
+}) {
+  return (
+    <article className="lcc-event-card">
+      {coverUrl ? (
+        <img className="lcc-event-card__cover" src={coverUrl} alt="" />
+      ) : (
+        <div className="lcc-event-card__cover" />
+      )}
+      {statusSlot}
+      <h2 className="lcc-event-card__title">{title}</h2>
+      <p className="lcc-event-card__meta">
+        {placeLine} · {dateLine}
+        {hostName ? ` · ${hostName}` : ""}
+        {spotsLabel ? ` · ${spotsLabel}` : ""}
+      </p>
+      {avatars.length ? (
+        <AvatarStack
+          people={avatars.slice(0, 5)}
+          overflowLabel={avatars.length > 5 ? `+${avatars.length - 5}` : undefined}
+        />
+      ) : null}
+      {!past && ctaLabel ? (
+        <Button variant="primary" onClick={onCta}>
+          {ctaLabel}
+        </Button>
+      ) : null}
+    </article>
+  );
+}
+
+export function EventCardPast(props: Parameters<typeof EventCard>[0]) {
+  return <EventCard {...props} past />;
+}
+
+export function RatingRow({
+  rank,
+  name,
+  rating,
+  deltaLabel,
+  meta,
+}: {
+  rank: number;
+  name: string;
+  rating: number;
+  deltaLabel?: string;
+  meta?: string;
+}) {
+  return (
+    <div className="lcc-row">
+      <strong>{rank}</strong>
+      <div>
+        <div>{name}</div>
+        {meta ? <div className="lcc-event-card__meta">{meta}</div> : null}
+      </div>
+      <div>
+        {rating}
+        {deltaLabel ? ` ${deltaLabel}` : ""}
+      </div>
+    </div>
+  );
+}
+
+export function StandingsRow({
+  rank,
+  name,
+  rating,
+  wdlLabel,
+}: {
+  rank: number;
+  name: string;
+  rating: number;
+  wdlLabel: string;
+}) {
+  return (
+    <div className="lcc-row">
+      <strong>{rank}</strong>
+      <div>
+        <div>{name}</div>
+        <div className="lcc-event-card__meta">{rating}</div>
+      </div>
+      <div>{wdlLabel}</div>
+    </div>
+  );
+}
+
+export function MetricTiles({
+  items,
+}: {
+  items: Array<{ label: string; value: string }>;
+}) {
+  return (
+    <div className="lcc-metrics">
+      {items.map((item) => (
+        <div className="lcc-metric" key={item.label}>
+          <p className="lcc-metric__value">{item.value}</p>
+          <p className="lcc-metric__label">{item.label}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function WdlBar({
+  wins,
+  draws,
+  losses,
+}: {
+  wins: number;
+  draws: number;
+  losses: number;
+}) {
+  return (
+    <div
+      className="lcc-wdl"
+      aria-label={`${t("wdl.w")} ${wins}, ${t("wdl.d")} ${draws}, ${t("wdl.l")} ${losses}`}
+    >
+      <span className="lcc-wdl__w">
+        +{wins} {t("wdl.w")}
+      </span>
+      <span className="lcc-wdl__d">
+        ={draws} {t("wdl.d")}
+      </span>
+      <span className="lcc-wdl__l">
+        −{losses} {t("wdl.l")}
+      </span>
+    </div>
+  );
+}
+
+export function GameRow({
+  whiteName,
+  blackName,
+  resultLabel,
+  deltaLabel,
+}: {
+  whiteName: string;
+  blackName: string;
+  resultLabel: string;
+  deltaLabel?: string;
+}) {
+  return (
+    <div className="lcc-row">
+      <Avatar name={whiteName} />
+      <div>
+        <div>
+          {whiteName} — {blackName}
+        </div>
+        <div className="lcc-event-card__meta">{resultLabel}</div>
+      </div>
+      <div>{deltaLabel}</div>
+    </div>
+  );
+}
+
+export function SettingsRow({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick?: () => void;
+}) {
+  return (
+    <button type="button" className="lcc-settings-row" onClick={onClick}>
+      <span>{label}</span>
+      <ChevronRight size={18} aria-hidden />
+    </button>
+  );
+}
+
+export function SettingsSwitchRow({
+  label,
+  checked,
+  onCheckedChange,
+}: {
+  label: string;
+  checked: boolean;
+  onCheckedChange: (next: boolean) => void;
+}) {
+  return (
+    <div className="lcc-settings-row">
+      <span>{label}</span>
+      <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={label} />
+    </div>
+  );
+}
+
+export function PhotoUpload({
+  previewUrl,
+  onPick,
+  onRemove,
+}: {
+  previewUrl?: string;
+  onPick?: () => void;
+  onRemove?: () => void;
+}) {
+  return (
+    <div className="lcc-photo">
+      {previewUrl ? (
+        <img className="lcc-photo__preview" src={previewUrl} alt="" />
+      ) : (
+        <div className="lcc-photo__preview" />
+      )}
+      <div style={{ display: "flex", gap: 8 }}>
+        <Button variant="secondary" onClick={onPick}>
+          {t("actions.upload")}
+        </Button>
+        {previewUrl ? (
+          <Button variant="ghost" onClick={onRemove}>
+            {t("actions.remove")}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function TimerBar({ expiresAt, now }: { expiresAt: string; now: number }) {
+  const remaining = new Date(expiresAt).getTime() - now;
+  const expired = remaining <= 0;
+  return (
+    <div className="lcc-timer" role="timer">
+      <span>{t("timer.label")}</span>
+      <span>{expired ? t("timer.expired") : formatDuration(remaining)}</span>
+    </div>
+  );
+}
+
+export function TabBar({
+  active,
+  onChange,
+}: {
+  active: "home" | "events" | "rating" | "profile";
+  onChange: (id: "home" | "events" | "rating" | "profile") => void;
+}) {
+  const items = [
+    { id: "home" as const, label: t("nav.home"), Icon: Home },
+    { id: "events" as const, label: t("nav.events"), Icon: Calendar },
+    { id: "rating" as const, label: t("nav.rating"), Icon: Trophy },
+    { id: "profile" as const, label: t("nav.profile"), Icon: User },
+  ];
+  return (
+    <nav className="lcc-tab-bar" aria-label={t("a11y.mainNav")}>
+      {items.map(({ id, label, Icon }) => (
+        <button
+          key={id}
+          type="button"
+          className={cn("lcc-tab", active === id && "lcc-tab--active")}
+          aria-current={active === id ? "page" : undefined}
+          onClick={() => onChange(id)}
+        >
+          <Icon size={20} strokeWidth={1.5} aria-hidden />
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+export function AppHeader({
+  title,
+  onBack,
+  onBell,
+}: {
+  title: string;
+  onBack?: () => void;
+  onBell?: () => void;
+}) {
+  return (
+    <header className="lcc-header">
+      {onBack ? (
+        <button
+          type="button"
+          className="lcc-icon-btn"
+          aria-label={t("actions.back")}
+          onClick={onBack}
+        >
+          <ChevronLeft size={20} strokeWidth={1.5} aria-hidden />
+        </button>
+      ) : (
+        <span style={{ width: 44 }} />
+      )}
+      <h1 className="lcc-header__title">{title}</h1>
+      {onBell ? (
+        <button
+          type="button"
+          className="lcc-icon-btn"
+          aria-label={t("a11y.notifications")}
+          onClick={onBell}
+        >
+          <Bell size={20} strokeWidth={1.5} aria-hidden />
+        </button>
+      ) : (
+        <span style={{ width: 44 }} />
+      )}
+    </header>
+  );
+}

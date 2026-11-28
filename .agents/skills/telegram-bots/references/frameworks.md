@@ -2,16 +2,16 @@
 
 **Load this when** choosing a library, or auditing one somebody else chose.
 
-*Versions read from the registries on 2026-08-25.*
+_Versions read from the registries on 2026-08-25._
 
 ## The field
 
-| Library | Language | Version | Notes |
-|---|---|---|---|
-| **aiogram** | Python | 3.30.0 | async, FSM, routers, middlewares. The default for new Python bots |
-| **python-telegram-bot** | Python | 22.8 | async, older lineage, very large user base |
-| **grammY** | TypeScript | 1.45.1 | small core plus plugins; first-class typing of the whole API |
-| **Telegraf** | TypeScript | 4.16.3 | widely deployed, slower moving |
+| Library                 | Language   | Version | Notes                                                             |
+| ----------------------- | ---------- | ------- | ----------------------------------------------------------------- |
+| **aiogram**             | Python     | 3.30.0  | async, FSM, routers, middlewares. The default for new Python bots |
+| **python-telegram-bot** | Python     | 22.8    | async, older lineage, very large user base                        |
+| **grammY**              | TypeScript | 1.45.1  | small core plus plugins; first-class typing of the whole API      |
+| **Telegraf**            | TypeScript | 4.16.3  | widely deployed, slower moving                                    |
 
 All four are wrappers over the same HTTP API. **None of them changes anything in
 `SKILL.md`:** the update contract, the limits and the payment flow belong to
@@ -20,15 +20,15 @@ it.
 
 ## What they do for you, and what they only appear to do
 
-| Concern | Framework | Still yours |
-|---|---|---|
-| HTTP, retries, typed payloads | yes | — |
-| Long polling loop and `offset` | yes | the crash window between work and confirmation |
-| Webhook server and secret check | usually | verifying the header, and answering fast |
-| **`update_id` deduplication** | **no** | all of it |
-| 429 handling | partly — often a plugin | the pacing that avoids it |
-| FSM / conversation state | yes | persistence across a restart |
-| Payments | typed helpers | the ten-second window and the grant |
+| Concern                         | Framework               | Still yours                                    |
+| ------------------------------- | ----------------------- | ---------------------------------------------- |
+| HTTP, retries, typed payloads   | yes                     | —                                              |
+| Long polling loop and `offset`  | yes                     | the crash window between work and confirmation |
+| Webhook server and secret check | usually                 | verifying the header, and answering fast       |
+| **`update_id` deduplication**   | **no**                  | all of it                                      |
+| 429 handling                    | partly — often a plugin | the pacing that avoids it                      |
+| FSM / conversation state        | yes                     | persistence across a restart                   |
+| Payments                        | typed helpers           | the ten-second window and the grant            |
 
 The row that matters is deduplication. No mainstream framework does it, because
 it needs your database. A framework's built-in "retry" makes it worse: the
