@@ -2,7 +2,8 @@
 import { ru } from "@lcc/i18n";
 import BaseLayout from "../layouts/BaseLayout.astro";
 const s = ru.site;
-const operator = import.meta.env.PUBLIC_PRIVACY_OPERATOR ?? "Оператор ПДн (уточняется)";
+const operator =
+  import.meta.env.PUBLIC_PRIVACY_OPERATOR ?? "Физическое лицо (ФИО уточняется)";
 ---
 
 <BaseLayout title={s.privacyTitle} description={s.privacyTitle} canonicalPath="/privacy/">

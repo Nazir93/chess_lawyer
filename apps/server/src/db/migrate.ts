@@ -42,7 +42,7 @@ async function main() {
     }
 
     const operator =
-      process.env.PRIVACY_OPERATOR_PLACEHOLDER ?? "Оператор ПДн (уточняется)";
+      process.env.PRIVACY_OPERATOR_PLACEHOLDER ?? "Физическое лицо (ФИО уточняется)";
     const privacyInserted = await seedPrivacyDocuments(db, operator);
 
     console.log(
