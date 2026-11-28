@@ -38,7 +38,7 @@ import {
   verifyTelegramLogin,
 } from "../domain/verify-telegram-login.js";
 import {
-  ADMIN_SESSION_COOKIE,
+  adminCookieName,
   clearAdminSessionCookie,
   readNamedCookie,
   serializeAdminSessionCookie,
@@ -339,12 +339,8 @@ export class AdminAuthService {
 
     // Cookie Max-Age matches BR06; store clamps expiresAt on create.
     const maxAge = Math.round(absoluteMs / 1000);
-    const secure = this.config.get("SESSION_COOKIE_SECURE", { infer: true });
-    const setCookie = serializeAdminSessionCookie(
-      issued.token,
-      maxAge,
-      secure !== false,
-    );
+    const secure = Boolean(this.config.get("SESSION_COOKIE_SECURE", { infer: true }));
+    const setCookie = serializeAdminSessionCookie(issued.token, maxAge, secure);
 
     await this.audit.write({
       actorId: userId,
@@ -375,8 +371,8 @@ export class AdminAuthService {
     userId: string,
     cookieHeader: string | undefined,
   ): Promise<{ setCookie: string }> {
-    const secure = this.config.get("SESSION_COOKIE_SECURE", { infer: true });
-    const token = readNamedCookie(cookieHeader, ADMIN_SESSION_COOKIE);
+    const secure = Boolean(this.config.get("SESSION_COOKIE_SECURE", { infer: true }));
+    const token = readNamedCookie(cookieHeader, adminCookieName(secure));
     if (token) {
       await this.sessions.discard(sha256Token(token));
     }
@@ -389,7 +385,7 @@ export class AdminAuthService {
       metadata: { client: "admin" },
     });
 
-    return { setCookie: clearAdminSessionCookie(secure !== false) };
+    return { setCookie: clearAdminSessionCookie(secure) };
   }
 
   async sessionProbe(userId: string) {

@@ -33,17 +33,18 @@ import { UsersLookupStore } from "./infra/users-lookup.store.js";
       useFactory: (config: ConfigService<AppEnv, true>) => {
         const adminOrigin = config.get("ADMIN_ORIGIN", { infer: true });
         const appOrigin = config.get("APP_ORIGIN", { infer: true });
+        const secure = Boolean(config.get("SESSION_COOKIE_SECURE", { infer: true }));
         return {
           refreshToken: false as const,
           allowInMemoryStorage: false,
           session: {
-            cookieName: "__Host-lcc_app",
+            cookieName: secure ? "__Host-lcc_app" : "lcc_app",
             absoluteTtl: "30d",
             idleTtl: "30d",
             touchInterval: "1m",
             trustedOrigins: [adminOrigin, appOrigin].filter(Boolean),
             cookie: {
-              secure: true,
+              secure,
               sameSite: "lax" as const,
               path: "/",
             },

@@ -1,11 +1,20 @@
 /**
  * Dual cookie helpers for admin sessions (spec 0007).
- * Nest AuthenticationModule owns a single cookieName (__Host-lcc_app);
- * admin sessions use a separate Strict cookie written manually.
+ * Nest AuthenticationModule owns the app cookie; admin uses a separate Strict cookie.
+ * `__Host-` names require Secure (HTTPS). On local HTTP (`SESSION_COOKIE_SECURE=0`)
+ * we drop the prefix so browsers accept the cookie.
  */
 
 export const APP_SESSION_COOKIE = "__Host-lcc_app";
 export const ADMIN_SESSION_COOKIE = "__Host-lcc_admin";
+
+export function appCookieName(secure: boolean): string {
+  return secure ? APP_SESSION_COOKIE : "lcc_app";
+}
+
+export function adminCookieName(secure: boolean): string {
+  return secure ? ADMIN_SESSION_COOKIE : "lcc_admin";
+}
 
 type CookieAttrs = {
   maxAge: number;
@@ -35,7 +44,7 @@ export function serializeAdminSessionCookie(
   maxAgeSeconds: number,
   secure = true,
 ): string {
-  return serializeNamedCookie(ADMIN_SESSION_COOKIE, token, {
+  return serializeNamedCookie(adminCookieName(secure), token, {
     maxAge: maxAgeSeconds,
     sameSite: "strict",
     secure,
@@ -43,7 +52,7 @@ export function serializeAdminSessionCookie(
 }
 
 export function clearAdminSessionCookie(secure = true): string {
-  return serializeNamedCookie(ADMIN_SESSION_COOKIE, "", {
+  return serializeNamedCookie(adminCookieName(secure), "", {
     maxAge: 0,
     sameSite: "strict",
     secure,
@@ -82,11 +91,24 @@ export function isAdminRequestHost(
   adminOrigin: string,
 ): boolean {
   if (!hostHeader) return false;
-  const host = hostHeader.split(":")[0]?.toLowerCase() ?? "";
+  const hostWithPort = hostHeader.toLowerCase();
+  const host = hostWithPort.split(":")[0] ?? "";
   if (host.startsWith("admin.")) return true;
   try {
-    const adminHost = new URL(adminOrigin).hostname.toLowerCase();
-    // Local: admin SPA and API share localhost; Origin/Referer decide.
+    const admin = new URL(adminOrigin);
+    const adminHost = admin.hostname.toLowerCase();
+    // Local loopback: admin and app share 127.0.0.1 / localhost.
+    // Prefer Origin/Referer (isAdminOrigin); only match Host when port differs
+    // (e.g. admin on :5174 vs app on :5173) or when not loopback.
+    const loopback = host === "localhost" || host === "127.0.0.1" || host === "::1";
+    if (loopback) {
+      const adminPort = admin.port || (admin.protocol === "https:" ? "443" : "80");
+      const reqPort =
+        hostWithPort.includes(":") && !hostWithPort.startsWith("[")
+          ? hostWithPort.split(":")[1]!
+          : "80";
+      return reqPort === adminPort && host === adminHost;
+    }
     if (host === adminHost) return true;
   } catch {
     /* ignore bad ADMIN_ORIGIN */

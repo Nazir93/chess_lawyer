@@ -10,8 +10,8 @@ import type { AppEnv } from "../../../env.js";
 import { PrincipalLoader, type AuthClient, type AuthUser } from "../../access/index.js";
 import { SettingsService } from "../../settings/index.js";
 import {
-  ADMIN_SESSION_COOKIE,
-  APP_SESSION_COOKIE,
+  adminCookieName,
+  appCookieName,
   isAdminOrigin,
   isAdminRequestHost,
   readNamedCookie,
@@ -62,8 +62,9 @@ export class SessionAuthProvider extends SessionCookieProvider<AuthUser> {
       isAdminRequestHost(host, adminOrigin) ||
       isAdminOrigin(origin, referer, adminOrigin);
 
-    const adminToken = readNamedCookie(cookieHeader, ADMIN_SESSION_COOKIE);
-    const appToken = readNamedCookie(cookieHeader, APP_SESSION_COOKIE);
+    const secure = Boolean(this.config.get("SESSION_COOKIE_SECURE", { infer: true }));
+    const adminToken = readNamedCookie(cookieHeader, adminCookieName(secure));
+    const appToken = readNamedCookie(cookieHeader, appCookieName(secure));
 
     // AC-4: admin routes never accept the app cookie as authority.
     const token = preferAdmin ? adminToken : (appToken ?? undefined);
