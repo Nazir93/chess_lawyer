@@ -18,4 +18,5 @@ Verdict: **BLOCKED** (repo-side AC-5 met; human/staging ACs open)
 
 - Commit `d126390` adds CI step + `docs/handoff/pilot-runbook.md`
 - `pnpm handoff:hygiene` → OK after index link
-- Dry-run log: AC-1 fail (blockers) recorded honestly
+- Dry-run log: empty-volume migrate proven (5434); AC-1 still fail until human executor
+- Customer questionnaire: `docs/handoff/customer-blockers.md`

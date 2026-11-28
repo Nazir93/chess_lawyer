@@ -31,9 +31,9 @@
 
 ## Результат
 
-| Итог       | значение                                                                         |
-| ---------- | -------------------------------------------------------------------------------- |
-| Итог AC-1  | **fail (blockers)** — нет человека-исполнителя; нет empty-volume migrate         |
-| Supporting | install, OpenAPI, hygiene, health после rebuild                                  |
-| Блокеры    | независимый человек; empty DB migrate; Q01/Q33 для акта; staging matrix/k6 (Q17) |
-| Замечания  | Worktree: `C:\Users\admin\Desktop\CHESS_MINI_APP_dryrun`                         |
+| Итог       | значение                                                                      |
+| ---------- | ----------------------------------------------------------------------------- |
+| Итог AC-1  | **fail (blockers)** — нет человека-исполнителя (остальное supporting закрыто) |
+| Supporting | install, OpenAPI, hygiene, health, empty-volume migrate (32 tables, 0 users)  |
+| Блокеры    | независимый человек; Q01/Q33 для акта; staging matrix/k6 (Q17)                |
+| Замечания  | Worktree: `C:\Users\admin\Desktop\CHESS_MINI_APP_dryrun`                      |
