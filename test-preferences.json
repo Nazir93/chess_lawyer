@@ -1,8 +1,9 @@
 {
   "tool": "vitest",
-  "additionalTools": [],
+  "framework": "vitest",
   "e2eTool": null,
-  "testDir": "beside source",
-  "filePattern": "**/*.test.ts",
-  "packageManager": "pnpm"
+  "additionalTools": [],
+  "packageManager": "pnpm",
+  "testDir": "beside-source",
+  "filePattern": "*.test.ts"
 }

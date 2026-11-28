@@ -23,8 +23,11 @@ pnpm format:check
 pnpm test
 pnpm depcruise       # границы модулей server + clients + packages
 pnpm contracts:openapi
+pnpm licenses:report
+pnpm handoff:hygiene
 pnpm --filter @lcc/server db:generate
 pnpm --filter @lcc/server db:migrate
+pnpm --filter @lcc/server seed:demo # APP_ENV=local|staging only
 ```
 
 ## Tooling

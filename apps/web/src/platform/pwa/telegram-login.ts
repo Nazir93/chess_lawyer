@@ -98,12 +98,5 @@ export async function clearAppCaches(): Promise<void> {
       .filter((key) => !key.includes("workbox-precache"))
       .map((key) => caches.delete(key)),
   );
-  try {
-    if ("serviceWorker" in navigator) {
-      const reg = await navigator.serviceWorker.getRegistration();
-      await reg?.pushManager?.getSubscription().then((sub) => sub?.unsubscribe());
-    }
-  } catch {
-    /* push stub until feature 30 */
-  }
+  /* push unsubscribe is handled in logoutSession → disableWebPushLocalAndServer */
 }

@@ -43,6 +43,11 @@ export const brValueSchemas = {
     maxPerIpPerHour: z.number().int().positive(),
     maxPerContactPerDay: z.number().int().positive(),
   }),
+  BR17: z.object({
+    hoursBefore: z.array(z.number().int().positive()).min(1),
+    skewMinutes: z.number().int().positive(),
+  }),
+  BR18: z.object({ days: z.number().int().positive() }),
 } as const;
 
 export type BusinessRuleCode = keyof typeof brValueSchemas;

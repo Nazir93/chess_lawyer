@@ -6,7 +6,9 @@ export type PolicyId =
   | "applications.writeOwn"
   | "events.readCalendar"
   | "events.register"
+  | "events.manage"
   | "membership.readOwnCard"
+  | "membership.readHome"
   | "checkin.verify"
   | "profiles.readCatalog"
   | "profiles.readPublic"
@@ -14,11 +16,20 @@ export type PolicyId =
   | "tournaments.publish"
   | "applications.review"
   | "invites.issue"
+  | "leads.manage"
+  | "venues.manage"
+  | "venues.read"
+  | "files.uploadVenue"
+  | "files.uploadAvatar"
+  | "profiles.writeOwn"
+  | "members.read"
   | "membership.suspend"
   | "admin.assignRoles"
   | "settings.write"
   | "admin.export"
-  | "audit.read";
+  | "audit.read"
+  | "erasure.fulfill"
+  | "notifications.readOwn";
 
 export type ResourceContext = {
   eventId?: string;
@@ -80,8 +91,14 @@ export function evaluatePolicy(
     case "events.register":
       return isMember(principal);
 
+    case "events.manage":
+      return isAdmin(principal);
+
     case "membership.readOwnCard":
       return isMember(principal) && owns(principal, resource.ownerUserId);
+
+    case "membership.readHome":
+      return isMember(principal);
 
     case "checkin.verify":
       return isOrganizerOf(principal, resource.eventId) || isAdmin(principal);
@@ -92,6 +109,12 @@ export function evaluatePolicy(
     case "profiles.readPublic":
       return isMember(principal) || isAdmin(principal);
 
+    case "profiles.writeOwn":
+      return isMember(principal) && owns(principal, resource.ownerUserId);
+
+    case "files.uploadAvatar":
+      return isMember(principal);
+
     case "tournaments.submitResults":
       return isOrganizerOf(principal, resource.eventId) || isAdmin(principal);
 
@@ -100,14 +123,28 @@ export function evaluatePolicy(
 
     case "applications.review":
     case "invites.issue":
+    case "leads.manage":
+    case "venues.manage":
+    case "files.uploadVenue":
+    case "members.read":
     case "membership.suspend":
       return isAdmin(principal);
+
+    case "venues.read":
+      return isMember(principal) || isAdmin(principal);
 
     case "admin.assignRoles":
     case "settings.write":
     case "admin.export":
     case "audit.read":
       return isSuperadmin(principal);
+
+    case "notifications.readOwn":
+      return (
+        principal.userId !== null &&
+        principal.base !== "anonymous" &&
+        principal.base !== "blocked"
+      );
 
     default: {
       const _exhaustive: never = policyId;

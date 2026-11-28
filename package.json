@@ -18,6 +18,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "contracts:openapi": "pnpm --filter @lcc/contracts openapi",
+    "licenses:report": "node ./scripts/licenses-report.mjs",
+    "handoff:hygiene": "node ./scripts/handoff-hygiene.mjs",
     "depcruise": "depcruise apps/server/src apps/web/src apps/admin/src apps/site/src packages --config dependency-cruiser.cjs"
   },
   "lint-staged": {

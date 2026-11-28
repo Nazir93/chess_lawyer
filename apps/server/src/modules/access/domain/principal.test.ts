@@ -9,6 +9,7 @@ function user(partial: Partial<UserFacts> & Pick<UserFacts, "userId">): UserFact
     erasedAt: null,
     membership: null,
     application: null,
+    displayName: null,
     roles: [],
     ...partial,
   };
@@ -34,11 +35,11 @@ describe("resolvePrincipal", () => {
     ).toBe("blocked");
   });
 
-  it("returns restricted_visitor for suspended membership but keeps staff roles", () => {
+  it("returns restricted_visitor for suspended membership but keeps staff roles only", () => {
     const p = resolvePrincipal(
       user({
         userId: "u1",
-        membership: { status: "suspended", number: "LCC-0001" },
+        membership: { status: "suspended", number: "LCC-0001", honorary: false },
         roles: [
           { role: "admin", scopeType: "global", scopeId: null },
           { role: "organizer", scopeType: "event", scopeId: "e1" },
@@ -51,12 +52,24 @@ describe("resolvePrincipal", () => {
     expect(p.roles).toEqual([{ role: "admin", scopeType: "global", scopeId: null }]);
   });
 
+  it("does not attach organizer grants without active membership", () => {
+    const p = resolvePrincipal(
+      user({
+        userId: "u1",
+        roles: [{ role: "organizer", scopeType: "event", scopeId: "e1" }],
+      }),
+      cooldown,
+    );
+    expect(p.base).toBe("visitor");
+    expect(p.roles).toEqual([]);
+  });
+
   it("returns restricted_visitor for terminated membership", () => {
     expect(
       resolvePrincipal(
         user({
           userId: "u1",
-          membership: { status: "terminated", number: "LCC-0002" },
+          membership: { status: "terminated", number: "LCC-0002", honorary: false },
         }),
         cooldown,
       ).base,
@@ -70,7 +83,7 @@ describe("resolvePrincipal", () => {
     const p = resolvePrincipal(
       user({
         userId: "u1",
-        membership: { status: "active", number: "LCC-0003" },
+        membership: { status: "active", number: "LCC-0003", honorary: false },
         roles,
       }),
       cooldown,

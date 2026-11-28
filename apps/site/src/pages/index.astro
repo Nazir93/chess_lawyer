@@ -1,46 +1,245 @@
 ---
-import "@lcc/ui/tokens.css";
+import { ru } from "@lcc/i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const s = ru.site;
+const bot = import.meta.env.PUBLIC_TELEGRAM_BOT_USERNAME ?? "";
+const appOrigin = (import.meta.env.PUBLIC_APP_ORIGIN ?? "http://localhost:5173").replace(
+  /\/$/,
+  "",
+);
+const apiBase = (import.meta.env.PUBLIC_API_BASE ?? "http://localhost:3001").replace(
+  /\/$/,
+  "",
+);
+const captchaClient = import.meta.env.PUBLIC_SMARTCAPTCHA_CLIENT_KEY ?? "";
+const bypassToken = import.meta.env.PUBLIC_CAPTCHA_BYPASS_TOKEN ?? "";
+const metrikaId = import.meta.env.PUBLIC_YANDEX_METRIKA_ID ?? "";
+const leadsEnabled =
+  import.meta.env.PUBLIC_LEADS_PUBLIC_ENABLED === "1" ||
+  import.meta.env.PUBLIC_LEADS_PUBLIC_ENABLED === "true";
+const tgHref = bot ? `https://t.me/${bot}?start=site` : "https://t.me/";
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: s.title,
+  description: s.description,
+  url: import.meta.env.PUBLIC_SITE_ORIGIN ?? "http://localhost:4321",
+};
 ---
 
-<html lang="ru">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Lawyer Chess Club</title>
-    <meta
-      name="description"
-      content="Закрытый шахматный клуб юристов Москвы. Вступление по приглашению."
-    />
-    <link rel="canonical" href="/" />
-  </head>
-  <body>
-    <main>
-      <p class="eyebrow">Публичный сайт</p>
-      <h1>Lawyer Chess Club</h1>
-      <p>Каркас лендинга. Форма заявки интереса появится в фиче 33.</p>
-      <p><a href="https://t.me/">Написать в Telegram</a></p>
-    </main>
-  </body>
-</html>
+<BaseLayout title={s.title} description={s.description} jsonLd={jsonLd}>
+  <main class="wrap">
+    <p class="draft muted">{s.draftNotice}</p>
+    <p class="eyebrow">{ru.brand.subtitle}</p>
+    <h1>{s.title}</h1>
+    <p>{s.heroLead}</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="#lead-form">{s.ctaJoin}</a>
+      <a class="btn" href={tgHref}>{s.ctaTelegram}</a>
+    </div>
 
-<style>
-  body {
-    margin: 0;
-    min-height: 100vh;
-    display: grid;
-    place-items: center;
-    font-family: "Segoe UI", "Helvetica Neue", sans-serif;
-    background: var(--lcc-bg);
-    color: var(--lcc-fg);
-    text-align: center;
-    padding: 2rem;
+    <h2 id="about">{s.aboutTitle}</h2>
+    <p>{s.aboutBody}</p>
+
+    <h2>{s.meetingsTitle}</h2>
+    <p>{s.meetingsBody}</p>
+
+    <h2>{s.ratingTitle}</h2>
+    <p>{s.ratingBody}</p>
+
+    <h2>{s.joinTitle}</h2>
+    <ol>
+      <li>{s.joinStep1}</li>
+      <li>{s.joinStep2}</li>
+      <li>{s.joinStep3}</li>
+    </ol>
+
+    <h2>{s.faqTitle}</h2>
+    <p><strong>{s.faqInviteQ}</strong></p>
+    <p>{s.faqInviteA}</p>
+    <p><strong>{s.faqPwaQ}</strong></p>
+    <p>{s.faqPwaA}</p>
+
+    <h2 id="lead-form">{s.formTitle}</h2>
+    {
+      leadsEnabled ? (
+        <form id="lead-form-el" novalidate>
+          <label>
+            {s.formName}
+            <input name="name" required maxlength="120" autocomplete="name" />
+          </label>
+          <label>
+            {s.formContactKind}
+            <select name="contactKind" required>
+              <option value="telegram">{s.formContactTelegram}</option>
+              <option value="phone">{s.formContactPhone}</option>
+            </select>
+          </label>
+          <label>
+            {s.formContactValue}
+            <input name="contactValue" required maxlength="120" />
+          </label>
+          <label>
+            {s.formPractice}
+            <span class="muted">({s.formPracticeOptional})</span>
+            <input name="practiceArea" maxlength="120" />
+          </label>
+          <label>
+            {s.formChess}
+            <select name="chessLevel">
+              <option value="">—</option>
+              <option value="learning">{s.formChessLearning}</option>
+              <option value="amateur">{s.formChessAmateur}</option>
+              <option value="tournament">{s.formChessTournament}</option>
+            </select>
+          </label>
+          <label>
+            {s.formComment}
+            <textarea name="comment" maxlength="500" rows="3" />
+          </label>
+          <label class="hp" aria-hidden="true">
+            website
+            <input name="website" tabindex="-1" autocomplete="off" />
+          </label>
+          <label>
+            <span>
+              <input type="checkbox" name="consent" required />
+              {s.formConsent} (
+              <a href="/consent/">{s.consentTitle}</a>)
+            </span>
+          </label>
+          {captchaClient && <div id="captcha-container" />}
+          <button class="btn btn-primary" type="submit">{s.formSubmit}</button>
+          <p id="lead-msg" class="muted" hidden />
+        </form>
+      ) : (
+        <p class="muted">{s.formDisabled}</p>
+      )
+    }
+
+    <h2>{s.contactsTitle}</h2>
+    <p>
+      {
+        bot ? (
+          <a href={tgHref}>@{bot}</a>
+        ) : (
+          <span class="muted">Telegram бот уточняется</span>
+        )
+      }
+    </p>
+
+    <footer>
+      <a href="/privacy/">{s.privacyTitle}</a>
+      <a href="/consent/">{s.consentTitle}</a>
+      <a href="/cookies/">{s.cookiesTitle}</a>
+      <a href={appOrigin}>{s.memberLogin}</a>
+    </footer>
+  </main>
+
+  <div id="cookie-banner" role="dialog" aria-live="polite">
+    <span>{s.cookieBanner}</span>
+    <button type="button" class="btn btn-primary" id="cookie-accept">
+      {s.cookieAccept}
+    </button>
+    <button type="button" class="btn" id="cookie-decline">{s.cookieDecline}</button>
+  </div>
+</BaseLayout>
+
+<script
+  define:vars={{
+    apiBase,
+    captchaClient,
+    bypassToken,
+    metrikaId,
+    successText: s.formSuccess,
+    errorText: s.formError,
+    consentVersion: "1",
+  }}
+>
+  const banner = document.getElementById("cookie-banner");
+  const consent = localStorage.getItem("lcc_cookie_consent");
+  function loadMetrika() {
+    if (!metrikaId || window.__lccMetrika) return;
+    window.__lccMetrika = true;
+    (function (m, e, t, r, i, k, a) {
+      m[i] =
+        m[i] ||
+        function () {
+          (m[i].a = m[i].a || []).push(arguments);
+        };
+      m[i].l = 1 * new Date();
+      for (var j = 0; j < document.scripts.length; j++) {
+        if (document.scripts[j].src === r) return;
+      }
+      k = e.createElement(t);
+      a = e.getElementsByTagName(t)[0];
+      k.async = 1;
+      k.src = r;
+      a.parentNode.insertBefore(k, a);
+    })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+    window.ym(Number(metrikaId), "init", { clickmap: true, trackLinks: true });
   }
-  .eyebrow {
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--lcc-accent);
+  if (!consent && banner) {
+    banner.style.display = "flex";
+  } else if (consent === "1") {
+    loadMetrika();
   }
-  a {
-    color: var(--lcc-accent);
-  }
-</style>
+  document.getElementById("cookie-accept")?.addEventListener("click", () => {
+    localStorage.setItem("lcc_cookie_consent", "1");
+    if (banner) banner.style.display = "none";
+    loadMetrika();
+  });
+  document.getElementById("cookie-decline")?.addEventListener("click", () => {
+    localStorage.setItem("lcc_cookie_consent", "0");
+    if (banner) banner.style.display = "none";
+  });
+
+  const form = document.getElementById("lead-form-el");
+  const msg = document.getElementById("lead-msg");
+  form?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (!form || !(form instanceof HTMLFormElement)) return;
+    const data = new FormData(form);
+    if (data.get("website")) return;
+    const body = {
+      name: String(data.get("name") || ""),
+      contactKind: String(data.get("contactKind") || "telegram"),
+      contactValue: String(data.get("contactValue") || ""),
+      practiceArea: String(data.get("practiceArea") || "") || undefined,
+      chessLevel: String(data.get("chessLevel") || "") || undefined,
+      comment: String(data.get("comment") || "") || undefined,
+      consent: true,
+      consentVersion,
+      captchaToken: undefined,
+      website: "",
+      utm: Object.fromEntries(
+        ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"]
+          .map((k) => {
+            const v = new URLSearchParams(location.search).get(k);
+            return v ? [k.replace("utm_", ""), v] : null;
+          })
+          .filter(Boolean),
+      ),
+    };
+    const headers = { "Content-Type": "application/json" };
+    if (bypassToken) headers["X-Lcc-Captcha-Bypass"] = bypassToken;
+    try {
+      const res = await fetch(`${apiBase}/v1/public/leads`, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+      });
+      if (msg) {
+        msg.hidden = false;
+        msg.textContent = res.ok ? successText : errorText;
+      }
+      if (res.ok) form.reset();
+    } catch {
+      if (msg) {
+        msg.hidden = false;
+        msg.textContent = errorText;
+      }
+    }
+  });
+</script>

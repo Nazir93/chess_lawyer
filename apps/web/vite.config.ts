@@ -8,6 +8,9 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
+      strategies: "injectManifest",
+      srcDir: "src",
+      filename: "sw.ts",
       registerType: "prompt",
       includeAssets: ["favicon.svg", "icons/*.png"],
       manifest: {
@@ -38,11 +41,8 @@ export default defineConfig({
           },
         ],
       },
-      workbox: {
-        navigateFallback: "/index.html",
+      injectManifest: {
         globPatterns: ["**/*.{js,css,html,ico,svg,woff2,png}"],
-        runtimeCaching: [],
-        navigateFallbackDenylist: [/^\/v1\//, /^\/live$/, /^\/ready$/],
       },
       devOptions: {
         enabled: false,

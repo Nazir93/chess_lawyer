@@ -9,7 +9,7 @@ export class AdminSessionController {
   constructor(private readonly auth: AdminAuthService) {}
 
   @Get("session")
-  @Can(AdminClientPolicy, "adminSurface")
+  @Can(AdminClientPolicy, "adminSession")
   async session(@CurrentUser() user: AuthUser) {
     return this.auth.sessionProbe(user.id);
   }

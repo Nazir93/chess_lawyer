@@ -25,12 +25,8 @@ export class ApplicationsController {
   @HttpCode(201)
   @Can(MatrixPolicy, "welcome")
   async create(@CurrentUser() user: AuthUser) {
-    if (!this.matrix.canOpenApplication(user)) {
-      throw new ForbiddenException({
-        code: "application_forbidden",
-        message: "Cannot open an application in the current status",
-      });
-    }
+    // Service owns AC-1 codes (409 already_open vs 403). Do not gate on
+    // canOpenApplication alone: after first draft the principal is candidate.
     return this.applications.create({
       userId: user.id,
       principalBase: user.principal.base,

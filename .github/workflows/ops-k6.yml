@@ -1,0 +1,26 @@
+name: Ops k6 (staging)
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * *"
+
+jobs:
+  k6:
+    name: k6 staging (manual / nightly)
+    runs-on: ubuntu-latest
+    if: ${{ vars.STAGING_BASE_URL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup k6
+        uses: grafana/setup-k6-action@v1
+      - name: Mixed reads
+        env:
+          BASE_URL: ${{ vars.STAGING_BASE_URL }}
+          STAGING_BOT_TOKEN: ${{ secrets.STAGING_BOT_TOKEN }}
+        run: k6 run infra/load/mixed-reads.js
+      - name: Concurrent 200
+        env:
+          BASE_URL: ${{ vars.STAGING_BASE_URL }}
+          STAGING_BOT_TOKEN: ${{ secrets.STAGING_BOT_TOKEN }}
+        run: k6 run infra/load/concurrent-200.js

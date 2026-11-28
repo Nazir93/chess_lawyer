@@ -14,6 +14,7 @@ type Filter = "" | "submitted" | "needs_info" | "approved" | "rejected";
 export function ApplicationsPage() {
   const [filter, setFilter] = useState<Filter>("");
   const [items, setItems] = useState<ApplicationListItem[]>([]);
+  const [nextCursor, setNextCursor] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<ApplicationDetail | null>(null);
   const [message, setMessage] = useState("");
@@ -28,6 +29,21 @@ export function ApplicationsPage() {
       return;
     }
     setItems(res.data.items);
+    setNextCursor(res.data.nextCursor);
+  }
+
+  async function loadMore() {
+    if (!nextCursor) return;
+    setBusy(true);
+    setError(null);
+    const res = await listApplications(filter || undefined, nextCursor);
+    setBusy(false);
+    if (!res.ok) {
+      setError(t("admin.applicationsLoadError"));
+      return;
+    }
+    setItems((prev) => [...prev, ...res.data.items]);
+    setNextCursor(res.data.nextCursor);
   }
 
   useEffect(() => {
@@ -200,6 +216,11 @@ export function ApplicationsPage() {
           </tbody>
         </table>
       )}
+      {nextCursor ? (
+        <button type="button" disabled={busy} onClick={() => void loadMore()}>
+          {t("admin.applicationsLoadMore")}
+        </button>
+      ) : null}
     </div>
   );
 }

@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { formatDateTime, formatDelta, formatDuration, t } from "./index.js";
+import { formatDateTime, formatDelta, formatDuration, ru, t } from "./index.js";
 
 describe("i18n t + formatters", () => {
   it("resolves nested keys", () => {
     expect(t("nav.home")).toBe("Главная");
     expect(t("brand.name")).toContain("Lawyer");
+  });
+
+  it("exposes admin dashboard strings (spec 0028)", () => {
+    expect(t("admin.navDashboard")).toBe("Дашборд");
+    expect(t("admin.dashboardTitle")).toBe("Дашборд");
+    expect(t("admin.dashboardUnavailable")).toMatch(/недоступна/i);
   });
 
   it("applies Russian plurals for seats exactly", () => {
@@ -20,6 +26,13 @@ describe("i18n t + formatters", () => {
     expect(formatDelta(12)).toMatch(/\+ ?12/);
     expect(formatDelta(-4)).toMatch(/[−-] ?4/);
     expect(formatDelta(0)).toBe("0");
+  });
+
+  it("does not call club LCC rating official FIDE/FSHR", () => {
+    const blob = JSON.stringify(ru);
+    expect(blob).not.toMatch(/официальн\w*\s+рейтинг\s+ФШР/i);
+    expect(blob).not.toMatch(/официальн\w*\s+FIDE/i);
+    expect(blob).not.toMatch(/официальный ФШР\/FIDE/i);
   });
 
   it("formats duration as mm:ss and guards NaN", () => {

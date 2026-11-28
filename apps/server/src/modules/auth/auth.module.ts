@@ -7,6 +7,7 @@ import { AuditModule } from "../audit/index.js";
 import { SettingsModule } from "../settings/index.js";
 import "./auth-types.js";
 import { AdminAuthService } from "./application/admin-auth.service.js";
+import { DemoUsersService } from "./application/demo-users.service.js";
 import { MiniAppAuthService } from "./application/miniapp-auth.service.js";
 import { AdminAuthController } from "./http/admin-auth.controller.js";
 import { DevSessionController } from "./http/dev-session.controller.js";
@@ -16,6 +17,8 @@ import { AdminTokenStore } from "./infra/admin-token.store.js";
 import { InitDataReplayStore } from "./infra/initdata-replay.store.js";
 import { PostgresSessionStore } from "./infra/postgres-session.store.js";
 import { SessionAuthProvider } from "./infra/session-auth.provider.js";
+import { TelegramUpdatesStore } from "./infra/telegram-updates.store.js";
+import { UsersLookupStore } from "./infra/users-lookup.store.js";
 
 @Module({
   imports: [
@@ -55,10 +58,20 @@ import { SessionAuthProvider } from "./infra/session-auth.provider.js";
     SessionAuthProvider,
     InitDataReplayStore,
     MiniAppAuthService,
+    DemoUsersService,
     AdminTokenStore,
     AdminMfaStore,
     AdminAuthService,
+    TelegramUpdatesStore,
+    UsersLookupStore,
   ],
-  exports: [AuthenticationModule, MiniAppAuthService, AdminAuthService],
+  exports: [
+    AuthenticationModule,
+    MiniAppAuthService,
+    DemoUsersService,
+    AdminAuthService,
+    TelegramUpdatesStore,
+    UsersLookupStore,
+  ],
 })
 export class AuthModule {}

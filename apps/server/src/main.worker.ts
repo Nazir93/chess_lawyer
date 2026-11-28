@@ -1,6 +1,7 @@
 import "reflect-metadata";
 import { ConsoleLogger, Logger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
+import { LOG_REDACT_PATHS } from "./infra/observability/index.js";
 import { AppWorkerModule } from "./app.worker.module.js";
 
 async function bootstrap() {
@@ -8,6 +9,7 @@ async function bootstrap() {
     logger: new ConsoleLogger({
       json: true,
       logLevels: ["log", "warn", "error", "fatal"],
+      redact: [...LOG_REDACT_PATHS],
     }),
   });
 

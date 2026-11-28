@@ -159,7 +159,11 @@ describe("InvitesService", () => {
         };
         if (input.after) {
           await input.after(
-            {},
+            {
+              insert: vi.fn(() => ({
+                values: vi.fn(async () => undefined),
+              })),
+            },
             result as {
               invite: ReturnType<typeof activeInvite>;
               redemption: {

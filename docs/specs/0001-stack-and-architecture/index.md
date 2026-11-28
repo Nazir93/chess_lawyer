@@ -137,25 +137,26 @@ index.ts       единственный публичный API модуля (exp
 
 **Карта допустимых зависимостей** (кто кого может импортировать):
 
-| Модуль          | Может зависеть от                                                               |
-| --------------- | ------------------------------------------------------------------------------- |
-| `auth`          | `access`, `settings`, `audit`                                                   |
-| `access`        | `settings`, `audit`                                                             |
-| `invites`       | `access`, `settings`, `audit`, `notifications` (порт)                           |
-| `applications`  | `access`, `invites`, `membership`, `settings`, `audit`, `notifications`         |
-| `membership`    | `access`, `settings`, `audit`, `notifications`                                  |
-| `profiles`      | `access`, `files`, `membership`, `audit`                                        |
-| `venues`        | `access`, `files`, `audit`                                                      |
-| `files`         | `access`, `audit`                                                               |
-| `events`        | `access`, `membership`, `venues`, `settings`, `audit`, `notifications`          |
-| `tournaments`   | `access`, `events`, `membership`, `audit`                                       |
-| `rating`        | `access`, `tournaments` (чтение результатов), `membership`, `settings`, `audit` |
-| `notifications` | `access`, `settings`, `audit`                                                   |
-| `content`       | `access`, `audit`, `notifications`                                              |
-| `leads`         | `access`, `invites`, `settings`, `audit`, `notifications`                       |
-| `audit`         | (никого из домена; только своя запись)                                          |
-| `settings`      | `audit`                                                                         |
-| `admin`         | публичные API нужных модулей выше                                               |
+| Модуль          | Может зависеть от                                                                                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `auth`          | `access`, `settings`, `audit`                                                                                                                                                                             |
+| `access`        | `settings`, `audit`                                                                                                                                                                                       |
+| `invites`       | `access`, `settings`, `audit`, `notifications` (порт)                                                                                                                                                     |
+| `applications`  | `access`, `invites`, `membership`, `profiles`, `settings`, `audit`, `notifications`                                                                                                                       |
+| `membership`    | `access`, `profiles`, `settings`, `audit`, `notifications` (outbox topics; session revoke via global `SessionService`)                                                                                    |
+| `home`          | `access`, `membership`, `profiles`, `events`, `rating`, `tournaments`, `content` (GET /v1/home + member-read facade; breaks cycles)                                                                       |
+| `profiles`      | `access`, `files`, `audit`, `settings` (BR14 erasure; membership reads profiles; **no** rating/tournaments/membership — facade ports attach those)                                                        |
+| `venues`        | `access`, `files`, `audit`                                                                                                                                                                                |
+| `files`         | `access`, `audit`                                                                                                                                                                                         |
+| `events`        | `access`, `venues`, `settings`, `audit`, `membership` (register lookup); outbox only toward notifications                                                                                                 |
+| `tournaments`   | `access`, `events`, `membership`, `profiles` (labels), `audit` (results; do not import back into events)                                                                                                  |
+| `rating`        | `access`, `tournaments` (чтение результатов), `membership`, `profiles` (labels), `settings`, `audit`                                                                                                      |
+| `notifications` | `access`, `auth` (telegram_updates claim + admin telegram lookup), `settings`, `audit`, `events` (reminder candidates / titles), `membership`, `profiles` (prefs), `content` (announcement publish check) |
+| `content`       | `access`, `audit` (outbox topics toward notifications; no Nest import)                                                                                                                                    |
+| `leads`         | `access`, `invites`, `settings`, `audit`, `notifications`                                                                                                                                                 |
+| `audit`         | (никого из домена; только своя запись)                                                                                                                                                                    |
+| `settings`      | `audit`                                                                                                                                                                                                   |
+| `admin`         | `access`, `auth`, `membership`, `applications`, `leads`, `events`, `tournaments`, `settings` (dashboard facade; session)                                                                                  |
 
 Новый модуль добавляется только через `/architect` (спека + строка в этой таблице + правило `dependency-cruiser`).
 

@@ -15,6 +15,8 @@ export class MeController {
       base: p.base,
       membershipStatus: p.membershipStatus,
       membershipNumber: p.membershipNumber,
+      displayName: p.displayName,
+      honorary: p.honorary,
       roles: p.roles.map((r) => ({
         role: r.role,
         scopeType: r.scopeType,

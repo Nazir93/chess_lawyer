@@ -9,6 +9,8 @@ import {
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { AppEnv } from "../../../env.js";
+import { newId } from "../../../db/uuid.js";
+import { outboxMessages } from "../../../db/schema/infra.js";
 import { FailCounterStore } from "../../access/index.js";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
 import { SettingsService } from "../../settings/index.js";
@@ -227,6 +229,14 @@ export class InvitesService {
             },
             tx,
           );
+          await tx.insert(outboxMessages).values({
+            id: newId(),
+            topic: "invite.redeemed",
+            payload: {
+              inviteId: row.id,
+              idempotencyKey: `invite.redeemed:${row.id}:${redeemed.redemption.id}`,
+            },
+          });
         },
       });
       if (!result) {

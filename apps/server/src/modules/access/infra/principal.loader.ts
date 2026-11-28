@@ -5,6 +5,7 @@ import { roles } from "../../../db/schema/access.js";
 import { applications } from "../../../db/schema/applications.js";
 import { users } from "../../../db/schema/auth.js";
 import { memberships } from "../../../db/schema/membership.js";
+import { profiles } from "../../../db/schema/profiles.js";
 import {
   resolvePrincipal,
   type EffectivePrincipal,
@@ -34,7 +35,7 @@ export class PrincipalLoader {
     const user = userRows[0];
     if (!user) return null;
 
-    const [membershipRows, applicationRows, roleRows] = await Promise.all([
+    const [membershipRows, applicationRows, roleRows, profileRows] = await Promise.all([
       this.db.select().from(memberships).where(eq(memberships.userId, userId)).limit(1),
       this.db
         .select()
@@ -43,6 +44,11 @@ export class PrincipalLoader {
         .orderBy(desc(applications.updatedAt), desc(applications.id))
         .limit(1),
       this.db.select().from(roles).where(eq(roles.userId, userId)),
+      this.db
+        .select({ displayName: profiles.displayName })
+        .from(profiles)
+        .where(eq(profiles.userId, userId))
+        .limit(1),
     ]);
 
     const membership = membershipRows[0];
@@ -58,7 +64,11 @@ export class PrincipalLoader {
       status: user.status,
       erasedAt: user.erasedAt,
       membership: membership
-        ? { status: membership.status, number: membership.number }
+        ? {
+            status: membership.status,
+            number: membership.number,
+            honorary: membership.honorary,
+          }
         : null,
       application: application
         ? {
@@ -66,6 +76,7 @@ export class PrincipalLoader {
             decidedAt: application.decidedAt,
           }
         : null,
+      displayName: profileRows[0]?.displayName ?? null,
       roles: grants,
     };
   }

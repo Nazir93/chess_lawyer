@@ -7,7 +7,8 @@ import {
 } from "@nestjs/common";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
 import { InvitesService } from "../../invites/index.js";
-import { ConsentsService } from "../../profiles/index.js";
+import { MembershipService } from "../../membership/index.js";
+import { ConsentsService, ProfileSeedService } from "../../profiles/index.js";
 import {
   decideTransition,
   isOpenStatus,
@@ -51,17 +52,13 @@ export class ApplicationsService {
     private readonly store: ApplicationStore,
     private readonly invites: InvitesService,
     private readonly consents: ConsentsService,
+    private readonly membership: MembershipService,
+    private readonly profiles: ProfileSeedService,
     private readonly audit: AuditWriter,
   ) {}
 
   async create(input: { userId: string; principalBase: string }) {
-    if (input.principalBase !== "visitor") {
-      throw new ForbiddenException({
-        code: "application_forbidden",
-        message: "Cannot open an application in the current status",
-      });
-    }
-
+    // Order matters (AC-1): open app → 409 even when principal is already candidate.
     const latest = await this.store.findLatestByUser(input.userId);
     if (latest && isOpenStatus(latest.status as ApplicationStatus)) {
       throw new ConflictException({
@@ -73,6 +70,12 @@ export class ApplicationsService {
       throw new ForbiddenException({
         code: "application_forbidden",
         message: "Approved application is awaiting membership",
+      });
+    }
+    if (input.principalBase !== "visitor") {
+      throw new ForbiddenException({
+        code: "application_forbidden",
+        message: "Cannot open an application in the current status",
       });
     }
 
@@ -154,8 +157,14 @@ export class ApplicationsService {
         );
       },
     );
-    const messages = await this.store.listMessages(row.id);
-    return this.toDetail(updated!, messages, { hideAuthorId: true });
+    if (!updated) {
+      throw new ConflictException({
+        code: "application_invalid_transition",
+        message: "Cannot edit in the current status",
+      });
+    }
+    const messages = await this.store.listMessages(updated.id);
+    return this.toDetail(updated, messages, { hideAuthorId: true });
   }
 
   async submitMine(userId: string) {
@@ -189,12 +198,12 @@ export class ApplicationsService {
 
     const fromStatuses: ApplicationStatus[] =
       row.status === "draft" ? ["draft"] : ["needs_info"];
+    // Do not rewrite candidateData from a stale snapshot (PATCH may have landed).
     const updated = await this.store.transition({
       id: row.id,
       fromStatuses,
       to: "submitted",
       patch: {
-        candidateData: complete.value,
         submittedAt: new Date(),
       },
       outbox: {
@@ -280,22 +289,41 @@ export class ApplicationsService {
     limit?: number;
   }) {
     const limit = Math.min(Math.max(input.limit ?? 20, 1), 50);
-    let cursorUpdatedAt: Date | undefined;
+    let cursorSubmittedAt: Date | null | undefined;
     let cursorId: string | undefined;
     if (input.cursor) {
-      const [ts, id] = input.cursor.split("|");
-      if (ts && id) {
-        cursorUpdatedAt = new Date(ts);
-        cursorId = id;
+      const parts = input.cursor.split("|");
+      const ts = parts[0];
+      const id = parts[1];
+      const uuidRe = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+      if (!ts || !id || !uuidRe.test(id)) {
+        throw new UnprocessableEntityException({
+          code: "validation_error",
+          message: "Invalid cursor",
+        });
       }
+      if (ts === "null") {
+        cursorSubmittedAt = null;
+      } else {
+        const parsed = new Date(ts);
+        if (Number.isNaN(parsed.getTime())) {
+          throw new UnprocessableEntityException({
+            code: "validation_error",
+            message: "Invalid cursor",
+          });
+        }
+        cursorSubmittedAt = parsed;
+      }
+      cursorId = id;
     }
     const rows = await this.store.listAdmin({
       status: input.status,
-      limit,
-      cursorUpdatedAt,
+      limit: limit + 1,
+      cursorSubmittedAt,
       cursorId,
     });
-    const items = rows.map((r) => {
+    const page = rows.slice(0, limit);
+    const items = page.map((r) => {
       const data =
         r.candidateData && typeof r.candidateData === "object"
           ? (r.candidateData as Record<string, unknown>)
@@ -308,16 +336,20 @@ export class ApplicationsService {
         updatedAt: r.updatedAt.toISOString(),
       };
     });
-    const last = rows[rows.length - 1];
+    const last = page[page.length - 1];
+    const hasMore = rows.length > limit;
     return {
       items,
-      nextCursor: last ? `${last.updatedAt.toISOString()}|${last.id}` : null,
+      nextCursor:
+        hasMore && last
+          ? `${last.submittedAt?.toISOString() ?? "null"}|${last.id}`
+          : null,
     };
   }
 
   async getAdmin(id: string) {
     const row = await this.store.findById(id);
-    if (!row) {
+    if (!row || row.status === "draft") {
       throw new NotFoundException({
         code: "application_not_found",
         message: "Application not found",
@@ -421,6 +453,27 @@ export class ApplicationsService {
         },
       },
       after: async (tx, next) => {
+        if (input.action === "approve") {
+          await this.membership.grantOnApprove({
+            userId: next.userId,
+            applicationId: next.id,
+            actorId: input.actorId,
+            tx,
+          });
+          const candidateData = (next.candidateData ?? {}) as Record<string, unknown>;
+          const fullName =
+            typeof candidateData.fullName === "string" ? candidateData.fullName : "";
+          await this.profiles.ensureMemberProfile({
+            userId: next.userId,
+            displayName: fullName,
+            about: typeof candidateData.about === "string" ? candidateData.about : null,
+            profession:
+              typeof candidateData.professionalCategory === "string"
+                ? candidateData.professionalCategory
+                : null,
+            tx,
+          });
+        }
         await this.audit.write(
           {
             actorId: input.actorId,
@@ -498,6 +551,32 @@ export class ApplicationsService {
         authorRole: "admin" as const,
         ...(opts.hideAuthorId ? {} : { authorId: m.authorId }),
       })),
+    };
+  }
+
+  async countInReview(): Promise<number> {
+    return this.store.countInReview();
+  }
+
+  async listStaleSubmitted(now: Date, days: number, limit: number) {
+    const olderThan = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+    const [rows, total] = await Promise.all([
+      this.store.listStaleSubmitted({ olderThan, limit }),
+      this.store.countStaleSubmitted(olderThan),
+    ]);
+    return {
+      total,
+      items: rows.map((r) => {
+        const data =
+          r.candidateData && typeof r.candidateData === "object"
+            ? (r.candidateData as Record<string, unknown>)
+            : {};
+        return {
+          id: r.id,
+          title: typeof data.fullName === "string" ? data.fullName : r.id,
+          createdAt: r.submittedAt!.toISOString(),
+        };
+      }),
     };
   }
 }

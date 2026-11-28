@@ -13,6 +13,8 @@ export const baseConfig = tseslint.config(
       "**/dev-dist/**",
       "**/coverage/**",
       "**/.turbo/**",
+      // k6 scripts use __ENV / __VU globals outside Node
+      "infra/load/**",
     ],
   },
   eslint.configs.recommended,

@@ -23,15 +23,39 @@ export const envSchema = z
       .default("log"),
     DEV_SESSION_ISSUER: boolFromEnv,
     LEADS_PUBLIC_ENABLED: boolFromEnv,
+    PUBLIC_SITE_ORIGIN: z.string().default("http://localhost:4321"),
+    SMARTCAPTCHA_SERVER_KEY: z.string().default(""),
+    CAPTCHA_BYPASS_TOKEN: z.string().default(""),
     PRIVACY_OPERATOR_PLACEHOLDER: z.string().default("Оператор ПДн (уточняется)"),
     SUPERADMIN_TELEGRAM_IDS: z.string().default(""),
     SESSION_COOKIE_SECURE: boolFromEnv,
     TELEGRAM_BOT_TOKEN: z.string().default(""),
     TELEGRAM_BOT_USERNAME: z.string().default(""),
+    TELEGRAM_WEBHOOK_SECRET: z.string().default(""),
+    TELEGRAM_WEBHOOK_URL: z.string().default(""),
+    /** Optional closed club chat id for Q14 kick on suspend/terminate. */
+    TELEGRAM_CLUB_CHAT_ID: z.string().default(""),
     APP_ORIGIN: z.string().default("http://localhost:5173"),
     ADMIN_ORIGIN: z.string().default("http://localhost:5174"),
     MFA_ENCRYPTION_KEY: z.string().default(""),
     INVITE_CODE_PEPPER: z.string().default(""),
+    CARD_QR_SECRET: z.string().default("local-card-qr-secret-change-me"),
+    /** Web Push VAPID (empty locally → push disabled). */
+    VAPID_PUBLIC_KEY: z.string().default(""),
+    VAPID_PRIVATE_KEY: z.string().default(""),
+    VAPID_SUBJECT: z.string().default("mailto:ops@lawyerchess.local"),
+    S3_ENDPOINT: z.string().default(""),
+    S3_REGION: z.string().default("us-east-1"),
+    S3_BUCKET_FILES: z.string().default("lcc-files"),
+    S3_ACCESS_KEY: z.string().default(""),
+    S3_SECRET_KEY: z.string().default(""),
+    S3_FORCE_PATH_STYLE: boolFromEnv,
+    FILES_SIGNED_URL_TTL_SEC: z.coerce.number().int().positive().default(600),
+    FILES_LOCAL_DIR: z.string().default(".data/files"),
+    /** Server-only GlitchTip/Sentry DSN (spec 0031 AC-2). Empty = disabled. */
+    GLITCHTIP_DSN: z.string().default(""),
+    /** Uptime Kuma push URL for queue lag (worker). */
+    UPTIME_KUMA_PUSH_URL_QUEUE: z.string().default(""),
   })
   .superRefine((data, ctx) => {
     if (
@@ -65,6 +89,17 @@ export const envSchema = z
         code: "custom",
         path: ["INVITE_CODE_PEPPER"],
         message: "INVITE_CODE_PEPPER is required for api in staging/production",
+      });
+    }
+    if (
+      data.ROLE === "api" &&
+      (data.APP_ENV === "staging" || data.APP_ENV === "production") &&
+      !data.CARD_QR_SECRET
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["CARD_QR_SECRET"],
+        message: "CARD_QR_SECRET is required for api in staging/production",
       });
     }
   });

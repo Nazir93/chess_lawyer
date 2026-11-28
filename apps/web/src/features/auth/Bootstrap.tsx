@@ -4,6 +4,7 @@ import { BrandMark, Button, EmptyState } from "@lcc/ui";
 import { authMiniApp, authTelegramLogin, fetchMe, logoutSession } from "./api.js";
 import { InstallPrompt } from "./InstallPrompt.js";
 import { ApplicationFlow } from "../application/ApplicationFlow.js";
+import { HomeScreen } from "../home/HomeScreen.js";
 import { InviteRedeemScreen } from "../invites/InviteRedeemScreen.js";
 import {
   claimInviteAutoSubmit,
@@ -184,7 +185,12 @@ export function AuthBootstrap() {
   }
 
   if (screen.kind === "application") {
-    return <ApplicationFlow startWithCreate={screen.startWithCreate} />;
+    return (
+      <ApplicationFlow
+        startWithCreate={screen.startWithCreate}
+        onGoHome={() => window.location.reload()}
+      />
+    );
   }
 
   if (screen.kind === "suspended") {
@@ -249,16 +255,10 @@ export function AuthBootstrap() {
   }
 
   if (screen.kind === "candidate") {
-    return <ApplicationFlow />;
+    return <ApplicationFlow onGoHome={() => window.location.reload()} />;
   }
 
-  return (
-    <main className="shell">
-      <BrandMark />
-      <h1>{t("auth.memberTitle")}</h1>
-      <p>{t("auth.memberBody")}</p>
-    </main>
-  );
+  return <HomeScreen />;
 }
 
 function afterAuth(

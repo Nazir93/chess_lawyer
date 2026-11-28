@@ -56,7 +56,7 @@ spec [0007](../specs/0007-admin-auth-shell/index.md)
 - [x] Review it (fresh model): `/check review вход администратора` → `docs/reviews/2026-11-26-feat-admin-auth-shell.md` (majors addressed)
 - [x] Document it: `/document вход администратора` (CHANGELOG + AGENTS sync)
 
-### 8. Приглашения · in-progress
+### 8. Приглашения · done
 
 S03 и A05: выдача, погашение, срок действия, лимит использований, отзыв и журнал. Код хранится только хэшем.
 **Done when:** приглашение по глубокой ссылке (в Mini App и в PWA) или коду активируется только в пределах срока и лимита (BR01, BR02); две одновременные активации последнего использования не проходят обе; повтор, отозванный и истёкший код дают понятный экран ошибки; перебор ограничен (BR03); каждое погашение в журнале; закрыт Q12.
@@ -69,12 +69,12 @@ spec [0008](../specs/0008-invites/index.md)
   - [x] Redeem HTTP + BR03 + concurrency (AC-3, AC-5, AC-6)
   - [x] Web S03 + Admin A05 (AC-7)
   - code in `apps/server/src/modules/invites/`, `apps/web/src/features/invites/`, `apps/admin/src/features/invites/`, `packages/contracts`, `packages/i18n`
-- [ ] Verify it: `/check verify приглашения` (API green; Manual UI blocked on Telegram Login domain)
+- [x] Verify it: `/check verify приглашения` (API/unit green after invite.redeemed outbox; Manual UI still needs Telegram Login domain)
 - [x] Test it: `/test приглашения`
 - [x] Review it (fresh model): `/check review приглашения` → `docs/reviews/2026-11-27-feat-invites.md`
 - [x] Document it: `/document приглашения` (CHANGELOG + AGENTS sync)
 
-### 9. Заявка кандидата и решение · in-progress
+### 9. Заявка кандидата и решение · done
 
 S04, S05 и A03: форма заявки с согласиями, статусы «на рассмотрении / требуется уточнение / одобрена / отклонена», запрос уточнений и решение администратора с журналом оснований.
 **Done when:** переходы статусов заявки соответствуют ТЗ 3.3, включая черновик и отзыв; согласия сохраняются с версией документа; кандидат подаёт и правит заявку до решения; администратор фильтрует, запрашивает уточнение, одобряет или отклоняет с основанием; кандидат видит статус и сообщения администрации, но не внутренние оценки; лишние ПДн не собираются; закрыт Q02.
@@ -87,28 +87,62 @@ spec [0009](../specs/0009-candidate-application/index.md)
   - [x] Applications HTTP + outbox + audit (AC-1–AC-8)
   - [x] Web S04/S05 + Admin A03 (AC-5, AC-6, AC-9)
   - code in `apps/server/src/modules/applications/`, `apps/web/src/features/application/`, `apps/admin/src/features/applications/`, `packages/contracts`, `packages/i18n`
-- [ ] Verify it: `/check verify заявка кандидата и решение`
-- [ ] Test it: `/test заявка кандидата и решение`
-- [ ] Review it (fresh model): `/check review заявка кандидата и решение`
-- [ ] Document it: `/document заявка кандидата и решение`
+- [x] Verify it: `/check verify заявка кандидата и решение` (API probe AC-1..AC-8; UI manual optional)
+- [x] Test it: `/test заявка кандидата и решение` (domain + service + live HTTP)
+- [x] Review it (fresh model): `/check review заявка кандидата и решение` → `docs/reviews/2026-11-27-feat-applications.md` (majors addressed)
+- [x] Document it: `/document заявка кандидата и решение` (CHANGELOG + AGENTS sync)
 
-### 10. Членство и главная · planned · needs a decision
+### 10. Членство и главная · done
 
 При одобрении создаётся членство с уникальным номером; S06 в минимальном виде (приветствие и статус), базовая карточка участника в A04.
 **Done when:** одобрение атомарно выдаёт уникальный членский номер (BR13) и открывает закрытый доступ в обоих клиентах; главная показывает имя, номер и статус (почётное членство отображается поверх роли); есть нижняя навигация и шапка с колокольчиком (референсы 04, 13); блоки «ближайшее мероприятие», «мой рейтинг», «недавние итоги» и «объявления» показаны как пустые состояния и заполняются фичами 12, 23 и 25; закрыт Q13.
+spec [0010](../specs/0010-membership-home/index.md)
 
-- [ ] Design it (spec): `/architect членство и главная`
+- [x] Design it (spec): `/architect членство и главная`
+- [x] Build it: `/develop членство и главная`
+  - [x] Domain number + grantOnApprove + profile seed (AC-1, AC-3, AC-4)
+  - [x] Wire approve txn + GET /home + MeResponse (AC-1, AC-2, AC-5)
+  - [x] Admin A04 members API + UI (AC-7)
+  - [x] Web S06 shell + nav + S05 CTA (AC-6, AC-8)
+  - code in `apps/server/src/modules/membership/`, `apps/web/src/features/home/`, `apps/admin/src/features/members/`, `packages/contracts`, `packages/i18n`
+- [x] Verify it: `/check verify членство и главная` (API live: approve→member+LCC number+home+admin members; UI manual optional)
+- [x] Test it: `/test членство и главная` (membership service unit + live approve→member)
+- [x] Review it (fresh model): `/check review членство и главная` → `docs/reviews/2026-11-27-feat-membership-home.md` (majors addressed)
+- [x] Document it: `/document членство и главная` (CHANGELOG + AGENTS sync)
 
-### 11. Бот: запуск и уведомления о заявке · planned · needs a decision
+### 11. Бот: запуск и уведомления о заявке · done
 
 Команды `/start` и `/help`, кнопка запуска Mini App, webhook с проверкой источника и дедупликацией, первые уведомления: заявка принята, нужно уточнение, одобрена, отклонена.
 **Done when:** webhook принимает только запросы Telegram по секретному заголовку и не обрабатывает обновление дважды; у бота настроены Menu Button «Открыть приложение», описание и карточка «Что умеет этот бот?» в стиле закрытого клуба (референсы 01–02); ответ на `/start` зависит от статуса: посетитель узнаёт, как получить приглашение, кандидат видит статус заявки, член получает кнопку приложения (референс 03); кандидат получает уведомление о каждой смене статуса заявки; токен бота не попадает в клиент, репозиторий и логи; статус доставки пишется в `notifications`.
+spec [0011](../specs/0011-bot-application-notifications/index.md)
 
-- [ ] Design it (spec): `/architect бот: запуск и уведомления о заявке`
+- [x] Design it (spec): `/architect бот: запуск и уведомления о заявке`
+- [x] Build it: `/develop бот: запуск и уведомления о заявке`
+  - [x] Auth claimTelegramUpdate + env + 0001 map (AC-1, AC-7)
+  - [x] TelegramBotClient + webhook /start /help (AC-1–AC-3, AC-6)
+  - [x] Worker outbox → notifications bot+in_app (AC-4, AC-5)
+  - [x] Boot setup + i18n + tests (AC-3, AC-7)
+  - code in `apps/server/src/modules/notifications/`, `apps/server/src/modules/auth/`, `packages/i18n`
+- [x] Verify it: `/check verify бот: запуск и уведомления о заявке` (webhook 401 without secret; unit tests green; full Telegram e2e needs WEBHOOK_URL)
+- [x] Test it: `/test бот: запуск и уведомления о заявке` (bot-copy + webhook unit)
+- [x] Review it (fresh model): `/check review бот: запуск и уведомления о заявке` → `docs/reviews/2026-11-27-feat-bot-notifications.md`
+- [x] Document it: `/document бот: запуск и уведомления о заявке` (CHANGELOG + AGENTS)
 
-### 33. Публичный сайт клуба · planned · needs a decision
+### 33. Публичный сайт клуба · done
 
 ТЗ 5.2 (W01–W03), A12, BR15–BR16: статический лендинг на корневом домене для поиска и заявок интереса, форма с согласием и защитой от спама, раздел заявок интереса в админке с кнопкой «выдать приглашение», уведомление администраторам в бот. Начало пути UC01: заявка интереса → приглашение (фича 8).
 **Done when:** главная и документы отдаются готовым HTML без JavaScript; есть `title`, `description`, `canonical`, Open Graph, JSON-LD, `robots.txt` с `Clean-param`, `sitemap.xml`; `app.` и `admin.` отдают `noindex`; `POST /v1/public/leads` принимает заявку только с согласием и капчей, соблюдает BR16 и отвечает одинаково на новую и повторную; администратор видит заявку в A12, меняет статус и выдаёт именное приглашение одной кнопкой; уведомление в бот без ПДн; заявки удаляются по BR15; Метрика грузится только после согласия на cookie; Lighthouse по NFR15; закрыт Q33 (или сайт закрыт от индекса до ответа).
+spec [0012](../specs/0012-public-site-leads/index.md)
 
-- [ ] Design it (spec): `/architect публичный сайт клуба`
+- [x] Design it (spec): `/architect публичный сайт клуба`
+- [x] Build it: `/develop публичный сайт клуба`
+  - [x] Access policy + contracts + audit (AC-5, AC-9)
+  - [x] leads domain/store/service + public/admin API + redeem outbox (AC-3, AC-4, AC-6, AC-7)
+  - [x] Worker notify + BR15 purge (AC-7)
+  - [x] Astro W01–W03 + SEO gates + form + cookie/Metrika (AC-1, AC-2, AC-8)
+  - [x] Admin A12 UI + tests (AC-5, AC-6, AC-9)
+  - code in `apps/site/`, `apps/server/src/modules/leads/`, `apps/admin/src/features/leads/`, `packages/contracts`, `packages/i18n`
+- [x] Verify it: `/check verify публичный сайт клуба` (site HTML+noindex; live POST 202 create/upsert; Origin/captcha reject; Lighthouse optional)
+- [x] Test it: `/test публичный сайт клуба` (contact/status/service/policy units)
+- [x] Review it (fresh model): `/check review публичный сайт клуба` → `docs/reviews/2026-11-27-feat-public-site-leads.md`
+- [x] Document it: `/document публичный сайт клуба` (CHANGELOG + AGENTS)

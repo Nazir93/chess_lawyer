@@ -7,10 +7,12 @@ export const announcements = pgTable("announcements", {
   title: text("title").notNull(),
   body: text("body").notNull(),
   publishedAt: timestamp("published_at", { withTimezone: true }),
+  unpublishedAt: timestamp("unpublished_at", { withTimezone: true }),
   authorId: uuid("author_id").references(() => users.id, {
     onDelete: "set null",
   }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 /** Published privacy / consent document versions (spec 0004). */

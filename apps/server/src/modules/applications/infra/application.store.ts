@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, desc, eq, inArray, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNotNull, lt, ne, sql } from "drizzle-orm";
 import { DB, type AppDatabase } from "../../../db/db.module.js";
 import { applicationMessages, applications } from "../../../db/schema/applications.js";
 import { outboxMessages } from "../../../db/schema/infra.js";
@@ -94,23 +94,25 @@ export class ApplicationStore {
   ): Promise<ApplicationRecord | null> {
     return this.db.transaction(async (tx) => {
       const now = new Date();
-      await tx
+      const updated = await tx
         .update(applications)
         .set({ candidateData, updatedAt: now })
-        .where(eq(applications.id, id));
-      const rows = await tx
-        .select()
-        .from(applications)
-        .where(eq(applications.id, id))
-        .limit(1);
-      const row = rows[0] ?? null;
+        .where(
+          and(
+            eq(applications.id, id),
+            inArray(applications.status, ["draft", "needs_info"]),
+          ),
+        )
+        .returning();
+      const row = updated[0] ?? null;
       if (row && after) await after(tx, row);
       return row;
     });
   }
 
   /**
-   * Conditional status change. Returns null when FROM status no longer matches.
+   * Conditional status change. Returns null when FROM status no longer matches
+   * (0 rows updated), so same-target races cannot write duplicate audit/outbox.
    */
   async transition(input: {
     id: string;
@@ -132,7 +134,7 @@ export class ApplicationStore {
   }): Promise<ApplicationRecord | null> {
     return this.db.transaction(async (tx) => {
       const now = new Date();
-      await tx
+      const updated = await tx
         .update(applications)
         .set({
           status: input.to,
@@ -144,14 +146,10 @@ export class ApplicationStore {
             eq(applications.id, input.id),
             inArray(applications.status, input.fromStatuses),
           ),
-        );
-      const rows = await tx
-        .select()
-        .from(applications)
-        .where(eq(applications.id, input.id))
-        .limit(1);
-      const row = rows[0];
-      if (!row || row.status !== input.to) {
+        )
+        .returning();
+      const row = updated[0];
+      if (!row) {
         return null;
       }
       if (input.message) {
@@ -164,10 +162,11 @@ export class ApplicationStore {
         });
       }
       if (input.outbox) {
+        const idempotencyKey = `${input.id}:${input.outbox.topic}:${row.updatedAt.toISOString()}`;
         await tx.insert(outboxMessages).values({
           id: newId(),
           topic: input.outbox.topic,
-          payload: input.outbox.payload,
+          payload: { ...input.outbox.payload, idempotencyKey },
           createdAt: now,
           publishedAt: null,
         });
@@ -177,29 +176,82 @@ export class ApplicationStore {
     });
   }
 
+  async countInReview(): Promise<number> {
+    const rows = await this.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(applications)
+      .where(inArray(applications.status, ["submitted", "needs_info"]));
+    return rows[0]?.n ?? 0;
+  }
+
+  async listStaleSubmitted(input: {
+    olderThan: Date;
+    limit: number;
+  }): Promise<ApplicationRecord[]> {
+    return this.db
+      .select()
+      .from(applications)
+      .where(
+        and(
+          eq(applications.status, "submitted"),
+          isNotNull(applications.submittedAt),
+          lt(applications.submittedAt, input.olderThan),
+        ),
+      )
+      .orderBy(asc(applications.submittedAt), asc(applications.id))
+      .limit(input.limit);
+  }
+
+  async countStaleSubmitted(olderThan: Date): Promise<number> {
+    const rows = await this.db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(applications)
+      .where(
+        and(
+          eq(applications.status, "submitted"),
+          isNotNull(applications.submittedAt),
+          lt(applications.submittedAt, olderThan),
+        ),
+      );
+    return rows[0]?.n ?? 0;
+  }
+
   async listAdmin(input: {
     status?: ApplicationStatus;
     limit: number;
-    cursorUpdatedAt?: Date;
+    cursorSubmittedAt?: Date | null;
     cursorId?: string;
   }): Promise<ApplicationRecord[]> {
     const conditions = [];
     if (input.status) {
+      if (input.status === "draft") {
+        // Drafts are not listed for admin (PII before consent / submit).
+        return [];
+      }
       conditions.push(eq(applications.status, input.status));
     } else {
       conditions.push(ne(applications.status, "draft"));
     }
-    if (input.cursorUpdatedAt && input.cursorId) {
-      conditions.push(
-        sql`(${applications.updatedAt}, ${applications.id}) < (${input.cursorUpdatedAt.toISOString()}::timestamptz, ${input.cursorId}::uuid)`,
-      );
+    if (input.cursorId) {
+      if (input.cursorSubmittedAt) {
+        conditions.push(
+          sql`(${applications.submittedAt}, ${applications.id}) < (${input.cursorSubmittedAt.toISOString()}::timestamptz, ${input.cursorId}::uuid)`,
+        );
+      } else {
+        conditions.push(
+          and(
+            sql`${applications.submittedAt} is null`,
+            sql`${applications.id} < ${input.cursorId}::uuid`,
+          ),
+        );
+      }
     }
 
     return this.db
       .select()
       .from(applications)
       .where(and(...conditions))
-      .orderBy(desc(applications.updatedAt), desc(applications.id))
+      .orderBy(sql`${applications.submittedAt} desc nulls last`, desc(applications.id))
       .limit(input.limit);
   }
 }

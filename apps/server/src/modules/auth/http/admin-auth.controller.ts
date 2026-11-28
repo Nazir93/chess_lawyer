@@ -148,7 +148,7 @@ export class AdminAuthController {
 
   @Post("logout")
   @HttpCode(204)
-  @Can(AdminClientPolicy, "adminSurface")
+  @Can(AdminClientPolicy, "adminSession")
   async logout(
     @CurrentUser() user: AuthUser,
     @Req() req: ReqWithIp,

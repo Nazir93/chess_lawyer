@@ -1,7 +1,7 @@
 # 0009. Заявка кандидата и решение
 
 **Date**: 2026-11-27
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

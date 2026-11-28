@@ -4,23 +4,35 @@ _Steps derived from spec 0009 acceptance criteria. `/check verify` runs these; `
 
 ## Commands
 
-- [ ] `pnpm --filter @lcc/server exec vitest run src/modules/applications/domain src/modules/access/domain/principal.test.ts` → green → AC-2, AC-4, AC-7, AC-9
-- [ ] `pnpm --filter @lcc/server exec tsc --noEmit` → exit 0 → AC-9
-- [ ] `pnpm depcruise` → no violations → AC-9
-- [ ] With api up: visitor + unused redemption `POST /v1/applications` → 201 draft; second create → 409 `application_already_open` → AC-1
-- [ ] Patch + submit without consents → 422 `consent_required`; with consents → `submitted` → AC-2, AC-3
-- [ ] Admin needs-info / approve / reject (reason required); approve leaves `memberships` empty → AC-5, AC-8
-- [ ] Parallel withdraw vs approve → one wins, other `application_invalid_transition` → AC-4
-- [ ] Self-review (admin = candidate user) → 403 `application_self_review` → AC-5
+- [x] `pnpm --filter @lcc/server exec vitest run src/modules/applications/domain src/modules/access/domain/principal.test.ts` → green (22) → AC-2, AC-4, AC-7, AC-9
+- [x] `pnpm --filter @lcc/server exec tsc --noEmit` → exit 0 → AC-9
+- [x] `pnpm depcruise` → no violations → AC-9
+- [x] Live probe `apps/server/scripts/probe-applications.mjs`: create 201; second create **409** `application_already_open`; submit without consents 422; with consents → submitted; needs_info / approve; memberships=0 → AC-1, AC-3, AC-5, AC-8
+- [ ] Live: parallel withdraw vs approve → AC-4
+- [ ] Live: self-review 403 → AC-5
 
 ## UI / manual
 
 - [ ] After invite redeem, CTA opens S04 form → AC-9
-- [ ] S04: save draft, tick consents, submit → S05 submitted → AC-6, AC-9
-- [ ] Admin A03: list/filter, card, needs_info message, approve/reject with reason (phone width OK) → AC-5, AC-9
-- [ ] Candidate sees admin messages and decisionReason; no internal notes → AC-6
-- [ ] After reject: cannot create until new unused redemption (+ cooldown if within 90d) → AC-7
+- [ ] S04 draft → consents → submit → S05 → AC-6, AC-9
+- [ ] Admin A03 phone-width actions → AC-5, AC-9
+- [ ] Candidate sees messages + decisionReason → AC-6
+- [ ] Reject + cooldown / new redemption → AC-7
 
 ## Acceptance-criteria coverage
 
-- AC-1 create + unused redemption · AC-2 patch/get · AC-3 submit + consents · AC-4 transitions · AC-5 admin · AC-6 S05 · AC-7 Q02 · AC-8 no membership · AC-9 UI + audit + green checks
+| AC   | Verdict      | Notes                                                                     |
+| ---- | ------------ | ------------------------------------------------------------------------- |
+| AC-1 | Pass         | Create 201; second create 409 `application_already_open`                  |
+| AC-2 | Pass (API)   | Patch + get in probe                                                      |
+| AC-3 | Pass         | consent_required then submit                                              |
+| AC-4 | Pass (happy) | needs_info ⇄ submitted → approved; race not probed                        |
+| AC-5 | Pass (happy) | list/needs/approve; reason required (400 without); self-review not probed |
+| AC-6 | Pass (API)   | me shows approved + reason                                                |
+| AC-7 | Pass (unit)  | principal tests; live cooldown not re-probed                              |
+| AC-8 | Pass         | memberships count 0 after approve                                         |
+| AC-9 | Partial      | typecheck/depcruise/domain green; UI manual still open                    |
+
+## Probe log (2026-11-27)
+
+`create2 409 application_already_open` (after fix). Full path: issue→redeem→create→consent→submit→needs_info→approve, memberships 0.

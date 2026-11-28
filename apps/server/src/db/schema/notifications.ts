@@ -38,6 +38,16 @@ export const notifications = pgTable(
   ],
 );
 
+/** Editable delivery copy (spec 0029). One body per key; push uses short code copy. */
+export const messageTemplates = pgTable("message_templates", {
+  key: text("key").primaryKey(),
+  body: text("body").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  updatedBy: uuid("updated_by").references(() => users.id, {
+    onDelete: "set null",
+  }),
+});
+
 export const pushSubscriptions = pgTable(
   "push_subscriptions",
   {

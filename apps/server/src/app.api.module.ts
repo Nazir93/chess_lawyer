@@ -2,8 +2,10 @@ import { Module } from "@nestjs/common";
 import { ConfigModule } from "@nestjs/config";
 import { AuthorizationModule } from "@nestjs/authorization";
 import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
-import { APP_GUARD } from "@nestjs/core";
+import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { DbModule } from "./db/db.module.js";
+import { GlitchtipExceptionFilter } from "./infra/observability/glitchtip.filter.js";
+import { ObservabilityModule } from "./infra/observability/index.js";
 import { ValkeyModule } from "./infra/valkey/valkey.module.js";
 import { validateEnv } from "./env.js";
 import { HealthModule } from "./modules/health/index.js";
@@ -15,6 +17,7 @@ import { AuthModule } from "./modules/auth/index.js";
 import { ContentModule } from "./modules/content/index.js";
 import { EventsModule } from "./modules/events/index.js";
 import { FilesModule } from "./modules/files/index.js";
+import { HomeModule } from "./modules/home/index.js";
 import { InvitesModule } from "./modules/invites/index.js";
 import { LeadsModule } from "./modules/leads/index.js";
 import { MembershipModule } from "./modules/membership/index.js";
@@ -46,6 +49,7 @@ import { VenuesModule } from "./modules/venues/index.js";
     }),
     DbModule,
     ValkeyModule,
+    ObservabilityModule,
     HealthModule,
     AuthModule,
     AuthorizationModule.forRoot({ isGlobal: true }),
@@ -57,6 +61,7 @@ import { VenuesModule } from "./modules/venues/index.js";
     VenuesModule,
     FilesModule,
     EventsModule,
+    HomeModule,
     TournamentsModule,
     RatingModule,
     NotificationsModule,
@@ -70,6 +75,10 @@ import { VenuesModule } from "./modules/venues/index.js";
     {
       provide: APP_GUARD,
       useClass: ThrottlerGuard,
+    },
+    {
+      provide: APP_FILTER,
+      useClass: GlitchtipExceptionFilter,
     },
   ],
 })

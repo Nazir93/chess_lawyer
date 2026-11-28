@@ -49,10 +49,18 @@ export class MatrixPolicy {
     return evaluatePolicy(toPrincipal(user), "events.register");
   }
 
+  eventsManage(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "events.manage");
+  }
+
   membershipReadOwnCard(user: AuthUser | null, ownerUserId: string) {
     return evaluatePolicy(toPrincipal(user), "membership.readOwnCard", {
       ownerUserId,
     });
+  }
+
+  membershipReadHome(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "membership.readHome");
   }
 
   checkinVerify(user: AuthUser | null, eventId: string) {
@@ -85,6 +93,36 @@ export class MatrixPolicy {
     return evaluatePolicy(toPrincipal(user), "invites.issue");
   }
 
+  leadsManage(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "leads.manage");
+  }
+
+  venuesManage(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "venues.manage");
+  }
+
+  venuesRead(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "venues.read");
+  }
+
+  filesUploadVenue(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "files.uploadVenue");
+  }
+
+  filesUploadAvatar(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "files.uploadAvatar");
+  }
+
+  profilesWriteOwn(user: AuthUser | null, ownerUserId: string) {
+    return evaluatePolicy(toPrincipal(user), "profiles.writeOwn", {
+      ownerUserId,
+    });
+  }
+
+  membersRead(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "members.read");
+  }
+
   membershipSuspend(user: AuthUser | null) {
     return evaluatePolicy(toPrincipal(user), "membership.suspend");
   }
@@ -104,6 +142,15 @@ export class MatrixPolicy {
   auditRead(user: AuthUser | null) {
     if (!user || user.client !== "admin") return false;
     return evaluatePolicy(toPrincipal(user), "audit.read");
+  }
+
+  erasureFulfill(user: AuthUser | null) {
+    if (!user || user.client !== "admin") return false;
+    return evaluatePolicy(toPrincipal(user), "erasure.fulfill");
+  }
+
+  notificationsReadOwn(user: AuthUser | null) {
+    return evaluatePolicy(toPrincipal(user), "notifications.readOwn");
   }
 
   /** Service-side helper when ability needs a ResourceContext. */

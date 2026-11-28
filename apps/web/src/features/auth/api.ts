@@ -107,6 +107,12 @@ export async function authTelegramLogin(
 
 export async function logoutSession(): Promise<void> {
   try {
+    const { disableWebPushLocalAndServer } = await import("../../platform/pwa/push.js");
+    await disableWebPushLocalAndServer();
+  } catch {
+    /* push best effort */
+  }
+  try {
     await fetch(`${API_BASE}/v1/auth/logout`, {
       method: "POST",
       credentials: "include",

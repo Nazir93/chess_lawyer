@@ -22,6 +22,20 @@
       "when": 1795650871618,
       "tag": "0002_lucky_oracle",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1795829599135,
+      "tag": "0003_sharp_jimmy_woo",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795832400000,
+      "tag": "0004_status_changed_at",
+      "breakpoints": true
     }
   ]
 }

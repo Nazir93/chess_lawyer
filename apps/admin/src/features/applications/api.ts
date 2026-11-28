@@ -48,8 +48,11 @@ async function jsonFetch<T>(
   }
 }
 
-export function listApplications(status?: string) {
-  const q = status ? `?status=${encodeURIComponent(status)}` : "";
+export function listApplications(status?: string, cursor?: string) {
+  const params = new URLSearchParams();
+  if (status) params.set("status", status);
+  if (cursor) params.set("cursor", cursor);
+  const q = params.toString() ? `?${params.toString()}` : "";
   return jsonFetch<ApplicationListResponse>(`/v1/admin/applications${q}`);
 }
 

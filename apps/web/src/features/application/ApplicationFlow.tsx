@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { t } from "@lcc/i18n";
 import type { ApplicationDetail } from "@lcc/contracts";
 import { BrandMark, Button, EmptyState, TextField } from "@lcc/ui";
+import { NotificationsScreen } from "../notifications/NotificationsScreen.js";
 import {
   acceptConsent,
   createApplication,
@@ -53,11 +54,27 @@ function errorMessage(code?: string): string {
   }
 }
 
-export function ApplicationFlow({ startWithCreate }: { startWithCreate?: boolean }) {
+export function ApplicationFlow({
+  startWithCreate,
+  onGoHome,
+}: {
+  startWithCreate?: boolean;
+  onGoHome?: () => void;
+}) {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [privacyOn, setPrivacyOn] = useState(false);
   const [membershipOn, setMembershipOn] = useState(false);
   const [versions, setVersions] = useState<Record<string, string>>({});
+  const [showInbox, setShowInbox] = useState(false);
+
+  if (showInbox) {
+    return (
+      <NotificationsScreen
+        onBack={() => setShowInbox(false)}
+        onNavigate={() => setShowInbox(false)}
+      />
+    );
+  }
 
   useEffect(() => {
     void bootstrap(Boolean(startWithCreate));
@@ -128,13 +145,19 @@ export function ApplicationFlow({ startWithCreate }: { startWithCreate?: boolean
   async function onSave(form: HTMLFormElement, submit: boolean) {
     if (phase.kind !== "form") return;
     const data = new FormData(form);
-    const patch = {
-      fullName: String(data.get("fullName") ?? ""),
-      professionalCategory: String(data.get("professionalCategory") ?? ""),
-      organization: String(data.get("organization") ?? "") || null,
-      about: String(data.get("about") ?? ""),
-      contact: String(data.get("contact") ?? ""),
-    };
+    // Partial PATCH: omit empty fields so draft can be saved before all are filled (AC-2).
+    const patch: Record<string, string | null> = {};
+    const fullName = String(data.get("fullName") ?? "").trim();
+    const professionalCategory = String(data.get("professionalCategory") ?? "").trim();
+    const organization = String(data.get("organization") ?? "").trim();
+    const about = String(data.get("about") ?? "").trim();
+    const contact = String(data.get("contact") ?? "").trim();
+    if (fullName) patch.fullName = fullName;
+    if (professionalCategory) patch.professionalCategory = professionalCategory;
+    if (organization) patch.organization = organization;
+    else if (data.get("organization") !== null) patch.organization = null;
+    if (about) patch.about = about;
+    if (contact) patch.contact = contact;
     setPhase({ kind: "loading" });
     const patched = await patchMyApplication(patch);
     if (!patched.ok) {
@@ -234,6 +257,9 @@ export function ApplicationFlow({ startWithCreate }: { startWithCreate?: boolean
     return (
       <main className="shell">
         <BrandMark />
+        <button type="button" className="icon-btn" onClick={() => setShowInbox(true)}>
+          {t("inbox.title")}
+        </button>
         <h1>{t("application.statusTitle")}</h1>
         <p>
           <strong>{statusLabel(app.status)}</strong>
@@ -244,7 +270,14 @@ export function ApplicationFlow({ startWithCreate }: { startWithCreate?: boolean
           </p>
         ) : null}
         {app.status === "approved" ? (
-          <p className="muted">{t("application.approvedHint")}</p>
+          <>
+            <p className="muted">{t("application.approvedHint")}</p>
+            {onGoHome ? (
+              <Button type="button" onClick={onGoHome}>
+                {t("application.goHome")}
+              </Button>
+            ) : null}
+          </>
         ) : null}
         <h2>{t("application.messagesTitle")}</h2>
         {app.messages.length === 0 ? (
@@ -286,9 +319,17 @@ export function ApplicationFlow({ startWithCreate }: { startWithCreate?: boolean
       <h1>{t("application.formTitle")}</h1>
       <p>{t("application.formBody")}</p>
       {phase.app.status === "needs_info" ? (
-        <p>
-          <strong>{statusLabel("needs_info")}</strong>
-        </p>
+        <>
+          <p>
+            <strong>{statusLabel("needs_info")}</strong>
+          </p>
+          {phase.app.messages.length > 0 ? (
+            <div>
+              <h2>{t("application.messagesTitle")}</h2>
+              <p>{phase.app.messages[phase.app.messages.length - 1]?.body}</p>
+            </div>
+          ) : null}
+        </>
       ) : null}
       <form
         className="invite-form"

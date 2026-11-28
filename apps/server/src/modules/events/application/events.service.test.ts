@@ -1,0 +1,328 @@
+import { BadRequestException } from "@nestjs/common";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import { EventsService } from "./events.service.js";
+
+describe("EventsService", () => {
+  const store = {
+    insertEvent: vi.fn(),
+    findById: vi.fn(),
+    findTournament: vi.fn(),
+    findVenueBits: vi.fn(),
+    updateEvent: vi.fn(),
+    upsertTournament: vi.fn(),
+    cancelWithOutbox: vi.fn(),
+    transitionStatus: vi.fn(),
+    completeWithNoShows: vi.fn(),
+    listAdmin: vi.fn(),
+    listMember: vi.fn(),
+    findNextPublished: vi.fn(),
+  };
+  const venues = {
+    getAdmin: vi.fn(),
+  };
+  const settings = {
+    getBusinessRule: vi.fn(),
+  };
+  const audit = {
+    write: vi.fn(),
+  };
+  const membership = {
+    findActiveByUserId: vi.fn(),
+    findActiveByNumber: vi.fn(),
+  };
+  const cards = {
+    consumeToken: vi.fn(),
+    findMembershipForVerify: vi.fn(),
+  };
+  const profiles = {
+    getDisplayNames: vi.fn(),
+    getDisplayName: vi.fn(),
+  };
+  const roles = {
+    assignEventOrganizer: vi.fn(),
+    listEventOrganizers: vi.fn(),
+  };
+  const matrix = {
+    allow: vi.fn(),
+  };
+
+  let service: EventsService;
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    service = new EventsService(
+      store as never,
+      venues as never,
+      settings as never,
+      audit as never,
+      membership as never,
+      cards as never,
+      profiles as never,
+      roles as never,
+      matrix as never,
+    );
+  });
+
+  it("creates draft with default title and BR08 cutoff", async () => {
+    venues.getAdmin.mockResolvedValue({
+      id: "v1",
+      name: "Клубный зал",
+      address: "Москва",
+      mapUrl: null,
+      coverFileId: null,
+      archivedAt: null,
+    });
+    settings.getBusinessRule.mockResolvedValue({
+      defaultCutoffHoursBeforeStart: 24,
+    });
+    const startAt = new Date("2030-06-15T18:00:00.000Z");
+    store.insertEvent.mockResolvedValue({
+      event: {
+        id: "e1",
+        type: "club_night",
+        title: "Клубный зал, 15 июня 2030 г.",
+        venueId: "v1",
+        description: null,
+        startAt,
+        cutoffAt: new Date(startAt.getTime() - 24 * 3600 * 1000),
+        capacity: null,
+        registeredCount: 0,
+        status: "draft",
+        cancelReason: null,
+        freePlayAfter: false,
+        createdBy: "a1",
+        createdAt: new Date(),
+      },
+      tournament: null,
+    });
+
+    const detail = await service.create(
+      {
+        type: "club_night",
+        venueId: "v1",
+        startAt: startAt.toISOString(),
+      },
+      "a1",
+    );
+
+    expect(store.insertEvent).toHaveBeenCalled();
+    const afterInsert = store.insertEvent.mock.calls[0]?.[1] as
+      ((tx: unknown, id: string) => Promise<void>) | undefined;
+    expect(afterInsert).toBeTypeOf("function");
+    await afterInsert?.({}, "e1");
+    expect(detail.status).toBe("draft");
+    expect(detail.title).toContain("Клубный зал");
+    expect(audit.write).toHaveBeenCalled();
+  });
+
+  it("complete flips leftover registered to no_show via store", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      status: "published",
+      venueId: "v1",
+      type: "lecture",
+      title: "t",
+      description: null,
+      startAt: new Date(),
+      cutoffAt: new Date(),
+      capacity: null,
+      registeredCount: 1,
+      cancelReason: null,
+      freePlayAfter: false,
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueId: "v1",
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    store.completeWithNoShows.mockImplementation(async (_id, _from, after) => {
+      await after?.({}, 2);
+      return { id: "e1", status: "completed" };
+    });
+
+    await service.complete("e1", "a1");
+    expect(store.completeWithNoShows).toHaveBeenCalledWith(
+      "e1",
+      ["published", "registration_closed"],
+      expect.any(Function),
+    );
+    expect(audit.write).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: "EVENT_COMPLETE",
+        metadata: { noShowCount: 2 },
+      }),
+      {},
+    );
+  });
+
+  it("checkIn denies without checkin.verify", async () => {
+    matrix.allow.mockReturnValue(false);
+    await expect(
+      service.checkIn("e1", { id: "u1" } as never, {
+        membershipNumber: "LCC-0001",
+      }),
+    ).rejects.toMatchObject({ response: { code: "checkin_forbidden" } });
+  });
+
+  it("rejects cancel without usable reason and publishes via transition", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      status: "draft",
+      venueId: "v1",
+      type: "lecture",
+      title: "t",
+      description: null,
+      startAt: new Date(),
+      cutoffAt: new Date(),
+      capacity: null,
+      registeredCount: 0,
+      cancelReason: null,
+      freePlayAfter: false,
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueId: "v1",
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    store.transitionStatus.mockResolvedValue({
+      id: "e1",
+      status: "published",
+    });
+
+    await expect(service.cancel("e1", "   ", "a1")).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+
+    await service.publish("e1", "a1");
+    expect(store.transitionStatus).toHaveBeenCalledWith(
+      "e1",
+      "published",
+      ["draft"],
+      expect.any(Function),
+    );
+  });
+
+  it("cancel happy path writes outbox via store", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      status: "published",
+      venueId: "v1",
+      type: "lecture",
+      title: "t",
+      description: null,
+      startAt: new Date(),
+      cutoffAt: new Date(),
+      capacity: null,
+      registeredCount: 0,
+      cancelReason: null,
+      freePlayAfter: false,
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueId: "v1",
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    store.cancelWithOutbox.mockResolvedValue({
+      id: "e1",
+      status: "cancelled",
+    });
+    await service.cancel("e1", "force majeure", "a1");
+    expect(store.cancelWithOutbox).toHaveBeenCalledWith(
+      "e1",
+      "force majeure",
+      ["draft", "published", "registration_closed"],
+      expect.any(Function),
+    );
+  });
+
+  it("hides draft from member detail and ics", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      status: "draft",
+      venueId: null,
+      type: "other",
+      title: "t",
+      description: null,
+      startAt: new Date(),
+      cutoffAt: new Date(),
+      capacity: null,
+      registeredCount: 0,
+      cancelReason: null,
+      freePlayAfter: false,
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueId: null,
+      venueName: null,
+      venueAddress: null,
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    await expect(service.getMember("e1")).rejects.toMatchObject({
+      response: { code: "event_not_found" },
+    });
+    await expect(service.getIcs("e1")).rejects.toMatchObject({
+      response: { code: "event_not_found" },
+    });
+  });
+
+  it("getNextEventSummary returns null when empty", async () => {
+    store.findNextPublished.mockResolvedValue(null);
+    expect(await service.getNextEventSummary()).toBeNull();
+  });
+
+  it("getNextEventSummary maps published row", async () => {
+    store.findNextPublished.mockResolvedValue({
+      id: "e9",
+      type: "club_night",
+      title: "Soon",
+      status: "published",
+      startAt: new Date("2031-01-01T18:00:00.000Z"),
+      cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
+      capacity: null,
+      registeredCount: 0,
+      freePlayAfter: false,
+      cancelReason: null,
+      description: null,
+      venueId: "v1",
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+      createdBy: "a1",
+      createdAt: new Date(),
+      tournament: null,
+    });
+    const next = await service.getNextEventSummary();
+    expect(next?.id).toBe("e9");
+    expect(next?.venueName).toBe("Hall");
+  });
+
+  it("maps rapid filter to tournament + timeControl hint", async () => {
+    store.listMember.mockResolvedValue([]);
+    await service.listMember({ tab: "upcoming", typeFilter: "rapid" });
+    expect(store.listMember).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "tournament",
+        timeControlHint: "rapid",
+      }),
+    );
+  });
+});

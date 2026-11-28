@@ -31,6 +31,11 @@ export const memberships = pgTable(
     startDate: date("start_date").notNull(),
     endDate: date("end_date"),
     status: membershipStatusEnum("status").notNull().default("active"),
+    statusChangedAt: timestamp("status_changed_at", {
+      withTimezone: true,
+    })
+      .notNull()
+      .defaultNow(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

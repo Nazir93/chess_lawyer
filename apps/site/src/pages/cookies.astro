@@ -1,0 +1,17 @@
+---
+import { ru } from "@lcc/i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+const s = ru.site;
+---
+
+<BaseLayout title={s.cookiesTitle} description={s.cookiesTitle} canonicalPath="/cookies/">
+  <main class="wrap">
+    <h1>{s.cookiesTitle}</h1>
+    <p class="draft muted">{s.draftNotice}</p>
+    <p>
+      На публичном сайте нет cookie сессий. Яндекс Метрика подключается только после согласия в
+      баннере. Отказ сохраняется локально в браузере и не передаёт идентификатор на сервер клуба.
+    </p>
+    <p><a href="/">{ru.actions.back}</a></p>
+  </main>
+</BaseLayout>

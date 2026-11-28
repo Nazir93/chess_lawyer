@@ -1,6 +1,7 @@
 node_modules
 dist
 .turbo
+.data
 .env
 .env.*
 !.env.example
@@ -15,6 +16,9 @@ apps/site/.astro
 infra/secrets/*.env
 !infra/secrets/*.sops.env
 !infra/secrets/.gitkeep
+infra/compose/compose.restore-temp.yml
 .idea
 .vscode/*
 !.vscode/extensions.json
+# Optional handoff name denylist (never commit real reference names)
+docs/design/references/.name-denylist

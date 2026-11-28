@@ -12,6 +12,7 @@ export type RoleGrant = {
 export type MembershipFacts = {
   status: "active" | "suspended" | "terminated";
   number: string | null;
+  honorary: boolean;
 };
 
 export type ApplicationFacts = {
@@ -25,6 +26,7 @@ export type UserFacts = {
   erasedAt: Date | null;
   membership: MembershipFacts | null;
   application: ApplicationFacts | null;
+  displayName: string | null;
   roles: RoleGrant[];
 };
 
@@ -33,6 +35,9 @@ export type EffectivePrincipal = {
   base: PrincipalBase;
   membershipStatus: MembershipFacts["status"] | null;
   membershipNumber: string | null;
+  honorary: boolean | null;
+  displayName: string | null;
+  applicationStatus: ApplicationFacts["status"] | null;
   roles: RoleGrant[];
 };
 
@@ -47,6 +52,18 @@ const IN_FLIGHT: ReadonlySet<ApplicationFacts["status"]> = new Set([
   "submitted",
   "needs_info",
 ]);
+
+function withIdentity(
+  partial: Omit<EffectivePrincipal, "honorary" | "displayName" | "applicationStatus">,
+  user: UserFacts,
+): EffectivePrincipal {
+  return {
+    ...partial,
+    honorary: user.membership?.honorary ?? null,
+    displayName: user.displayName,
+    applicationStatus: user.application?.status ?? null,
+  };
+}
 
 /**
  * Resolve effective principal per spec 0004 precedence.
@@ -64,49 +81,64 @@ export function resolvePrincipal(
   let base: EffectivePrincipal;
 
   if (user.erasedAt !== null || user.status === "blocked") {
-    base = {
-      userId: user.userId,
-      base: "blocked",
-      membershipStatus: user.membership?.status ?? null,
-      membershipNumber: user.membership?.number ?? null,
-      roles: [],
-    };
+    base = withIdentity(
+      {
+        userId: user.userId,
+        base: "blocked",
+        membershipStatus: user.membership?.status ?? null,
+        membershipNumber: user.membership?.number ?? null,
+        roles: [],
+      },
+      user,
+    );
   } else if (
     user.membership?.status === "terminated" ||
     user.membership?.status === "suspended"
   ) {
-    base = {
-      userId: user.userId,
-      base: "restricted_visitor",
-      membershipStatus: user.membership.status,
-      membershipNumber: user.membership.number,
-      roles: [],
-    };
+    base = withIdentity(
+      {
+        userId: user.userId,
+        base: "restricted_visitor",
+        membershipStatus: user.membership.status,
+        membershipNumber: user.membership.number,
+        roles: [],
+      },
+      user,
+    );
   } else if (user.membership?.status === "active") {
-    base = {
-      userId: user.userId,
-      base: "member",
-      membershipStatus: "active",
-      membershipNumber: user.membership.number,
-      roles: user.roles,
-    };
+    base = withIdentity(
+      {
+        userId: user.userId,
+        base: "member",
+        membershipStatus: "active",
+        membershipNumber: user.membership.number,
+        roles: user.roles,
+      },
+      user,
+    );
   } else if (user.application && IN_FLIGHT.has(user.application.status)) {
-    base = {
-      userId: user.userId,
-      base: "candidate",
-      membershipStatus: null,
-      membershipNumber: null,
-      roles: [],
-    };
+    base = withIdentity(
+      {
+        userId: user.userId,
+        base: "candidate",
+        membershipStatus: null,
+        membershipNumber: null,
+        roles: [],
+      },
+      user,
+    );
   } else if (user.application?.status === "approved") {
-    // Spec 0009: approved without membership stays candidate until feature 10.
-    base = {
-      userId: user.userId,
-      base: "candidate",
-      membershipStatus: null,
-      membershipNumber: null,
-      roles: [],
-    };
+    // Spec 0009/0010: approved without membership stays candidate (should not happen after grant).
+    base = withIdentity(
+      {
+        userId: user.userId,
+        base: "candidate",
+        membershipStatus: null,
+        membershipNumber: null,
+        roles: [],
+      },
+      user,
+    );
   } else if (
     user.application?.status === "rejected" &&
     user.application.decidedAt &&
@@ -116,37 +148,46 @@ export function resolvePrincipal(
     const elapsedMs = now.getTime() - user.application.decidedAt.getTime();
     const cooldownMs = options.reapplyCooldownDays * 24 * 60 * 60 * 1000;
     if (elapsedMs < cooldownMs) {
-      base = {
-        userId: user.userId,
-        base: "restricted_visitor",
-        membershipStatus: null,
-        membershipNumber: null,
-        roles: [],
-      };
+      base = withIdentity(
+        {
+          userId: user.userId,
+          base: "restricted_visitor",
+          membershipStatus: null,
+          membershipNumber: null,
+          roles: [],
+        },
+        user,
+      );
     } else {
-      base = {
+      base = withIdentity(
+        {
+          userId: user.userId,
+          base: "visitor",
+          membershipStatus: null,
+          membershipNumber: null,
+          roles: [],
+        },
+        user,
+      );
+    }
+  } else {
+    base = withIdentity(
+      {
         userId: user.userId,
         base: "visitor",
         membershipStatus: null,
         membershipNumber: null,
         roles: [],
-      };
-    }
-  } else {
-    base = {
-      userId: user.userId,
-      base: "visitor",
-      membershipStatus: null,
-      membershipNumber: null,
-      roles: [],
-    };
+      },
+      user,
+    );
   }
 
   if (base.base === "blocked") return base;
   return withStaffRoles(base, user.roles);
 }
 
-/** Global admin/superadmin survive without active membership. */
+/** Global admin/superadmin survive without active membership. Organizer stays member-only. */
 function withStaffRoles(
   principal: EffectivePrincipal,
   roles: RoleGrant[],
@@ -170,6 +211,9 @@ function emptyPrincipal(base: PrincipalBase): EffectivePrincipal {
     base,
     membershipStatus: null,
     membershipNumber: null,
+    honorary: null,
+    displayName: null,
+    applicationStatus: null,
     roles: [],
   };
 }

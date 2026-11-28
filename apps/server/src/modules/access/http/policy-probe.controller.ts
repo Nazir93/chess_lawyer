@@ -34,6 +34,7 @@ const POLICY_IDS = new Set<string>([
   "settings.write",
   "admin.export",
   "audit.read",
+  "erasure.fulfill",
 ]);
 
 @Controller("v1/dev")

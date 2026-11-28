@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { businessRuleInsertRows, businessRuleSeeds } from "./business-rules.js";
 
 describe("businessRuleSeeds", () => {
-  it("covers BR01 through BR16", () => {
+  it("covers BR01 through BR18", () => {
     const codes = businessRuleSeeds.map((row) => row.code);
     expect(codes).toEqual([
       "BR01",
@@ -21,6 +21,8 @@ describe("businessRuleSeeds", () => {
       "BR14",
       "BR15",
       "BR16",
+      "BR17",
+      "BR18",
     ]);
   });
 
@@ -31,7 +33,7 @@ describe("businessRuleSeeds", () => {
 
   it("builds insert rows with ids", () => {
     const rows = businessRuleInsertRows();
-    expect(rows).toHaveLength(16);
+    expect(rows).toHaveLength(18);
     expect(rows[0]?.id).toMatch(/-/);
   });
 });

@@ -19,7 +19,7 @@ import { newId } from "../../../db/uuid.js";
 import { FailCounterStore, PrincipalLoader } from "../../access/index.js";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
 import { SettingsService } from "../../settings/index.js";
-import { principalIsAdmin } from "../domain/admin-role.js";
+import { principalCanAccessAdminClient } from "../domain/admin-role.js";
 import {
   consumeBackupCode,
   generateBackupCodes,
@@ -134,11 +134,11 @@ export class AdminAuthService {
           message: "Account is blocked",
         });
       }
-      if (!principalIsAdmin(principal)) {
+      if (!principalCanAccessAdminClient(principal)) {
         await this.replay.release(verified.hash, kind);
         throw new ForbiddenException({
           code: "admin_forbidden",
-          message: "Admin role required",
+          message: "Admin or organizer role required",
         });
       }
 

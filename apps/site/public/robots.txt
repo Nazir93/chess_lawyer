@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /
+
+# Clean-param: utm_source&utm_medium&utm_campaign&utm_content&utm_term&yclid
+# Indexing gated by SITE_INDEXING / PUBLIC_SITE_INDEXING (Q33). When enabled, rebuild with Allow: /.

@@ -12,6 +12,8 @@
     "test": "echo ok"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.6",
+    "@lcc/i18n": "workspace:*",
     "@lcc/ui": "workspace:*",
     "astro": "^5.13.2"
   }

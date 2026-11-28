@@ -1,0 +1,19 @@
+---
+import { ru } from "@lcc/i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+const s = ru.site;
+const operator = import.meta.env.PUBLIC_PRIVACY_OPERATOR ?? "Оператор ПДн (уточняется)";
+---
+
+<BaseLayout title={s.privacyTitle} description={s.privacyTitle} canonicalPath="/privacy/">
+  <main class="wrap">
+    <h1>{s.privacyTitle}</h1>
+    <p class="draft muted">{s.draftNotice}</p>
+    <p>Оператор: {operator}</p>
+    <p>
+      Документ будет утверждён после ответа на Q01. До этого текст носит черновой характер и
+      не является основанием для боевого сбора данных.
+    </p>
+    <p><a href="/">{ru.actions.back}</a></p>
+  </main>
+</BaseLayout>

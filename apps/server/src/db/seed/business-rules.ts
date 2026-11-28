@@ -1,6 +1,6 @@
 import { newId } from "../uuid.js";
 
-/** Default BR01–BR16 values (Q22 / ТЗ §4 + BR15/BR16). */
+/** Default BR01–BR17 values (Q22 / ТЗ §4 + BR15–BR17). */
 export const businessRuleSeeds: Array<{ code: string; value: unknown }> = [
   { code: "BR01", value: { days: 14 } },
   { code: "BR02", value: { namedMaxUses: 1, groupMaxUses: 20 } },
@@ -18,6 +18,8 @@ export const businessRuleSeeds: Array<{ code: string; value: unknown }> = [
   { code: "BR14", value: { fulfillWithinDays: 30 } },
   { code: "BR15", value: { retainDays: 180 } },
   { code: "BR16", value: { maxPerIpPerHour: 3, maxPerContactPerDay: 1 } },
+  { code: "BR17", value: { hoursBefore: [24, 2], skewMinutes: 5 } },
+  { code: "BR18", value: { days: 3 } },
 ];
 
 export function businessRuleInsertRows() {
