@@ -2,7 +2,7 @@
 
 После пилота и акта. Референсы 39–42 и Deferred из `docs/scope/index.md`. GA, Tracer Bullet.
 
-### 35. Live «Сейчас» и face-to-face часы · in-progress
+### 35. Live «Сейчас» и face-to-face часы · done
 
 Empty «Сейчас» на Home + face-to-face часы (клиент только, без API партии). Тренажёры out of slice. Spec: [0034](../specs/0034-live-now-clocks/index.md).
 **Done when:** член открывает часы с Home и ведёт партию face-to-face на одном телефоне; empty «Сейчас» объясняет placeholder; 4 вкладки MVP целы; AC-1…AC-7 спеки 0034 зелёные.
@@ -16,8 +16,8 @@ Empty «Сейчас» на Home + face-to-face часы (клиент толь�
   - [x] sessionStorage + a11y + typecheck/depcruise (AC-7)
 - [x] Verify it: `/check verify Live Сейчас и face-to-face часы`
 - [x] Test it: `/test Live Сейчас и face-to-face часы`
-- [ ] Review it (fresh model): `/check review Live Сейчас и face-to-face часы`
-- [ ] Document it: `/document Live Сейчас и face-to-face часы`
+- [x] Review it (fresh model): `/check review Live Сейчас и face-to-face часы` · [findings](../reviews/2026-11-29-feat-live-now-clocks.md) majors fixed
+- [x] Document it: `/document Live Сейчас и face-to-face часы` · CHANGELOG
 
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034
 
