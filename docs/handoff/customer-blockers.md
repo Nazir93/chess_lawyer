@@ -51,7 +51,7 @@
 
 1. Обновить `docs/product/open-questions.md` (статус `decided`) — Q01 done; Q33 ещё open.
 2. Снять `TODO(customer)` в [index.md](./index.md) ownership — **только** когда появятся домен/VPS/бот; пока остаются.
-3. Независимый человек: [dry-run-log.md](./dry-run-log.md) — ждём «dry-run ок» в чате.
-4. Staging: device matrix + k6 → `docs/ops/` — **blocked** (нет VPS/домена).
-5. Заполнить `docs/acceptance/*`, закрыть critical/high в defects — на local/fictional можно параллельно; акт без staging evidence нельзя.
-6. Акт (вне репозитория); ротация ключей по [deploy.md](./deploy.md).
+3. Независимый человек: [dry-run-log.md](./dry-run-log.md) — **pass** (Nazir93, 2026-11-29).
+4. Staging: device matrix + k6 → `docs/ops/` — **parked** до VPS/домена (вернуться при данных).
+5. Заполнить `docs/acceptance/*`, закрыть critical/high в defects — local/fictional можно; акт без staging нельзя.
+6. Акт (вне репозитория); ротация ключей по [deploy.md](./deploy.md) — после ФИО, Q33 ассетов, staging evidence.

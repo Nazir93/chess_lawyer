@@ -13,7 +13,7 @@ spec [0033](../specs/0033-pilot-acceptance/index.md) · code in `.github/workflo
   - [x] CI handoff:hygiene → AC-5
   - [x] Go-live / dry-run / fill guides → AC-1, AC-4
   - [x] Acceptance/ops procedure (no fake numbers) → AC-2, AC-3, AC-6
-- [ ] Verify it: `/check verify пилот и приёмка`
+- [x] Verify it: `/check verify пилот и приёмка` → [verify](../specs/0033-pilot-acceptance/verify.md) (AC-1 pass; AC-2…4 parked до данных заказчика)
 - [ ] Test it: `/test пилот и приёмка`
 - [ ] Review it (fresh model): `/check review пилот и приёмка`
 - [ ] Document it: `/document пилот и приёмка`

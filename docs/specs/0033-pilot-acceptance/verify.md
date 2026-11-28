@@ -1,14 +1,14 @@
 # Verify: 0033 Pilot acceptance
 
 Date: 2026-11-29
-Verdict: **BLOCKED** (repo-side AC-5…8 met; human/staging/Q33 still open)
+Verdict: **BLOCKED** (AC-1 pass; act still waits on staging + Q33 assets + FIO/VPS/domain)
 
 ## AC
 
-- [ ] AC-1 Independent human dry-run — blocked (нужен тик «dry-run ок» от Nazir93)
-- [ ] AC-2 Acceptance filled on staging — blocked (нет VPS/домена)
-- [ ] AC-3 Ops matrix/load — blocked (серверов нет)
-- [ ] AC-4 Q01/Q33 decided — Q01 **decided** (физлицо); Q33 **open** (ассеты позже) → still blocked for act
+- [x] AC-1 Independent human dry-run — Nazir93 tick 2026-11-29 (`docs/handoff/dry-run-log.md`)
+- [ ] AC-2 Acceptance filled on staging — blocked (нет VPS/домена; вернуться при данных)
+- [ ] AC-3 Ops matrix/load — blocked (серверов нет; вернуться при данных)
+- [ ] AC-4 Q01/Q33 decided — Q01 form decided (физлицо); FIO + Q33 assets still open → act blocked; **revisit when customer supplies**
 - [x] AC-5 CI `handoff:hygiene` step in `ci.yml`; local `pnpm handoff:hygiene` exit 0
 - [x] AC-6 pilot-runbook documents staging bot / DEV_SESSION; seed refuse production (existing tests)
 - [x] AC-7 pilot-runbook cites Q33 noindex
@@ -16,6 +16,6 @@ Verdict: **BLOCKED** (repo-side AC-5…8 met; human/staging/Q33 still open)
 
 ## Evidence
 
-- Customer answers 2026-11-29: `docs/handoff/customer-blockers.md`, `docs/product/open-questions.md`
-- Dry-run supporting green on `e646610`+; human tick pending
-- Local compose: DEV_SESSION + HTTP cookies (`77a0e57`)
+- Dry-run pass: `docs/handoff/dry-run-log.md`
+- Customer partial: `docs/handoff/customer-blockers.md` (2026-11-29)
+- Explicit park: акт и staging evidence отложены до ФИО, ассетов сайта, VPS и домена
