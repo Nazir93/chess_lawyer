@@ -36,6 +36,11 @@ staging.app.lawyerchess.club {
 		reverse_proxy api:3000
 	}
 
+	# DEV_SESSION is local-only (env refuses staging); deny at edge too.
+	handle /v1/dev/* {
+		respond 404
+	}
+
 	handle /v1/* {
 		import api_upstream
 	}
@@ -49,6 +54,10 @@ staging.admin.lawyerchess.club {
 	import security_headers
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
 	header X-Robots-Tag "noindex, nofollow"
+
+	handle /v1/dev/* {
+		respond 404
+	}
 
 	handle /v1/* {
 		import api_upstream

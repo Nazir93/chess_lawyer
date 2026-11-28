@@ -8,7 +8,6 @@ import {
   Post,
   Req,
   Res,
-  ServiceUnavailableException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Public, SessionService, SignInService } from "@nestjs/authentication";
@@ -57,12 +56,13 @@ export class DevSessionController implements OnModuleInit {
   onModuleInit() {
     const appEnv = this.config.get("APP_ENV", { infer: true });
     const issuer = this.config.get("DEV_SESSION_ISSUER", { infer: true });
-    if (appEnv === "production" && issuer) {
-      throw new ServiceUnavailableException(
-        "DEV_SESSION_ISSUER must not be enabled in production",
+    // Local only: staging/production use Telegram Login (spec 0033 AC-6).
+    this.enabled = appEnv === "local" && Boolean(issuer);
+    if (issuer && appEnv !== "local") {
+      throw new Error(
+        "DEV_SESSION_ISSUER is allowed only when APP_ENV=local (refusing boot)",
       );
     }
-    this.enabled = appEnv !== "production" && Boolean(issuer);
   }
 
   @Public()

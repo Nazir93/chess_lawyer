@@ -25,7 +25,7 @@ pnpm --filter @lcc/server seed:demo
 
 ## Вход как демо пользователь
 
-На local (и **осторожно** на staging) при `DEV_SESSION_ISSUER=1`:
+Только на **local** (`APP_ENV=local` + `DEV_SESSION_ISSUER=1`). На staging/production issuer запрещён env-валидацией; Caddy staging отвечает 404 на `/v1/dev/*`.
 
 ```http
 POST /v1/dev/sessions
@@ -34,7 +34,7 @@ Content-Type: application/json
 { "telegramId": 9000000001, "client": "admin" }
 ```
 
-**Предупреждение:** эндпоинт публичный и выдаёт сессию по любому `telegramId`. На staging включайте только за VPN / IP allow-list / basic auth в Caddy, выключайте сразу после демо, не смешивайте с реальными членами. На production issuer запрещён env-валидацией.
+**Предупреждение:** эндпоинт публичный и выдаёт сессию по любому `telegramId` (admin — с MFA marked verified). Не публикуйте local порты в LAN; compose bind на `127.0.0.1`.
 
 Клиенты: `miniapp` | `pwa` | `admin`. Рекомендуемый superadmin для демо: `9000000001` (в `SUPERADMIN_TELEGRAM_IDS`).
 

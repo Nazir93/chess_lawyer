@@ -30,7 +30,7 @@
 
 **Chosen option**: Process and evidence orchestration (docs + CI). Staging acceptance with fictional data ≠ real-member pilot/act.
 
-**Assumed**: Q01/Q33 unanswered; repo-side `done` means CI + runbook + honest templates; act blocked until customer + human evidence.
+**Assumed**: Q01 form decided (физлицо; ФИО later); Q33 assets still open; VPS/domain TBD. Repo-side process done means CI + runbook + honest templates + dry-run tick; act blocked until FIO, Q33 assets, staging evidence. DEV_SESSION is local-only.
 
 **Implementation skills**: `develop` · `document` · `check`
 

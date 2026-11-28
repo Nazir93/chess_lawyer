@@ -14,8 +14,8 @@
 ## Auth на staging (AC-6)
 
 1. Отдельный **staging** bot token (не production).
-2. `DEV_SESSION_ISSUER=1` только за VPN / IP allow в Caddy; выключить после демо.
-3. Для device matrix предпочтителен реальный Telegram Login на staging bot.
+2. `DEV_SESSION_ISSUER` **запрещён** вне `APP_ENV=local` (env + boot refuse; Caddy staging отвечает 404 на `/v1/dev/*`).
+3. Device matrix и UC на staging — через Telegram Login на staging bot (не DEV_SESSION).
 
 ## Dry-run (AC-1)
 

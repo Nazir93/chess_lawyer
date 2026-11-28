@@ -41,7 +41,7 @@ export const envSchema = z
     ADMIN_ORIGIN: z.string().default("http://localhost:5174"),
     MFA_ENCRYPTION_KEY: z.string().default(""),
     INVITE_CODE_PEPPER: z.string().default(""),
-    CARD_QR_SECRET: z.string().default("local-card-qr-secret-change-me"),
+    CARD_QR_SECRET: z.string().default(""),
     /** Web Push VAPID (empty locally → push disabled). */
     VAPID_PUBLIC_KEY: z.string().default(""),
     VAPID_PRIVATE_KEY: z.string().default(""),
@@ -104,6 +104,16 @@ export const envSchema = z
         message: "CARD_QR_SECRET is required for api in staging/production",
       });
     }
+    if (
+      (data.APP_ENV === "staging" || data.APP_ENV === "production") &&
+      !data.SESSION_COOKIE_SECURE
+    ) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["SESSION_COOKIE_SECURE"],
+        message: "SESSION_COOKIE_SECURE must be enabled in staging/production",
+      });
+    }
   });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -116,9 +126,9 @@ export function validateEnv(config: Record<string, unknown>): AppEnv {
       .join("; ");
     throw new Error(`Invalid environment: ${details}`);
   }
-  if (parsed.data.APP_ENV === "production" && parsed.data.DEV_SESSION_ISSUER) {
+  if (parsed.data.DEV_SESSION_ISSUER && parsed.data.APP_ENV !== "local") {
     throw new Error(
-      "Invalid environment: DEV_SESSION_ISSUER cannot be enabled when APP_ENV=production",
+      "Invalid environment: DEV_SESSION_ISSUER is allowed only when APP_ENV=local",
     );
   }
   return parsed.data;

@@ -29,6 +29,7 @@ describe("pilot acceptance surfaces (spec 0033)", () => {
     expect(text).toMatch(/Q33/);
     expect(text).toMatch(/без.*индекс|noindex|NFR15/i);
     expect(text).toMatch(/DEV_SESSION_ISSUER/);
+    expect(text).toMatch(/APP_ENV=local|local-only|запрещён/i);
     expect(text).toMatch(/staging.*bot|Отдельный \*\*staging\*\* bot/i);
     expect(text).toMatch(/вне.*repo acceptance|Метрики пилота/i);
   });

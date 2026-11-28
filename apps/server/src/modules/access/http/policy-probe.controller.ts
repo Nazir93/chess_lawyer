@@ -5,7 +5,6 @@ import {
   OnModuleInit,
   Param,
   Query,
-  ServiceUnavailableException,
 } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { Can } from "@nestjs/authorization";
@@ -49,12 +48,7 @@ export class PolicyProbeController implements OnModuleInit {
   onModuleInit() {
     const appEnv = this.config.get("APP_ENV", { infer: true });
     const issuer = this.config.get("DEV_SESSION_ISSUER", { infer: true });
-    if (appEnv === "production" && issuer) {
-      throw new ServiceUnavailableException(
-        "DEV_SESSION_ISSUER must not be enabled in production",
-      );
-    }
-    this.enabled = appEnv !== "production" && issuer;
+    this.enabled = appEnv === "local" && Boolean(issuer);
   }
 
   @Get("policy-probe/:policyId")

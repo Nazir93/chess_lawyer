@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: lcc
       POSTGRES_DB: lcc
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -22,7 +22,7 @@ services:
     command:
       ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
     ports:
-      - "6380:6379"
+      - "127.0.0.1:6380:6379"
     volumes:
       - valkey_data:/data
     healthcheck:
@@ -50,6 +50,8 @@ services:
       SUPERADMIN_TELEGRAM_IDS: ${SUPERADMIN_TELEGRAM_IDS:-9000000001}
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
       TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      CARD_QR_SECRET: ${CARD_QR_SECRET:-local-card-qr-secret-change-me}
+      INVITE_CODE_PEPPER: ${INVITE_CODE_PEPPER:-local-invite-pepper-change-me}
       APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:5173}
       ADMIN_ORIGIN: ${ADMIN_ORIGIN:-http://127.0.0.1:5174}
       PUBLIC_SITE_ORIGIN: ${PUBLIC_SITE_ORIGIN:-http://127.0.0.1:4321}
@@ -57,7 +59,7 @@ services:
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:ops@lawyerchess.local}
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     depends_on:
       postgres:
         condition: service_healthy
@@ -101,7 +103,7 @@ services:
       context: ../..
       dockerfile: apps/web/Dockerfile
     ports:
-      - "5173:80"
+      - "127.0.0.1:5173:80"
     depends_on:
       api:
         condition: service_healthy
@@ -111,7 +113,7 @@ services:
       context: ../..
       dockerfile: apps/admin/Dockerfile
     ports:
-      - "5174:80"
+      - "127.0.0.1:5174:80"
     depends_on:
       api:
         condition: service_healthy
@@ -121,7 +123,7 @@ services:
       context: ../..
       dockerfile: apps/site/Dockerfile
     ports:
-      - "4321:80"
+      - "127.0.0.1:4321:80"
 
 volumes:
   postgres_data:
