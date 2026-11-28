@@ -16,6 +16,7 @@
 | [third-parties.md](./third-parties.md)     | Сторонние сервисы                    |
 | [licenses.md](./licenses.md)               | Лицензии зависимостей и шрифтов      |
 | [dry-run-log.md](./dry-run-log.md)         | Журнал пробного подъёма с нуля       |
+| [pilot-runbook.md](./pilot-runbook.md)     | Пилот vs staging acceptance (0033)   |
 
 Приёмка: [docs/acceptance/](../acceptance/).
 

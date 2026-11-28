@@ -41,6 +41,7 @@ if (!existsSync(indexPath)) {
     "admin-guide.md",
     "organizer-guide.md",
     "dry-run-log.md",
+    "pilot-runbook.md",
     "design.md",
     "schema.md",
     "demo-data.md",

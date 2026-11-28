@@ -49,6 +49,9 @@ jobs:
       - name: Dependency boundaries
         run: pnpm depcruise
 
+      - name: Handoff hygiene (spec 0032/0033)
+        run: pnpm handoff:hygiene
+
       - name: OpenAPI from Zod (diff check)
         run: pnpm contracts:openapi
         env:

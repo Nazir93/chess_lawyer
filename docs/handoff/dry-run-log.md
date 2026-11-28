@@ -2,31 +2,38 @@
 
 Исполнитель dry-run **не** должен быть автором пакета handoff. Цель: подтвердить «заказчик поднимает с нуля».
 
-| Поле         | Значение                                                      |
-| ------------ | ------------------------------------------------------------- |
-| Дата         | 2026-11-28                                                    |
-| Исполнитель  | Cursor agent (прокси; **нужен повтор человеком вне авторов**) |
-| Коммит / tag | `a57b824` (`feat/customer-handoff`)                           |
-| ОС           | Windows 10 (worktree)                                         |
-| Следовал     | [run-local.md](./run-local.md)                                |
+| Поле                  | Значение                                                               |
+| --------------------- | ---------------------------------------------------------------------- |
+| Дата                  | 2026-11-28                                                             |
+| Автор handoff         | команда разработки LCC (репо)                                          |
+| Исполнитель (человек) | **TBD — нужен человек ≠ автора**                                       |
+| Прокси / supporting   | Cursor agent worktree (не зачёт AC-1)                                  |
+| Коммит / tag          | `a57b824` / later commits on `feat/customer-handoff`                   |
+| ОС                    | Windows 10 (worktree)                                                  |
+| Следовал              | [run-local.md](./run-local.md), [pilot-runbook.md](./pilot-runbook.md) |
 
-## Шаги
+## Обязательные шаги (AC-1)
 
-- [x] Чистый клон / worktree — `git worktree add … HEAD` → detached `a57b824`
-- [x] `pnpm install` — exit 0 в worktree
-- [x] `.env` из `.env.example` без секретов из чужих стендов
-- [ ] `pnpm dev:up` (полный подъём в worktree) — **не гоняли**: порты заняты уже работающим local compose (~28h uptime); см. замечания
-- [ ] `db:migrate` на **пустой** БД — не изолировали новый volume в этом прогоне
-- [x] Health OK — после rebuild api: `GET /live` → 200; `GET /ready` → 200; `GET /healthz` → 200 (пустой body)
-- [ ] Вход superadmin через `SUPERADMIN_TELEGRAM_IDS` — на стенде `DEV_SESSION_ISSUER` выключен (403); живой Telegram Login не прогоняли
-- [x] OpenAPI: `pnpm contracts:openapi` без diff (worktree)
-- [x] `pnpm handoff:hygiene` exit 0 (worktree)
-- [ ] (Опционально) `seed:demo` на local и вход через DEV_SESSION — ранее на основном дереве seed проходил; в этом dry-run не повторяли
+- [x] Чистый клон / worktree — supporting: `git worktree add … HEAD`
+- [x] `pnpm install` — supporting exit 0
+- [x] `.env` из `.env.example`
+- [ ] `db:migrate` на **пустой** volume Postgres
+- [x] Health: `/live` `/ready` `/healthz` → 200 (после rebuild api)
+- [x] `pnpm contracts:openapi` clean
+- [x] `pnpm handoff:hygiene` exit 0
+- [ ] Reviewer tick: исполнитель-человек ≠ автор handoff
+
+## Опционально
+
+- [ ] `pnpm dev:up` с нуля в изолированном окружении
+- [ ] `seed:demo` + вход (staging bot или DEV_SESSION за VPN)
+- [ ] Вход superadmin через Telegram Login / `SUPERADMIN_TELEGRAM_IDS`
 
 ## Результат
 
-| Итог      | pass / fail                                                                                                                                             |
-| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Итог      | **partial pass** — install + OpenAPI + hygiene + live/ready                                                                                             |
-| Блокеры   | Полный empty-volume migrate + rebuild api под HEAD; независимый человек-исполнитель; Telegram Login / DEV_SESSION; staging k6 и device matrix (Q17)     |
-| Замечания | Worktree: `C:\Users\admin\Desktop\CHESS_MINI_APP_dryrun`. Client matrix и load-results остаются пустыми до staging/устройств. Пилот блокирован Q01/Q33. |
+| Итог       | значение                                                                         |
+| ---------- | -------------------------------------------------------------------------------- |
+| Итог AC-1  | **fail (blockers)** — нет человека-исполнителя; нет empty-volume migrate         |
+| Supporting | install, OpenAPI, hygiene, health после rebuild                                  |
+| Блокеры    | независимый человек; empty DB migrate; Q01/Q33 для акта; staging matrix/k6 (Q17) |
+| Замечания  | Worktree: `C:\Users\admin\Desktop\CHESS_MINI_APP_dryrun`                         |

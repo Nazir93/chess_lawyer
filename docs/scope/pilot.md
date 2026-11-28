@@ -2,9 +2,18 @@
 
 Недели 10–12 ТЗ: пилот с реальными (или согласованными) членами, заполненные чек листы, акт. Код MVP закрыт фичами 1–28; здесь только evidence и закрытие customer blockers.
 
-### 34. Пилот и приёмка на стенде · planned · needs a decision
+### 34. Пилот и приёмка на стенде · in-progress
 
 Закрыть go-live blockers handoff и довести приёмку до акта: ответы Q01/Q33, домены/провайдер Q17/Q21, независимый dry-run, device matrix, k6 на staging, журнал дефектов без critical/high.
 **Done when:** независимый исполнитель поднял систему по `docs/handoff/`; `docs/acceptance/*` заполнены; client-matrix и load-results имеют evidence; Q01 и Q33 закрыты в `open-questions.md`; критические и высокие дефекты закрыты; акт можно подписывать (вне репозитория).
+spec [0033](../specs/0033-pilot-acceptance/index.md) · code in `.github/workflows/`, `docs/handoff/`, `docs/acceptance/`, `docs/ops/`
 
-- [ ] Design it (spec): `/architect пилот и приёмка`
+- [x] Design it (spec): `/architect пилот и приёмка`
+- [x] Build it: `/develop пилот и приёмка`
+  - [x] CI handoff:hygiene → AC-5
+  - [x] Go-live / dry-run / fill guides → AC-1, AC-4
+  - [x] Acceptance/ops procedure (no fake numbers) → AC-2, AC-3, AC-6
+- [ ] Verify it: `/check verify пилот и приёмка`
+- [ ] Test it: `/test пилот и приёмка`
+- [ ] Review it (fresh model): `/check review пилот и приёмка`
+- [ ] Document it: `/document пилот и приёмка`
