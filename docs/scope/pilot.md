@@ -16,4 +16,4 @@ spec [0033](../specs/0033-pilot-acceptance/index.md) · code in `.github/workflo
 - [x] Verify it: `/check verify пилот и приёмка` → [verify](../specs/0033-pilot-acceptance/verify.md) (AC-1 pass; AC-2…4 parked до данных заказчика)
 - [x] Test it: `/test пилот и приёмка` · `pilot-acceptance.test.ts` + seed guards + cookie local HTTP
 - [ ] Review it (fresh model): `/check review пилот и приёмка`
-- [ ] Document it: `/document пилот и приёмка`
+- [x] Document it: `/document changelog` (feature 34 + local auth / CI fixes in Unreleased)
