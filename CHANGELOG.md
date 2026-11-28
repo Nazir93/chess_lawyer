@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- MVP UI polish (feature 37, spec 0035): wire `@lcc/ui` EventCard / StandingsRow / RatingRow (avatar + Δ tone) / GameRow on Home, Events, Rating, profile history; medals on published standings; no new API.
 - Live «Сейчас» empty + face-to-face chess clocks (feature 35, spec 0034): Home Now section (no trainers); full-screen dual timers with rotated top face, presets `1+0`…`15+10`, pause/resume, catalog opponent pick (display only); client-only `clockMachine` (no API/rating); Mini App wake lock / BackButton / haptic via `platform/telegram/game-chrome`.
 - Pilot and staging acceptance process (feature 34, spec 0033): CI `handoff:hygiene`; `docs/handoff/pilot-runbook.md` + `customer-blockers.md`; dry-run AC-1 pass (human tick); Q01 decided as физлицо (ФИО later); Q33/VPS/domain parked until customer data; `pilot-acceptance.test.ts`.
 - Customer handoff pack (feature 28, spec 0032): `docs/handoff/` (run-local, deploy, admin/organizer guides by TZ §6 A01–A12, schema/OpenAPI, design Q18 Assumed, third-parties, licenses via `pnpm licenses:report`, dry-run log); `docs/acceptance/` UC01–UC07 / §17 / defects templates; staging/local `pnpm --filter @lcc/server seed:demo` (Nest context, module services, APP_ENV allow-list); `pnpm handoff:hygiene`.

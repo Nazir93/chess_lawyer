@@ -513,6 +513,7 @@ export const ru = {
     standingsPlayer: "Игрок",
     standingsPoints: "Очки",
     standingsRecord: "+W =D −L",
+    openDetail: "Открыть",
   },
   myEvents: {
     title: "Мои мероприятия",
@@ -617,6 +618,7 @@ export const ru = {
     resultWin: "победа",
     resultDraw: "ничья",
     resultLoss: "поражение",
+    selfShort: "Вы",
     openTable: "Таблица рейтинга",
   },
   profile: {

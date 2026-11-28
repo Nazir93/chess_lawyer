@@ -186,6 +186,41 @@
   border-bottom: 1px solid var(--lcc-border);
 }
 
+.lcc-row--with-avatar {
+  grid-template-columns: auto auto 1fr auto;
+}
+
+.lcc-row--medal {
+  background: color-mix(in srgb, var(--lcc-accent, #b08d57) 8%, transparent);
+  border-radius: var(--lcc-radius-md, 0.5rem);
+  padding-inline: var(--lcc-space-2, 0.5rem);
+}
+
+.lcc-row__rating {
+  display: grid;
+  justify-items: end;
+  gap: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.lcc-delta {
+  font-size: var(--lcc-text-sm);
+  color: var(--lcc-muted);
+}
+
+.lcc-delta--pos {
+  color: var(--lcc-success);
+}
+
+.lcc-delta--neg {
+  color: var(--lcc-danger);
+}
+
+.lcc-medal {
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+
 .lcc-wdl {
   display: flex;
   gap: var(--lcc-space-3);

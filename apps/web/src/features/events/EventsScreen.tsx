@@ -5,7 +5,7 @@ import type {
   EventListItem,
   TournamentStandingsResponse,
 } from "@lcc/contracts";
-import { Button, EmptyState } from "@lcc/ui";
+import { Button, EmptyState, EventCard, StandingsRow } from "@lcc/ui";
 import {
   acceptOffer,
   declineOffer,
@@ -16,6 +16,19 @@ import {
   registerEvent,
   unregisterEvent,
 } from "./api.js";
+
+function spotsLabel(ev: { capacity: number | null; registeredCount: number }): string {
+  if (ev.capacity == null) return t("events.capacityUnlimited");
+  return t("plurals.seats", {
+    count: Math.max(ev.capacity - ev.registeredCount, 0),
+  });
+}
+
+function coverFromFileId(id: string | null | undefined): string | undefined {
+  if (!id) return undefined;
+  const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
+  return `${base}/v1/files/${id}/content`;
+}
 
 type Tab = "upcoming" | "past";
 type Filter = "" | "club_night" | "rapid" | "blitz" | "lecture";
@@ -99,67 +112,48 @@ export function EventsScreen({
         {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
         {detail ? (
           <article className="event-detail">
-            <p className="muted">{detail.regulation}</p>
-            <p>
-              {new Date(detail.startAt).toLocaleString("ru-RU", {
-                timeZone: "Europe/Moscow",
-              })}
-            </p>
-            {detail.venue ? (
+            <EventCard
+              title={detail.title}
+              placeLine={
+                detail.venue
+                  ? `${detail.venue.name} · ${detail.venue.address}`
+                  : (detail.venueName ?? "—")
+              }
+              dateLine={formatDateTime(detail.startAt)}
+              coverUrl={coverFromFileId(detail.venue?.coverFileId)}
+              hostName={detail.regulation}
+              spotsLabel={spotsLabel(detail)}
+              past={detail.status === "completed" || detail.status === "cancelled"}
+            />
+            {detail.venue?.mapUrl ? (
               <p>
-                {detail.venue.name}
-                <br />
-                <span className="muted">{detail.venue.address}</span>
-                {detail.venue.mapUrl ? (
-                  <>
-                    <br />
-                    <a href={detail.venue.mapUrl} target="_blank" rel="noreferrer">
-                      {t("events.mapLink")}
-                    </a>
-                  </>
-                ) : null}
+                <a href={detail.venue.mapUrl} target="_blank" rel="noreferrer">
+                  {t("events.mapLink")}
+                </a>
               </p>
             ) : null}
-            <p>
-              {detail.capacity == null
-                ? t("events.capacityUnlimited")
-                : t("plurals.seats", {
-                    count: Math.max(detail.capacity - detail.registeredCount, 0),
-                  })}
-              {" · "}
-              {detail.registeredCount}/{detail.capacity ?? "∞"}
-            </p>
             {detail.description ? <p>{detail.description}</p> : null}
             <p className="muted">{t("events.participantsSoon")}</p>
             {standings && standings.standings.length > 0 ? (
               <section>
                 <h2>{t("events.standingsTitle")}</h2>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>{t("events.standingsPlace")}</th>
-                      <th>{t("events.standingsPlayer")}</th>
-                      <th>{t("events.standingsPoints")}</th>
-                      <th>{t("events.standingsRecord")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {standings.standings.map((row) => (
-                      <tr key={row.memberId}>
-                        <td>{row.place}</td>
-                        <td>
-                          {row.displayName ??
-                            row.membershipNumber ??
-                            row.memberId.slice(0, 8)}
-                        </td>
-                        <td>{row.points}</td>
-                        <td>
-                          +{row.wins} ={row.draws} −{row.losses}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+                <ul className="event-list">
+                  {standings.standings.map((row) => (
+                    <li key={row.memberId}>
+                      <StandingsRow
+                        rank={row.place}
+                        name={
+                          row.displayName ??
+                          row.membershipNumber ??
+                          row.memberId.slice(0, 8)
+                        }
+                        wdlLabel={`+${row.wins} =${row.draws} −${row.losses}`}
+                        pointsLabel={String(row.points)}
+                        medal={row.place <= 3}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : detail.tournament ? (
               <p className="muted">{t("events.standingsEmpty")}</p>
@@ -247,16 +241,15 @@ export function EventsScreen({
         <ul className="event-list">
           {items.map((ev) => (
             <li key={ev.id}>
-              <button
-                type="button"
-                onClick={() => setView({ kind: "detail", id: ev.id })}
-              >
-                <strong>{ev.title}</strong>
-                <span className="muted">{formatDateTime(ev.startAt)}</span>
-                <span className="muted">
-                  {ev.venueName ?? "—"} · {ev.regulation}
-                </span>
-              </button>
+              <EventCard
+                title={ev.title}
+                placeLine={ev.venueName ?? "—"}
+                dateLine={formatDateTime(ev.startAt)}
+                hostName={ev.regulation}
+                spotsLabel={spotsLabel(ev)}
+                ctaLabel={t("events.openDetail")}
+                onCta={() => setView({ kind: "detail", id: ev.id })}
+              />
             </li>
           ))}
         </ul>

@@ -141,7 +141,8 @@
   text-align: left;
 }
 
-.event-list button {
+.event-list > li > button:not(.lcc-btn),
+.event-list > li > button.linkish {
   display: grid;
   gap: 0.2rem;
   width: 100%;
@@ -152,6 +153,10 @@
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+
+.event-list .lcc-btn {
+  width: auto;
 }
 
 .event-detail {

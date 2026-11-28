@@ -49,6 +49,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 34  | Пилот и приёмка на стенде                  | Pilot      | in-progress |
 | 35  | Live «Сейчас» и face-to-face часы          | Stage 2    | done        |
 | 36  | Тренажёры / спринт (рефы 40–41)            | Stage 2    | planned     |
+| 37  | MVP UI polish (S06 / S08–09 / S12 / S13)   | Stage 2    | done        |
 
 ## Epics
 

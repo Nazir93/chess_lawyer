@@ -3,8 +3,8 @@ import { t } from "@lcc/i18n";
 import type { RatingLeaderboardRow } from "@lcc/contracts";
 import { Button, EmptyState, RatingRow } from "@lcc/ui";
 import { CatalogScreen } from "../catalog/CatalogScreen.js";
-import { formatRatingDelta } from "./format.js";
-import { listRatings } from "./api.js";
+import { formatRatingDelta, ratingDeltaTone } from "./format.js";
+import { fileUrl, listRatings } from "./api.js";
 
 export function RatingScreen({
   onHome,
@@ -80,6 +80,8 @@ export function RatingScreen({
                 name={row.displayName}
                 rating={row.rating}
                 deltaLabel={formatRatingDelta(row.delta)}
+                deltaTone={ratingDeltaTone(row.delta)}
+                avatarSrc={fileUrl(row.avatarUrl) ?? undefined}
                 meta={`${meta}${provisional}`}
               />
             );

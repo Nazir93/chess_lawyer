@@ -4,8 +4,8 @@ import type {
   MemberRatingSummary,
   MemberTournamentHistoryItem,
 } from "@lcc/contracts";
-import { MetricTiles, WdlBar } from "@lcc/ui";
-import { formatRatingDelta } from "./format.js";
+import { GameRow, MetricTiles, WdlBar } from "@lcc/ui";
+import { formatRatingDelta, gameScoreLabel } from "./format.js";
 
 export function MemberRatingBlock({
   rating,
@@ -72,24 +72,21 @@ export function MemberRatingBlock({
         <>
           <h3>{t("clubRating.gamesTitle")}</h3>
           <ul className="event-list">
-            {games.map((g, i) => (
-              <li key={`${g.tournamentId}-${g.roundNo}-${g.boardNo}-${i}`}>
-                <strong>{g.opponentLabel}</strong>
-                <span className="muted">
-                  {g.color === "white"
-                    ? t("clubRating.colorWhite")
-                    : t("clubRating.colorBlack")}
-                  {" · "}
-                  {g.result === "win"
-                    ? t("clubRating.resultWin")
-                    : g.result === "draw"
-                      ? t("clubRating.resultDraw")
-                      : t("clubRating.resultLoss")}
-                  {" · "}
-                  {g.timeControl}
-                </span>
-              </li>
-            ))}
+            {games.map((g, i) => {
+              const selfLabel = t("clubRating.selfShort");
+              const whiteName = g.color === "white" ? selfLabel : g.opponentLabel;
+              const blackName = g.color === "black" ? selfLabel : g.opponentLabel;
+              const resultLabel = `${gameScoreLabel(g.color, g.result)} · ${g.timeControl}`;
+              return (
+                <li key={`${g.tournamentId}-${g.roundNo}-${g.boardNo}-${i}`}>
+                  <GameRow
+                    whiteName={whiteName}
+                    blackName={blackName}
+                    resultLabel={resultLabel}
+                  />
+                </li>
+              );
+            })}
           </ul>
         </>
       ) : null}

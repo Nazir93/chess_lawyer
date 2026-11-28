@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t, formatDateTime } from "@lcc/i18n";
 import type { HomeResponse } from "@lcc/contracts";
-import { BrandMark, Button, EmptyState, WdlBar } from "@lcc/ui";
+import { BrandMark, Button, EmptyState, EventCard, WdlBar } from "@lcc/ui";
 import { ClockScreen } from "../clock/ClockScreen.js";
 import type { ClockState } from "../clock/clock-machine.js";
 import { EventsScreen } from "../events/EventsScreen.js";
@@ -262,18 +262,14 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
         <article>
           <h2>{t("home.nextEventTitle")}</h2>
           {next ? (
-            <button
-              type="button"
-              className="home-next-event"
-              onClick={() => setScreen({ kind: "events", eventId: next.id })}
-            >
-              <strong>{next.title}</strong>
-              <span className="muted">
-                {formatDateTime(next.startAt)}
-                {next.venueName ? ` · ${next.venueName}` : ""}
-              </span>
-              <span className="muted">{next.regulation}</span>
-            </button>
+            <EventCard
+              title={next.title}
+              placeLine={next.venueName ?? next.regulation}
+              dateLine={formatDateTime(next.startAt)}
+              hostName={next.regulation}
+              ctaLabel={t("events.openDetail")}
+              onCta={() => setScreen({ kind: "events", eventId: next.id })}
+            />
           ) : (
             <p className="muted">{t("home.nextEventEmpty")}</p>
           )}

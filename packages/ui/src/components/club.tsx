@@ -100,24 +100,40 @@ export function RatingRow({
   name,
   rating,
   deltaLabel,
+  deltaTone,
   meta,
+  avatarSrc,
 }: {
   rank: number;
   name: string;
   rating: number;
   deltaLabel?: string;
+  /** positive | negative | zero — colors the delta label */
+  deltaTone?: "positive" | "negative" | "zero";
   meta?: string;
+  avatarSrc?: string;
 }) {
   return (
-    <div className="lcc-row">
+    <div className="lcc-row lcc-row--with-avatar">
       <strong>{rank}</strong>
+      <Avatar name={name} src={avatarSrc} />
       <div>
         <div>{name}</div>
         {meta ? <div className="lcc-event-card__meta">{meta}</div> : null}
       </div>
-      <div>
-        {rating}
-        {deltaLabel ? ` ${deltaLabel}` : ""}
+      <div className="lcc-row__rating">
+        <span>{rating}</span>
+        {deltaLabel ? (
+          <span
+            className={cn(
+              "lcc-delta",
+              deltaTone === "positive" && "lcc-delta--pos",
+              deltaTone === "negative" && "lcc-delta--neg",
+            )}
+          >
+            {deltaLabel}
+          </span>
+        ) : null}
       </div>
     </div>
   );
@@ -128,20 +144,30 @@ export function StandingsRow({
   name,
   rating,
   wdlLabel,
+  pointsLabel,
+  medal,
 }: {
   rank: number;
   name: string;
-  rating: number;
+  rating?: number;
   wdlLabel: string;
+  pointsLabel?: string;
+  /** Highlight places 1–3 */
+  medal?: boolean;
 }) {
   return (
-    <div className="lcc-row">
-      <strong>{rank}</strong>
+    <div className={cn("lcc-row", medal && "lcc-row--medal")}>
+      <strong className={medal ? "lcc-medal" : undefined} aria-label={String(rank)}>
+        {medal && rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : rank}
+      </strong>
       <div>
         <div>{name}</div>
-        <div className="lcc-event-card__meta">{rating}</div>
+        {rating != null ? <div className="lcc-event-card__meta">{rating}</div> : null}
       </div>
-      <div>{wdlLabel}</div>
+      <div className="lcc-row__rating">
+        {pointsLabel ? <span>{pointsLabel}</span> : null}
+        <span className="lcc-event-card__meta">{wdlLabel}</span>
+      </div>
     </div>
   );
 }

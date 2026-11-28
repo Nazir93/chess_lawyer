@@ -25,3 +25,20 @@ Empty «Сейчас» на Home + face-to-face часы (клиент толь�
 **Done when:** спека и продукт решат формат; не блокирует фичу 35.
 
 - [ ] Design it (spec): `/architect тренажёры спринт`
+
+### 37. MVP UI polish по рефам (S06 / S08–S09 / S12 / S13) · done
+
+Визуальное выравнивание с рефами 04–06, 10, 12, 31–38 через `@lcc/ui`. Spec: [0035](../specs/0035-mvp-ui-polish/index.md).
+**Done when:** Home / Events / Rating / профиль используют EventCard / StandingsRow / RatingRow+avatar / GameRow; без новых API; AC-1…AC-6.
+
+- [x] Design it (spec): `/architect MVP UI polish рефы S06 S09 S12 S13`
+- [x] Build it: `/develop MVP UI polish` · code: `apps/web` + `packages/ui`
+  - [x] RatingRow avatar + delta tone (AC-4, AC-6)
+  - [x] Home EventCard (AC-1)
+  - [x] Events list + standings (AC-2, AC-3)
+  - [x] Rating + GameRow (AC-4, AC-5)
+  - [x] typecheck/depcruise (AC-6)
+- [x] Verify it: `/check verify MVP UI polish` _(Home EventCard; Events cards; S09 medals)_
+- [x] Test it: `/test MVP UI polish` · ratingDeltaTone + gameScoreLabel
+- [x] Review it (fresh model): `/check review MVP UI polish` · [findings](../reviews/2026-11-29-feat-mvp-ui-polish.md) majors fixed
+- [x] Document it: `/document MVP UI polish` · CHANGELOG
