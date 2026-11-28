@@ -208,6 +208,8 @@ export function ClockScreen({ selfUserId, initial, onSessionChange, onBack }: Pr
           onPointerDown={(e) => {
             e.preventDefault();
             e.stopPropagation();
+            // Mid game: do not steal the top player's move tap.
+            if (state.status === "running") return;
             setSheet("opponent");
           }}
         >

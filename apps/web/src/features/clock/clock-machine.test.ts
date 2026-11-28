@@ -65,6 +65,21 @@ describe("clockMachine", () => {
     expect(s.remainingMs.bottom).toBe(5 * 60_000 - 4_000);
   });
 
+  // covers: AC-5 flag before increment on late tap
+  it("flags on tap when already at zero before adding increment", () => {
+    let s = createInitialClockState("5+3");
+    s = reduceClock(s, { type: "tap", side: "bottom" }, 0);
+    s = {
+      ...s,
+      remainingMs: { top: 60_000, bottom: 100 },
+      startedAtPerf: 0,
+    };
+    s = reduceClock(s, { type: "tap", side: "bottom" }, 200);
+    expect(s.status).toBe("finished");
+    expect(s.flaggedSide).toBe("bottom");
+    expect(s.remainingMs.bottom).toBe(0);
+  });
+
   // covers: AC-5 flag only from running
   it("flags when active side reaches zero on tick", () => {
     let s = createInitialClockState("1+0");

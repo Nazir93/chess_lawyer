@@ -169,6 +169,16 @@ export function reduceClock(
       if (state.activeSide !== event.side) return state;
 
       const committed = commitElapsed(state, nowMs);
+      // Flag before Fischer increment: time already at/below zero loses.
+      if (committed.remainingMs[event.side] <= 0) {
+        return {
+          ...committed,
+          status: "finished",
+          flaggedSide: event.side,
+          startedAtPerf: null,
+          lastTapAt: nowMs,
+        };
+      }
       const afterMove: ClockState = {
         ...committed,
         remainingMs: {
@@ -176,15 +186,6 @@ export function reduceClock(
           [event.side]: committed.remainingMs[event.side] + state.control.incrementMs,
         },
       };
-      if (afterMove.remainingMs[event.side] <= 0) {
-        return {
-          ...afterMove,
-          status: "finished",
-          flaggedSide: event.side,
-          startedAtPerf: null,
-          lastTapAt: nowMs,
-        };
-      }
       const next = otherSide(event.side);
       return {
         ...afterMove,
