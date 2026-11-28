@@ -9,7 +9,7 @@
 
 ## Блокеры акта
 
-См. [index.md](./index.md) Go-live. Пока Q01 или Q33 `open` в `docs/product/open-questions.md` — акт не подписываем. Q17/Q21: закройте строки ownership с `TODO(customer)` (провайдер, домены, бот, S3, GlitchTip, release tag).
+См. [index.md](./index.md) Go-live. Акт не подписываем, пока Q33 `open` (ассеты), нет ФИО оператора (Q01 форма decided, реквизиты later), или ownership с `TODO(customer)` (VPS/S3 Q17, домен Q21, бот, GlitchTip, release tag). Staging matrix/k6 — только после VPS.
 
 ## Auth на staging (AC-6)
 

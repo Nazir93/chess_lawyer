@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Pilot and staging acceptance process (feature 34, spec 0033): CI `handoff:hygiene`; `docs/handoff/pilot-runbook.md` + `customer-blockers.md`; dry-run AC-1 pass (human tick); Q01 decided as физлицо (ФИО later); Q33/VPS/domain parked until customer data; `pilot-acceptance.test.ts`.
 - Customer handoff pack (feature 28, spec 0032): `docs/handoff/` (run-local, deploy, admin/organizer guides by TZ §6 A01–A12, schema/OpenAPI, design Q18 Assumed, third-parties, licenses via `pnpm licenses:report`, dry-run log); `docs/acceptance/` UC01–UC07 / §17 / defects templates; staging/local `pnpm --filter @lcc/server seed:demo` (Nest context, module services, APP_ENV allow-list); `pnpm handoff:hygiene`.
 - Ops: backups, monitoring, staging/production (feature 27, spec 0031): WAL-G Postgres image + MinIO smoke; `compose.staging.yml` / `compose.production.yml` with dual api/worker, isolated GlitchTip, backup sidecar (`PGHOST`); Caddy TLS/`/api/healthz`/`lb_try_duration`; API `X-Request-Id`, log redaction, SIGTERM drain before pool close, GlitchTip filter, worker queue push; digest `deploy.sh`/`migrate.ts` advisory lock; restore drill with asserting checks; k6 + chaos scripts; `docs/ops/*`.
 - Audit, settings and export A11/A04 (feature 26, spec 0030): append-only admin audit list with compound cursor and filters; global `admin`/`superadmin` grant/revoke with last-superadmin lock and session revoke; BR list/PATCH (`SETTINGS_UPDATE`, no process cache, BR14 drives erasure `dueAt`); Q20 member CSV export via `admin` facade (`MEMBER_EXPORT`, UTF-8 BOM); erasure fulfill anonymizes profile, terminates via `MEMBERSHIP_ERASURE_PORT` (`skipMemberNotify`), refuses admin targets; A11 Journal/Roles/Settings/Erasure UI and A04 export for superadmin; `memberships.status_changed_at`.
@@ -47,4 +48,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Local HTTP sessions: drop `__Host-` cookie prefix when `SESSION_COOKIE_SECURE=0`; DEV_SESSION issues admin Strict cookie; nginx proxies `/v1` for web/admin/site; loopback Host port distinguishes admin vs app.
+- CI: `.gitleaks.toml` allowlist for env templates and backup-smoke fixtures; production env test supplies MFA/invite secrets before asserting `DEV_SESSION_ISSUER` reject.
 - Application review races and empty draft saves (spec 0009 follow-up): status mutations use `UPDATE … RETURNING`; PATCH merges only provided fields; draft save blocked when the payload is empty; admin A03 lists with cursor paging and load more.
