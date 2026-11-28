@@ -137,6 +137,7 @@ export function evaluatePolicy(
     case "settings.write":
     case "admin.export":
     case "audit.read":
+    case "erasure.fulfill":
       return isSuperadmin(principal);
 
     case "notifications.readOwn":

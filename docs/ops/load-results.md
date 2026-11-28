@@ -2,6 +2,8 @@
 
 Run on **staging only**. Scripts: `infra/load/`.
 
+**Status 2026-11-28:** scripts present under `infra/load/`; results empty until staging VPS (Q17) exists. Not a local substitute.
+
 ## Environment
 
 - Date (UTC):
