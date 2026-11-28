@@ -1,0 +1,353 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { t } from "@lcc/i18n";
+import { Button } from "@lcc/ui";
+import {
+  bindClockChrome,
+  hapticFlag,
+  hapticMove,
+  requestWakeLock,
+} from "../../platform/telegram/game-chrome.js";
+import {
+  createInitialClockState,
+  liveRemaining,
+  pauseForLeave,
+  reduceClock,
+  type ClockSide,
+  type ClockState,
+} from "./clock-machine.js";
+import { formatClockMs } from "./format-time.js";
+import { OpponentPicker } from "./OpponentPicker.js";
+import { CLOCK_PRESETS, type ClockPresetId } from "./presets.js";
+import { loadClock, persistClock } from "./storage.js";
+
+type Props = {
+  selfUserId: string | null;
+  initial?: ClockState | null;
+  onSessionChange: (state: ClockState) => void;
+  onBack: () => void;
+};
+
+type Sheet = "none" | "settings" | "opponent" | "resetConfirm" | "presetConfirm";
+
+export function ClockScreen({ selfUserId, initial, onSessionChange, onBack }: Props) {
+  const [state, setState] = useState<ClockState>(
+    () => initial ?? loadClock() ?? createInitialClockState(),
+  );
+  const [now, setNow] = useState(() => performance.now());
+  const [sheet, setSheet] = useState<Sheet>("none");
+  const [pendingPreset, setPendingPreset] = useState<ClockPresetId | null>(null);
+  const liveRef = useRef(state);
+  liveRef.current = state;
+  const announceRef = useRef<HTMLParagraphElement | null>(null);
+  const flaggedRef = useRef(false);
+
+  const apply = useCallback(
+    (event: Parameters<typeof reduceClock>[1], at = performance.now()) => {
+      setState((prev) => {
+        const next = reduceClock(prev, event, at);
+        liveRef.current = next;
+        return next;
+      });
+      setNow(at);
+    },
+    [],
+  );
+
+  useEffect(() => {
+    onSessionChange(state);
+    persistClock(state);
+  }, [state, onSessionChange]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const n = performance.now();
+      setNow(n);
+      setState((prev) => {
+        const next = reduceClock(prev, { type: "tick" }, n);
+        liveRef.current = next;
+        return next;
+      });
+    }, 100);
+    const onVis = () => {
+      const n = performance.now();
+      setNow(n);
+      setState((prev) => {
+        const next = reduceClock(prev, { type: "tick" }, n);
+        liveRef.current = next;
+        return next;
+      });
+    };
+    document.addEventListener("visibilitychange", onVis);
+    return () => {
+      window.clearInterval(id);
+      document.removeEventListener("visibilitychange", onVis);
+    };
+  }, []);
+
+  useEffect(() => {
+    const leave = () => {
+      const n = performance.now();
+      const next = pauseForLeave(liveRef.current, n);
+      liveRef.current = next;
+      setState(next);
+      onSessionChange(next);
+      persistClock(next);
+      onBack();
+    };
+    return bindClockChrome(leave);
+  }, [onBack, onSessionChange]);
+
+  useEffect(() => {
+    let sentinel: WakeLockSentinel | null = null;
+    let cancelled = false;
+    if (state.status === "running") {
+      void requestWakeLock().then((lock) => {
+        if (cancelled) {
+          void lock?.release();
+          return;
+        }
+        sentinel = lock;
+      });
+    }
+    return () => {
+      cancelled = true;
+      void sentinel?.release();
+    };
+  }, [state.status]);
+
+  useEffect(() => {
+    if (state.status === "finished" && state.flaggedSide && !flaggedRef.current) {
+      flaggedRef.current = true;
+      hapticFlag();
+      if (announceRef.current) {
+        announceRef.current.textContent =
+          state.flaggedSide === "top"
+            ? t("clock.flaggedTop")
+            : t("clock.flaggedBottom");
+      }
+    }
+    if (state.status !== "finished") flaggedRef.current = false;
+  }, [state.status, state.flaggedSide]);
+
+  const remaining = liveRemaining(state, now);
+  const presetLabel =
+    CLOCK_PRESETS.find((p) => p.id === state.presetId)?.label ?? state.presetId;
+
+  function onSidePointer(side: ClockSide) {
+    const n = performance.now();
+    const before = liveRef.current;
+    const next = reduceClock(before, { type: "tap", side }, n);
+    liveRef.current = next;
+    setState(next);
+    setNow(n);
+    if (
+      next.status === "running" &&
+      before.status === "running" &&
+      next.activeSide !== before.activeSide
+    ) {
+      hapticMove();
+      if (announceRef.current) {
+        announceRef.current.textContent =
+          next.activeSide === "top" ? t("clock.activeTop") : t("clock.activeBottom");
+      }
+    }
+  }
+
+  function handleBack() {
+    const n = performance.now();
+    const next = pauseForLeave(liveRef.current, n);
+    liveRef.current = next;
+    setState(next);
+    onSessionChange(next);
+    persistClock(next);
+    onBack();
+  }
+
+  function applyPreset(id: ClockPresetId) {
+    if (state.status === "running" || state.status === "paused") {
+      setPendingPreset(id);
+      setSheet("presetConfirm");
+      return;
+    }
+    apply({ type: "setPreset", presetId: id });
+    setSheet("none");
+  }
+
+  if (sheet === "opponent") {
+    return (
+      <OpponentPicker
+        selfUserId={selfUserId}
+        onClose={() => setSheet("none")}
+        onSelect={(opponent) => {
+          apply({ type: "setOpponent", opponent });
+          setSheet("none");
+        }}
+      />
+    );
+  }
+
+  return (
+    <div className="clock-screen">
+      <button type="button" className="clock-back" onClick={handleBack}>
+        {t("actions.back")}
+      </button>
+
+      <button
+        type="button"
+        className={`clock-face clock-face--top${
+          state.activeSide === "top" && state.status === "running" ? " is-active" : ""
+        }${state.flaggedSide === "top" ? " is-flagged" : ""}`}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          onSidePointer("top");
+        }}
+      >
+        <span className="clock-time">{formatClockMs(remaining.top)}</span>
+        <span
+          className="clock-opponent"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            setSheet("opponent");
+          }}
+        >
+          {state.opponent?.displayName ?? t("clock.opponentPlaceholder")}
+        </span>
+      </button>
+
+      <div className="clock-bar">
+        <button
+          type="button"
+          className="clock-bar-btn"
+          aria-label={t("clock.settings")}
+          onClick={() => setSheet("settings")}
+        >
+          ⚙
+        </button>
+        {state.status === "running" ? (
+          <button
+            type="button"
+            className="clock-bar-btn"
+            aria-label={t("clock.pause")}
+            onClick={() => apply({ type: "pause" })}
+          >
+            ❚❚
+          </button>
+        ) : null}
+        {state.status === "paused" ? (
+          <button
+            type="button"
+            className="clock-bar-btn"
+            aria-label={t("clock.resume")}
+            onClick={() => apply({ type: "resume" })}
+          >
+            ▶
+          </button>
+        ) : null}
+        <span className="clock-control-label">{presetLabel}</span>
+        {state.status !== "idle" ? (
+          <button
+            type="button"
+            className="clock-bar-btn"
+            onClick={() => {
+              if (state.status === "finished") {
+                apply({ type: "reset" });
+              } else {
+                setSheet("resetConfirm");
+              }
+            }}
+          >
+            {t("clock.reset")}
+          </button>
+        ) : null}
+      </div>
+
+      <button
+        type="button"
+        className={`clock-face clock-face--bottom${
+          state.activeSide === "bottom" && state.status === "running"
+            ? " is-active"
+            : ""
+        }${state.flaggedSide === "bottom" ? " is-flagged" : ""}`}
+        onPointerDown={(e) => {
+          e.preventDefault();
+          onSidePointer("bottom");
+        }}
+      >
+        <span className="clock-time">{formatClockMs(remaining.bottom)}</span>
+      </button>
+
+      {state.status === "finished" ? (
+        <p className="clock-flag-banner" role="status">
+          {state.flaggedSide === "top"
+            ? t("clock.flaggedTop")
+            : t("clock.flaggedBottom")}
+        </p>
+      ) : null}
+
+      <p className="sr-only" aria-live="polite" ref={announceRef} />
+
+      {sheet === "settings" ? (
+        <div className="clock-sheet" role="dialog" aria-label={t("clock.settings")}>
+          <header className="clock-sheet-header">
+            <h2>{t("clock.settings")}</h2>
+            <Button type="button" variant="ghost" onClick={() => setSheet("none")}>
+              {t("actions.back")}
+            </Button>
+          </header>
+          <ul className="clock-preset-list">
+            {CLOCK_PRESETS.map((p) => (
+              <li key={p.id}>
+                <button
+                  type="button"
+                  className={
+                    p.id === state.presetId
+                      ? "clock-preset is-selected"
+                      : "clock-preset"
+                  }
+                  onClick={() => applyPreset(p.id)}
+                >
+                  {p.label}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {sheet === "resetConfirm" || sheet === "presetConfirm" ? (
+        <div className="clock-sheet" role="dialog">
+          <p>{t("clock.resetConfirm")}</p>
+          <div className="clock-sheet-actions">
+            <Button type="button" variant="secondary" onClick={() => setSheet("none")}>
+              {t("dialog.cancel")}
+            </Button>
+            <Button
+              type="button"
+              onClick={() => {
+                const n = performance.now();
+                setState((prev) => {
+                  let next = reduceClock(prev, { type: "reset" }, n);
+                  if (sheet === "presetConfirm" && pendingPreset) {
+                    next = reduceClock(
+                      next,
+                      { type: "setPreset", presetId: pendingPreset },
+                      n,
+                    );
+                  }
+                  liveRef.current = next;
+                  return next;
+                });
+                setPendingPreset(null);
+                setSheet("none");
+                setNow(n);
+              }}
+            >
+              {t("dialog.confirm")}
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

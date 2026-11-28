@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { t, formatDateTime } from "@lcc/i18n";
 import type { HomeResponse } from "@lcc/contracts";
 import { BrandMark, Button, EmptyState, WdlBar } from "@lcc/ui";
+import { ClockScreen } from "../clock/ClockScreen.js";
+import type { ClockState } from "../clock/clock-machine.js";
 import { EventsScreen } from "../events/EventsScreen.js";
 import { MyEventsScreen } from "../events/MyEventsScreen.js";
 import { NotificationsScreen } from "../notifications/NotificationsScreen.js";
@@ -31,9 +33,10 @@ type Screen =
   | { kind: "inbox" }
   | { kind: "profile" }
   | { kind: "rating" }
-  | { kind: "announcements"; announcementId?: string };
+  | { kind: "announcements"; announcementId?: string }
+  | { kind: "clock" };
 
-export function HomeScreen() {
+export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }) {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [toast, setToast] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "home" });
@@ -41,6 +44,10 @@ export function HomeScreen() {
   const [webPushPref, setWebPushPref] = useState(true);
   const [pushDeviceOn, setPushDeviceOn] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
+  const [clockSession, setClockSession] = useState<ClockState | null>(null);
+  const onClockSessionChange = useCallback((s: ClockState) => {
+    setClockSession(s);
+  }, []);
 
   useEffect(() => {
     void (async () => {
@@ -143,6 +150,17 @@ export function HomeScreen() {
     );
   }
 
+  if (screen.kind === "clock") {
+    return (
+      <ClockScreen
+        selfUserId={selfUserId}
+        initial={clockSession}
+        onSessionChange={onClockSessionChange}
+        onBack={() => setScreen({ kind: "home" })}
+      />
+    );
+  }
+
   if (phase.kind === "loading") {
     return (
       <main className="shell">
@@ -225,6 +243,22 @@ export function HomeScreen() {
       ) : null}
 
       <section className="home-sections">
+        <article className="home-now">
+          <h2>{t("now.title")}</h2>
+          <EmptyState title={t("now.emptyTitle")} body={t("now.emptyBody")} />
+          <div className="home-now-actions">
+            <Button type="button" onClick={() => setScreen({ kind: "clock" })}>
+              {t("now.openClock")}
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => setScreen({ kind: "events" })}
+            >
+              {t("now.toEvents")}
+            </Button>
+          </div>
+        </article>
         <article>
           <h2>{t("home.nextEventTitle")}</h2>
           {next ? (

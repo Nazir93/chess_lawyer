@@ -747,6 +747,27 @@ export const ru = {
     announcementGoneTitle: "Объявление недоступно",
     announcementGoneBody: "Это объявление больше не опубликовано.",
   },
+  now: {
+    title: "Сейчас",
+    emptyTitle: "Ничего не идёт",
+    emptyBody:
+      "Здесь появятся начатые события: ваш стол, цвет и соперник. Записаться можно во вкладке «События», а пока откройте часы для очной партии.",
+    openClock: "Открыть часы",
+    toEvents: "К мероприятиям",
+  },
+  clock: {
+    settings: "Контроль времени",
+    pause: "Пауза",
+    resume: "Продолжить",
+    reset: "Сброс",
+    resetConfirm: "Сбросить текущую партию?",
+    opponentPlaceholder: "Выбор соперника",
+    pickOpponent: "Соперник из клуба",
+    flaggedTop: "Время соперника истекло",
+    flaggedBottom: "Ваше время истекло",
+    activeTop: "Ход соперника",
+    activeBottom: "Ваш ход",
+  },
   application: {
     formTitle: "Заявка на вступление",
     formBody: "Заполните поля. Данные увидит только администрация клуба.",
