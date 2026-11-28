@@ -4,19 +4,20 @@
 
 ## Содержание
 
-| Документ                                   | Назначение                           |
-| ------------------------------------------ | ------------------------------------ |
-| [run-local.md](./run-local.md)             | Пустая система с нуля (local)        |
-| [deploy.md](./deploy.md)                   | Staging / production, ротация ключей |
-| [schema.md](./schema.md)                   | Миграции, пустая БД, OpenAPI         |
-| [demo-data.md](./demo-data.md)             | Вымышленный seed (local/staging)     |
-| [admin-guide.md](./admin-guide.md)         | Суперадмин / админ (A02–A12)         |
-| [organizer-guide.md](./organizer-guide.md) | Организатор, результаты, S17         |
-| [design.md](./design.md)                   | Дизайн система вместо Figma (MVP)    |
-| [third-parties.md](./third-parties.md)     | Сторонние сервисы                    |
-| [licenses.md](./licenses.md)               | Лицензии зависимостей и шрифтов      |
-| [dry-run-log.md](./dry-run-log.md)         | Журнал пробного подъёма с нуля       |
-| [pilot-runbook.md](./pilot-runbook.md)     | Пилот vs staging acceptance (0033)   |
+| Документ                                       | Назначение                           |
+| ---------------------------------------------- | ------------------------------------ |
+| [run-local.md](./run-local.md)                 | Пустая система с нуля (local)        |
+| [deploy.md](./deploy.md)                       | Staging / production, ротация ключей |
+| [schema.md](./schema.md)                       | Миграции, пустая БД, OpenAPI         |
+| [demo-data.md](./demo-data.md)                 | Вымышленный seed (local/staging)     |
+| [admin-guide.md](./admin-guide.md)             | Суперадмин / админ (A02–A12)         |
+| [organizer-guide.md](./organizer-guide.md)     | Организатор, результаты, S17         |
+| [design.md](./design.md)                       | Дизайн система вместо Figma (MVP)    |
+| [third-parties.md](./third-parties.md)         | Сторонние сервисы                    |
+| [licenses.md](./licenses.md)                   | Лицензии зависимостей и шрифтов      |
+| [dry-run-log.md](./dry-run-log.md)             | Журнал пробного подъёма с нуля       |
+| [pilot-runbook.md](./pilot-runbook.md)         | Пилот vs staging acceptance (0033)   |
+| [customer-blockers.md](./customer-blockers.md) | Анкета Q01/Q33/Q17/Q21 для заказчика |
 
 Приёмка: [docs/acceptance/](../acceptance/).
 

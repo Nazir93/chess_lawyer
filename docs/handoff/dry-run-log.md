@@ -17,7 +17,7 @@
 - [x] Чистый клон / worktree — supporting: `git worktree add … HEAD`
 - [x] `pnpm install` — supporting exit 0
 - [x] `.env` из `.env.example`
-- [ ] `db:migrate` на **пустой** volume Postgres
+- [x] `db:migrate` на **пустой** volume Postgres — container `lcc-dryrun-pg` `:5434`; 32 tables; `business_rules=18`; `users=0` (без демо)
 - [x] Health: `/live` `/ready` `/healthz` → 200 (после rebuild api)
 - [x] `pnpm contracts:openapi` clean
 - [x] `pnpm handoff:hygiene` exit 0
