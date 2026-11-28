@@ -54,6 +54,8 @@ describe("validateEnv", () => {
         ...base,
         APP_ENV: "production",
         TELEGRAM_BOT_TOKEN: "1:token",
+        MFA_ENCRYPTION_KEY: "test-mfa-encryption-key",
+        INVITE_CODE_PEPPER: "test-invite-pepper",
         DEV_SESSION_ISSUER: "1",
       }),
     ).toThrow(/DEV_SESSION_ISSUER/);
