@@ -6,10 +6,10 @@ answering every user, because the dispatcher was waiting for that one handler
 before it asked Telegram for anything else. Nothing crashes and nothing is
 logged as an error until the sends start timing out.
 
-*Read against the Telegraf 4.16.3 source on 2026-10-23
+_Read against the Telegraf 4.16.3 source on 2026-10-23
 (`lib/core/network/polling.js`, `lib/telegraf.js`, `lib/core/network/client.js`).
 The rules are library-independent; the Telegraf lines are the measured example.
-Every rule below has a mutant in [`fixtures/update_pump.py`](../fixtures/update_pump.py).*
+Every rule below has a mutant in [`fixtures/update_pump.py`](../fixtures/update_pump.py)._
 
 ## Contents
 
@@ -28,8 +28,7 @@ Every rule below has a mutant in [`fixtures/update_pump.py`](../fixtures/update_
 Read your library's polling loop, not its README. Telegraf 4.16.3:
 
 ```js
-for await (const updates of this)
-    await Promise.all(updates.map(handleUpdate));   // next getUpdates waits for ALL of them
+for await (const updates of this) await Promise.all(updates.map(handleUpdate)); // next getUpdates waits for ALL of them
 ```
 
 The next `getUpdates` is sent only after every handler of the batch has settled,
@@ -47,13 +46,13 @@ from the queue.
 
 ## A queue per chat, a ceiling across chats
 
-| Rule | Why |
-|---|---|
-| updates of one chat run **one at a time, in arrival order** | two taps of one chat racing on the same state is the bug the old serial loop hid |
-| chats run **in parallel up to a ceiling** (tens, not thousands) | an unbounded burst exhausts the database pool and the sockets every other part of the process shares |
-| one chat may queue a **bounded** number of updates; the rest are dropped and counted | a chat that floods must cost itself, not memory and not other chats |
-| a repeated `update_id` is handled once (an in-memory window is enough for the poll; the durable inbox is still the guarantee across a crash) | the dispatcher must not undo the dedup the inbox gives you |
-| the queue key is the chat for messages and callbacks, the sender for chatless updates, and its own lane for anything with neither | otherwise unrelated chatless updates serialise behind each other |
+| Rule                                                                                                                                         | Why                                                                                                  |
+| -------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| updates of one chat run **one at a time, in arrival order**                                                                                  | two taps of one chat racing on the same state is the bug the old serial loop hid                     |
+| chats run **in parallel up to a ceiling** (tens, not thousands)                                                                              | an unbounded burst exhausts the database pool and the sockets every other part of the process shares |
+| one chat may queue a **bounded** number of updates; the rest are dropped and counted                                                         | a chat that floods must cost itself, not memory and not other chats                                  |
+| a repeated `update_id` is handled once (an in-memory window is enough for the poll; the durable inbox is still the guarantee across a crash) | the dispatcher must not undo the dedup the inbox gives you                                           |
+| the queue key is the chat for messages and callbacks, the sender for chatless updates, and its own lane for anything with neither            | otherwise unrelated chatless updates serialise behind each other                                     |
 
 A key detail: count a dropped update and **answer it if it is a callback**, or its
 button keeps spinning until the client gives up.
@@ -132,13 +131,13 @@ than implying the drain is lossless.
 
 What to record per process, over a rolling five-minute window:
 
-| Signal | How | Note |
-|---|---|---|
-| handling time p50/p95/max | dispatcher, start to settle | |
-| lag from Telegram p95 | start minus the update's `date` (use `edit_date` for edits) | callback queries carry no `date`, so a tap-driven bot has few samples |
-| wait in queue p95 | start minus arrival | the number the user feels |
-| queue depth, active, dropped in window | dispatcher counters | report drops in the window, not since boot |
-| event-loop delay p99 and max | `perf_hooks.monitorEventLoopDelay` | subtract the timer resolution, discard the first window after start; one long freeze barely moves p99, so alarm on max separately |
+| Signal                                 | How                                                         | Note                                                                                                                              |
+| -------------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| handling time p50/p95/max              | dispatcher, start to settle                                 |                                                                                                                                   |
+| lag from Telegram p95                  | start minus the update's `date` (use `edit_date` for edits) | callback queries carry no `date`, so a tap-driven bot has few samples                                                             |
+| wait in queue p95                      | start minus arrival                                         | the number the user feels                                                                                                         |
+| queue depth, active, dropped in window | dispatcher counters                                         | report drops in the window, not since boot                                                                                        |
+| event-loop delay p99 and max           | `perf_hooks.monitorEventLoopDelay`                          | subtract the timer resolution, discard the first window after start; one long freeze barely moves p99, so alarm on max separately |
 
 Alarm rules that do not flap:
 
@@ -154,14 +153,14 @@ Alarm rules that do not flap:
 
 ## Before you ship
 
-1. **The poll does not wait for handlers** (§ *Check whether your poll waits*).
-2. **Per-chat order, a ceiling across chats, a per-chat cap** (§ *A queue per chat*).
-3. **Payments start at once**, outside the ceiling (§ *Payments*).
-4. **Time-based guards measure from arrival** (§ *Guards keyed on "now"*).
-5. **Nothing is superseded at queue time**; waiting callbacks are answered (§ *Decide at the step that knows*).
-6. **Sends are bounded by your own timer**, handlers by a send budget (§ *Timeouts*).
-7. **Shutdown stops the poll first and refuses to restart it** (§ *Stopping*).
-8. **Lag, wait, drops and event-loop delay are measured and alarmed** (§ *Measure it*).
+1. **The poll does not wait for handlers** (§ _Check whether your poll waits_).
+2. **Per-chat order, a ceiling across chats, a per-chat cap** (§ _A queue per chat_).
+3. **Payments start at once**, outside the ceiling (§ _Payments_).
+4. **Time-based guards measure from arrival** (§ _Guards keyed on "now"_).
+5. **Nothing is superseded at queue time**; waiting callbacks are answered (§ _Decide at the step that knows_).
+6. **Sends are bounded by your own timer**, handlers by a send budget (§ _Timeouts_).
+7. **Shutdown stops the poll first and refuses to restart it** (§ _Stopping_).
+8. **Lag, wait, drops and event-loop delay are measured and alarmed** (§ _Measure it_).
 
 `python3 fixtures/update_pump.py --self-test` removes each of these rules in turn
 and watches the matching invariant fail.

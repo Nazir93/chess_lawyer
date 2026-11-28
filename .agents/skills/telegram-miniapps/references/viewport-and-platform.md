@@ -4,20 +4,20 @@
 header, a button behind the home indicator, or a layout that jumps when the
 keyboard opens.
 
-*Read from `core.telegram.org/bots/webapps` on 2026-08-25, Bot API 10.3.*
+_Read from `core.telegram.org/bots/webapps` on 2026-08-25, Bot API 10.3._
 
 ## `100vh` is wrong, on both platforms, differently
 
 `window.Telegram.WebApp` publishes the numbers instead:
 
-| Field | Meaning |
-|---|---|
-| `viewportHeight` | visible height **right now**, including while the app is being dragged |
-| `viewportStableHeight` | the height between gestures — what a layout should size to |
-| `safeAreaInset` | device insets: notch, home indicator |
-| `contentSafeAreaInset` | Telegram's own chrome: the header |
-| `isExpanded` | whether the user has pulled the sheet to full height |
-| `isFullscreen`, `isActive`, `isOrientationLocked` | Bot API 8.0+ state |
+| Field                                             | Meaning                                                                |
+| ------------------------------------------------- | ---------------------------------------------------------------------- |
+| `viewportHeight`                                  | visible height **right now**, including while the app is being dragged |
+| `viewportStableHeight`                            | the height between gestures — what a layout should size to             |
+| `safeAreaInset`                                   | device insets: notch, home indicator                                   |
+| `contentSafeAreaInset`                            | Telegram's own chrome: the header                                      |
+| `isExpanded`                                      | whether the user has pulled the sheet to full height                   |
+| `isFullscreen`, `isActive`, `isOrientationLocked` | Bot API 8.0+ state                                                     |
 
 Size to `viewportStableHeight`, pad by both insets, and subscribe to
 `viewportChanged`. A layout built on `viewportHeight` alone reflows on every

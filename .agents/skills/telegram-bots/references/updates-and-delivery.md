@@ -3,7 +3,7 @@
 **Load this when** wiring `getUpdates` or `setWebhook`, migrating between them,
 or explaining why an update arrived twice or not at all.
 
-*Read from `core.telegram.org/bots/api` on 2026-08-25, Bot API 10.3.*
+_Read from `core.telegram.org/bots/api` on 2026-08-25, Bot API 10.3._
 
 ## Contents
 
@@ -53,7 +53,7 @@ while True:
   key is the business identity (`telegram_payment_charge_id`), never the
   `update_id`: one charge arriving in two updates is one payment.
 - **The inbox row is the claim, and it has states.** A redelivery is absorbed by
-  the `INSERT` refusing a duplicate — which is safe *only because* the first
+  the `INSERT` refusing a duplicate — which is safe _only because_ the first
   insert was durable and a worker owns finishing it. Claim-then-work with a
   boolean row is the trap: a crash mid-work leaves the claim standing, the
   redelivery reads "duplicate", and the update is lost while the offset fixture
@@ -95,11 +95,11 @@ await bot.set_webhook(
 **Omitting the parameter and passing `[]` are NOT the same** — the skill used to
 say they were, and the official API disagrees:
 
-| You pass | Telegram does |
-|---|---|
-| the parameter UNSET (omitted) | **keeps the PREVIOUS subscription** — no change |
-| `[]` (empty list) | **resets** to all types except `chat_member`, `message_reaction` and `message_reaction_count` |
-| an explicit list | subscribes to exactly those types |
+| You pass                      | Telegram does                                                                                 |
+| ----------------------------- | --------------------------------------------------------------------------------------------- |
+| the parameter UNSET (omitted) | **keeps the PREVIOUS subscription** — no change                                               |
+| `[]` (empty list)             | **resets** to all types except `chat_member`, `message_reaction` and `message_reaction_count` |
+| an explicit list              | subscribes to exactly those types                                                             |
 
 The three the reset drops are the ones a moderation or analytics bot most wants,
 and their absence is silent. So an omission is not a fresh "subscribe to

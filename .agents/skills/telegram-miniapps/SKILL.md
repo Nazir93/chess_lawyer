@@ -16,17 +16,17 @@ string is the only proof of who the user is, and it is signed with your bot
 token.** Verify it on your server and you have authentication as strong as the
 bot itself; trust the parsed object the SDK hands you and you have none.
 
-*Read against `core.telegram.org/bots/webapps` on 2026-08-25, Bot API 10.3.
+_Read against `core.telegram.org/bots/webapps` on 2026-08-25, Bot API 10.3.
 Re-checked 2026-11-11 against Bot API **10.4** (2026-11-09, the latest as of
-that date): 10.4 changed nothing in Mini Apps.*
+that date): 10.4 changed nothing in Mini Apps._
 
 Deep material, loaded on demand:
 
-| Read | When |
-|---|---|
+| Read                                                                         | When                                                                                                 |
+| ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
 | [`references/initdata-verification.md`](references/initdata-verification.md) | implementing or reviewing verification — both algorithms, in three languages, with the failure cases |
-| [`references/app-to-bot.md`](references/app-to-bot.md) | returning a result to the bot, inline queries, and paying inside the app |
-| [`references/viewport-and-platform.md`](references/viewport-and-platform.md) | the app looks wrong on a real phone — viewport, safe areas, fullscreen, themes |
+| [`references/app-to-bot.md`](references/app-to-bot.md)                       | returning a result to the bot, inline queries, and paying inside the app                             |
+| [`references/viewport-and-platform.md`](references/viewport-and-platform.md) | the app looks wrong on a real phone — viewport, safe areas, fullscreen, themes                       |
 
 **Runnable, and shipped beside this file:**
 [`fixtures/verify_initdata.py`](fixtures/verify_initdata.py) — the verifier to copy,
@@ -40,8 +40,8 @@ fixtures/verify_initdata.py` needs nothing but the standard library.
 
 ```js
 // The client hands you both. One is evidence, the other is a convenience.
-const raw    = window.Telegram.WebApp.initData;        // the signed string — SEND THIS
-const unsafe = window.Telegram.WebApp.initDataUnsafe;  // already parsed — display only
+const raw = window.Telegram.WebApp.initData; // the signed string — SEND THIS
+const unsafe = window.Telegram.WebApp.initDataUnsafe; // already parsed — display only
 ```
 
 `initDataUnsafe.user.id` is a number a user can set to anything, because it comes
@@ -83,7 +83,7 @@ Five ways this goes wrong, each of which still returns "valid" for somebody:
 
 - **The key derivation is backwards in half the snippets on the internet.** The
   secret is `HMAC_SHA256(key="WebAppData", msg=bot_token)` — the constant is the
-  *key* and the token is the *message*. Swapped, it produces a stable hash that
+  _key_ and the token is the _message_. Swapped, it produces a stable hash that
   never matches, and the usual fix is to stop checking.
 - **Sort by key, join with `\n`, and use the values as received** — url-decoded
   once, not re-encoded, not re-serialised. `user` is a JSON string and must stay
@@ -132,7 +132,7 @@ feed, then the same sorted `key=value` pairs with **both** `hash` and `signature
 removed. Public keys differ between test and production.
 
 Use it when the verifier is not the bot's owner. Do not use it as a substitute
-for the HMAC when you *do* hold the token — the HMAC path is simpler and has
+for the HMAC when you _do_ hold the token — the HMAC path is simpler and has
 fewer moving keys. Both, with code:
 [`references/initdata-verification.md`](references/initdata-verification.md).
 
@@ -165,11 +165,11 @@ under you — bind to them rather than hardcoding a palette.
 
 ## The host sits above your page, and so does the device
 
-*Papers and docs below read on 2026-10-19.*
+_Papers and docs below read on 2026-10-19._
 
 **Threat model: the Telegram client is trusted, because nothing in the page can
-refuse it.** Priyanka et al., *Don't Trust the Super-App: A Case Study of
-Russia's Max* (arXiv:2609.11814, 2026-09-10), show on the MAX super-app that a
+refuse it.** Priyanka et al., _Don't Trust the Super-App: A Case Study of
+Russia's Max_ (arXiv:2609.11814, 2026-09-10), show on the MAX super-app that a
 host can capture a mini-app's UI, read and write its local storage, inject
 arbitrary JavaScript into its runtime, mediate its network traffic and control
 its authentication context in ways that enable silent impersonation; the
@@ -180,8 +180,8 @@ client is honest, so write that assumption into the threat model, keep secrets
 and decisions on the server, and keep what the page holds short-lived.
 
 **Secrets on the device go to `SecureStorage`, never to storage that is
-readable.** Ciccotelli, Zappone and Di Pietro, *TENET: Telegram Mini App
-(in)security* (arXiv:2608.17538), analysed 37 Mini Apps: 30 had flaws in three
+readable.** Ciccotelli, Zappone and Di Pietro, _TENET: Telegram Mini App
+(in)security_ (arXiv:2608.17538), analysed 37 Mini Apps: 30 had flaws in three
 tiers (plaintext storage, recoverable encryption, replayable tokens), with
 session tokens and wallet mnemonics among what was stored. Since Bot API 9.0,
 `Telegram.WebApp.SecureStorage` uses the iOS Keychain and the Android Keystore,
@@ -216,19 +216,19 @@ typed errors before upgrading from 3.0.x.
 ## Before you ship
 
 1. **The server derives identity from verified `initData`**, never from a
-   client-supplied id (§ *`initDataUnsafe` is named that on purpose*).
+   client-supplied id (§ _`initDataUnsafe` is named that on purpose_).
 2. **`auth_date` is checked against a stated window**, and `initData` is
-   exchanged for your own session (§ *Verifying it, exactly*, § *Do not verify on
-   every request*).
+   exchanged for your own session (§ _Verifying it, exactly_, § _Do not verify on
+   every request_).
 3. **The hash comparison is constant-time**, and `hash` and `signature` are both
    removed before the check string is built.
 4. **The SDK is `@telegram-apps/*`**, and any template copied from the org is not
-   one of the archived ones (§ *The SDK's package name moved*).
+   one of the archived ones (§ _The SDK's package name moved_).
 5. **Layout reads the safe-area and viewport fields** rather than `100vh`
-   (§ *The device is not your laptop*).
+   (§ _The device is not your laptop_).
 6. **The threat model names the host as trusted**, and any secret the page
    keeps is in `SecureStorage`, not `localStorage` or `DeviceStorage`
-   (§ *The host sits above your page*).
+   (§ _The host sits above your page_).
 
 ## Triggers
 
