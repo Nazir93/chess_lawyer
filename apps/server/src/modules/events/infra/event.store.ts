@@ -469,6 +469,42 @@ export class EventStore {
     return rows[0] ?? null;
   }
 
+  /** Earliest registered/attended active members per event (AvatarStack, cap in SQL). */
+  async listRegistrationPreview(
+    eventIds: string[],
+    perEvent: number,
+  ): Promise<Map<string, Array<{ memberId: string; userId: string }>>> {
+    const map = new Map<string, Array<{ memberId: string; userId: string }>>();
+    if (eventIds.length === 0 || perEvent <= 0) return map;
+    for (const id of eventIds) map.set(id, []);
+    // One bounded LIMIT query per event (member lists are small; avoids full-table scan + JS cap).
+    await Promise.all(
+      eventIds.map(async (eventId) => {
+        const rows = await this.db
+          .select({
+            memberId: registrations.memberId,
+            userId: memberships.userId,
+          })
+          .from(registrations)
+          .innerJoin(memberships, eq(memberships.id, registrations.memberId))
+          .where(
+            and(
+              eq(registrations.eventId, eventId),
+              inArray(registrations.status, ["registered", "attended"]),
+              eq(memberships.status, "active"),
+            ),
+          )
+          .orderBy(asc(registrations.createdAt), asc(registrations.id))
+          .limit(perEvent);
+        map.set(
+          eventId,
+          rows.map((r) => ({ memberId: r.memberId, userId: r.userId })),
+        );
+      }),
+    );
+    return map;
+  }
+
   async findPendingOffer(registrationId: string): Promise<SeatOfferRecord | null> {
     const rows = await this.db
       .select()

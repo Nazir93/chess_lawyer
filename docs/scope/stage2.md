@@ -19,12 +19,29 @@ Empty «Сейчас» на Home + face-to-face часы (клиент толь�
 - [x] Review it (fresh model): `/check review Live Сейчас и face-to-face часы` · [findings](../reviews/2026-11-29-feat-live-now-clocks.md) majors fixed
 - [x] Document it: `/document Live Сейчас и face-to-face часы` · CHANGELOG
 
-### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034
+### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 
-Отдельный Stage 2 после часов. Контент задач / движок вне текущего среза.
-**Done when:** спека и продукт решат формат; не блокирует фичу 35.
+Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.
+**Done when:** спека и продукт решат формат и источник задач.
 
-- [ ] Design it (spec): `/architect тренажёры спринт`
+- [ ] Design it (spec): `/architect тренажёры спринт` _(когда будет контент)_
+
+### 38. Обложки и аватарки в карточках мероприятий · done
+
+Follow-up спеки 0035: `coverUrl` / preview участников на Home nextEvent и S08 list (и заполнить `participantsPreview` на S09), чтобы EventCard не был с пустой обложкой. Работает на local Docker; staging/VPS не нужен.
+Spec: [0036](../specs/0036-event-card-media/index.md).
+**Done when:** у опубликованных мероприятий с площадкой и записавшимися карточке видны обложка (если cover есть) и AvatarStack до N человек по правилам видимости каталога; без утечки скрытых профилей.
+
+- [x] Design it (spec): `/architect обложки и аватарки мероприятий`
+- [x] Build it: `/develop обложки и аватарки` · contracts + events + web
+  - [x] Contracts Zod (AC-1, AC-2)
+  - [x] Server cover + masked preview + test (AC-3, AC-5)
+  - [x] Web Home / S08 / S09 EventCard (AC-4)
+  - [x] typecheck / openapi / depcruise (AC-5)
+- [x] Verify it: `/check verify обложки и аватарки` · [verify](../specs/0036-event-card-media/verify.md)
+- [x] Test it: `/test обложки и аватарки` · events.service mask + web api helpers
+- [x] Review it (fresh model): `/check review обложки и аватарки` · [findings](../reviews/2026-11-30-feat-event-card-media.md) majors fixed
+- [x] Document it: `/document обложки и аватарки` · CHANGELOG
 
 ### 37. MVP UI polish по рефам (S06 / S08–S09 / S12 / S13) · done
 

@@ -505,6 +505,12 @@ export const ApplicationDecisionBodySchema = z.object({
 });
 export type ApplicationDecisionBody = z.infer<typeof ApplicationDecisionBodySchema>;
 
+export const EventParticipantPreviewSchema = z.object({
+  displayName: z.string(),
+  avatarUrl: z.string().nullable(),
+});
+export type EventParticipantPreview = z.infer<typeof EventParticipantPreviewSchema>;
+
 export const HomeNextEventSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
@@ -512,6 +518,8 @@ export const HomeNextEventSchema = z.object({
   startAt: z.string().datetime(),
   venueName: z.string().nullable(),
   regulation: z.string(),
+  coverFileId: z.string().uuid().nullable(),
+  participantsPreview: z.array(EventParticipantPreviewSchema),
 });
 export type HomeNextEvent = z.infer<typeof HomeNextEventSchema>;
 
@@ -904,6 +912,8 @@ export const EventListItemSchema = z.object({
   venueName: z.string().nullable(),
   regulation: z.string(),
   cancelReason: z.string().nullable(),
+  coverFileId: z.string().uuid().nullable(),
+  participantsPreview: z.array(EventParticipantPreviewSchema),
 });
 export type EventListItem = z.infer<typeof EventListItemSchema>;
 
@@ -936,7 +946,7 @@ export const EventDetailSchema = EventListItemSchema.extend({
   venue: EventVenueSummarySchema.nullable(),
   tournament: EventTournamentDetailSchema.nullable(),
   myRegistration: MyRegistrationSchema.nullable(),
-  participantsPreview: z.array(z.never()),
+  participantsPreview: z.array(EventParticipantPreviewSchema),
   createdAt: z.string().datetime(),
 });
 export type EventDetail = z.infer<typeof EventDetailSchema>;

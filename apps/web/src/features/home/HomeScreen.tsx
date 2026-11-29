@@ -18,6 +18,8 @@ import {
   isPushSupported,
 } from "../../platform/pwa/push.js";
 import { AnnouncementsScreen } from "./AnnouncementsScreen.js";
+import { coverFromFileId } from "../events/api.js";
+import { fileUrl } from "../catalog/api.js";
 import { fetchHome } from "./api.js";
 import { fetchNotificationPrefs, patchNotificationPrefs } from "./prefs-api.js";
 
@@ -267,6 +269,11 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
               placeLine={next.venueName ?? next.regulation}
               dateLine={formatDateTime(next.startAt)}
               hostName={next.regulation}
+              coverUrl={coverFromFileId(next.coverFileId)}
+              avatars={next.participantsPreview.map((p) => ({
+                name: p.displayName,
+                src: fileUrl(p.avatarUrl) ?? undefined,
+              }))}
               ctaLabel={t("events.openDetail")}
               onCta={() => setScreen({ kind: "events", eventId: next.id })}
             />

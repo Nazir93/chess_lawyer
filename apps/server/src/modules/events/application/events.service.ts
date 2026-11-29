@@ -8,7 +8,7 @@ import {
 import { MatrixPolicy, RoleGrantService, type AuthUser } from "../../access/index.js";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
 import { CardService, MembershipService } from "../../membership/index.js";
-import { ProfileSeedService } from "../../profiles/index.js";
+import { isListedInCatalog, ProfileSeedService } from "../../profiles/index.js";
 import { SettingsService } from "../../settings/index.js";
 import { VenuesService } from "../../venues/index.js";
 import { buildEventIcs } from "../domain/ics.js";
@@ -30,6 +30,12 @@ import {
 } from "../infra/event.store.js";
 
 type Enriched = EventRecord & VenueJoin & { tournament: TournamentRecord | null };
+
+type ParticipantPreview = { displayName: string; avatarUrl: string | null };
+
+const PREVIEW_CAP = 5;
+/** Q27 label for members hidden from the catalog. */
+const HIDDEN_PREVIEW_LABEL = "Участник клуба";
 
 @Injectable()
 export class EventsService {
@@ -137,7 +143,8 @@ export class EventsService {
 
   async listAdmin(status?: EventStatus) {
     const rows = await this.store.listAdmin({ status });
-    return { items: rows.map((r) => this.toListItem(r)) };
+    // Member-surface field only (spec 0036); admin lists skip preview queries.
+    return { items: rows.map((r) => this.toListItem(r, [])) };
   }
 
   /** Admin sees all; organizer-only sees granted events (spec 0028 A08 links). */
@@ -159,9 +166,8 @@ export class EventsService {
       .map((r) => r.scopeId!);
     if (eventIds.length === 0) return { items: [] };
     const rows = await this.store.listAdmin({ status });
-    return {
-      items: rows.filter((r) => eventIds.includes(r.id)).map((r) => this.toListItem(r)),
-    };
+    const filtered = rows.filter((r) => eventIds.includes(r.id));
+    return { items: filtered.map((r) => this.toListItem(r, [])) };
   }
 
   async getAdmin(id: string) {
@@ -415,13 +421,17 @@ export class EventsService {
       tab,
       now: new Date(),
     });
+    const previews = await this.buildPreviews(rows.map((r) => r.event.id));
     return {
       items: rows.map((r) => ({
-        event: this.toListItem({
-          ...r.event,
-          ...r.venue,
-          tournament: r.tournament,
-        }),
+        event: this.toListItem(
+          {
+            ...r.event,
+            ...r.venue,
+            tournament: r.tournament,
+          },
+          previews.get(r.event.id) ?? [],
+        ),
         registration: {
           id: r.registration.id,
           status: r.registration.status,
@@ -650,7 +660,10 @@ export class EventsService {
       now: new Date(),
       statuses: MEMBER_LIST_STATUSES,
     });
-    return { items: rows.map((r) => this.toListItem(r)) };
+    const previews = await this.buildPreviews(rows.map((r) => r.id));
+    return {
+      items: rows.map((r) => this.toListItem(r, previews.get(r.id) ?? [])),
+    };
   }
 
   async getMember(id: string, userId?: string) {
@@ -675,7 +688,13 @@ export class EventsService {
         }
       }
     }
-    return this.toDetail(row, myRegistration, { offerExpiresAt, offerId });
+    const previews = await this.buildPreviews([id]);
+    return this.toDetail(
+      row,
+      myRegistration,
+      { offerExpiresAt, offerId },
+      previews.get(id) ?? [],
+    );
   }
 
   async register(eventId: string, userId: string, idempotencyKey: string) {
@@ -861,6 +880,7 @@ export class EventsService {
   async getNextEventSummary() {
     const row = await this.store.findNextPublished(new Date());
     if (!row) return null;
+    const previews = await this.buildPreviews([row.id]);
     return {
       id: row.id,
       title: row.title,
@@ -877,6 +897,8 @@ export class EventsService {
             }
           : null,
       ),
+      coverFileId: row.venueCoverFileId,
+      participantsPreview: previews.get(row.id) ?? [],
     };
   }
 
@@ -898,7 +920,7 @@ export class EventsService {
     return { ...event, ...venue, tournament };
   }
 
-  private toListItem(row: Enriched) {
+  private toListItem(row: Enriched, preview: ParticipantPreview[] = []) {
     return {
       id: row.id,
       type: row.type,
@@ -921,6 +943,8 @@ export class EventsService {
           : null,
       ),
       cancelReason: row.cancelReason,
+      coverFileId: row.venueCoverFileId,
+      participantsPreview: preview,
     };
   }
 
@@ -928,9 +952,10 @@ export class EventsService {
     row: Enriched,
     myRegistration: RegistrationRecord | null = null,
     offer?: { offerExpiresAt: string | null; offerId: string | null },
+    preview: ParticipantPreview[] = [],
   ) {
     return {
-      ...this.toListItem(row),
+      ...this.toListItem(row, preview),
       description: row.description,
       venue:
         row.venueId && row.venueName && row.venueAddress
@@ -960,9 +985,41 @@ export class EventsService {
             createdAt: myRegistration.createdAt.toISOString(),
           }
         : null,
-      participantsPreview: [] as [],
+      participantsPreview: preview,
       createdAt: row.createdAt.toISOString(),
     };
+  }
+
+  private async buildPreviews(
+    eventIds: string[],
+  ): Promise<Map<string, ParticipantPreview[]>> {
+    const raw = await this.store.listRegistrationPreview(eventIds, PREVIEW_CAP);
+    const userIds = [
+      ...new Set([...raw.values()].flatMap((people) => people.map((p) => p.userId))),
+    ];
+    const [names, flags, avatars] = await Promise.all([
+      this.profiles.getDisplayNames(userIds),
+      this.profiles.getVisibilityFlags(userIds),
+      this.profiles.getAvatarFileIds(userIds),
+    ]);
+    const out = new Map<string, ParticipantPreview[]>();
+    for (const [eventId, people] of raw) {
+      out.set(
+        eventId,
+        people.map((p) => {
+          const visible = isListedInCatalog(flags.get(p.userId));
+          const avatarFileId = avatars.get(p.userId) ?? null;
+          return {
+            displayName: visible
+              ? names.get(p.userId)?.trim() || HIDDEN_PREVIEW_LABEL
+              : HIDDEN_PREVIEW_LABEL,
+            avatarUrl:
+              visible && avatarFileId ? `/v1/files/${avatarFileId}/content` : null,
+          };
+        }),
+      );
+    }
+    return out;
   }
 
   async countUpcomingDashboard(now: Date, eventIds: string[] | null = null) {

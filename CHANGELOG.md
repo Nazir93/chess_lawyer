@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Event card media (feature 38, spec 0036): `coverFileId` + masked `participantsPreview` (cap 5, Q27 «Участник клуба») on home nextEvent, event list and detail; EventCard cover/avatars on Home / S08 / S09; SQL-limited preview for active members only; admin lists skip preview.
 - MVP UI polish (feature 37, spec 0035): wire `@lcc/ui` EventCard / StandingsRow / RatingRow (avatar + Δ tone) / GameRow on Home, Events, Rating, profile history; medals on published standings; no new API.
 - Live «Сейчас» empty + face-to-face chess clocks (feature 35, spec 0034): Home Now section (no trainers); full-screen dual timers with rotated top face, presets `1+0`…`15+10`, pause/resume, catalog opponent pick (display only); client-only `clockMachine` (no API/rating); Mini App wake lock / BackButton / haptic via `platform/telegram/game-chrome`.
 - Pilot and staging acceptance process (feature 34, spec 0033): CI `handoff:hygiene`; `docs/handoff/pilot-runbook.md` + `customer-blockers.md`; dry-run AC-1 pass (human tick); Q01 decided as физлицо (ФИО later); Q33/VPS/domain parked until customer data; `pilot-acceptance.test.ts`.

@@ -16,6 +16,7 @@ describe("EventsService", () => {
     listAdmin: vi.fn(),
     listMember: vi.fn(),
     findNextPublished: vi.fn(),
+    listRegistrationPreview: vi.fn(),
   };
   const venues = {
     getAdmin: vi.fn(),
@@ -37,6 +38,8 @@ describe("EventsService", () => {
   const profiles = {
     getDisplayNames: vi.fn(),
     getDisplayName: vi.fn(),
+    getVisibilityFlags: vi.fn(),
+    getAvatarFileIds: vi.fn(),
   };
   const roles = {
     assignEventOrganizer: vi.fn(),
@@ -50,6 +53,10 @@ describe("EventsService", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    store.listRegistrationPreview.mockResolvedValue(new Map());
+    profiles.getDisplayNames.mockResolvedValue(new Map());
+    profiles.getVisibilityFlags.mockResolvedValue(new Map());
+    profiles.getAvatarFileIds.mockResolvedValue(new Map());
     service = new EventsService(
       store as never,
       venues as never,
@@ -313,6 +320,72 @@ describe("EventsService", () => {
     const next = await service.getNextEventSummary();
     expect(next?.id).toBe("e9");
     expect(next?.venueName).toBe("Hall");
+    expect(next?.coverFileId).toBeNull();
+    expect(next?.participantsPreview).toEqual([]);
+  });
+
+  it("masks hidden catalog members in participantsPreview", async () => {
+    store.listMember.mockResolvedValue([
+      {
+        id: "e1",
+        type: "club_night",
+        title: "Night",
+        status: "published",
+        startAt: new Date("2031-01-01T18:00:00.000Z"),
+        cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
+        capacity: 10,
+        registeredCount: 2,
+        freePlayAfter: false,
+        cancelReason: null,
+        description: null,
+        venueId: "v1",
+        venueName: "Hall",
+        venueAddress: "Addr",
+        venueMapUrl: null,
+        venueCoverFileId: "11111111-1111-1111-1111-111111111111",
+        createdBy: "a1",
+        createdAt: new Date(),
+        tournament: null,
+      },
+    ]);
+    store.listRegistrationPreview.mockResolvedValue(
+      new Map([
+        [
+          "e1",
+          [
+            { memberId: "m-vis", userId: "u-vis" },
+            { memberId: "m-hid", userId: "u-hid" },
+          ],
+        ],
+      ]),
+    );
+    profiles.getDisplayNames.mockResolvedValue(
+      new Map([
+        ["u-vis", "Анна"],
+        ["u-hid", "Секрет"],
+      ]),
+    );
+    profiles.getVisibilityFlags.mockResolvedValue(
+      new Map([
+        ["u-vis", { showInCatalog: true }],
+        ["u-hid", { showInCatalog: false }],
+      ]),
+    );
+    profiles.getAvatarFileIds.mockResolvedValue(
+      new Map([
+        ["u-vis", "22222222-2222-2222-2222-222222222222"],
+        ["u-hid", "33333333-3333-3333-3333-333333333333"],
+      ]),
+    );
+    const { items } = await service.listMember({ tab: "upcoming" });
+    expect(items[0]?.coverFileId).toBe("11111111-1111-1111-1111-111111111111");
+    expect(items[0]?.participantsPreview).toEqual([
+      {
+        displayName: "Анна",
+        avatarUrl: "/v1/files/22222222-2222-2222-2222-222222222222/content",
+      },
+      { displayName: "Участник клуба", avatarUrl: null },
+    ]);
   });
 
   it("maps rapid filter to tournament + timeControl hint", async () => {

@@ -12,10 +12,12 @@ import {
   getEvent,
   getEventStandings,
   icsUrl,
+  coverFromFileId,
   listEvents,
   registerEvent,
   unregisterEvent,
 } from "./api.js";
+import { fileUrl } from "../catalog/api.js";
 
 function spotsLabel(ev: { capacity: number | null; registeredCount: number }): string {
   if (ev.capacity == null) return t("events.capacityUnlimited");
@@ -24,10 +26,13 @@ function spotsLabel(ev: { capacity: number | null; registeredCount: number }): s
   });
 }
 
-function coverFromFileId(id: string | null | undefined): string | undefined {
-  if (!id) return undefined;
-  const base = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
-  return `${base}/v1/files/${id}/content`;
+function previewAvatars(
+  preview: Array<{ displayName: string; avatarUrl: string | null }>,
+) {
+  return preview.map((p) => ({
+    name: p.displayName,
+    src: fileUrl(p.avatarUrl) ?? undefined,
+  }));
 }
 
 type Tab = "upcoming" | "past";
@@ -120,9 +125,12 @@ export function EventsScreen({
                   : (detail.venueName ?? "—")
               }
               dateLine={formatDateTime(detail.startAt)}
-              coverUrl={coverFromFileId(detail.venue?.coverFileId)}
+              coverUrl={coverFromFileId(
+                detail.coverFileId ?? detail.venue?.coverFileId,
+              )}
               hostName={detail.regulation}
               spotsLabel={spotsLabel(detail)}
+              avatars={previewAvatars(detail.participantsPreview)}
               past={detail.status === "completed" || detail.status === "cancelled"}
             />
             {detail.venue?.mapUrl ? (
@@ -133,7 +141,9 @@ export function EventsScreen({
               </p>
             ) : null}
             {detail.description ? <p>{detail.description}</p> : null}
-            <p className="muted">{t("events.participantsSoon")}</p>
+            {detail.participantsPreview.length === 0 ? (
+              <p className="muted">{t("events.participantsSoon")}</p>
+            ) : null}
             {standings && standings.standings.length > 0 ? (
               <section>
                 <h2>{t("events.standingsTitle")}</h2>
@@ -247,6 +257,8 @@ export function EventsScreen({
                 dateLine={formatDateTime(ev.startAt)}
                 hostName={ev.regulation}
                 spotsLabel={spotsLabel(ev)}
+                coverUrl={coverFromFileId(ev.coverFileId)}
+                avatars={previewAvatars(ev.participantsPreview)}
                 ctaLabel={t("events.openDetail")}
                 onCta={() => setView({ kind: "detail", id: ev.id })}
               />
