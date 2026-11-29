@@ -1097,6 +1097,66 @@ export class EventStore {
     });
   }
 
+  /**
+   * Claim idempotency for club-wide event announce; insert outbox only on first claim.
+   * Returns whether a new outbox row was created.
+   */
+  async claimEventAnnounce(input: {
+    eventId: string;
+    actorId: string;
+    idempotencyKey: string;
+    payload: Record<string, unknown>;
+    afterWrite?: (tx: Pick<AppDatabase, "insert">) => Promise<void>;
+  }): Promise<{ created: boolean; outboxId: string }> {
+    const outboxId = newId();
+    return this.db.transaction(async (tx) => {
+      const claimed = await tx
+        .insert(idempotencyKeys)
+        .values({
+          id: newId(),
+          key: input.idempotencyKey,
+          userId: input.actorId,
+          operation: "event_announce",
+          response: { outboxId, eventId: input.eventId },
+        })
+        .onConflictDoNothing({
+          target: [
+            idempotencyKeys.userId,
+            idempotencyKeys.operation,
+            idempotencyKeys.key,
+          ],
+        })
+        .returning({ id: idempotencyKeys.id });
+
+      if (claimed.length === 0) {
+        const existing = await tx
+          .select({ response: idempotencyKeys.response })
+          .from(idempotencyKeys)
+          .where(
+            and(
+              eq(idempotencyKeys.userId, input.actorId),
+              eq(idempotencyKeys.operation, "event_announce"),
+              eq(idempotencyKeys.key, input.idempotencyKey),
+            ),
+          )
+          .limit(1);
+        const prev = existing[0]?.response as { outboxId?: string } | undefined;
+        return { created: false, outboxId: prev?.outboxId ?? outboxId };
+      }
+
+      await tx.insert(outboxMessages).values({
+        id: outboxId,
+        topic: "event.announce",
+        payload: {
+          ...input.payload,
+          idempotencyKey: `event.announce:${outboxId}`,
+        },
+      });
+      if (input.afterWrite) await input.afterWrite(tx);
+      return { created: true, outboxId };
+    });
+  }
+
   async findRegistrationById(
     registrationId: string,
   ): Promise<RegistrationRecord | null> {

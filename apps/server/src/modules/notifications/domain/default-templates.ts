@@ -139,7 +139,7 @@ export const DEFAULT_TEMPLATES: Record<string, TemplateMeta> = {
       "registerUrl",
     ],
     editable: true,
-    wired: false,
+    wired: true,
   },
 };
 

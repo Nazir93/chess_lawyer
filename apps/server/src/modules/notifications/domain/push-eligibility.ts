@@ -4,6 +4,7 @@ const ALWAYS_PUSH_PREFIXES = ["application.", "membership.", "seat_offer."] as c
 const ALWAYS_PUSH_EXACT = new Set([
   "event.cancelled",
   "event.updated",
+  "event.announce",
   "club.announcement",
   "broadcast.manual",
 ]);

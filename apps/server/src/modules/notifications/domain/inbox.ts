@@ -91,6 +91,11 @@ export function inboxCopy(
         title: "Мероприятие изменено",
         body: text ?? "Проверьте детали в календаре.",
       };
+    case "event.announce":
+      return {
+        title: "Анонс мероприятия",
+        body: text ?? "Новый анонс в календаре клуба.",
+      };
     case "event.reminder.24h":
       return {
         title: "Напоминание",

@@ -405,6 +405,10 @@ export const ru = {
     eventsPublish: "Опубликовать",
     eventsCancel: "Отменить",
     eventsComplete: "Завершить",
+    eventsAnnounce: "Разослать анонс",
+    eventsAnnounceConfirm:
+      "Разослать анонс всем активным членам клуба? Повторный клик отправит ещё одну рассылку.",
+    eventsAnnounceOk: "Анонс поставлен в очередь",
     eventsCancelPrompt: "Причина отмены",
     eventsActionError: "Не удалось выполнить действие",
     eventsFilterStatus: "Статус",

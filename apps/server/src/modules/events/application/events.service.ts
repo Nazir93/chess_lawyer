@@ -5,8 +5,10 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { MatrixPolicy, RoleGrantService, type AuthUser } from "../../access/index.js";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
+import type { AppEnv } from "../../../env.js";
 import { CardService, MembershipService } from "../../membership/index.js";
 import { isListedInCatalog, ProfileSeedService } from "../../profiles/index.js";
 import { SettingsService } from "../../settings/index.js";
@@ -49,6 +51,7 @@ export class EventsService {
     private readonly profiles: ProfileSeedService,
     private readonly roles: RoleGrantService,
     private readonly matrix: MatrixPolicy,
+    private readonly config: ConfigService<AppEnv, true>,
   ) {}
 
   async countAttendedByMemberIds(memberIds: string[]): Promise<Map<string, number>> {
@@ -290,6 +293,64 @@ export class EventsService {
       hoursBefore: input.hoursBefore,
       idempotencyKey: `event.reminder:${input.eventId}:${input.membershipId}:${input.hoursBefore}`,
     });
+  }
+
+  async announce(id: string, actorId: string, idempotencyKey: string) {
+    const key = idempotencyKey.trim();
+    if (!key) {
+      throw new BadRequestException({
+        code: "idempotency_key_required",
+        message: "Idempotency-Key header is required",
+      });
+    }
+    const row = await this.loadEnriched(id);
+    if (row.status !== "published" && row.status !== "registration_closed") {
+      throw new ConflictException({
+        code: "event_announce_forbidden",
+        message: "Announce is only allowed for published events",
+      });
+    }
+    const appOrigin = this.config.get("APP_ORIGIN", { infer: true }).replace(/\/$/, "");
+    const regulation = regulationLine(
+      row.type,
+      row.tournament
+        ? {
+            system: row.tournament.system,
+            timeControl: row.tournament.timeControl,
+            rounds: row.tournament.rounds,
+          }
+        : null,
+    );
+    const format = regulation;
+    const timeControl = row.tournament?.timeControl ?? "";
+    await this.store.claimEventAnnounce({
+      eventId: id,
+      actorId,
+      idempotencyKey: key,
+      payload: {
+        eventId: id,
+        title: row.title,
+        venue: row.venueName ?? "",
+        address: row.venueAddress ?? "",
+        startAt: row.startAt.toISOString(),
+        format,
+        timeControl,
+        registerUrl: `${appOrigin}/`,
+      },
+      afterWrite: async (tx) => {
+        await this.audit.write(
+          {
+            actorId,
+            action: AuditActions.EVENT_ANNOUNCE,
+            entityType: "events",
+            entityId: id,
+            metadata: {},
+          },
+          tx,
+        );
+      },
+    });
+    return this.toDetail(row);
   }
 
   async publish(id: string, actorId: string) {

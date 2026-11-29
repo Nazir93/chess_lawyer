@@ -17,6 +17,7 @@ describe("EventsService", () => {
     listMember: vi.fn(),
     findNextPublished: vi.fn(),
     listRegistrationPreview: vi.fn(),
+    claimEventAnnounce: vi.fn(),
   };
   const venues = {
     getAdmin: vi.fn(),
@@ -48,12 +49,19 @@ describe("EventsService", () => {
   const matrix = {
     allow: vi.fn(),
   };
+  const config = {
+    get: vi.fn((key: string) => (key === "APP_ORIGIN" ? "http://127.0.0.1:5173" : "")),
+  };
 
   let service: EventsService;
 
   beforeEach(() => {
     vi.clearAllMocks();
     store.listRegistrationPreview.mockResolvedValue(new Map());
+    store.claimEventAnnounce = vi.fn().mockResolvedValue({
+      created: true,
+      outboxId: "ob1",
+    });
     profiles.getDisplayNames.mockResolvedValue(new Map());
     profiles.getVisibilityFlags.mockResolvedValue(new Map());
     profiles.getAvatarFileIds.mockResolvedValue(new Map());
@@ -67,6 +75,7 @@ describe("EventsService", () => {
       profiles as never,
       roles as never,
       matrix as never,
+      config as never,
     );
   });
 
@@ -397,5 +406,105 @@ describe("EventsService", () => {
         timeControlHint: "rapid",
       }),
     );
+  });
+
+  it("announce claims outbox for published events", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      type: "club_night",
+      title: "Night",
+      status: "published",
+      startAt: new Date("2031-01-01T18:00:00.000Z"),
+      cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
+      capacity: 10,
+      registeredCount: 0,
+      freePlayAfter: false,
+      cancelReason: null,
+      description: null,
+      venueId: "v1",
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    await service.announce("e1", "admin1", "key-1");
+    expect(store.claimEventAnnounce).toHaveBeenCalledWith(
+      expect.objectContaining({
+        eventId: "e1",
+        actorId: "admin1",
+        idempotencyKey: "key-1",
+        payload: expect.objectContaining({
+          title: "Night",
+          venue: "Hall",
+          registerUrl: "http://127.0.0.1:5173/",
+        }),
+      }),
+    );
+  });
+
+  it("announce replay reuses claim without requiring a second outbox create", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      type: "club_night",
+      title: "Night",
+      status: "published",
+      startAt: new Date("2031-01-01T18:00:00.000Z"),
+      cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
+      capacity: 10,
+      registeredCount: 0,
+      freePlayAfter: false,
+      cancelReason: null,
+      description: null,
+      venueId: "v1",
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    store.claimEventAnnounce
+      .mockResolvedValueOnce({ created: true, outboxId: "ob1" })
+      .mockResolvedValueOnce({ created: false, outboxId: "ob1" });
+    await service.announce("e1", "admin1", "key-replay");
+    await service.announce("e1", "admin1", "key-replay");
+    expect(store.claimEventAnnounce).toHaveBeenCalledTimes(2);
+  });
+
+  it("announce rejects draft events", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      type: "club_night",
+      title: "Night",
+      status: "draft",
+      startAt: new Date("2031-01-01T18:00:00.000Z"),
+      cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
+      capacity: 10,
+      registeredCount: 0,
+      freePlayAfter: false,
+      cancelReason: null,
+      description: null,
+      venueId: "v1",
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    await expect(service.announce("e1", "admin1", "key-1")).rejects.toMatchObject({
+      response: { code: "event_announce_forbidden" },
+    });
   });
 });

@@ -1,18 +1,24 @@
 import { Inject, Injectable, Logger } from "@nestjs/common";
-import { and, eq, inArray, isNull } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { DB, type AppDatabase } from "../../../db/db.module.js";
 import { outboxMessages } from "../../../db/schema/infra.js";
 import { EventsService } from "../../events/index.js";
 import { MembershipService } from "../../membership/index.js";
 import { ProfileSeedService } from "../../profiles/index.js";
 import {
+  shouldSendClubBot,
+  shouldSendClubPush,
+  truncateBotText,
+} from "../domain/channel-matrix.js";
+import {
   eventNotifyText,
   templateForEventTopic,
   type EventNotifyTopic,
 } from "../domain/event-notify.js";
+import { MessageTemplatesService } from "./message-templates.service.js";
 import { NotifyDispatchService } from "./notify-dispatch.service.js";
 
-const TOPICS: EventNotifyTopic[] = [
+const EVENT_TOPICS: EventNotifyTopic[] = [
   "event.cancelled",
   "event.updated",
   "event.reminder",
@@ -21,6 +27,9 @@ const TOPICS: EventNotifyTopic[] = [
   "registration.waitlisted",
   "seat_offer.created",
 ];
+
+const TOPICS = [...EVENT_TOPICS, "event.announce"] as const;
+const CHUNK = 25;
 
 @Injectable()
 export class EventOutboxConsumer {
@@ -32,6 +41,7 @@ export class EventOutboxConsumer {
     private readonly events: EventsService,
     private readonly membership: MembershipService,
     private readonly profiles: ProfileSeedService,
+    private readonly templates: MessageTemplatesService,
   ) {}
 
   async drain(limit = 20): Promise<number> {
@@ -49,8 +59,13 @@ export class EventOutboxConsumer {
     let done = 0;
     for (const row of rows) {
       try {
-        await this.processRow(row);
-        done += 1;
+        if (row.topic === "event.announce") {
+          const finished = await this.processAnnounce(row);
+          if (finished) done += 1;
+        } else {
+          await this.processRow(row);
+          done += 1;
+        }
       } catch (error) {
         this.log.warn(
           `event outbox ${row.id} failed: ${error instanceof Error ? error.message : "unknown"}`,
@@ -58,6 +73,95 @@ export class EventOutboxConsumer {
       }
     }
     return done;
+  }
+
+  private async processAnnounce(
+    row: typeof outboxMessages.$inferSelect,
+  ): Promise<boolean> {
+    const payload = row.payload as {
+      eventId?: string;
+      title?: string;
+      venue?: string;
+      address?: string;
+      startAt?: string;
+      format?: string;
+      timeControl?: string;
+      registerUrl?: string;
+      idempotencyKey?: string;
+      cursorUserId?: string | null;
+    };
+    const eventId = payload.eventId;
+    if (!eventId) {
+      await this.markPublished(row.id);
+      return true;
+    }
+
+    try {
+      const detail = await this.events.getAdmin(eventId);
+      if (detail.status !== "published" && detail.status !== "registration_closed") {
+        this.log.warn(
+          `event.announce ${row.id} skipped: event ${eventId} status=${detail.status}`,
+        );
+        await this.markPublished(row.id);
+        return true;
+      }
+    } catch {
+      this.log.warn(`event.announce ${row.id} skipped: event ${eventId} missing`);
+      await this.markPublished(row.id);
+      return true;
+    }
+
+    const rendered = await this.templates.render("event.announce", {
+      title: payload.title ?? "",
+      venue: payload.venue ?? "",
+      address: payload.address ?? "",
+      startAt: payload.startAt ?? "",
+      format: payload.format ?? "",
+      timeControl: payload.timeControl ?? "",
+      registerUrl: payload.registerUrl ?? "",
+    });
+    const text = truncateBotText(rendered);
+    const eventTitle = payload.title?.trim() || "мероприятие";
+    const baseKey = payload.idempotencyKey ?? `event.announce:${row.id}`;
+
+    const userIds = await this.membership.listActiveUserIds({
+      cursorUserId: payload.cursorUserId ?? null,
+      limit: CHUNK,
+    });
+    if (userIds.length === 0) {
+      await this.markPublished(row.id);
+      return true;
+    }
+    for (const userId of userIds) {
+      const prefs = await this.profiles.getNotificationPrefs(userId);
+      await this.dispatch.dispatch({
+        userId,
+        operation: "notify.event",
+        idempotencyKey: `${baseKey}:${userId}`,
+        template: "event.announce",
+        text,
+        eventTitle,
+        outboxId: row.id,
+        eventId,
+        link: { kind: "event", eventId },
+        channelOverride: {
+          bot: shouldSendClubBot(prefs),
+          push: shouldSendClubPush(prefs),
+        },
+      });
+    }
+    if (userIds.length < CHUNK) {
+      await this.markPublished(row.id);
+      return true;
+    }
+    const nextCursor = userIds[userIds.length - 1]!;
+    await this.db
+      .update(outboxMessages)
+      .set({
+        payload: sql`jsonb_set(COALESCE(${outboxMessages.payload}, '{}'::jsonb), '{cursorUserId}', to_jsonb(${nextCursor}::text))`,
+      })
+      .where(eq(outboxMessages.id, row.id));
+    return false;
   }
 
   private async processRow(row: typeof outboxMessages.$inferSelect): Promise<void> {

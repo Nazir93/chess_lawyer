@@ -3,6 +3,7 @@ import {
   Body,
   Controller,
   Get,
+  Headers,
   HttpCode,
   Param,
   ParseUUIDPipe,
@@ -122,6 +123,24 @@ export class AdminEventsController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.events.complete(id, user.id);
+  }
+
+  @Post(":id/announce")
+  @HttpCode(200)
+  @Can(AdminClientPolicy, "adminSurface")
+  @Can(MatrixPolicy, "eventsManage")
+  async announce(
+    @Param("id", ParseUUIDPipe) id: string,
+    @CurrentUser() user: AuthUser,
+    @Headers("idempotency-key") idempotencyKey: string | undefined,
+  ) {
+    if (!idempotencyKey?.trim()) {
+      throw new BadRequestException({
+        code: "idempotency_key_required",
+        message: "Idempotency-Key header is required",
+      });
+    }
+    return this.events.announce(id, user.id, idempotencyKey);
   }
 
   @Get(":id/participants")

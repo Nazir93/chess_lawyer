@@ -48,7 +48,7 @@ describe("MessageTemplatesService", () => {
     expect(club.defaultBody).toContain("{{title}}");
     expect(club.wired).toBe(true);
     const announce = items.find((i) => i.key === "event.announce")!;
-    expect(announce.wired).toBe(false);
+    expect(announce.wired).toBe(true);
   });
 
   it("patches body and audits", async () => {

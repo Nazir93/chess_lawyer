@@ -43,6 +43,22 @@ Spec: [0036](../specs/0036-event-card-media/index.md).
 - [x] Review it (fresh model): `/check review обложки и аватарки` · [findings](../reviews/2026-11-30-feat-event-card-media.md) majors fixed
 - [x] Document it: `/document обложки и аватарки` · CHANGELOG
 
+### 39. Разослать анонс мероприятия с A06 · done
+
+Follow-up 0029: кнопка на A06 шлёт `event.announce` всем active членам. Отмена уже нотифицирует записавшихся. Spec: [0037](../specs/0037-event-announce-a06/index.md).
+**Done when:** админ на published событии жмёт «Разослать анонс», члены получают шаблонный бот/in-app/push; повтор Idempotency-Key идемпотентен; `event.announce` wired.
+
+- [x] Design it (spec): `/architect анонс мероприятия A06`
+- [x] Build it: `/develop анонс мероприятия A06`
+  - [x] Contracts + audit + template wired (AC-1, AC-3)
+  - [x] Server announce + consumer + tests (AC-2…AC-4)
+  - [x] Admin A06 button + i18n (AC-5)
+  - [x] typecheck/depcruise (AC-5)
+- [x] Verify it: `/check verify анонс мероприятия A06` · [verify](../specs/0037-event-announce-a06/verify.md)
+- [x] Test it: `/test анонс мероприятия A06` · announce + wired template
+- [x] Review it (fresh model): `/check review анонс мероприятия A06` · [findings](../reviews/2026-11-30-feat-event-announce-a06.md) majors fixed
+- [x] Document it: `/document анонс мероприятия A06` · CHANGELOG
+
 ### 37. MVP UI polish по рефам (S06 / S08–S09 / S12 / S13) · done
 
 Визуальное выравнивание с рефами 04–06, 10, 12, 31–38 через `@lcc/ui`. Spec: [0035](../specs/0035-mvp-ui-polish/index.md).
