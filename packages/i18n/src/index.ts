@@ -517,6 +517,8 @@ export const ru = {
     standingsPlayer: "Игрок",
     standingsPoints: "Очки",
     standingsRecord: "+W =D −L",
+    completionSummary: "Пришли: {{attended}} · Неявки: {{noShows}}",
+    noShowsTitle: "Не пришли",
     openDetail: "Открыть",
   },
   myEvents: {

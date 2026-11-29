@@ -124,11 +124,11 @@ export function EventsScreen({
                   ? `${detail.venue.name} · ${detail.venue.address}`
                   : (detail.venueName ?? "—")
               }
-              dateLine={formatDateTime(detail.startAt)}
+              dateLine={`${formatDateTime(detail.startAt)} · ${detail.regulation}`}
               coverUrl={coverFromFileId(
                 detail.coverFileId ?? detail.venue?.coverFileId,
               )}
-              hostName={detail.regulation}
+              hostName={detail.organizers[0]?.displayName}
               spotsLabel={spotsLabel(detail)}
               avatars={previewAvatars(detail.participantsPreview)}
               past={detail.status === "completed" || detail.status === "cancelled"}
@@ -143,6 +143,14 @@ export function EventsScreen({
             {detail.description ? <p>{detail.description}</p> : null}
             {detail.participantsPreview.length === 0 ? (
               <p className="muted">{t("events.participantsSoon")}</p>
+            ) : null}
+            {detail.completionSummary ? (
+              <p className="muted">
+                {t("events.completionSummary", {
+                  attended: String(detail.completionSummary.attendedCount),
+                  noShows: String(detail.completionSummary.noShowCount),
+                })}
+              </p>
             ) : null}
             {standings && standings.standings.length > 0 ? (
               <section>
@@ -167,6 +175,16 @@ export function EventsScreen({
               </section>
             ) : detail.tournament ? (
               <p className="muted">{t("events.standingsEmpty")}</p>
+            ) : null}
+            {detail.noShows.length > 0 ? (
+              <section>
+                <h2>{t("events.noShowsTitle")}</h2>
+                <ul className="event-list">
+                  {detail.noShows.map((row, i) => (
+                    <li key={`${row.displayName}-${i}`}>{row.displayName}</li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
             <RegistrationActions
               detail={detail}
@@ -254,8 +272,7 @@ export function EventsScreen({
               <EventCard
                 title={ev.title}
                 placeLine={ev.venueName ?? "—"}
-                dateLine={formatDateTime(ev.startAt)}
-                hostName={ev.regulation}
+                dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
                 spotsLabel={spotsLabel(ev)}
                 coverUrl={coverFromFileId(ev.coverFileId)}
                 avatars={previewAvatars(ev.participantsPreview)}

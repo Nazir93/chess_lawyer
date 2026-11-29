@@ -43,6 +43,22 @@ Spec: [0036](../specs/0036-event-card-media/index.md).
 - [x] Review it (fresh model): `/check review обложки и аватарки` · [findings](../reviews/2026-11-30-feat-event-card-media.md) majors fixed
 - [x] Document it: `/document обложки и аватарки` · CHANGELOG
 
+### 40. S09 после завершения: организатор, неявки, итоги · done
+
+Закрыть пробел ТЗ S09 / Q28 на local API. Spec: [0038](../specs/0038-s09-post-event/index.md).
+**Done when:** на completed карточке видны организатор, итоги attended/noShow и неявки по Q28; EventCard hostName = организатор.
+
+- [x] Design it (spec): `/architect S09 post-event`
+- [x] Build it: `/develop S09 post-event`
+  - [x] Contracts (AC-1…3)
+  - [x] Server getMember + tests (AC-1…3)
+  - [x] Web S09 + i18n (AC-4)
+  - [x] typecheck/depcruise (AC-4)
+- [x] Verify it: `/check verify S09 post-event` · unit Q28 + typecheck
+- [x] Test it: `/test S09 post-event` · getMember organizers/noShows
+- [x] Review it (fresh model): `/check review S09 post-event` · [findings](../reviews/2026-11-30-feat-s09-post-event.md) majors fixed
+- [x] Document it: `/document S09 post-event` · CHANGELOG
+
 ### 39. Разослать анонс мероприятия с A06 · done
 
 Follow-up 0029: кнопка на A06 шлёт `event.announce` всем active членам. Отмена уже нотифицирует записавшихся. Spec: [0037](../specs/0037-event-announce-a06/index.md).

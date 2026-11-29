@@ -941,12 +941,31 @@ export const MyRegistrationSchema = z.object({
 });
 export type MyRegistration = z.infer<typeof MyRegistrationSchema>;
 
+export const EventOrganizerPublicSchema = z.object({
+  displayName: z.string(),
+});
+export type EventOrganizerPublic = z.infer<typeof EventOrganizerPublicSchema>;
+
+export const EventNoShowSchema = z.object({
+  displayName: z.string(),
+});
+export type EventNoShow = z.infer<typeof EventNoShowSchema>;
+
+export const EventCompletionSummarySchema = z.object({
+  attendedCount: z.number().int().nonnegative(),
+  noShowCount: z.number().int().nonnegative(),
+});
+export type EventCompletionSummary = z.infer<typeof EventCompletionSummarySchema>;
+
 export const EventDetailSchema = EventListItemSchema.extend({
   description: z.string().nullable(),
   venue: EventVenueSummarySchema.nullable(),
   tournament: EventTournamentDetailSchema.nullable(),
   myRegistration: MyRegistrationSchema.nullable(),
   participantsPreview: z.array(EventParticipantPreviewSchema),
+  organizers: z.array(EventOrganizerPublicSchema),
+  noShows: z.array(EventNoShowSchema),
+  completionSummary: EventCompletionSummarySchema.nullable(),
   createdAt: z.string().datetime(),
 });
 export type EventDetail = z.infer<typeof EventDetailSchema>;

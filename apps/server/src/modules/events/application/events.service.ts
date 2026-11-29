@@ -727,7 +727,7 @@ export class EventsService {
     };
   }
 
-  async getMember(id: string, userId?: string) {
+  async getMember(id: string, user?: AuthUser) {
     const row = await this.loadEnriched(id);
     if (!MEMBER_DETAIL_STATUSES.includes(row.status as EventStatus)) {
       throw new NotFoundException({
@@ -736,11 +736,14 @@ export class EventsService {
       });
     }
     let myRegistration: RegistrationRecord | null = null;
+    let membershipNumber: string | null = null;
     let offerExpiresAt: string | null = null;
     let offerId: string | null = null;
+    const userId = user?.id;
     if (userId) {
       const member = await this.membership.findActiveByUserId(userId);
       if (member) {
+        membershipNumber = member.number;
         myRegistration = await this.store.findRegistration(id, member.id);
         if (myRegistration?.status === "offered") {
           const offer = await this.store.findPendingOffer(myRegistration.id);
@@ -750,11 +753,55 @@ export class EventsService {
       }
     }
     const previews = await this.buildPreviews([id]);
+    const orgRows = await this.roles.listEventOrganizers(id);
+    const orgNames = await this.profiles.getDisplayNames(
+      orgRows.items.map((o) => o.userId),
+    );
+    const organizers = orgRows.items.map((o) => ({
+      displayName: orgNames.get(o.userId)?.trim() || "Организатор",
+    }));
+
+    let noShows: Array<{ displayName: string }> = [];
+    let completionSummary: {
+      attendedCount: number;
+      noShowCount: number;
+    } | null = null;
+    if (row.status === "completed") {
+      const parts = await this.store.listParticipants(id);
+      const noShowRows = parts.filter((p) => p.registration.status === "no_show");
+      const attendedCount = parts.filter(
+        (p) => p.registration.status === "attended",
+      ).length;
+      completionSummary = {
+        attendedCount,
+        noShowCount: noShowRows.length,
+      };
+      const canSeeAllNoShows =
+        !!user && this.matrix.allow(user, "checkin.verify", { eventId: id });
+      if (canSeeAllNoShows) {
+        const names = await this.profiles.getDisplayNames(
+          noShowRows.map((p) => p.userId),
+        );
+        noShows = noShowRows.map((p) => ({
+          displayName: names.get(p.userId)?.trim() || p.membershipNumber,
+        }));
+      } else if (myRegistration?.status === "no_show" && userId) {
+        const selfName = await this.profiles.getDisplayName(userId);
+        noShows = [
+          {
+            displayName:
+              selfName?.trim() || membershipNumber || myRegistration.id.slice(0, 8),
+          },
+        ];
+      }
+    }
+
     return this.toDetail(
       row,
       myRegistration,
       { offerExpiresAt, offerId },
       previews.get(id) ?? [],
+      { organizers, noShows, completionSummary },
     );
   }
 
@@ -1014,6 +1061,14 @@ export class EventsService {
     myRegistration: RegistrationRecord | null = null,
     offer?: { offerExpiresAt: string | null; offerId: string | null },
     preview: ParticipantPreview[] = [],
+    extras?: {
+      organizers?: Array<{ displayName: string }>;
+      noShows?: Array<{ displayName: string }>;
+      completionSummary?: {
+        attendedCount: number;
+        noShowCount: number;
+      } | null;
+    },
   ) {
     return {
       ...this.toListItem(row, preview),
@@ -1047,6 +1102,9 @@ export class EventsService {
           }
         : null,
       participantsPreview: preview,
+      organizers: extras?.organizers ?? [],
+      noShows: extras?.noShows ?? [],
+      completionSummary: extras?.completionSummary ?? null,
       createdAt: row.createdAt.toISOString(),
     };
   }

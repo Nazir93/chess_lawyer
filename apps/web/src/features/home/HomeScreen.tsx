@@ -267,8 +267,7 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
             <EventCard
               title={next.title}
               placeLine={next.venueName ?? next.regulation}
-              dateLine={formatDateTime(next.startAt)}
-              hostName={next.regulation}
+              dateLine={`${formatDateTime(next.startAt)} · ${next.regulation}`}
               coverUrl={coverFromFileId(next.coverFileId)}
               avatars={next.participantsPreview.map((p) => ({
                 name: p.displayName,

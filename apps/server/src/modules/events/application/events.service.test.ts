@@ -17,7 +17,9 @@ describe("EventsService", () => {
     listMember: vi.fn(),
     findNextPublished: vi.fn(),
     listRegistrationPreview: vi.fn(),
+    listParticipants: vi.fn(),
     claimEventAnnounce: vi.fn(),
+    findRegistration: vi.fn(),
   };
   const venues = {
     getAdmin: vi.fn(),
@@ -47,7 +49,7 @@ describe("EventsService", () => {
     listEventOrganizers: vi.fn(),
   };
   const matrix = {
-    allow: vi.fn(),
+    allow: vi.fn().mockReturnValue(false),
   };
   const config = {
     get: vi.fn((key: string) => (key === "APP_ORIGIN" ? "http://127.0.0.1:5173" : "")),
@@ -58,13 +60,17 @@ describe("EventsService", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     store.listRegistrationPreview.mockResolvedValue(new Map());
-    store.claimEventAnnounce = vi.fn().mockResolvedValue({
+    store.listParticipants.mockResolvedValue([]);
+    store.claimEventAnnounce.mockResolvedValue({
       created: true,
       outboxId: "ob1",
     });
+    roles.listEventOrganizers.mockResolvedValue({ items: [] });
     profiles.getDisplayNames.mockResolvedValue(new Map());
+    profiles.getDisplayName.mockResolvedValue(null);
     profiles.getVisibilityFlags.mockResolvedValue(new Map());
     profiles.getAvatarFileIds.mockResolvedValue(new Map());
+    matrix.allow.mockReturnValue(false);
     service = new EventsService(
       store as never,
       venues as never,
@@ -406,6 +412,284 @@ describe("EventsService", () => {
         timeControlHint: "rapid",
       }),
     );
+  });
+
+  it("getMember completed exposes organizers summary and Q28 no-shows", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      type: "club_night",
+      title: "Past",
+      status: "completed",
+      startAt: new Date("2026-01-01T18:00:00.000Z"),
+      cutoffAt: new Date("2025-12-31T18:00:00.000Z"),
+      capacity: 10,
+      registeredCount: 2,
+      freePlayAfter: false,
+      cancelReason: null,
+      description: null,
+      venueId: "v1",
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    roles.listEventOrganizers.mockResolvedValue({
+      items: [
+        {
+          userId: "u-org",
+          roleId: "r1",
+          grantedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+    });
+    store.listParticipants.mockResolvedValue([
+      {
+        registration: {
+          id: "reg1",
+          eventId: "e1",
+          memberId: "m1",
+          status: "attended",
+          waitlistPosition: null,
+          createdAt: new Date(),
+          checkedInAt: new Date(),
+        },
+        membershipNumber: "LCC-0001",
+        userId: "u-att",
+      },
+      {
+        registration: {
+          id: "reg2",
+          eventId: "e1",
+          memberId: "m2",
+          status: "no_show",
+          waitlistPosition: null,
+          createdAt: new Date(),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0002",
+        userId: "u-noshow",
+      },
+    ]);
+    profiles.getDisplayNames.mockResolvedValue(
+      new Map([
+        ["u-org", "Ольга Орг"],
+        ["u-noshow", "Никита Неявка"],
+      ]),
+    );
+    matrix.allow.mockReturnValue(true);
+    const detail = await service.getMember("e1", {
+      id: "admin1",
+      principal: { roles: [] },
+    } as never);
+    expect(detail.organizers).toEqual([{ displayName: "Ольга Орг" }]);
+    expect(detail.completionSummary).toEqual({
+      attendedCount: 1,
+      noShowCount: 1,
+    });
+    expect(detail.noShows).toEqual([{ displayName: "Никита Неявка" }]);
+    expect(matrix.allow).toHaveBeenCalledWith(expect.anything(), "checkin.verify", {
+      eventId: "e1",
+    });
+  });
+
+  it("getMember hides other no-shows from regular members", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      type: "club_night",
+      title: "Past",
+      status: "completed",
+      startAt: new Date("2026-01-01T18:00:00.000Z"),
+      cutoffAt: new Date("2025-12-31T18:00:00.000Z"),
+      capacity: 10,
+      registeredCount: 1,
+      freePlayAfter: false,
+      cancelReason: null,
+      description: null,
+      venueId: "v1",
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    roles.listEventOrganizers.mockResolvedValue({ items: [] });
+    store.listParticipants.mockResolvedValue([
+      {
+        registration: {
+          id: "reg2",
+          eventId: "e1",
+          memberId: "m2",
+          status: "no_show",
+          waitlistPosition: null,
+          createdAt: new Date(),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0002",
+        userId: "u-other",
+      },
+    ]);
+    membership.findActiveByUserId.mockResolvedValue({
+      id: "m-self",
+      userId: "u-self",
+      number: "LCC-0009",
+    });
+    store.findRegistration.mockResolvedValue({
+      id: "reg-self",
+      eventId: "e1",
+      memberId: "m-self",
+      status: "attended",
+      waitlistPosition: null,
+      createdAt: new Date(),
+      checkedInAt: new Date(),
+    });
+    const detail = await service.getMember("e1", {
+      id: "u-self",
+      principal: { roles: [] },
+    } as never);
+    expect(detail.noShows).toEqual([]);
+    expect(detail.completionSummary?.noShowCount).toBe(1);
+  });
+
+  it("getMember shows only self when member is a no-show", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      type: "club_night",
+      title: "Past",
+      status: "completed",
+      startAt: new Date("2026-01-01T18:00:00.000Z"),
+      cutoffAt: new Date("2025-12-31T18:00:00.000Z"),
+      capacity: 10,
+      registeredCount: 2,
+      freePlayAfter: false,
+      cancelReason: null,
+      description: null,
+      venueId: "v1",
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    roles.listEventOrganizers.mockResolvedValue({ items: [] });
+    store.listParticipants.mockResolvedValue([
+      {
+        registration: {
+          id: "reg-other",
+          eventId: "e1",
+          memberId: "m-other",
+          status: "no_show",
+          waitlistPosition: null,
+          createdAt: new Date(),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0002",
+        userId: "u-other",
+      },
+      {
+        registration: {
+          id: "reg-self",
+          eventId: "e1",
+          memberId: "m-self",
+          status: "no_show",
+          waitlistPosition: null,
+          createdAt: new Date(),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0009",
+        userId: "u-self",
+      },
+    ]);
+    membership.findActiveByUserId.mockResolvedValue({
+      id: "m-self",
+      userId: "u-self",
+      number: "LCC-0009",
+    });
+    store.findRegistration.mockResolvedValue({
+      id: "reg-self",
+      eventId: "e1",
+      memberId: "m-self",
+      status: "no_show",
+      waitlistPosition: null,
+      createdAt: new Date(),
+      checkedInAt: null,
+    });
+    profiles.getDisplayName.mockResolvedValue("Саша Свой");
+    profiles.getDisplayNames.mockResolvedValue(
+      new Map([
+        ["u-other", "Никита Неявка"],
+        ["u-self", "Саша Свой"],
+      ]),
+    );
+    const detail = await service.getMember("e1", {
+      id: "u-self",
+      principal: { roles: [] },
+    } as never);
+    expect(detail.noShows).toEqual([{ displayName: "Саша Свой" }]);
+    expect(detail.completionSummary).toEqual({
+      attendedCount: 0,
+      noShowCount: 2,
+    });
+    expect(profiles.getDisplayNames).not.toHaveBeenCalledWith(
+      expect.arrayContaining(["u-other"]),
+    );
+  });
+
+  it("getMember returns empty no-shows and null summary before completed", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      type: "club_night",
+      title: "Live",
+      status: "published",
+      startAt: new Date("2031-01-01T18:00:00.000Z"),
+      cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
+      capacity: 10,
+      registeredCount: 1,
+      freePlayAfter: false,
+      cancelReason: null,
+      description: null,
+      venueId: "v1",
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMapUrl: null,
+      venueCoverFileId: null,
+    });
+    roles.listEventOrganizers.mockResolvedValue({
+      items: [
+        {
+          userId: "u-org",
+          roleId: "r1",
+          grantedAt: "2026-01-01T00:00:00.000Z",
+        },
+      ],
+    });
+    profiles.getDisplayNames.mockResolvedValue(new Map([["u-org", "Ольга Орг"]]));
+    matrix.allow.mockReturnValue(true);
+    const detail = await service.getMember("e1", {
+      id: "admin1",
+      principal: { roles: [] },
+    } as never);
+    expect(detail.organizers).toEqual([{ displayName: "Ольга Орг" }]);
+    expect(detail.noShows).toEqual([]);
+    expect(detail.completionSummary).toBeNull();
+    expect(store.listParticipants).not.toHaveBeenCalled();
   });
 
   it("announce claims outbox for published events", async () => {
