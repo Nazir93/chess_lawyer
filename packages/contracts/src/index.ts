@@ -1065,12 +1065,22 @@ export const TournamentAdminDetailSchema = z.object({
 });
 export type TournamentAdminDetail = z.infer<typeof TournamentAdminDetailSchema>;
 
+export const EveningStatsSchema = z.object({
+  played: z.number().int().nonnegative(),
+  firstTimers: z.number().int().nonnegative(),
+  games: z.number().int().nonnegative(),
+  whitePoints: z.number().nonnegative(),
+  blackPoints: z.number().nonnegative(),
+});
+export type EveningStats = z.infer<typeof EveningStatsSchema>;
+
 export const TournamentStandingsResponseSchema = z.object({
   eventId: z.string().uuid(),
   tournamentId: z.string().uuid(),
   system: TournamentSystemSchema,
   status: TournamentStatusSchema,
   standings: z.array(TournamentStandingRowSchema),
+  eveningStats: EveningStatsSchema,
 });
 export type TournamentStandingsResponse = z.infer<
   typeof TournamentStandingsResponseSchema

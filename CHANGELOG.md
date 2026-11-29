@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Evening stats on S09 (feature 42, spec 0040): `eveningStats` on standings (played, firstTimers, games, white/black points); MetricTiles 2×2 on completed tournament detail; histogram/scatter still deferred.
 - Share cards «мой вечер» (feature 41, spec 0039): `@lcc/ui` ShareEveningCard on completed S09 when standings match the member's membership number; Web Share / clipboard text plus optional PNG from canvas; optional rating Δ from catalog history.
 - S09 post-event completeness (feature 40, spec 0038): EventDetail `organizers`, Q28-filtered `noShows`, `completionSummary`; web shows organizer as EventCard host, summary line and no-show list on completed events.
 - Event announce from A06 (feature 39, spec 0037): `POST /v1/admin/events/:id/announce` with Idempotency-Key; outbox `event.announce` fans out to all active members via wired template; admin «Разослать анонс» button.

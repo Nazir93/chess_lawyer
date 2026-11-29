@@ -6,7 +6,14 @@ import type {
   MeResponse,
   TournamentStandingsResponse,
 } from "@lcc/contracts";
-import { Button, EmptyState, EventCard, ShareEveningCard, StandingsRow } from "@lcc/ui";
+import {
+  Button,
+  EmptyState,
+  EventCard,
+  MetricTiles,
+  ShareEveningCard,
+  StandingsRow,
+} from "@lcc/ui";
 import {
   acceptOffer,
   declineOffer,
@@ -22,6 +29,7 @@ import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
 import { fetchMyProfile } from "../profile/api.js";
 import { formatRatingDelta } from "../rating/format.js";
+import { formatColorScore } from "./evening-stats.js";
 import {
   appendRatingDelta,
   findOwnStanding,
@@ -202,6 +210,34 @@ export function EventsScreen({
                   noShows: String(detail.completionSummary.noShowCount),
                 })}
               </p>
+            ) : null}
+            {standings?.eveningStats ? (
+              <section>
+                <h2>{t("events.eveningStatsTitle")}</h2>
+                <MetricTiles
+                  items={[
+                    {
+                      value: String(standings.eveningStats.played),
+                      label: t("events.eveningPlayed"),
+                    },
+                    {
+                      value: String(standings.eveningStats.firstTimers),
+                      label: t("events.eveningFirstTimers"),
+                    },
+                    {
+                      value: String(standings.eveningStats.games),
+                      label: t("events.eveningGames"),
+                    },
+                    {
+                      value: formatColorScore(
+                        standings.eveningStats.whitePoints,
+                        standings.eveningStats.blackPoints,
+                      ),
+                      label: t("events.eveningColors"),
+                    },
+                  ]}
+                />
+              </section>
             ) : null}
             {standings && standings.standings.length > 0 ? (
               <section>

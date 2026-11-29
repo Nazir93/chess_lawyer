@@ -531,6 +531,11 @@ export const ru = {
     shareFailed: "Не удалось поделиться",
     shareText:
       "{{brand}} · {{evening}}\n{{title}}\n{{name}} — {{place}} место из {{field}}\n{{points}} {{pointsUnit}}\n{{venue}}\n{{date}}",
+    eveningStatsTitle: "Статистика вечера",
+    eveningPlayed: "Сыграли",
+    eveningFirstTimers: "Впервые за доской",
+    eveningGames: "Партий",
+    eveningColors: "Белые : чёрные",
   },
   myEvents: {
     title: "Мои мероприятия",

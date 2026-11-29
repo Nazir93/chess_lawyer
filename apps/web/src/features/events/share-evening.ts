@@ -24,7 +24,7 @@ export type ShareEveningPayload = {
 
 export function shouldShowShareEvening(
   detail: Pick<EventDetail, "status"> | null,
-  standings: TournamentStandingsResponse | null,
+  standings: Pick<TournamentStandingsResponse, "standings"> | null,
   me: Pick<MeResponse, "membershipNumber"> | null,
 ): boolean {
   if (!detail || detail.status !== "completed" || !standings || !me) return false;

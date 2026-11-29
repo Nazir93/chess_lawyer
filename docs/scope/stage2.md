@@ -19,6 +19,22 @@ Empty «Сейчас» на Home + face-to-face часы (клиент толь�
 - [x] Review it (fresh model): `/check review Live Сейчас и face-to-face часы` · [findings](../reviews/2026-11-29-feat-live-now-clocks.md) majors fixed
 - [x] Document it: `/document Live Сейчас и face-to-face часы` · CHANGELOG
 
+### 42. Статистика вечера на S09 (реф 08) · done
+
+Сетка метрик 2×2 после публикации результатов. Spec: [0040](../specs/0040-evening-stats-s09/index.md).
+**Done when:** на S09 видны сыграли / впервые / партий / белые:чёрные; без гистограммы и scatter.
+
+- [x] Design it (spec): `/architect статистика вечера S09`
+- [x] Build it: `/develop статистика вечера S09` · code: `tournaments/domain/evening-stats` + S09 MetricTiles
+  - [x] Domain computeEveningStats + tests (AC-2)
+  - [x] Contracts + getStandings + firstTimers (AC-1, AC-2)
+  - [x] Web MetricTiles + i18n (AC-3)
+  - [x] typecheck/depcruise (AC-3)
+- [x] Verify it: `/check verify статистика вечера S09` · unit + typecheck
+- [x] Test it: `/test статистика вечера S09` · evening-stats tests
+- [x] Review it (fresh model): `/check review статистика вечера S09` · [findings](../reviews/2026-11-30-feat-evening-stats-s09.md) majors fixed
+- [x] Document it: `/document статистика вечера S09` · CHANGELOG
+
 ### 41. Share cards «мой вечер» · done
 
 Персональная карточка итогов после completed турнира (реф 07). Без VPS. Follow-up спеки 0038.
