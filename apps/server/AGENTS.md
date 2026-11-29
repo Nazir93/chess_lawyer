@@ -42,8 +42,8 @@ Each feature lives under `src/modules/<name>/` with layers `http` → `applicati
 
 ## Events (features 12–15 + 19)
 
-- Module `modules/events`: admin CRUD/publish/cancel/complete; member list/detail/ICS; register/unregister with `Idempotency-Key`, FOR UPDATE capacity; waitlist + `seat_offers` (FIFO / broadcast near cutoff); offer accept/decline; `SeatOfferExpiryService` poller (BR10); `GET /v1/me/events`; participants/checkin/onsite; `POST /v1/checkin/verify` (QR door); complete → `no_show` leftovers; event organizers via access `RoleGrantService`. Outbox topics ack until feature 16.
-- Specs: `0014`, `0015`, `0016`, `0017`, `0022`.
+- Module `modules/events`: admin CRUD/publish/cancel/complete; member list/detail/ICS; register/unregister with `Idempotency-Key`, FOR UPDATE capacity; waitlist + `seat_offers` (FIFO / broadcast near cutoff); offer accept/decline; `SeatOfferExpiryService` poller (BR10); `GET /v1/me/events`; participants/checkin/onsite; `POST /v1/checkin/verify` (QR door); complete → `no_show` leftovers; event organizers via access `RoleGrantService`. Member DTOs carry `coverFileId` (venue) + `participantsPreview` (cap 5, active + registered/attended, Q27 catalog mask via `profiles`; admin lists skip preview). Outbox topics ack until feature 16.
+- Specs: `0014`, `0015`, `0016`, `0017`, `0022`, `0036`.
 
 ## Tournaments (feature 21)
 
