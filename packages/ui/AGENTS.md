@@ -8,4 +8,5 @@ Design system Modern Heritage for Mini App, PWA, and admin. Spec: [docs/specs/00
 - No hex in app features (ESLint); brand hex lives in `theme.css`.
 - Strings via `@lcc/i18n` `t()`; this package may import `@lcc/i18n` for chrome copy.
 - Components are presentational view-models; apps map API data later.
+- Club primitives include `ShareEveningCard` (personal post-event share surface; labels passed in).
 - Fonts: run `pnpm --filter @lcc/ui fonts:sync` after upgrading fontsource packages.

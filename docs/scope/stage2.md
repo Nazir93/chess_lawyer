@@ -19,6 +19,23 @@ Empty «Сейчас» на Home + face-to-face часы (клиент толь�
 - [x] Review it (fresh model): `/check review Live Сейчас и face-to-face часы` · [findings](../reviews/2026-11-29-feat-live-now-clocks.md) majors fixed
 - [x] Document it: `/document Live Сейчас и face-to-face часы` · CHANGELOG
 
+### 41. Share cards «мой вечер» · done
+
+Персональная карточка итогов после completed турнира (реф 07). Без VPS. Follow-up спеки 0038.
+Spec: [0039](../specs/0039-share-evening-card/index.md).
+**Done when:** участник на S09 видит свою карточку (место, очки, событие) и может поделиться текстом или картинкой; чужие итоги не подставляются.
+
+- [x] Design it (spec): `/architect share cards мой вечер`
+- [x] Build it: `/develop share cards мой вечер` · code: `packages/ui` + `apps/web/src/features/events/share-evening.ts`
+  - [x] ShareEveningCard in `@lcc/ui` (AC-1, AC-4)
+  - [x] Web S09 + i18n + me match (AC-1, AC-3)
+  - [x] Share helper text/PNG + test (AC-2)
+  - [x] typecheck/depcruise (AC-4)
+- [x] Verify it: `/check verify share cards мой вечер` · unit match + typecheck
+- [x] Test it: `/test share cards мой вечер` · share-evening.test.ts
+- [x] Review it (fresh model): `/check review share cards мой вечер` · [findings](../reviews/2026-11-30-feat-share-evening-card.md) majors fixed
+- [x] Document it: `/document share cards мой вечер` · CHANGELOG
+
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 
 Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.

@@ -139,6 +139,79 @@ export function RatingRow({
   );
 }
 
+export function ShareEveningCard({
+  displayName,
+  avatarSrc,
+  place,
+  placeLabel,
+  pointsLabel,
+  pointsSubLabel,
+  ratingDeltaLabel,
+  ratingSubLabel,
+  venueLine,
+  dateLine,
+  siteLabel,
+  brandLabel = t("brand.name"),
+  eveningLabel,
+}: {
+  displayName: string;
+  avatarSrc?: string;
+  place: number;
+  placeLabel: string;
+  pointsLabel: string;
+  pointsSubLabel: string;
+  ratingDeltaLabel?: string;
+  ratingSubLabel?: string;
+  venueLine: string;
+  dateLine: string;
+  siteLabel?: string;
+  brandLabel?: string;
+  eveningLabel: string;
+}) {
+  return (
+    <article className="lcc-share-card" data-testid="share-evening-card">
+      <header className="lcc-share-card__head">
+        <span>{brandLabel}</span>
+        <span>{eveningLabel}</span>
+      </header>
+      <div className="lcc-share-card__person">
+        <Avatar name={displayName} src={avatarSrc} />
+        <strong>{displayName}</strong>
+      </div>
+      <p className="lcc-share-card__place">
+        <span className="lcc-share-card__place-num">{place}</span>
+        <span>{placeLabel}</span>
+      </p>
+      <div className="lcc-share-card__stats">
+        <div className="lcc-share-card__stat">
+          <strong>{pointsLabel}</strong>
+          <span>{pointsSubLabel}</span>
+        </div>
+        {ratingDeltaLabel ? (
+          <div className="lcc-share-card__stat">
+            <strong
+              className={cn(
+                ratingDeltaLabel.startsWith("+") && "lcc-delta--pos",
+                ratingDeltaLabel.startsWith("−") || ratingDeltaLabel.startsWith("-")
+                  ? "lcc-delta--neg"
+                  : false,
+              )}
+            >
+              {ratingDeltaLabel}
+            </strong>
+            {ratingSubLabel ? <span>{ratingSubLabel}</span> : null}
+          </div>
+        ) : null}
+      </div>
+      <footer className="lcc-share-card__foot">
+        <p>{venueLine}</p>
+        <p>{dateLine}</p>
+        {siteLabel ? <p className="lcc-share-card__site">{siteLabel}</p> : null}
+      </footer>
+    </article>
+  );
+}
+
 export function StandingsRow({
   rank,
   name,

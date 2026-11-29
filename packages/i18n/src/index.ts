@@ -520,6 +520,17 @@ export const ru = {
     completionSummary: "Пришли: {{attended}} · Неявки: {{noShows}}",
     noShowsTitle: "Не пришли",
     openDetail: "Открыть",
+    shareEveningTitle: "Мой вечер",
+    shareEveningLabel: "Мой вечер",
+    sharePlaceOf: "место из {{n}}",
+    sharePointsUnit: "очк.",
+    shareRatingSub: "рейтинг",
+    shareSite: "lawyerchess.club",
+    shareAction: "Поделиться итогами",
+    shareCopied: "Текст скопирован",
+    shareFailed: "Не удалось поделиться",
+    shareText:
+      "{{brand}} · {{evening}}\n{{title}}\n{{name}} — {{place}} место из {{field}}\n{{points}} {{pointsUnit}}\n{{venue}}\n{{date}}",
   },
   myEvents: {
     title: "Мои мероприятия",

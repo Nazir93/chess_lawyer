@@ -3,9 +3,10 @@ import { t, formatDateTime, formatDuration } from "@lcc/i18n";
 import type {
   EventDetail,
   EventListItem,
+  MeResponse,
   TournamentStandingsResponse,
 } from "@lcc/contracts";
-import { Button, EmptyState, EventCard, StandingsRow } from "@lcc/ui";
+import { Button, EmptyState, EventCard, ShareEveningCard, StandingsRow } from "@lcc/ui";
 import {
   acceptOffer,
   declineOffer,
@@ -17,7 +18,17 @@ import {
   registerEvent,
   unregisterEvent,
 } from "./api.js";
-import { fileUrl } from "../catalog/api.js";
+import { getCatalogMember, fileUrl } from "../catalog/api.js";
+import { fetchMe } from "../card/api.js";
+import { fetchMyProfile } from "../profile/api.js";
+import { formatRatingDelta } from "../rating/format.js";
+import {
+  appendRatingDelta,
+  findOwnStanding,
+  renderShareEveningPng,
+  shareEveningResult,
+  shouldShowShareEvening,
+} from "./share-evening.js";
 
 function spotsLabel(ev: { capacity: number | null; registeredCount: number }): string {
   if (ev.capacity == null) return t("events.capacityUnlimited");
@@ -59,6 +70,10 @@ export function EventsScreen({
   const [items, setItems] = useState<EventListItem[]>([]);
   const [detail, setDetail] = useState<EventDetail | null>(null);
   const [standings, setStandings] = useState<TournamentStandingsResponse | null>(null);
+  const [me, setMe] = useState<MeResponse | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
+  const [ratingDelta, setRatingDelta] = useState<number | null>(null);
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -79,11 +94,17 @@ export function EventsScreen({
 
   useEffect(() => {
     if (view.kind !== "detail") return;
+    let ignore = false;
     void (async () => {
       setLoading(true);
       setError(null);
       setStandings(null);
+      setMe(null);
+      setAvatarUrl(undefined);
+      setRatingDelta(null);
+      setShareNotice(null);
       const res = await getEvent(view.id);
+      if (ignore) return;
       setLoading(false);
       if (!res.ok) {
         setError(res.network ? t("states.offlineBody") : t("events.loadError"));
@@ -91,11 +112,41 @@ export function EventsScreen({
         return;
       }
       setDetail(res.data);
-      if (res.data.tournament) {
-        const st = await getEventStandings(view.id);
-        if (st.ok) setStandings(st.data);
+      const needsShare =
+        res.data.status === "completed" && Boolean(res.data.tournament);
+      const [st, meRes] = await Promise.all([
+        res.data.tournament ? getEventStandings(view.id) : Promise.resolve(null),
+        needsShare ? fetchMe() : Promise.resolve(null),
+      ]);
+      if (ignore) return;
+      const nextStandings = st && st.ok ? st.data : null;
+      if (nextStandings) setStandings(nextStandings);
+      const nextMe = meRes && meRes.ok ? meRes.data : null;
+      if (nextMe) setMe(nextMe);
+      if (!shouldShowShareEvening(res.data, nextStandings, nextMe) || !nextMe?.userId) {
+        return;
+      }
+      const [profile, catalog] = await Promise.all([
+        fetchMyProfile(),
+        getCatalogMember(nextMe.userId),
+      ]);
+      if (ignore) return;
+      if (profile.ok) {
+        setAvatarUrl(fileUrl(profile.data.avatarUrl) ?? undefined);
+      }
+      if (catalog.ok) {
+        const hist = catalog.data.tournamentHistory.find(
+          (item) => item.eventId === view.id,
+        );
+        setRatingDelta(hist?.ratingDelta ?? null);
+        if (!profile.ok) {
+          setAvatarUrl(fileUrl(catalog.data.avatarUrl) ?? undefined);
+        }
       }
     })();
+    return () => {
+      ignore = true;
+    };
   }, [view]);
 
   if (view.kind === "detail") {
@@ -175,6 +226,17 @@ export function EventsScreen({
               </section>
             ) : detail.tournament ? (
               <p className="muted">{t("events.standingsEmpty")}</p>
+            ) : null}
+            {shouldShowShareEvening(detail, standings, me) && standings && me ? (
+              <ShareEveningSection
+                detail={detail}
+                standings={standings}
+                me={me}
+                avatarUrl={avatarUrl}
+                ratingDelta={ratingDelta}
+                notice={shareNotice}
+                onNotice={setShareNotice}
+              />
             ) : null}
             {detail.noShows.length > 0 ? (
               <section>
@@ -299,6 +361,116 @@ export function EventsScreen({
         </button>
       </nav>
     </div>
+  );
+}
+
+function ShareEveningSection({
+  detail,
+  standings,
+  me,
+  avatarUrl,
+  ratingDelta,
+  notice,
+  onNotice,
+}: {
+  detail: EventDetail;
+  standings: TournamentStandingsResponse;
+  me: MeResponse;
+  avatarUrl?: string;
+  ratingDelta: number | null;
+  notice: string | null;
+  onNotice: (msg: string | null) => void;
+}) {
+  const [sharing, setSharing] = useState(false);
+  const own = findOwnStanding(standings.standings, me.membershipNumber);
+  if (!own) return null;
+
+  const displayName =
+    me.displayName?.trim() ||
+    own.displayName ||
+    me.membershipNumber ||
+    t("events.shareEveningLabel");
+  const venueLine = detail.venue
+    ? `${detail.venue.name} · ${detail.venue.address}`
+    : (detail.venueName ?? "—");
+  const dateLine = `${formatDateTime(detail.startAt)} · ${detail.regulation}`;
+  const placeLabel = t("events.sharePlaceOf", {
+    n: String(standings.standings.length),
+  });
+  const pointsLabel = new Intl.NumberFormat("ru-RU").format(own.points);
+  const pointsUnit = t("events.sharePointsUnit");
+  const siteLabel = t("events.shareSite");
+  const deltaLabel = ratingDelta != null ? formatRatingDelta(ratingDelta) : undefined;
+  const ratingSub = deltaLabel ? t("events.shareRatingSub") : undefined;
+
+  const onShare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    const payload = {
+      brand: t("brand.name"),
+      evening: t("events.shareEveningLabel"),
+      title: detail.title,
+      name: displayName,
+      place: own.place,
+      field: standings.standings.length,
+      placeLabel,
+      points: own.points,
+      pointsLabel,
+      pointsUnit,
+      venue: venueLine,
+      date: dateLine,
+      siteLabel,
+      ratingDelta: deltaLabel,
+      ratingSub,
+    };
+    const text = appendRatingDelta(
+      t("events.shareText", {
+        brand: payload.brand,
+        evening: payload.evening,
+        title: payload.title,
+        name: payload.name,
+        place: String(payload.place),
+        field: String(payload.field),
+        points: payload.pointsLabel,
+        pointsUnit: payload.pointsUnit,
+        venue: payload.venue,
+        date: payload.date,
+      }),
+      payload.ratingDelta,
+    );
+    const png = await renderShareEveningPng(payload);
+    const result = await shareEveningResult(text, png);
+    setSharing(false);
+    if (result === "copied") onNotice(t("events.shareCopied"));
+    else if (result === "failed") onNotice(t("events.shareFailed"));
+    else onNotice(null);
+  };
+
+  return (
+    <section>
+      <h2>{t("events.shareEveningTitle")}</h2>
+      <ShareEveningCard
+        displayName={displayName}
+        avatarSrc={avatarUrl}
+        place={own.place}
+        placeLabel={placeLabel}
+        pointsLabel={pointsLabel}
+        pointsSubLabel={pointsUnit}
+        ratingDeltaLabel={deltaLabel}
+        ratingSubLabel={ratingSub}
+        venueLine={venueLine}
+        dateLine={dateLine}
+        siteLabel={siteLabel}
+        eveningLabel={t("events.shareEveningLabel")}
+        brandLabel={t("brand.name")}
+      />
+      <p>
+        <Button type="button" disabled={sharing} onClick={() => void onShare()}>
+          {t("events.shareAction")}
+        </Button>
+      </p>
+      {notice ? <p className="muted">{notice}</p> : null}
+    </section>
   );
 }
 

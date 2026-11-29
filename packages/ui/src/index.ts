@@ -20,6 +20,7 @@ export {
   EventCard,
   EventCardPast,
   RatingRow,
+  ShareEveningCard,
   StandingsRow,
   MetricTiles,
   WdlBar,
