@@ -52,6 +52,21 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 - [x] Review it (fresh model): `/check review share cards мой вечер` · [findings](../reviews/2026-11-30-feat-share-evening-card.md) majors fixed
 - [x] Document it: `/document share cards мой вечер` · CHANGELOG
 
+### 43. UI parity: оболочка и главная по рефам · in-progress
+
+Тёмная тема Emerald по умолчанию, TabBar/AppHeader, главная как лента карточек (рефы 04 / 05 / 12). Остальные экраны — следующие вехи после скриншот-приёмки. Spec: [0041](../specs/0041-ui-parity-shell-home/index.md).
+**Done when:** member app dark default; 4 вкладки TabBar; Home с EventCard «Записаться», «Недавно сыграли» с медалями, «Сейчас» карточкой; prefs/push не на Home; AC-1…AC-6.
+
+- [x] Design it (spec): `/architect UI parity оболочка и главная`
+- [ ] Build it: `/develop UI parity оболочка и главная` · code: `apps/web` + `packages/ui`
+  - [x] Dark default + TabBar/AppHeader (AC-1…3)
+  - [x] Home feed rebuild (AC-4, AC-5)
+  - [x] Wire root tabs + i18n + typecheck (AC-2, AC-6)
+- [ ] Verify it: `/check verify UI parity оболочка и главная`
+- [ ] Test it: `/test UI parity оболочка и главная`
+- [ ] Review it (fresh model): `/check review UI parity оболочка и главная`
+- [ ] Document it: `/document UI parity оболочка и главная`
+
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 
 Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.

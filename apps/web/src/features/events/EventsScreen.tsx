@@ -13,6 +13,7 @@ import {
   MetricTiles,
   ShareEveningCard,
   StandingsRow,
+  TabBar,
 } from "@lcc/ui";
 import {
   acceptOffer,
@@ -294,20 +295,14 @@ export function EventsScreen({
             </p>
           </article>
         ) : null}
-        <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-          <button type="button" onClick={onHome}>
-            {t("nav.home")}
-          </button>
-          <button type="button" aria-current="page">
-            {t("nav.events")}
-          </button>
-          <button type="button" onClick={onRating ?? onHome}>
-            {t("nav.rating")}
-          </button>
-          <button type="button" onClick={onProfile ?? onHome}>
-            {t("nav.profile")}
-          </button>
-        </nav>
+        <TabBar
+          active="events"
+          onChange={(id) => {
+            if (id === "home") onHome();
+            else if (id === "rating") (onRating ?? onHome)();
+            else if (id === "profile") (onProfile ?? onHome)();
+          }}
+        />
       </div>
     );
   }
@@ -374,7 +369,10 @@ export function EventsScreen({
                 spotsLabel={spotsLabel(ev)}
                 coverUrl={coverFromFileId(ev.coverFileId)}
                 avatars={previewAvatars(ev.participantsPreview)}
-                ctaLabel={t("events.openDetail")}
+                ctaLabel={
+                  tab === "upcoming" ? t("actions.register") : t("events.openDetail")
+                }
+                past={tab === "past"}
                 onCta={() => setView({ kind: "detail", id: ev.id })}
               />
             </li>
@@ -382,20 +380,14 @@ export function EventsScreen({
         </ul>
       )}
 
-      <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-        <button type="button" onClick={onHome}>
-          {t("nav.home")}
-        </button>
-        <button type="button" aria-current="page">
-          {t("nav.events")}
-        </button>
-        <button type="button" onClick={onRating ?? onHome}>
-          {t("nav.rating")}
-        </button>
-        <button type="button" onClick={onProfile ?? onHome}>
-          {t("nav.profile")}
-        </button>
-      </nav>
+      <TabBar
+        active="events"
+        onChange={(id) => {
+          if (id === "home") onHome();
+          else if (id === "rating") (onRating ?? onHome)();
+          else if (id === "profile") (onProfile ?? onHome)();
+        }}
+      />
     </div>
   );
 }

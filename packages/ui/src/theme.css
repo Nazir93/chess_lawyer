@@ -1,9 +1,9 @@
 /* Lawyer Chess Club · Modern Heritage tokens (spec 0003) */
 
 @font-face {
-  font-family: "Source Sans 3";
-  src: url("../fonts/source-sans-3-latin.woff2") format("woff2");
-  font-weight: 200 900;
+  font-family: "Montserrat";
+  src: url("../fonts/montserrat-latin.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
   unicode-range:
@@ -13,9 +13,9 @@
 }
 
 @font-face {
-  font-family: "Source Sans 3";
-  src: url("../fonts/source-sans-3-latin-ext.woff2") format("woff2");
-  font-weight: 200 900;
+  font-family: "Montserrat";
+  src: url("../fonts/montserrat-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
   unicode-range:
@@ -25,9 +25,9 @@
 }
 
 @font-face {
-  font-family: "Source Sans 3";
-  src: url("../fonts/source-sans-3-cyrillic.woff2") format("woff2");
-  font-weight: 200 900;
+  font-family: "Montserrat";
+  src: url("../fonts/montserrat-cyrillic.woff2") format("woff2");
+  font-weight: 100 900;
   font-style: normal;
   font-display: swap;
   unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
@@ -85,7 +85,7 @@
   --lcc-radius-lg: 12px;
   --lcc-radius-xl: 16px;
 
-  --lcc-font-ui: "Source Sans 3", system-ui, sans-serif;
+  --lcc-font-ui: "Montserrat", system-ui, sans-serif;
   --lcc-font-display: "Source Serif 4", Georgia, serif;
 
   --lcc-text-xs: 0.75rem;

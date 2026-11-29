@@ -56,13 +56,13 @@ function resolveToken(css: string, themeBlock: string, name: string): string {
 
 describe("design tokens", () => {
   it("ships correct latin + cyrillic font files (not ext-only)", () => {
-    const latin = join(root, "fonts/source-sans-3-latin.woff2");
-    const cyr = join(root, "fonts/source-sans-3-cyrillic.woff2");
+    const latin = join(root, "fonts/montserrat-latin.woff2");
+    const cyr = join(root, "fonts/montserrat-cyrillic.woff2");
     expect(existsSync(latin)).toBe(true);
     expect(existsSync(cyr)).toBe(true);
     expect(statSync(cyr).size).toBeGreaterThan(12_000);
     expect(existsSync(join(root, "fonts/source-serif-4-latin.woff2"))).toBe(true);
-    expect(existsSync(join(root, "fonts/OFL-source-sans-3.txt"))).toBe(true);
+    expect(existsSync(join(root, "fonts/OFL-montserrat.txt"))).toBe(true);
   });
 
   it("theme.css disables skeleton animation under reduced motion", () => {

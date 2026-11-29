@@ -1,7 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import { t, formatDateTime } from "@lcc/i18n";
 import type { HomeResponse } from "@lcc/contracts";
-import { BrandMark, Button, EmptyState, EventCard, WdlBar } from "@lcc/ui";
+import {
+  AppHeader,
+  BrandMark,
+  Button,
+  EmptyState,
+  EventCard,
+  StandingsRow,
+  TabBar,
+  WdlBar,
+} from "@lcc/ui";
 import { ClockScreen } from "../clock/ClockScreen.js";
 import type { ClockState } from "../clock/clock-machine.js";
 import { EventsScreen } from "../events/EventsScreen.js";
@@ -11,17 +20,10 @@ import { listNotifications } from "../notifications/api.js";
 import { ProfileScreen } from "../profile/ProfileScreen.js";
 import { RatingScreen } from "../rating/RatingScreen.js";
 import { formatRatingDelta } from "../rating/format.js";
-import { logoutSession } from "../auth/api.js";
-import {
-  enableWebPush,
-  isPwaStandalone,
-  isPushSupported,
-} from "../../platform/pwa/push.js";
 import { AnnouncementsScreen } from "./AnnouncementsScreen.js";
 import { coverFromFileId } from "../events/api.js";
 import { fileUrl } from "../catalog/api.js";
 import { fetchHome } from "./api.js";
-import { fetchNotificationPrefs, patchNotificationPrefs } from "./prefs-api.js";
 
 type Phase =
   | { kind: "loading" }
@@ -42,9 +44,6 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [toast, setToast] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "home" });
-  const [eventReminders, setEventReminders] = useState(true);
-  const [webPushPref, setWebPushPref] = useState(true);
-  const [pushDeviceOn, setPushDeviceOn] = useState(false);
   const [unreadCount, setUnreadCount] = useState(0);
   const [clockSession, setClockSession] = useState<ClockState | null>(null);
   const onClockSessionChange = useCallback((s: ClockState) => {
@@ -62,21 +61,8 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
         return;
       }
       setPhase({ kind: "ready", home: res.data });
-      const [prefs, inbox] = await Promise.all([
-        fetchNotificationPrefs(),
-        listNotifications(),
-      ]);
-      if (prefs.ok) {
-        setEventReminders(prefs.data.eventReminders);
-        setWebPushPref(prefs.data.webPush !== false);
-      }
+      const inbox = await listNotifications();
       if (inbox.ok) setUnreadCount(inbox.data.unreadCount);
-      if (isPushSupported()) {
-        void navigator.serviceWorker.ready
-          .then((reg) => reg.pushManager.getSubscription())
-          .then((sub) => setPushDeviceOn(Boolean(sub)))
-          .catch(() => setPushDeviceOn(false));
-      }
     })();
   }, []);
 
@@ -191,62 +177,26 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <p className="eyebrow">{t("brand.name")}</p>
-          <h1>{t("home.greeting", { name: home.displayName })}</h1>
-          <p className="muted">
-            {t("home.numberLabel")}: {home.membershipNumber} · {statusLabel}
-          </p>
-        </div>
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={t("a11y.notifications")}
-          onClick={() => setScreen({ kind: "inbox" })}
-        >
-          ●{unreadCount > 0 ? ` ${unreadCount}` : ""}
-        </button>
+      <AppHeader
+        title={t("brand.name")}
+        onBell={() => setScreen({ kind: "inbox" })}
+        unreadCount={unreadCount}
+      />
+
+      <header className="home-hero">
+        <h1 className="home-hero__greeting">
+          {t("home.greeting", { name: home.displayName })}
+        </h1>
+        <p className="muted">
+          {t("home.numberLabel")}: {home.membershipNumber} · {statusLabel}
+        </p>
       </header>
 
       {toast ? <p className="muted">{toast}</p> : null}
-      {webPushPref && isPushSupported() && !pushDeviceOn ? (
-        <section className="home-push-banner">
-          <h2>{t("inbox.pushBannerTitle")}</h2>
-          <p className="muted">{t("inbox.pushBannerBody")}</p>
-          {isPwaStandalone() ? (
-            <Button
-              type="button"
-              onClick={() => {
-                void enableWebPush().then((res) => {
-                  if (res.ok) {
-                    setPushDeviceOn(true);
-                    setToast(t("inbox.pushBannerDone"));
-                    return;
-                  }
-                  if (res.reason === "denied") {
-                    setToast(t("notificationPrefs.webPushDenied"));
-                    return;
-                  }
-                  if (res.reason === "not_standalone") {
-                    setToast(t("inbox.pushBannerNeedInstall"));
-                    return;
-                  }
-                  setToast(t("notificationPrefs.webPushError"));
-                });
-              }}
-            >
-              {t("inbox.pushBannerCta")}
-            </Button>
-          ) : (
-            <p className="muted">{t("inbox.pushBannerNeedInstall")}</p>
-          )}
-        </section>
-      ) : null}
 
       <section className="home-sections">
-        <article className="home-now">
-          <h2>{t("now.title")}</h2>
+        <article className="home-card home-now">
+          <p className="home-section-label">{t("now.title")}</p>
           <EmptyState title={t("now.emptyTitle")} body={t("now.emptyBody")} />
           <div className="home-now-actions">
             <Button type="button" onClick={() => setScreen({ kind: "clock" })}>
@@ -261,88 +211,95 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
             </Button>
           </div>
         </article>
-        <article>
-          <h2>{t("home.nextEventTitle")}</h2>
+
+        <section>
+          <p className="home-section-label">{t("home.nextEventTitle")}</p>
           {next ? (
             <EventCard
               title={next.title}
-              placeLine={next.venueName ?? next.regulation}
+              placeLine={next.venueName ?? ""}
               dateLine={`${formatDateTime(next.startAt)} · ${next.regulation}`}
               coverUrl={coverFromFileId(next.coverFileId)}
               avatars={next.participantsPreview.map((p) => ({
                 name: p.displayName,
                 src: fileUrl(p.avatarUrl) ?? undefined,
               }))}
-              ctaLabel={t("events.openDetail")}
+              ctaLabel={t("actions.register")}
               onCta={() => setScreen({ kind: "events", eventId: next.id })}
             />
           ) : (
             <p className="muted">{t("home.nextEventEmpty")}</p>
           )}
-          <p>
-            <button type="button" onClick={() => setScreen({ kind: "myEvents" })}>
-              {t("myEvents.open")}
-            </button>
-          </p>
-        </article>
-        <article>
-          <h2>{t("home.ratingTitle")}</h2>
+        </section>
+
+        <section>
+          <p className="home-section-label">{t("home.ratingTitle")}</p>
           {myRating ? (
-            <>
-              <p>
+            <article className="home-card">
+              <p className="home-rating-value">
                 <strong>{myRating.rating}</strong>
-                {" · Δ "}
-                {formatRatingDelta(myRating.delta)}
-                {myRating.provisional ? ` · ${t("home.ratingProvisional")}` : ""}
+                <span className="muted">
+                  {" · "}
+                  {formatRatingDelta(myRating.delta)}
+                  {myRating.provisional ? ` · ${t("home.ratingProvisional")}` : ""}
+                </span>
               </p>
               <WdlBar
                 wins={myRating.wins}
                 draws={myRating.draws}
                 losses={myRating.losses}
               />
-              <p>
-                <button type="button" onClick={() => setScreen({ kind: "rating" })}>
-                  {t("clubRating.openTable")}
-                </button>
-              </p>
-            </>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setScreen({ kind: "rating" })}
+              >
+                {t("home.openRating")}
+              </Button>
+            </article>
           ) : (
             <p className="muted">{t("home.ratingEmpty")}</p>
           )}
-        </article>
-        <article>
-          <h2>{t("home.resultsTitle")}</h2>
+        </section>
+
+        <section>
+          <p className="home-section-label">{t("home.resultsTitle")}</p>
           {recent ? (
-            <>
-              <p>
-                <strong>{recent.title}</strong>
-                <span className="muted">
-                  {" · "}
-                  {formatDateTime(recent.startAt)}
-                </span>
-              </p>
-              <ul className="event-list">
+            <article className="home-card">
+              <h2 className="home-card__title">{recent.title}</h2>
+              <p className="muted">{formatDateTime(recent.startAt)}</p>
+              <ul className="home-standings">
                 {recent.top.map((row, idx) => (
                   <li key={`${row.place}-${idx}`}>
-                    {t("home.resultsPlace", {
-                      place: row.place,
-                      name: row.displayName,
-                      points: row.points,
-                    })}
+                    <StandingsRow
+                      rank={row.place}
+                      name={row.displayName}
+                      wdlLabel=""
+                      pointsLabel={String(row.points)}
+                      medal={row.place <= 3}
+                    />
                   </li>
                 ))}
               </ul>
-            </>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setScreen({ kind: "myEvents" })}
+              >
+                {t("home.resultsAllPast")}
+              </Button>
+            </article>
           ) : (
             <p className="muted">{t("home.resultsEmpty")}</p>
           )}
-        </article>
-        <article>
-          <h2>{t("home.announcementsTitle")}</h2>
+        </section>
+
+        <section>
+          <p className="home-section-label">{t("home.announcementsTitle")}</p>
           {home.sections.announcements.length === 0 ? (
             <p className="muted">{t("home.announcementsEmpty")}</p>
           ) : (
-            <>
+            <article className="home-card">
               <ul className="event-list">
                 {home.sections.announcements.map((row) => (
                   <li key={row.id}>
@@ -373,75 +330,20 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
               >
                 {t("home.announcementsMore")}
               </Button>
-            </>
+            </article>
           )}
-        </article>
-        <article>
-          <h2>{t("notificationPrefs.title")}</h2>
-          <label>
-            <input
-              type="checkbox"
-              checked={eventReminders}
-              onChange={(e) => {
-                const nextPref = e.target.checked;
-                setEventReminders(nextPref);
-                void patchNotificationPrefs({ eventReminders: nextPref }).then(
-                  (res) => {
-                    if (!res.ok) {
-                      setEventReminders(!nextPref);
-                      setToast(t("notificationPrefs.saveError"));
-                    }
-                  },
-                );
-              }}
-            />{" "}
-            {t("notificationPrefs.eventReminders")}
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={webPushPref}
-              onChange={(e) => {
-                const nextPref = e.target.checked;
-                setWebPushPref(nextPref);
-                void patchNotificationPrefs({ webPush: nextPref }).then((res) => {
-                  if (!res.ok) {
-                    setWebPushPref(!nextPref);
-                    setToast(t("notificationPrefs.saveError"));
-                  }
-                });
-              }}
-            />{" "}
-            {t("notificationPrefs.webPush")}
-          </label>
-        </article>
+        </section>
       </section>
 
-      <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-        <button type="button" aria-current="page">
-          {t("nav.home")}
-        </button>
-        <button type="button" onClick={() => setScreen({ kind: "events" })}>
-          {t("nav.events")}
-        </button>
-        <button type="button" onClick={() => setScreen({ kind: "rating" })}>
-          {t("nav.rating")}
-        </button>
-        <button type="button" onClick={() => setScreen({ kind: "profile" })}>
-          {t("nav.profile")}
-        </button>
-      </nav>
-
-      <p className="muted" style={{ marginTop: "1rem" }}>
-        <Button
-          type="button"
-          onClick={() => {
-            void logoutSession().then(() => window.location.reload());
-          }}
-        >
-          {t("actions.signOut")}
-        </Button>
-      </p>
+      <TabBar
+        active="home"
+        onChange={(id) => {
+          if (id === "home") setScreen({ kind: "home" });
+          else if (id === "events") setScreen({ kind: "events" });
+          else if (id === "rating") setScreen({ kind: "rating" });
+          else setScreen({ kind: "profile" });
+        }}
+      />
     </div>
   );
 }

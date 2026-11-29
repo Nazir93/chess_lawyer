@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { MyProfile } from "@lcc/contracts";
-import { Button, EmptyState } from "@lcc/ui";
+import { Button, EmptyState, TabBar } from "@lcc/ui";
 import { CatalogScreen } from "../catalog/CatalogScreen.js";
 import { CheckinScannerScreen, MembershipCardScreen } from "../card/index.js";
 import { MemberRatingBlock } from "../rating/MemberRatingBlock.js";
@@ -438,20 +438,14 @@ export function ProfileScreen({
         </Button>
       </p>
 
-      <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-        <button type="button" onClick={onHome}>
-          {t("nav.home")}
-        </button>
-        <button type="button" onClick={onEvents}>
-          {t("nav.events")}
-        </button>
-        <button type="button" onClick={onRating}>
-          {t("nav.rating")}
-        </button>
-        <button type="button" aria-current="page">
-          {t("nav.profile")}
-        </button>
-      </nav>
+      <TabBar
+        active="profile"
+        onChange={(id) => {
+          if (id === "home") onHome();
+          else if (id === "events") onEvents();
+          else if (id === "rating") onRating();
+        }}
+      />
     </div>
   );
 }

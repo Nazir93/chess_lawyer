@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { RatingLeaderboardRow } from "@lcc/contracts";
-import { Button, EmptyState, RatingRow } from "@lcc/ui";
+import { Button, EmptyState, RatingRow, TabBar } from "@lcc/ui";
 import { CatalogScreen } from "../catalog/CatalogScreen.js";
 import { formatRatingDelta, ratingDeltaTone } from "./format.js";
 import { fileUrl, listRatings } from "./api.js";
@@ -110,20 +110,14 @@ export function RatingScreen({
         </Button>
       ) : null}
 
-      <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-        <button type="button" onClick={onHome}>
-          {t("nav.home")}
-        </button>
-        <button type="button" onClick={onEvents}>
-          {t("nav.events")}
-        </button>
-        <button type="button" aria-current="page">
-          {t("nav.rating")}
-        </button>
-        <button type="button" onClick={onProfile}>
-          {t("nav.profile")}
-        </button>
-      </nav>
+      <TabBar
+        active="rating"
+        onChange={(id) => {
+          if (id === "home") onHome();
+          else if (id === "events") onEvents();
+          else if (id === "profile") onProfile();
+        }}
+      />
     </div>
   );
 }

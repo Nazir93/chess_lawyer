@@ -64,29 +64,39 @@ export function EventCard({
 }) {
   return (
     <article className="lcc-event-card">
-      {coverUrl ? (
-        <img className="lcc-event-card__cover" src={coverUrl} alt="" />
-      ) : (
-        <div className="lcc-event-card__cover" />
-      )}
-      {statusSlot}
-      <h2 className="lcc-event-card__title">{title}</h2>
-      <p className="lcc-event-card__meta">
-        {placeLine} · {dateLine}
-        {hostName ? ` · ${hostName}` : ""}
-        {spotsLabel ? ` · ${spotsLabel}` : ""}
-      </p>
-      {avatars.length ? (
-        <AvatarStack
-          people={avatars.slice(0, 5)}
-          overflowLabel={avatars.length > 5 ? `+${avatars.length - 5}` : undefined}
-        />
-      ) : null}
-      {!past && ctaLabel ? (
-        <Button variant="primary" onClick={onCta}>
-          {ctaLabel}
-        </Button>
-      ) : null}
+      <div className="lcc-event-card__media">
+        {coverUrl ? (
+          <img className="lcc-event-card__cover" src={coverUrl} alt="" />
+        ) : (
+          <div className="lcc-event-card__cover" />
+        )}
+        {statusSlot ? <div className="lcc-event-card__status">{statusSlot}</div> : null}
+      </div>
+      <div className="lcc-event-card__body">
+        <h2 className="lcc-event-card__title">{title}</h2>
+        {hostName ? <p className="lcc-event-card__host">{hostName}</p> : null}
+        <p className="lcc-event-card__meta">
+          {placeLine}
+          {placeLine && dateLine ? " · " : ""}
+          {dateLine}
+          {spotsLabel ? ` · ${spotsLabel}` : ""}
+        </p>
+        <div className="lcc-event-card__footer">
+          {avatars.length ? (
+            <AvatarStack
+              people={avatars.slice(0, 5)}
+              overflowLabel={avatars.length > 5 ? `+${avatars.length - 5}` : undefined}
+            />
+          ) : (
+            <span />
+          )}
+          {!past && ctaLabel ? (
+            <Button variant="primary" onClick={onCta}>
+              {ctaLabel}
+            </Button>
+          ) : null}
+        </div>
+      </div>
     </article>
   );
 }
@@ -422,10 +432,12 @@ export function AppHeader({
   title,
   onBack,
   onBell,
+  unreadCount = 0,
 }: {
   title: string;
   onBack?: () => void;
   onBell?: () => void;
+  unreadCount?: number;
 }) {
   return (
     <header className="lcc-header">
@@ -445,11 +457,16 @@ export function AppHeader({
       {onBell ? (
         <button
           type="button"
-          className="lcc-icon-btn"
+          className="lcc-icon-btn lcc-icon-btn--bell"
           aria-label={t("a11y.notifications")}
           onClick={onBell}
         >
           <Bell size={20} strokeWidth={1.5} aria-hidden />
+          {unreadCount > 0 ? (
+            <span className="lcc-bell-badge" aria-hidden>
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          ) : null}
         </button>
       ) : (
         <span style={{ width: 44 }} />

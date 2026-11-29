@@ -36,7 +36,7 @@
   flex-direction: column;
   gap: var(--lcc-space-4);
   padding: calc(var(--lcc-safe-top) + var(--lcc-space-4)) var(--lcc-space-4)
-    calc(var(--lcc-safe-bottom) + 4.5rem);
+    calc(var(--lcc-safe-bottom) + 5.5rem);
 }
 
 .app-header {
@@ -52,41 +52,68 @@
   font-size: var(--lcc-text-xl);
 }
 
-.home-sections {
-  display: grid;
-  gap: var(--lcc-space-4);
+.home-hero {
   text-align: left;
 }
 
-.home-sections h2 {
+.home-hero__greeting {
   margin: 0 0 0.35rem;
-  font-size: var(--lcc-text-md);
+  font-size: var(--lcc-text-2xl);
+  font-weight: 700;
+  line-height: 1.2;
 }
 
-.bottom-nav {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
+.home-sections {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.25rem;
-  padding: 0.5rem var(--lcc-space-3) calc(var(--lcc-safe-bottom) + 0.5rem);
-  background: var(--lcc-bg, #fff);
-  border-top: 1px solid var(--lcc-border, #ddd);
+  gap: var(--lcc-space-5);
+  text-align: left;
 }
 
-.bottom-nav button {
-  border: 0;
-  background: transparent;
-  padding: 0.5rem 0.25rem;
-  font: inherit;
-  color: var(--lcc-muted);
-}
-
-.bottom-nav button[aria-current="page"] {
-  color: var(--lcc-fg, #111);
+.home-section-label {
+  margin: 0 0 var(--lcc-space-3);
+  font-size: var(--lcc-text-xs);
   font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lcc-accent);
+}
+
+.home-card {
+  display: grid;
+  gap: var(--lcc-space-3);
+  padding: var(--lcc-space-4);
+  border-radius: var(--lcc-radius-xl);
+  background: var(--lcc-surface);
+  border: 1px solid var(--lcc-border);
+}
+
+.home-card__title {
+  margin: 0;
+  font-size: var(--lcc-text-lg);
+  font-weight: 700;
+}
+
+.home-rating-value {
+  margin: 0;
+  font-size: var(--lcc-text-xl);
+}
+
+.home-standings {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lcc-space-2);
+}
+
+.home-now-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.muted {
+  color: var(--lcc-muted);
 }
 
 .icon-btn {
@@ -180,13 +207,6 @@
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
-}
-
-.home-now-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin-top: 0.75rem;
 }
 
 .clock-screen {
