@@ -58,6 +58,9 @@ services:
       VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
       VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
       VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:ops@lawyerchess.local}
+      FILES_LOCAL_DIR: .data/files
+    volumes:
+      - ../../apps/server/.data/files:/app/apps/server/.data/files
     ports:
       - "127.0.0.1:3000:3000"
     depends_on:

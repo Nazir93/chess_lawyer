@@ -7,6 +7,8 @@ import type {
   TournamentStandingsResponse,
 } from "@lcc/contracts";
 import {
+  AppHeader,
+  Badge,
   Button,
   EmptyState,
   EventCard,
@@ -14,6 +16,7 @@ import {
   ShareEveningCard,
   StandingsRow,
   TabBar,
+  statusTone,
 } from "@lcc/ui";
 import {
   acceptOffer,
@@ -55,6 +58,30 @@ function previewAvatars(
   }));
 }
 
+function eventStatusLabel(
+  status: EventDetail["status"] | EventListItem["status"],
+): string {
+  switch (status) {
+    case "draft":
+      return t("status.event.draft");
+    case "published":
+      return t("status.event.published");
+    case "registration_closed":
+      return t("status.event.registration_closed");
+    case "completed":
+      return t("status.event.completed");
+    case "cancelled":
+      return t("status.event.cancelled");
+    default:
+      return status;
+  }
+}
+
+function organizerLine(detail: EventDetail): string | undefined {
+  const name = detail.organizers[0]?.displayName;
+  return name ? t("events.organizerLabel", { name }) : undefined;
+}
+
 type Tab = "upcoming" | "past";
 type Filter = "" | "club_night" | "rapid" | "blitz" | "lecture";
 
@@ -83,6 +110,7 @@ export function EventsScreen({
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
   const [ratingDelta, setRatingDelta] = useState<number | null>(null);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
+  const [nextUpcoming, setNextUpcoming] = useState<EventListItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -112,6 +140,7 @@ export function EventsScreen({
       setAvatarUrl(undefined);
       setRatingDelta(null);
       setShareNotice(null);
+      setNextUpcoming(null);
       const res = await getEvent(view.id);
       if (ignore) return;
       setLoading(false);
@@ -123,15 +152,22 @@ export function EventsScreen({
       setDetail(res.data);
       const needsShare =
         res.data.status === "completed" && Boolean(res.data.tournament);
-      const [st, meRes] = await Promise.all([
+      const [st, meRes, upcomingRes] = await Promise.all([
         res.data.tournament ? getEventStandings(view.id) : Promise.resolve(null),
         needsShare ? fetchMe() : Promise.resolve(null),
+        res.data.status === "completed"
+          ? listEvents("upcoming")
+          : Promise.resolve(null),
       ]);
       if (ignore) return;
       const nextStandings = st && st.ok ? st.data : null;
       if (nextStandings) setStandings(nextStandings);
       const nextMe = meRes && meRes.ok ? meRes.data : null;
       if (nextMe) setMe(nextMe);
+      if (upcomingRes && upcomingRes.ok) {
+        const other = upcomingRes.data.items.find((ev) => ev.id !== view.id);
+        setNextUpcoming(other ?? upcomingRes.data.items[0] ?? null);
+      }
       if (!shouldShowShareEvening(res.data, nextStandings, nextMe) || !nextMe?.userId) {
         return;
       }
@@ -159,20 +195,15 @@ export function EventsScreen({
   }, [view]);
 
   if (view.kind === "detail") {
+    const hasStandings = Boolean(standings && standings.standings.length > 0);
     return (
       <div className="app-shell">
-        <header className="app-header">
-          <div>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setView({ kind: "list" })}
-            >
-              {t("actions.back")}
-            </button>
-            <h1>{detail?.title ?? t("events.detailTitle")}</h1>
-          </div>
-        </header>
+        <AppHeader
+          title={
+            detail?.tournament ? t("events.typeTournament") : t("events.detailTitle")
+          }
+          onBack={() => setView({ kind: "list" })}
+        />
         {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
         {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
         {detail ? (
@@ -188,10 +219,19 @@ export function EventsScreen({
               coverUrl={coverFromFileId(
                 detail.coverFileId ?? detail.venue?.coverFileId,
               )}
-              hostName={detail.organizers[0]?.displayName}
-              spotsLabel={spotsLabel(detail)}
+              hostName={organizerLine(detail)}
+              spotsLabel={
+                detail.status === "published" || detail.status === "registration_closed"
+                  ? spotsLabel(detail)
+                  : undefined
+              }
               avatars={previewAvatars(detail.participantsPreview)}
               past={detail.status === "completed" || detail.status === "cancelled"}
+              statusSlot={
+                <Badge tone={statusTone("event", detail.status)}>
+                  {eventStatusLabel(detail.status)}
+                </Badge>
+              }
             />
             {detail.venue?.mapUrl ? (
               <p>
@@ -201,20 +241,33 @@ export function EventsScreen({
               </p>
             ) : null}
             {detail.description ? <p>{detail.description}</p> : null}
-            {detail.participantsPreview.length === 0 ? (
-              <p className="muted">{t("events.participantsSoon")}</p>
+            {hasStandings ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  document
+                    .getElementById("event-standings")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                {t("events.standingsCta")}
+              </Button>
             ) : null}
             {detail.completionSummary ? (
-              <p className="muted">
-                {t("events.completionSummary", {
-                  attended: String(detail.completionSummary.attendedCount),
-                  noShows: String(detail.completionSummary.noShowCount),
-                })}
-              </p>
+              <section className="home-card">
+                <p className="home-section-label">{t("events.completionTitle")}</p>
+                <p>
+                  {t("events.completionSummary", {
+                    attended: String(detail.completionSummary.attendedCount),
+                    noShows: String(detail.completionSummary.noShowCount),
+                  })}
+                </p>
+              </section>
             ) : null}
             {standings?.eveningStats ? (
-              <section>
-                <h2>{t("events.eveningStatsTitle")}</h2>
+              <section className="home-card">
+                <p className="home-section-label">{t("events.eveningStatsTitle")}</p>
                 <MetricTiles
                   items={[
                     {
@@ -240,10 +293,10 @@ export function EventsScreen({
                 />
               </section>
             ) : null}
-            {standings && standings.standings.length > 0 ? (
-              <section>
-                <h2>{t("events.standingsTitle")}</h2>
-                <ul className="event-list">
+            {hasStandings && standings ? (
+              <section id="event-standings" className="home-card">
+                <p className="home-section-label">{t("events.standingsTitle")}</p>
+                <ul className="home-standings">
                   {standings.standings.map((row) => (
                     <li key={row.memberId}>
                       <StandingsRow
@@ -276,8 +329,8 @@ export function EventsScreen({
               />
             ) : null}
             {detail.noShows.length > 0 ? (
-              <section>
-                <h2>{t("events.noShowsTitle")}</h2>
+              <section className="home-card">
+                <p className="home-section-label">{t("events.noShowsTitle")}</p>
                 <ul className="event-list">
                   {detail.noShows.map((row, i) => (
                     <li key={`${row.displayName}-${i}`}>{row.displayName}</li>
@@ -290,9 +343,27 @@ export function EventsScreen({
               onError={setError}
               onRefresh={setDetail}
             />
-            <p>
-              <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
-            </p>
+            {detail.status === "published" ||
+            detail.status === "registration_closed" ? (
+              <p>
+                <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
+              </p>
+            ) : null}
+            {nextUpcoming && detail.status === "completed" ? (
+              <section>
+                <p className="home-section-label">{t("events.nextUpcomingTitle")}</p>
+                <EventCard
+                  title={nextUpcoming.title}
+                  placeLine={nextUpcoming.venueName ?? ""}
+                  dateLine={`${formatDateTime(nextUpcoming.startAt)} · ${nextUpcoming.regulation}`}
+                  coverUrl={coverFromFileId(nextUpcoming.coverFileId)}
+                  spotsLabel={spotsLabel(nextUpcoming)}
+                  avatars={previewAvatars(nextUpcoming.participantsPreview)}
+                  ctaLabel={t("events.nextUpcomingCta")}
+                  onCta={() => setView({ kind: "detail", id: nextUpcoming.id })}
+                />
+              </section>
+            ) : null}
           </article>
         ) : null}
         <TabBar
@@ -309,12 +380,7 @@ export function EventsScreen({
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <p className="eyebrow">{t("brand.name")}</p>
-          <h1>{t("events.calendarTitle")}</h1>
-        </div>
-      </header>
+      <AppHeader title={t("events.calendarTitle")} />
 
       <div className="tabs">
         <button
@@ -366,13 +432,20 @@ export function EventsScreen({
                 title={ev.title}
                 placeLine={ev.venueName ?? "—"}
                 dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
-                spotsLabel={spotsLabel(ev)}
+                spotsLabel={tab === "upcoming" ? spotsLabel(ev) : undefined}
                 coverUrl={coverFromFileId(ev.coverFileId)}
                 avatars={previewAvatars(ev.participantsPreview)}
                 ctaLabel={
                   tab === "upcoming" ? t("actions.register") : t("events.openDetail")
                 }
                 past={tab === "past"}
+                statusSlot={
+                  tab === "past" ? (
+                    <Badge tone={statusTone("event", ev.status)}>
+                      {eventStatusLabel(ev.status)}
+                    </Badge>
+                  ) : undefined
+                }
                 onCta={() => setView({ kind: "detail", id: ev.id })}
               />
             </li>
