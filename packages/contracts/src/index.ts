@@ -511,15 +511,44 @@ export const EventParticipantPreviewSchema = z.object({
 });
 export type EventParticipantPreview = z.infer<typeof EventParticipantPreviewSchema>;
 
+/** Shared registration status (list/home slim + full MyRegistration). Spec 0043. */
+export const RegistrationStatusSchema = z.enum([
+  "registered",
+  "waitlisted",
+  "offered",
+  "offer_expired",
+  "cancelled",
+  "attended",
+  "no_show",
+]);
+export type RegistrationStatus = z.infer<typeof RegistrationStatusSchema>;
+
+export const EventListRegistrationSchema = z
+  .object({
+    status: RegistrationStatusSchema,
+  })
+  .nullable();
+export type EventListRegistration = z.infer<typeof EventListRegistrationSchema>;
+
 export const HomeNextEventSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   type: z.enum(["club_night", "tournament", "lecture", "other"]),
+  status: z.enum([
+    "draft",
+    "published",
+    "registration_closed",
+    "completed",
+    "cancelled",
+  ]),
   startAt: z.string().datetime(),
+  cutoffAt: z.string().datetime(),
   venueName: z.string().nullable(),
   regulation: z.string(),
   coverFileId: z.string().uuid().nullable(),
   participantsPreview: z.array(EventParticipantPreviewSchema),
+  hostName: z.string().nullable(),
+  myRegistration: EventListRegistrationSchema,
 });
 export type HomeNextEvent = z.infer<typeof HomeNextEventSchema>;
 
@@ -914,6 +943,8 @@ export const EventListItemSchema = z.object({
   cancelReason: z.string().nullable(),
   coverFileId: z.string().uuid().nullable(),
   participantsPreview: z.array(EventParticipantPreviewSchema),
+  hostName: z.string().nullable(),
+  myRegistration: EventListRegistrationSchema,
 });
 export type EventListItem = z.infer<typeof EventListItemSchema>;
 
@@ -924,15 +955,7 @@ export type EventListResponse = z.infer<typeof EventListResponseSchema>;
 
 export const MyRegistrationSchema = z.object({
   id: z.string().uuid(),
-  status: z.enum([
-    "registered",
-    "waitlisted",
-    "offered",
-    "offer_expired",
-    "cancelled",
-    "attended",
-    "no_show",
-  ]),
+  status: RegistrationStatusSchema,
   waitlistPosition: z.number().int().positive().nullable().optional(),
   offerId: z.string().uuid().nullable().optional(),
   offerExpiresAt: z.string().datetime().nullable().optional(),

@@ -24,7 +24,11 @@ export class EventsController {
 
   @Get()
   @Can(MatrixPolicy, "eventsReadCalendar")
-  async list(@Query("tab") tab?: string, @Query("type") type?: string) {
+  async list(
+    @CurrentUser() user: AuthUser,
+    @Query("tab") tab?: string,
+    @Query("type") type?: string,
+  ) {
     const resolved = tab === "past" ? "past" : "upcoming";
     if (tab && tab !== "upcoming" && tab !== "past") {
       throw new BadRequestException({
@@ -32,7 +36,11 @@ export class EventsController {
         message: "tab must be upcoming or past",
       });
     }
-    return this.events.listMember({ tab: resolved, typeFilter: type });
+    return this.events.listMember({
+      tab: resolved,
+      typeFilter: type,
+      userId: user.id,
+    });
   }
 
   @Get(":id/calendar.ics")

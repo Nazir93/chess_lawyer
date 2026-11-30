@@ -20,6 +20,7 @@ describe("EventsService", () => {
     listParticipants: vi.fn(),
     claimEventAnnounce: vi.fn(),
     findRegistration: vi.fn(),
+    findRegistrationsByEvents: vi.fn(),
   };
   const venues = {
     getAdmin: vi.fn(),
@@ -66,6 +67,9 @@ describe("EventsService", () => {
       outboxId: "ob1",
     });
     roles.listEventOrganizers.mockResolvedValue({ items: [] });
+    store.findRegistrationsByEvents.mockResolvedValue(new Map());
+    store.findRegistration.mockResolvedValue(null);
+    membership.findActiveByUserId.mockResolvedValue(null);
     profiles.getDisplayNames.mockResolvedValue(new Map());
     profiles.getDisplayName.mockResolvedValue(null);
     profiles.getVisibilityFlags.mockResolvedValue(new Map());
@@ -332,11 +336,15 @@ describe("EventsService", () => {
       createdAt: new Date(),
       tournament: null,
     });
-    const next = await service.getNextEventSummary();
+    const next = await service.getNextEventSummary("u1");
     expect(next?.id).toBe("e9");
     expect(next?.venueName).toBe("Hall");
     expect(next?.coverFileId).toBeNull();
     expect(next?.participantsPreview).toEqual([]);
+    expect(next?.status).toBe("published");
+    expect(next?.cutoffAt).toBe("2030-12-31T18:00:00.000Z");
+    expect(next?.hostName).toBeNull();
+    expect(next?.myRegistration).toBeNull();
   });
 
   it("masks hidden catalog members in participantsPreview", async () => {
@@ -392,7 +400,10 @@ describe("EventsService", () => {
         ["u-hid", "33333333-3333-3333-3333-333333333333"],
       ]),
     );
-    const { items } = await service.listMember({ tab: "upcoming" });
+    const { items } = await service.listMember({
+      tab: "upcoming",
+      userId: "u1",
+    });
     expect(items[0]?.coverFileId).toBe("11111111-1111-1111-1111-111111111111");
     expect(items[0]?.participantsPreview).toEqual([
       {
@@ -405,7 +416,11 @@ describe("EventsService", () => {
 
   it("maps rapid filter to tournament + timeControl hint", async () => {
     store.listMember.mockResolvedValue([]);
-    await service.listMember({ tab: "upcoming", typeFilter: "rapid" });
+    await service.listMember({
+      tab: "upcoming",
+      typeFilter: "rapid",
+      userId: "u1",
+    });
     expect(store.listMember).toHaveBeenCalledWith(
       expect.objectContaining({
         type: "tournament",

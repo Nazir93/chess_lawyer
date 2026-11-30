@@ -13,6 +13,7 @@ import { CardService, MembershipService } from "../../membership/index.js";
 import { isListedInCatalog, ProfileSeedService } from "../../profiles/index.js";
 import { SettingsService } from "../../settings/index.js";
 import { VenuesService } from "../../venues/index.js";
+import { pickHostName } from "../domain/host-name.js";
 import { buildEventIcs } from "../domain/ics.js";
 import { regulationLine } from "../domain/regulation.js";
 import {
@@ -147,7 +148,16 @@ export class EventsService {
   async listAdmin(status?: EventStatus) {
     const rows = await this.store.listAdmin({ status });
     // Member-surface field only (spec 0036); admin lists skip preview queries.
-    return { items: rows.map((r) => this.toListItem(r, [])) };
+    // Spec 0043: hostName filled, myRegistration always null for admin.
+    const hosts = await this.hostNameForEvents(rows.map((r) => r.id));
+    return {
+      items: rows.map((r) =>
+        this.toListItem(r, [], {
+          hostName: hosts.get(r.id) ?? null,
+          myRegistration: null,
+        }),
+      ),
+    };
   }
 
   /** Admin sees all; organizer-only sees granted events (spec 0028 A08 links). */
@@ -170,7 +180,15 @@ export class EventsService {
     if (eventIds.length === 0) return { items: [] };
     const rows = await this.store.listAdmin({ status });
     const filtered = rows.filter((r) => eventIds.includes(r.id));
-    return { items: filtered.map((r) => this.toListItem(r, [])) };
+    const hosts = await this.hostNameForEvents(filtered.map((r) => r.id));
+    return {
+      items: filtered.map((r) =>
+        this.toListItem(r, [], {
+          hostName: hosts.get(r.id) ?? null,
+          myRegistration: null,
+        }),
+      ),
+    };
   }
 
   async getAdmin(id: string) {
@@ -482,7 +500,9 @@ export class EventsService {
       tab,
       now: new Date(),
     });
-    const previews = await this.buildPreviews(rows.map((r) => r.event.id));
+    const eventIds = rows.map((r) => r.event.id);
+    const previews = await this.buildPreviews(eventIds);
+    const hosts = await this.hostNameForEvents(eventIds);
     return {
       items: rows.map((r) => ({
         event: this.toListItem(
@@ -492,6 +512,10 @@ export class EventsService {
             tournament: r.tournament,
           },
           previews.get(r.event.id) ?? [],
+          {
+            hostName: hosts.get(r.event.id) ?? null,
+            myRegistration: { status: r.registration.status },
+          },
         ),
         registration: {
           id: r.registration.id,
@@ -712,7 +736,11 @@ export class EventsService {
     return this.roles.listEventOrganizers(eventId);
   }
 
-  async listMember(input: { tab: "upcoming" | "past"; typeFilter?: string }) {
+  async listMember(input: {
+    tab: "upcoming" | "past";
+    typeFilter?: string;
+    userId: string;
+  }) {
     const { type, timeControlHint } = mapTypeFilter(input.typeFilter);
     const rows = await this.store.listMember({
       tab: input.tab,
@@ -721,9 +749,21 @@ export class EventsService {
       now: new Date(),
       statuses: MEMBER_LIST_STATUSES,
     });
-    const previews = await this.buildPreviews(rows.map((r) => r.id));
+    const ids = rows.map((r) => r.id);
+    const previews = await this.buildPreviews(ids);
+    const hosts = await this.hostNameForEvents(ids);
+    const member = await this.membership.findActiveByUserId(input.userId);
+    const regs = member
+      ? await this.store.findRegistrationsByEvents(member.id, ids)
+      : new Map();
     return {
-      items: rows.map((r) => this.toListItem(r, previews.get(r.id) ?? [])),
+      items: rows.map((r) => {
+        const reg = regs.get(r.id);
+        return this.toListItem(r, previews.get(r.id) ?? [], {
+          hostName: hosts.get(r.id) ?? null,
+          myRegistration: reg ? { status: reg.status } : null,
+        });
+      }),
     };
   }
 
@@ -760,6 +800,13 @@ export class EventsService {
     const organizers = orgRows.items.map((o) => ({
       displayName: orgNames.get(o.userId)?.trim() || "Организатор",
     }));
+    const hostName = pickHostName(
+      orgRows.items.map((o) => ({
+        displayName: orgNames.get(o.userId) ?? "",
+        grantedAt: o.grantedAt,
+        id: o.roleId,
+      })),
+    );
 
     let noShows: Array<{ displayName: string }> = [];
     let completionSummary: {
@@ -801,7 +848,7 @@ export class EventsService {
       myRegistration,
       { offerExpiresAt, offerId },
       previews.get(id) ?? [],
-      { organizers, noShows, completionSummary },
+      { organizers, noShows, completionSummary, hostName },
     );
   }
 
@@ -985,15 +1032,26 @@ export class EventsService {
     return { body, filename: `event-${row.id}.ics` };
   }
 
-  async getNextEventSummary() {
+  async getNextEventSummary(userId?: string) {
     const row = await this.store.findNextPublished(new Date());
     if (!row) return null;
     const previews = await this.buildPreviews([row.id]);
+    const hosts = await this.hostNameForEvents([row.id]);
+    let myRegistration: { status: RegistrationRecord["status"] } | null = null;
+    if (userId) {
+      const member = await this.membership.findActiveByUserId(userId);
+      if (member) {
+        const reg = await this.store.findRegistration(row.id, member.id);
+        if (reg) myRegistration = { status: reg.status };
+      }
+    }
     return {
       id: row.id,
       title: row.title,
       type: row.type,
+      status: row.status,
       startAt: row.startAt.toISOString(),
+      cutoffAt: row.cutoffAt.toISOString(),
       venueName: row.venueName,
       regulation: regulationLine(
         row.type,
@@ -1007,6 +1065,8 @@ export class EventsService {
       ),
       coverFileId: row.venueCoverFileId,
       participantsPreview: previews.get(row.id) ?? [],
+      hostName: hosts.get(row.id) ?? null,
+      myRegistration,
     };
   }
 
@@ -1028,7 +1088,40 @@ export class EventsService {
     return { ...event, ...venue, tournament };
   }
 
-  private toListItem(row: Enriched, preview: ParticipantPreview[] = []) {
+  private async hostNameForEvents(
+    eventIds: string[],
+  ): Promise<Map<string, string | null>> {
+    const map = new Map<string, string | null>();
+    if (eventIds.length === 0) return map;
+    await Promise.all(
+      eventIds.map(async (eventId) => {
+        const orgRows = await this.roles.listEventOrganizers(eventId);
+        const names = await this.profiles.getDisplayNames(
+          orgRows.items.map((o) => o.userId),
+        );
+        map.set(
+          eventId,
+          pickHostName(
+            orgRows.items.map((o) => ({
+              displayName: names.get(o.userId) ?? "",
+              grantedAt: o.grantedAt,
+              id: o.roleId,
+            })),
+          ),
+        );
+      }),
+    );
+    return map;
+  }
+
+  private toListItem(
+    row: Enriched,
+    preview: ParticipantPreview[] = [],
+    extras?: {
+      hostName?: string | null;
+      myRegistration?: { status: RegistrationRecord["status"] } | null;
+    },
+  ) {
     return {
       id: row.id,
       type: row.type,
@@ -1053,6 +1146,8 @@ export class EventsService {
       cancelReason: row.cancelReason,
       coverFileId: row.venueCoverFileId,
       participantsPreview: preview,
+      hostName: extras?.hostName ?? null,
+      myRegistration: extras?.myRegistration ?? null,
     };
   }
 
@@ -1068,10 +1163,14 @@ export class EventsService {
         attendedCount: number;
         noShowCount: number;
       } | null;
+      hostName?: string | null;
     },
   ) {
     return {
-      ...this.toListItem(row, preview),
+      ...this.toListItem(row, preview, {
+        hostName: extras?.hostName ?? null,
+        myRegistration: myRegistration ? { status: myRegistration.status } : null,
+      }),
       description: row.description,
       venue:
         row.venueId && row.venueName && row.venueAddress
