@@ -4,7 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
-import { and, eq, isNull, sql } from "drizzle-orm";
+import { and, eq, inArray, isNull, sql } from "drizzle-orm";
 import { DB, type AppDatabase } from "../../../db/db.module.js";
 import { roles } from "../../../db/schema/access.js";
 import { users } from "../../../db/schema/auth.js";
@@ -91,6 +91,18 @@ export class RoleGrantService {
   }
 
   async listEventOrganizers(eventId: string) {
+    const map = await this.listOrganizersForEvents([eventId]);
+    return { items: map.get(eventId) ?? [] };
+  }
+
+  /** Spec 0043: one query for organizers across many events. */
+  async listOrganizersForEvents(eventIds: string[]) {
+    const map = new Map<
+      string,
+      Array<{ userId: string; roleId: string; grantedAt: string }>
+    >();
+    for (const id of eventIds) map.set(id, []);
+    if (eventIds.length === 0) return map;
     const rows = await this.db
       .select()
       .from(roles)
@@ -98,16 +110,20 @@ export class RoleGrantService {
         and(
           eq(roles.role, "organizer"),
           eq(roles.scopeType, "event"),
-          eq(roles.scopeId, eventId),
+          inArray(roles.scopeId, eventIds),
         ),
       );
-    return {
-      items: rows.map((r) => ({
+    for (const r of rows) {
+      if (!r.scopeId) continue;
+      const list = map.get(r.scopeId) ?? [];
+      list.push({
         userId: r.userId,
         roleId: r.id,
         grantedAt: r.grantedAt.toISOString(),
-      })),
-    };
+      });
+      map.set(r.scopeId, list);
+    }
+    return map;
   }
 
   async listOrganizerEventIds(userId: string): Promise<string[]> {

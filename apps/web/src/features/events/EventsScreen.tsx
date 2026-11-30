@@ -29,6 +29,7 @@ import {
   registerEvent,
   unregisterEvent,
 } from "./api.js";
+import { showEventRegisterCta } from "./event-card-cta.js";
 import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
 import { fetchMyProfile } from "../profile/api.js";
@@ -363,9 +364,18 @@ export function EventsScreen({
                   placeLine={nextUpcoming.venueName ?? ""}
                   dateLine={`${formatDateTime(nextUpcoming.startAt)} · ${nextUpcoming.regulation}`}
                   coverUrl={coverFromFileId(nextUpcoming.coverFileId)}
+                  hostName={nextUpcoming.hostName ?? undefined}
                   spotsLabel={spotsLabel(nextUpcoming)}
                   avatars={previewAvatars(nextUpcoming.participantsPreview)}
-                  ctaLabel={t("events.nextUpcomingCta")}
+                  ctaLabel={
+                    showEventRegisterCta({
+                      status: nextUpcoming.status,
+                      cutoffAt: nextUpcoming.cutoffAt,
+                      myRegistration: nextUpcoming.myRegistration,
+                    })
+                      ? t("events.nextUpcomingCta")
+                      : t("events.openDetail")
+                  }
                   onCta={() => setView({ kind: "detail", id: nextUpcoming.id })}
                 />
               </section>
@@ -444,9 +454,14 @@ export function EventsScreen({
                 dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
                 spotsLabel={tab === "upcoming" ? spotsLabel(ev) : undefined}
                 coverUrl={coverFromFileId(ev.coverFileId)}
+                hostName={ev.hostName ?? undefined}
                 avatars={previewAvatars(ev.participantsPreview)}
                 ctaLabel={
-                  tab === "upcoming" && ev.status === "published"
+                  showEventRegisterCta({
+                    status: ev.status,
+                    cutoffAt: ev.cutoffAt,
+                    myRegistration: ev.myRegistration,
+                  })
                     ? t("actions.register")
                     : t("events.openDetail")
                 }

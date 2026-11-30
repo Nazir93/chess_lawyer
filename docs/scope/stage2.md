@@ -68,6 +68,31 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 - [x] Review it (fresh model): `/check review UI parity оболочка и главная` · [findings](../reviews/2026-11-30-feat-ui-parity-shell-home.md) majors fixed
 - [x] Document it: `/document UI parity оболочка и главная` · CHANGELOG
 
+### 44. Переключатель темы в профиле (Q25) · done · from spec 0041
+
+Светлая тема из профиля, `lcc.theme` localStorage. Spec: [0042](../specs/0042-profile-theme-toggle/index.md) · PR #3.
+
+- [x] Design it (spec): `/architect переключатель темы профиль`
+- [x] Build it: `/develop переключатель темы профиль`
+- [x] Verify it / Test it / Review it / Document it
+
+### 45. Home/list: myRegistration и hostName · done · from spec 0041
+
+Точный CTA «Записаться» / «Открыть» на Home и списках; hostName на карточке.
+**Done when:** list/home DTO отдают `myRegistration` и `hostName`; CTA по AC-4; без утечки чужих регистраций.
+spec [0043](../specs/0043-home-list-registration-hostname/index.md) · code in `packages/contracts`, `apps/server/src/modules/events`, `apps/web/src/features`
+
+- [x] Design it (spec): `/architect home myRegistration hostName`
+- [x] Build it: `/develop home myRegistration hostName` · code: `packages/contracts`, `apps/server/src/modules/events`, `apps/web/src/features/events`
+  - [x] Contracts + OpenAPI (AC-1, AC-6)
+  - [x] Server enrich home/list/admin (AC-2, AC-3, AC-5)
+  - [x] Web CTA helper + EventCard (AC-4)
+  - [x] Tests + typecheck/depcruise (AC-6)
+- [x] Verify it: `/check verify home myRegistration hostName` · [verify](../specs/0043-home-list-registration-hostname/verify.md)
+- [x] Test it: `/test home myRegistration hostName` · host-name + event-card-cta + events.service
+- [x] Review it (fresh model): `/check review home myRegistration hostName` · [review](../reviews/2026-11-30-feat-home-event-card-cta.md) (majors fixed: batch organizers + enrichment tests)
+- [x] Document it: `/document home myRegistration hostName`
+
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 
 Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.
