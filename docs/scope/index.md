@@ -56,7 +56,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 41  | Share cards «мой вечер»                    | Stage 2    | done        |
 | 42  | Статистика вечера на S09 (реф 08)          | Stage 2    | done        |
 | 43  | UI parity: оболочка и главная по рефам     | Stage 2    | done        |
-| 44  | Переключатель темы в профиле (Q25)         | Stage 2    | in-progress |
+| 44  | Переключатель темы в профиле (Q25)         | Stage 2    | done        |
 | 45  | Home/list: myRegistration и hostName       | Stage 2    | planned     |
 
 ## Epics

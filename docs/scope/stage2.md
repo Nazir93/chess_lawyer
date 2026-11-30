@@ -68,7 +68,7 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 - [x] Review it (fresh model): `/check review UI parity оболочка и главная` · [findings](../reviews/2026-11-30-feat-ui-parity-shell-home.md) majors fixed
 - [x] Document it: `/document UI parity оболочка и главная` · CHANGELOG
 
-### 44. Переключатель темы в профиле (Q25) · in-progress · from spec 0041
+### 44. Переключатель темы в профиле (Q25) · done · from spec 0041
 
 Светлая Ivory остаётся в токенах; член включает её из профиля. Default по-прежнему dark Emerald.
 **Done when:** в профиле есть переключатель light/dark; выбор переживает перезагрузку; Telegram chrome и `data-theme` синхронизированы; admin/site не затронуты.
@@ -81,8 +81,8 @@ spec [0042](../specs/0042-profile-theme-toggle/index.md) · code in `apps/web/sr
   - [x] Tests + typecheck (AC-5)
 - [x] Verify it: `/check verify переключатель темы профиль` · [verify](../specs/0042-profile-theme-toggle/verify.md)
 - [x] Test it: `/test переключатель темы профиль` · theme.test + telegram chrome throw
-- [ ] Review it (fresh model): `/check review переключатель темы профиль`
-- [ ] Document it: `/document переключатель темы профиль`
+- [x] Review it (fresh model): `/check review переключатель темы профиль` · [findings](../reviews/2026-11-30-feat-profile-theme-toggle.md) approve with nits
+- [x] Document it: `/document переключатель темы профиль` · CHANGELOG
 
 ### 45. Home/list: myRegistration и hostName · planned · from spec 0041
 
