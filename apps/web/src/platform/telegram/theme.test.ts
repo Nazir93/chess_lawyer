@@ -47,6 +47,27 @@ describe("telegram theme bridge", () => {
     expect(calls).toEqual(["h:#142b25", "b:#142b25", "bb:#142b25"]);
   });
 
+  it("keeps applying chrome when one setter throws (spec 0042 AC-4)", () => {
+    const calls: string[] = [];
+    (globalThis as { window?: unknown }).window = {
+      Telegram: {
+        WebApp: {
+          setHeaderColor() {
+            throw new Error("header failed");
+          },
+          setBackgroundColor(c: string) {
+            calls.push(`b:${c}`);
+          },
+          setBottomBarColor(c: string) {
+            calls.push(`bb:${c}`);
+          },
+        },
+      },
+    };
+    expect(() => applyTelegramChrome("#0a1f1a")).not.toThrow();
+    expect(calls).toEqual(["b:#0a1f1a", "bb:#0a1f1a"]);
+  });
+
   it("subscribes to themeChanged", () => {
     let handler: (() => void) | undefined;
     (globalThis as { window?: unknown }).window = {

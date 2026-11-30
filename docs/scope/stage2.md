@@ -79,8 +79,8 @@ spec [0042](../specs/0042-profile-theme-toggle/index.md) · code in `apps/web/sr
   - [x] Theme hook + sync apply + chrome best effort (AC-1, AC-3, AC-4, AC-6)
   - [x] Profile switch + App props + i18n (AC-2, AC-6)
   - [x] Tests + typecheck (AC-5)
-- [ ] Verify it: `/check verify переключатель темы профиль`
-- [ ] Test it: `/test переключатель темы профиль`
+- [x] Verify it: `/check verify переключатель темы профиль` · [verify](../specs/0042-profile-theme-toggle/verify.md)
+- [x] Test it: `/test переключатель темы профиль` · theme.test + telegram chrome throw
 - [ ] Review it (fresh model): `/check review переключатель темы профиль`
 - [ ] Document it: `/document переключатель темы профиль`
 
