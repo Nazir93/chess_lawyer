@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@lcc/i18n";
-import { Button } from "@lcc/ui";
+import { AppHeader, Button } from "@lcc/ui";
 import {
   bindClockChrome,
   hapticFlag,
@@ -25,11 +25,20 @@ type Props = {
   initial?: ClockState | null;
   onSessionChange: (state: ClockState) => void;
   onBack: () => void;
+  onBell?: () => void;
+  unreadCount?: number;
 };
 
 type Sheet = "none" | "settings" | "opponent" | "resetConfirm" | "presetConfirm";
 
-export function ClockScreen({ selfUserId, initial, onSessionChange, onBack }: Props) {
+export function ClockScreen({
+  selfUserId,
+  initial,
+  onSessionChange,
+  onBack,
+  onBell,
+  unreadCount = 0,
+}: Props) {
   const [state, setState] = useState<ClockState>(
     () => initial ?? loadClock() ?? createInitialClockState(),
   );
@@ -188,9 +197,12 @@ export function ClockScreen({ selfUserId, initial, onSessionChange, onBack }: Pr
 
   return (
     <div className="clock-screen">
-      <button type="button" className="clock-back" onClick={handleBack}>
-        {t("actions.back")}
-      </button>
+      <AppHeader
+        title={t("clock.title")}
+        onBack={handleBack}
+        onBell={onBell}
+        unreadCount={unreadCount}
+      />
 
       <button
         type="button"

@@ -73,6 +73,8 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
         onHome={() => setScreen({ kind: "home" })}
         onProfile={() => setScreen({ kind: "profile" })}
         onRating={() => setScreen({ kind: "rating" })}
+        onBell={() => setScreen({ kind: "inbox" })}
+        unreadCount={unreadCount}
       />
     );
   }
@@ -88,7 +90,13 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
   }
 
   if (screen.kind === "myEvents") {
-    return <MyEventsScreen onBack={() => setScreen({ kind: "home" })} />;
+    return (
+      <MyEventsScreen
+        onBack={() => setScreen({ kind: "home" })}
+        onBell={() => setScreen({ kind: "inbox" })}
+        unreadCount={unreadCount}
+      />
+    );
   }
 
   if (screen.kind === "inbox") {
@@ -124,6 +132,8 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
       <AnnouncementsScreen
         announcementId={screen.announcementId}
         onBack={() => setScreen({ kind: "home" })}
+        onBell={() => setScreen({ kind: "inbox" })}
+        unreadCount={unreadCount}
       />
     );
   }
@@ -145,6 +155,8 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
         initial={clockSession}
         onSessionChange={onClockSessionChange}
         onBack={() => setScreen({ kind: "home" })}
+        onBell={() => setScreen({ kind: "inbox" })}
+        unreadCount={unreadCount}
       />
     );
   }

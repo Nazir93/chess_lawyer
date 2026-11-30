@@ -806,6 +806,7 @@ export const ru = {
     toEvents: "К мероприятиям",
   },
   clock: {
+    title: "Часы",
     settings: "Контроль времени",
     pause: "Пауза",
     resume: "Продолжить",

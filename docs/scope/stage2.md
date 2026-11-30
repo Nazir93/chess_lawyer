@@ -58,11 +58,12 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 **Done when:** member app dark default; 4 вкладки TabBar; Home с EventCard «Записаться», «Недавно сыграли» с медалями, «Сейчас» карточкой; prefs/push не на Home; AC-1…AC-6.
 
 - [x] Design it (spec): `/architect UI parity оболочка и главная`
-- [ ] Build it: `/develop UI parity оболочка и главная` · code: `apps/web` + `packages/ui`
+- [x] Build it: `/develop UI parity оболочка и главная` · code: `apps/web` + `packages/ui`
   - [x] Dark default + TabBar/AppHeader (AC-1…3)
   - [x] Home feed rebuild (AC-4, AC-5)
   - [x] Wire root tabs + i18n + typecheck (AC-2, AC-6)
-- [ ] Verify it: `/check verify UI parity оболочка и главная`
+  - [x] Follow-up: S08/S09, S12/S15, catalog S13–S14, inbox S16
+- [x] Verify it: `/check verify UI parity оболочка и главная` · [verify](../specs/0041-ui-parity-shell-home/verify.md)
 - [ ] Test it: `/test UI parity оболочка и главная`
 - [ ] Review it (fresh model): `/check review UI parity оболочка и главная`
 - [ ] Document it: `/document UI parity оболочка и главная`

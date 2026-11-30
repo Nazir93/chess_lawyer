@@ -91,11 +91,15 @@ export function EventsScreen({
   onHome,
   onProfile,
   onRating,
+  onBell,
+  unreadCount = 0,
   initialEventId,
 }: {
   onHome: () => void;
   onProfile?: () => void;
   onRating?: () => void;
+  onBell?: () => void;
+  unreadCount?: number;
   initialEventId?: string;
 }) {
   const [tab, setTab] = useState<Tab>("upcoming");
@@ -203,6 +207,8 @@ export function EventsScreen({
             detail?.tournament ? t("events.typeTournament") : t("events.detailTitle")
           }
           onBack={() => setView({ kind: "list" })}
+          onBell={onBell}
+          unreadCount={unreadCount}
         />
         {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
         {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
