@@ -52,9 +52,9 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 - [x] Review it (fresh model): `/check review share cards мой вечер` · [findings](../reviews/2026-11-30-feat-share-evening-card.md) majors fixed
 - [x] Document it: `/document share cards мой вечер` · CHANGELOG
 
-### 43. UI parity: оболочка и главная по рефам · in-progress
+### 43. UI parity: оболочка и главная по рефам · done
 
-Тёмная тема Emerald по умолчанию, TabBar/AppHeader, главная как лента карточек (рефы 04 / 05 / 12). Остальные экраны — следующие вехи после скриншот-приёмки. Spec: [0041](../specs/0041-ui-parity-shell-home/index.md).
+Тёмная тема Emerald по умолчанию, TabBar/AppHeader, главная как лента карточек (рефы 04 / 05 / 12). Follow-up: S08/S09, S12/S15, catalog, inbox. Spec: [0041](../specs/0041-ui-parity-shell-home/index.md).
 **Done when:** member app dark default; 4 вкладки TabBar; Home с EventCard «Записаться», «Недавно сыграли» с медалями, «Сейчас» карточкой; prefs/push не на Home; AC-1…AC-6.
 
 - [x] Design it (spec): `/architect UI parity оболочка и главная`
@@ -66,7 +66,7 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 - [x] Verify it: `/check verify UI parity оболочка и главная` · [verify](../specs/0041-ui-parity-shell-home/verify.md)
 - [x] Test it: `/test UI parity оболочка и главная` · theme + WdlBar CSS + i18n keys
 - [x] Review it (fresh model): `/check review UI parity оболочка и главная` · [findings](../reviews/2026-11-30-feat-ui-parity-shell-home.md) majors fixed
-- [ ] Document it: `/document UI parity оболочка и главная`
+- [x] Document it: `/document UI parity оболочка и главная` · CHANGELOG
 
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 

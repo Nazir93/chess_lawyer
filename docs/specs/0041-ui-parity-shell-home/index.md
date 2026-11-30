@@ -1,7 +1,7 @@
 # 0041. UI parity: оболочка и главная (рефы 04 / 05 / 12)
 
 **Date**: 2026-11-30
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
