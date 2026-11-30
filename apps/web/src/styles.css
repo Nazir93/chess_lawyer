@@ -537,18 +537,6 @@
   padding-inline: var(--lcc-space-3);
 }
 
-.clock-back {
-  position: absolute;
-  top: max(0.5rem, env(safe-area-inset-top));
-  left: 0.75rem;
-  z-index: 2;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
-
 .clock-face {
   display: flex;
   flex-direction: column;

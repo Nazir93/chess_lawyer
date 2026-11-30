@@ -303,7 +303,6 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
                     <StandingsRow
                       rank={row.place}
                       name={row.displayName}
-                      wdlLabel=""
                       pointsLabel={String(row.points)}
                       medal={row.place <= 3}
                     />

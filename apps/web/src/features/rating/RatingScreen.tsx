@@ -54,8 +54,9 @@ export function RatingScreen({
 
       {items.length > 0 ? (
         <p className="home-section-label">
-          {t("clubRating.countLabel", { count: items.length })}
-          {nextCursor ? "+" : ""}
+          {nextCursor
+            ? t("clubRating.countLabelMore", { count: items.length })
+            : t("clubRating.countLabel", { count: items.length })}
         </p>
       ) : null}
 

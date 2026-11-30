@@ -8,6 +8,8 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("clubRating.tournamentsCount", { count: 3 })).toBe("3 турнира");
     expect(t("clubRating.bestPlace", { place: 1 })).toBe("лучшее — 1-е");
     expect(t("clubRating.gamesTitle")).toBe("История партий");
+    expect(t("clubRating.provisionalValue", { rating: 1200 })).toBe("1200?");
+    expect(t("clubRating.countLabelMore", { count: 40 })).toBe("40+ участников");
   });
 
   it("exposes catalog member and clock titles", () => {

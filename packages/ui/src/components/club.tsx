@@ -233,7 +233,7 @@ export function StandingsRow({
   rank: number;
   name: string;
   rating?: number;
-  wdlLabel: string;
+  wdlLabel?: string;
   pointsLabel?: string;
   /** Highlight places 1–3 */
   medal?: boolean;
@@ -249,7 +249,7 @@ export function StandingsRow({
       </div>
       <div className="lcc-row__rating">
         {pointsLabel ? <span>{pointsLabel}</span> : null}
-        <span className="lcc-event-card__meta">{wdlLabel}</span>
+        {wdlLabel ? <span className="lcc-event-card__meta">{wdlLabel}</span> : null}
       </div>
     </div>
   );

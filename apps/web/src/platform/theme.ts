@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { ThemeMode } from "@lcc/ui";
 import {
   applyTelegramChrome,
@@ -12,10 +12,11 @@ function readResolvedBg(): string {
 
 /**
  * Member app theme (spec 0041 / Q25): dark Emerald by default.
- * Light tokens remain; profile toggle is a follow-up. Still sync Telegram chrome colors.
+ * Light tokens remain; profile toggle is a follow-up (then wire setter +
+ * platform/pwa theme helpers again). Still sync Telegram chrome colors.
  */
 export function usePlatformTheme(): ThemeMode {
-  const [theme] = useState<ThemeMode>("dark");
+  const theme: ThemeMode = "dark";
 
   useEffect(() => {
     if (!isTelegramMiniApp()) return;
@@ -25,7 +26,7 @@ export function usePlatformTheme(): ThemeMode {
       const nextBg = readResolvedBg();
       if (nextBg) applyTelegramChrome(nextBg);
     });
-  }, [theme]);
+  }, []);
 
   return theme;
 }

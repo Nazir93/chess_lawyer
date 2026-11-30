@@ -244,8 +244,21 @@ export function ProfileScreen({
 
   const avatarSrc = fileUrl(profile.avatarUrl) ?? undefined;
   const ratingValue = profile.rating.provisional
-    ? `${profile.rating.rating}?`
+    ? t("clubRating.provisionalValue", { rating: profile.rating.rating })
     : String(profile.rating.rating);
+
+  const onTabChange = (id: string) => {
+    if (id === "profile") {
+      setMode("home");
+      setShowCatalog(false);
+      setShowCard(false);
+      setShowCheckin(false);
+      return;
+    }
+    if (id === "home") onHome();
+    else if (id === "events") onEvents();
+    else if (id === "rating") onRating();
+  };
 
   if (mode === "edit") {
     return (
@@ -329,34 +342,11 @@ export function ProfileScreen({
               maxLength={500}
             />
           </label>
-          <p className="home-section-label">{t("profile.visibilityTitle")}</p>
-          {(
-            [
-              ["showInCatalog", "profile.visCatalog"],
-              ["telegram", "profile.visTelegram"],
-              ["about", "profile.visAbout"],
-              ["profession", "profile.visProfession"],
-            ] as const
-          ).map(([key, label]) => (
-            <SettingsSwitchRow
-              key={key}
-              label={t(label)}
-              checked={profile.visibilityFlags[key]}
-              onCheckedChange={(next) => void onToggleVisibility(key, next)}
-            />
-          ))}
           <Button type="button" disabled={saving} onClick={() => void onSaveProfile()}>
             {t("profile.save")}
           </Button>
         </section>
-        <TabBar
-          active="profile"
-          onChange={(id) => {
-            if (id === "home") onHome();
-            else if (id === "events") onEvents();
-            else if (id === "rating") onRating();
-          }}
-        />
+        <TabBar active="profile" onChange={onTabChange} />
       </div>
     );
   }
@@ -393,14 +383,7 @@ export function ProfileScreen({
             )
           ) : null}
         </section>
-        <TabBar
-          active="profile"
-          onChange={(id) => {
-            if (id === "home") onHome();
-            else if (id === "events") onEvents();
-            else if (id === "rating") onRating();
-          }}
-        />
+        <TabBar active="profile" onChange={onTabChange} />
       </div>
     );
   }
@@ -411,6 +394,22 @@ export function ProfileScreen({
         <AppHeader title={t("profile.privacyTitle")} onBack={() => setMode("home")} />
         {toast ? <p className="muted">{toast}</p> : null}
         <section className="home-card">
+          <p className="home-section-label">{t("profile.visibilityTitle")}</p>
+          {(
+            [
+              ["showInCatalog", "profile.visCatalog"],
+              ["telegram", "profile.visTelegram"],
+              ["about", "profile.visAbout"],
+              ["profession", "profile.visProfession"],
+            ] as const
+          ).map(([key, label]) => (
+            <SettingsSwitchRow
+              key={key}
+              label={t(label)}
+              checked={profile.visibilityFlags[key]}
+              onCheckedChange={(next) => void onToggleVisibility(key, next)}
+            />
+          ))}
           {profile.erasure ? (
             <p className="muted">
               {t("profile.erasureStatus", {
@@ -426,14 +425,7 @@ export function ProfileScreen({
           <p className="muted">{t("profile.privacyLinkStub")}</p>
           <p className="muted">{t("profile.supportLinkStub")}</p>
         </section>
-        <TabBar
-          active="profile"
-          onChange={(id) => {
-            if (id === "home") onHome();
-            else if (id === "events") onEvents();
-            else if (id === "rating") onRating();
-          }}
-        />
+        <TabBar active="profile" onChange={onTabChange} />
       </div>
     );
   }
@@ -505,14 +497,7 @@ export function ProfileScreen({
         {t("actions.signOut")}
       </Button>
 
-      <TabBar
-        active="profile"
-        onChange={(id) => {
-          if (id === "home") onHome();
-          else if (id === "events") onEvents();
-          else if (id === "rating") onRating();
-        }}
-      />
+      <TabBar active="profile" onChange={onTabChange} />
     </div>
   );
 }

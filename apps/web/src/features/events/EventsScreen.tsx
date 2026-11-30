@@ -170,7 +170,7 @@ export function EventsScreen({
       if (nextMe) setMe(nextMe);
       if (upcomingRes && upcomingRes.ok) {
         const other = upcomingRes.data.items.find((ev) => ev.id !== view.id);
-        setNextUpcoming(other ?? upcomingRes.data.items[0] ?? null);
+        setNextUpcoming(other ?? null);
       }
       if (!shouldShowShareEvening(res.data, nextStandings, nextMe) || !nextMe?.userId) {
         return;
@@ -375,6 +375,10 @@ export function EventsScreen({
         <TabBar
           active="events"
           onChange={(id) => {
+            if (id === "events") {
+              setView({ kind: "list" });
+              return;
+            }
             if (id === "home") onHome();
             else if (id === "rating") (onRating ?? onHome)();
             else if (id === "profile") (onProfile ?? onHome)();
@@ -442,7 +446,9 @@ export function EventsScreen({
                 coverUrl={coverFromFileId(ev.coverFileId)}
                 avatars={previewAvatars(ev.participantsPreview)}
                 ctaLabel={
-                  tab === "upcoming" ? t("actions.register") : t("events.openDetail")
+                  tab === "upcoming" && ev.status === "published"
+                    ? t("actions.register")
+                    : t("events.openDetail")
                 }
                 past={tab === "past"}
                 statusSlot={

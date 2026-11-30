@@ -30,6 +30,8 @@
 
 **Assumed**: Q25 becomes «dark default for member app; light remains available in tokens / later profile toggle». Engineer confirmed 2026-11-30.
 
+**Assumed**: Home `nextEvent` CTA always uses `actions.register` (AC-4). `GET /v1/home` has no `myRegistration`; label accuracy for already-registered members needs a later contract field. Events list uses `openDetail` when status ≠ `published`.
+
 **Implementation skills**: `telegram-miniapps`, `develop` UI guide
 
 ## Feature design
