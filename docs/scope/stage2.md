@@ -76,7 +76,7 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 - [x] Build it: `/develop переключатель темы профиль`
 - [x] Verify it / Test it / Review it / Document it
 
-### 45. Home/list: myRegistration и hostName · in-progress · from spec 0041
+### 45. Home/list: myRegistration и hostName · done · from spec 0041
 
 Точный CTA «Записаться» / «Открыть» на Home и списках; hostName на карточке.
 **Done when:** list/home DTO отдают `myRegistration` и `hostName`; CTA по AC-4; без утечки чужих регистраций.
@@ -88,10 +88,10 @@ spec [0043](../specs/0043-home-list-registration-hostname/index.md) · code in `
   - [x] Server enrich home/list/admin (AC-2, AC-3, AC-5)
   - [x] Web CTA helper + EventCard (AC-4)
   - [x] Tests + typecheck/depcruise (AC-6)
-- [ ] Verify it: `/check verify home myRegistration hostName`
-- [ ] Test it: `/test home myRegistration hostName`
-- [ ] Review it (fresh model): `/check review home myRegistration hostName`
-- [ ] Document it: `/document home myRegistration hostName`
+- [x] Verify it: `/check verify home myRegistration hostName` · [verify](../specs/0043-home-list-registration-hostname/verify.md)
+- [x] Test it: `/test home myRegistration hostName` · host-name + event-card-cta + events.service
+- [x] Review it (fresh model): `/check review home myRegistration hostName` · [review](../reviews/2026-11-30-feat-home-event-card-cta.md) (majors fixed: batch organizers + enrichment tests)
+- [x] Document it: `/document home myRegistration hostName`
 
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 

@@ -27,8 +27,14 @@ describe("showEventRegisterCta (spec 0043 AC-4)", () => {
     ).toBe(false);
   });
 
-  it("blocks registered / waitlisted / offered", () => {
-    for (const status of ["registered", "waitlisted", "offered"] as const) {
+  it("blocks registered / waitlisted / offered / attended / no_show", () => {
+    for (const status of [
+      "registered",
+      "waitlisted",
+      "offered",
+      "attended",
+      "no_show",
+    ] as const) {
       expect(
         showEventRegisterCta({
           status: "published",
@@ -38,6 +44,17 @@ describe("showEventRegisterCta (spec 0043 AC-4)", () => {
         }),
       ).toBe(false);
     }
+  });
+
+  it("blocks exactly at cutoff", () => {
+    expect(
+      showEventRegisterCta({
+        status: "published",
+        cutoffAt: cutoff,
+        myRegistration: null,
+        now: new Date(cutoff),
+      }),
+    ).toBe(false);
   });
 
   it("allows cancelled and offer_expired to re-open", () => {

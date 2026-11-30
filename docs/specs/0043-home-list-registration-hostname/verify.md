@@ -8,12 +8,22 @@
 - [x] `pnpm depcruise` → clean
 - [x] `pnpm contracts:openapi` → up to date
 
-## UI / manual
+## UI / live (local Docker, rebuild server dist + api/web)
 
-- [ ] Home nextEvent: не записан → «Записаться»; записан → «Открыть»; hostName если есть → AC-4
-- [ ] Events upcoming: то же; registration_closed / после cutoff → «Открыть» → AC-4
-- [ ] Admin list не ломается (myRegistration null) → AC-3
+- [x] `GET /v1/home` nextEvent keys include `status`, `cutoffAt`, `hostName`, `myRegistration` → AC-1, AC-2
+- [x] Home card unregistered → «Записаться» → AC-4
+- [x] After `POST /register` → home/list `myRegistration.status=registered`; Home CTA «Открыть» → AC-4, AC-3
+- [x] `hostName` null when no organizers (demo) → AC-5 empty path
 
 ## Acceptance-criteria coverage
 
-AC-1…AC-6 covered by unit + typecheck; UI ticks pending live rebuild.
+| AC   | Verdict                             |
+| ---- | ----------------------------------- |
+| AC-1 | PASS                                |
+| AC-2 | PASS                                |
+| AC-3 | PASS (list + member enrichment)     |
+| AC-4 | PASS (live CTA flip)                |
+| AC-5 | PASS (null host; unit pickHostName) |
+| AC-6 | PASS                                |
+
+**Overall:** PASS

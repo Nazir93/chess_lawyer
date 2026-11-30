@@ -35,4 +35,21 @@ describe("pickHostName (spec 0043 AC-5)", () => {
       ]),
     ).toBe("Ольга");
   });
+
+  it("tie-breaks equal grantedAt by id", () => {
+    expect(
+      pickHostName([
+        {
+          displayName: "Бета",
+          grantedAt: "2026-01-01T00:00:00.000Z",
+          id: "b",
+        },
+        {
+          displayName: "Альфа",
+          grantedAt: "2026-01-01T00:00:00.000Z",
+          id: "a",
+        },
+      ]),
+    ).toBe("Альфа");
+  });
 });

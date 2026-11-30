@@ -7,9 +7,13 @@ export function pickHostName(
   }>,
 ): string | null {
   const sorted = [...organizers].sort((a, b) => {
-    const byTime = a.grantedAt.localeCompare(b.grantedAt);
-    if (byTime !== 0) return byTime;
-    return (a.id ?? "").localeCompare(b.id ?? "");
+    if (a.grantedAt < b.grantedAt) return -1;
+    if (a.grantedAt > b.grantedAt) return 1;
+    const idA = a.id ?? "";
+    const idB = b.id ?? "";
+    if (idA < idB) return -1;
+    if (idA > idB) return 1;
+    return 0;
   });
   for (const org of sorted) {
     const name = org.displayName.trim();

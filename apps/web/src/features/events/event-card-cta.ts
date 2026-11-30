@@ -1,4 +1,4 @@
-import type { RegistrationStatus } from "@lcc/contracts";
+import type { EventStatus, RegistrationStatus } from "@lcc/contracts";
 
 const BLOCKING: ReadonlySet<RegistrationStatus> = new Set([
   "registered",
@@ -10,7 +10,7 @@ const BLOCKING: ReadonlySet<RegistrationStatus> = new Set([
 
 /** Spec 0043 AC-4: show «Записаться» only when registration is still open for this member. */
 export function showEventRegisterCta(input: {
-  status: string;
+  status: EventStatus | string;
   cutoffAt: string;
   myRegistration: { status: RegistrationStatus } | null;
   now?: Date;

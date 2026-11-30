@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Home and event list CTA accuracy (feature 45, spec 0043): `hostName` and slim `myRegistration.status` on list/home DTOs; «Записаться» only when published, before cutoff, and registration is non-blocking; batched organizer lookup via `listOrganizersForEvents`.
 - UI parity shell and Home (feature 43, spec 0041): member app dark Emerald by default (Q25); Montserrat UI font; shared `TabBar` / `AppHeader` (bell + unread badge) on root and nested screens; Home as card feed (Now, upcoming EventCard with register CTA, recent medals, announcements) without push/prefs on Home; follow-up polish for S08/S09, S12/S15, catalog S13–S14, inbox S16 (WDL track, player history, push banner). Client-only, no new `/v1` paths.
 - Evening stats on S09 (feature 42, spec 0040): `eveningStats` on standings (played, firstTimers, games, white/black points); MetricTiles 2×2 on completed tournament detail; histogram/scatter still deferred.
 - Share cards «мой вечер» (feature 41, spec 0039): `@lcc/ui` ShareEveningCard on completed S09 when standings match the member's membership number; Web Share / clipboard text plus optional PNG from canvas; optional rating Δ from catalog history.

@@ -1032,18 +1032,16 @@ export class EventsService {
     return { body, filename: `event-${row.id}.ics` };
   }
 
-  async getNextEventSummary(userId?: string) {
+  async getNextEventSummary(userId: string) {
     const row = await this.store.findNextPublished(new Date());
     if (!row) return null;
     const previews = await this.buildPreviews([row.id]);
     const hosts = await this.hostNameForEvents([row.id]);
     let myRegistration: { status: RegistrationRecord["status"] } | null = null;
-    if (userId) {
-      const member = await this.membership.findActiveByUserId(userId);
-      if (member) {
-        const reg = await this.store.findRegistration(row.id, member.id);
-        if (reg) myRegistration = { status: reg.status };
-      }
+    const member = await this.membership.findActiveByUserId(userId);
+    if (member) {
+      const reg = await this.store.findRegistration(row.id, member.id);
+      if (reg) myRegistration = { status: reg.status };
     }
     return {
       id: row.id,
@@ -1093,24 +1091,26 @@ export class EventsService {
   ): Promise<Map<string, string | null>> {
     const map = new Map<string, string | null>();
     if (eventIds.length === 0) return map;
-    await Promise.all(
-      eventIds.map(async (eventId) => {
-        const orgRows = await this.roles.listEventOrganizers(eventId);
-        const names = await this.profiles.getDisplayNames(
-          orgRows.items.map((o) => o.userId),
-        );
-        map.set(
-          eventId,
-          pickHostName(
-            orgRows.items.map((o) => ({
-              displayName: names.get(o.userId) ?? "",
-              grantedAt: o.grantedAt,
-              id: o.roleId,
-            })),
-          ),
-        );
-      }),
-    );
+    const organizersByEvent = await this.roles.listOrganizersForEvents(eventIds);
+    const allUserIds = [
+      ...new Set(
+        [...organizersByEvent.values()].flatMap((items) => items.map((o) => o.userId)),
+      ),
+    ];
+    const names = await this.profiles.getDisplayNames(allUserIds);
+    for (const eventId of eventIds) {
+      const items = organizersByEvent.get(eventId) ?? [];
+      map.set(
+        eventId,
+        pickHostName(
+          items.map((o) => ({
+            displayName: names.get(o.userId) ?? "",
+            grantedAt: o.grantedAt,
+            id: o.roleId,
+          })),
+        ),
+      );
+    }
     return map;
   }
 

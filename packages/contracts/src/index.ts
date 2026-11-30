@@ -530,17 +530,20 @@ export const EventListRegistrationSchema = z
   .nullable();
 export type EventListRegistration = z.infer<typeof EventListRegistrationSchema>;
 
+export const EventStatusSchema = z.enum([
+  "draft",
+  "published",
+  "registration_closed",
+  "completed",
+  "cancelled",
+]);
+export type EventStatus = z.infer<typeof EventStatusSchema>;
+
 export const HomeNextEventSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   type: z.enum(["club_night", "tournament", "lecture", "other"]),
-  status: z.enum([
-    "draft",
-    "published",
-    "registration_closed",
-    "completed",
-    "cancelled",
-  ]),
+  status: EventStatusSchema,
   startAt: z.string().datetime(),
   cutoffAt: z.string().datetime(),
   venueName: z.string().nullable(),
@@ -847,15 +850,6 @@ export type VenueListResponse = z.infer<typeof VenueListResponseSchema>;
 
 export const EventTypeSchema = z.enum(["club_night", "tournament", "lecture", "other"]);
 export type EventType = z.infer<typeof EventTypeSchema>;
-
-export const EventStatusSchema = z.enum([
-  "draft",
-  "published",
-  "registration_closed",
-  "completed",
-  "cancelled",
-]);
-export type EventStatus = z.infer<typeof EventStatusSchema>;
 
 export const TournamentSystemSchema = z.enum(["swiss", "round_robin", "free_play"]);
 export type TournamentSystem = z.infer<typeof TournamentSystemSchema>;

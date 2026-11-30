@@ -1,7 +1,7 @@
 # 0043. Home/list: myRegistration и hostName
 
 **Date**: 2026-11-30
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
