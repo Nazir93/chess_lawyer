@@ -68,6 +68,29 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 - [x] Review it (fresh model): `/check review UI parity оболочка и главная` · [findings](../reviews/2026-11-30-feat-ui-parity-shell-home.md) majors fixed
 - [x] Document it: `/document UI parity оболочка и главная` · CHANGELOG
 
+### 44. Переключатель темы в профиле (Q25) · in-progress · from spec 0041
+
+Светлая Ivory остаётся в токенах; член включает её из профиля. Default по-прежнему dark Emerald.
+**Done when:** в профиле есть переключатель light/dark; выбор переживает перезагрузку; Telegram chrome и `data-theme` синхронизированы; admin/site не затронуты.
+spec [0042](../specs/0042-profile-theme-toggle/index.md) · code in `apps/web/src/platform/theme.ts`, `apps/web/src/features/profile/`
+
+- [x] Design it (spec): `/architect переключатель темы профиль`
+- [x] Build it: `/develop переключатель темы профиль` · code: `apps/web/src/platform/theme.ts`, `apps/web/src/features/profile/`
+  - [x] Theme hook + sync apply + chrome best effort (AC-1, AC-3, AC-4, AC-6)
+  - [x] Profile switch + App props + i18n (AC-2, AC-6)
+  - [x] Tests + typecheck (AC-5)
+- [ ] Verify it: `/check verify переключатель темы профиль`
+- [ ] Test it: `/test переключатель темы профиль`
+- [ ] Review it (fresh model): `/check review переключатель темы профиль`
+- [ ] Document it: `/document переключатель темы профиль`
+
+### 45. Home/list: myRegistration и hostName · planned · from spec 0041
+
+Точный CTA «Записаться» / «Открыть» на Home и списках без захода в detail; hostName на карточке nextEvent.
+**Done when:** `GET /v1/home` (и при необходимости list) отдаёт `myRegistration` и `hostName`; Home/Events CTA и meta отражают факт записи; без утечки чужих регистраций.
+
+- [ ] Design it (spec): `/architect home myRegistration hostName`
+
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 
 Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.

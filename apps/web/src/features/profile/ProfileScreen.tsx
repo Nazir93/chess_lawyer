@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { MyProfile } from "@lcc/contracts";
+import type { ThemeMode } from "@lcc/ui";
 import {
   AppHeader,
   Avatar,
@@ -33,11 +34,15 @@ import {
 type Mode = "home" | "edit" | "notifications" | "privacy";
 
 export function ProfileScreen({
+  theme,
+  setTheme,
   onHome,
   onEvents,
   onRating,
   onMyEvents,
 }: {
+  theme: ThemeMode;
+  setTheme: (next: ThemeMode) => void;
   onHome: () => void;
   onEvents: () => void;
   onRating: () => void;
@@ -486,6 +491,12 @@ export function ProfileScreen({
           onClick={() => setMode("privacy")}
         />
       </section>
+
+      <SettingsSwitchRow
+        label={t("profile.themeLight")}
+        checked={theme === "light"}
+        onCheckedChange={(light) => setTheme(light ? "light" : "dark")}
+      />
 
       <Button
         type="button"
