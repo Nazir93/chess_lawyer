@@ -1,0 +1,286 @@
+name: lcc-staging
+
+x-logging: &default-logging
+  driver: local
+  options:
+    max-size: "20m"
+    max-file: "20"
+
+services:
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../caddy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *default-logging
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [internal]
+
+  api:
+    image: ${LCC_API_IMAGE:?set LCC_API_IMAGE}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      APP_ENV: staging
+      NODE_ENV: production
+      PORT: 3000
+      ROLE: api
+      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_POOL_MAX: "10"
+      VALKEY_URL: ${VALKEY_URL:-redis://valkey:6379}
+      LOG_LEVEL: ${LOG_LEVEL:-log}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      TELEGRAM_WEBHOOK_URL: ${TELEGRAM_WEBHOOK_URL:-}
+      APP_ORIGIN: ${APP_ORIGIN}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN}
+      PUBLIC_SITE_ORIGIN: ${PUBLIC_SITE_ORIGIN}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY}
+      INVITE_CODE_PEPPER: ${INVITE_CODE_PEPPER}
+      CARD_QR_SECRET: ${CARD_QR_SECRET}
+      SESSION_COOKIE_SECURE: "1"
+      GLITCHTIP_DSN: ${GLITCHTIP_DSN:-}
+      SUPERADMIN_TELEGRAM_IDS: ${SUPERADMIN_TELEGRAM_IDS:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:ops@lawyerchess.club}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-ru-central1}
+      S3_BUCKET_FILES: ${S3_BUCKET_FILES:-lcc-files-staging}
+      S3_ACCESS_KEY: ${S3_ACCESS_KEY:-}
+      S3_SECRET_KEY: ${S3_SECRET_KEY:-}
+      S3_FORCE_PATH_STYLE: ${S3_FORCE_PATH_STYLE:-0}
+      # Staging may raise throttles for k6 (document override in load-results)
+      THROTTLE_OVERRIDE_HIGH: ${THROTTLE_OVERRIDE_HIGH:-0}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 30s
+    logging: *default-logging
+    networks: [internal]
+
+  worker:
+    image: ${LCC_API_IMAGE:?set LCC_API_IMAGE}
+    command: ["node", "dist/main.worker.js"]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      APP_ENV: staging
+      NODE_ENV: production
+      ROLE: worker
+      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_POOL_MAX: "5"
+      VALKEY_URL: ${VALKEY_URL:-redis://valkey:6379}
+      LOG_LEVEL: ${LOG_LEVEL:-log}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      UPTIME_KUMA_PUSH_URL_QUEUE: ${UPTIME_KUMA_PUSH_URL_QUEUE:-}
+      GLITCHTIP_DSN: ${GLITCHTIP_DSN:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    logging: *default-logging
+    networks: [internal]
+
+  postgres:
+    build:
+      context: ../postgres
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lcc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-lcc}
+      AWS_ACCESS_KEY_ID: ${WALG_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${WALG_S3_SECRET_KEY:-}
+      AWS_REGION: ${WALG_S3_REGION:-ru-central1}
+      WALG_S3_PREFIX: ${WALG_S3_PREFIX:-s3://lcc-backups-staging/pg}
+      AWS_ENDPOINT: ${WALG_S3_ENDPOINT:-}
+      WALG_LIBSODIUM_KEY: ${WALG_LIBSODIUM_KEY:-}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lcc} -d ${POSTGRES_DB:-lcc}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *default-logging
+    networks: [internal]
+
+  backup:
+    build:
+      context: ../postgres
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        while true; do
+          /backup-cron.sh || true
+          sleep 60
+        done
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${POSTGRES_USER:-lcc}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      PGDATABASE: ${POSTGRES_DB:-lcc}
+      AWS_ACCESS_KEY_ID: ${WALG_S3_ACCESS_KEY:-}
+      AWS_SECRET_ACCESS_KEY: ${WALG_S3_SECRET_KEY:-}
+      AWS_REGION: ${WALG_S3_REGION:-ru-central1}
+      WALG_S3_PREFIX: ${WALG_S3_PREFIX:-s3://lcc-backups-staging/pg}
+      AWS_ENDPOINT: ${WALG_S3_ENDPOINT:-}
+      WALG_LIBSODIUM_KEY: ${WALG_LIBSODIUM_KEY:-}
+      PGDATA: /var/lib/postgresql/data/pgdata
+      UPTIME_KUMA_PUSH_URL_BACKUP: ${UPTIME_KUMA_PUSH_URL_BACKUP:-}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data:ro
+      - ../postgres/backup-cron.sh:/backup-cron.sh:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    logging: *default-logging
+    networks: [internal]
+
+  valkey:
+    image: valkey/valkey:8
+    restart: unless-stopped
+    command:
+      ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+    networks: [internal]
+
+  web:
+    image: ${LCC_WEB_IMAGE:?set LCC_WEB_IMAGE}
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [internal]
+
+  admin:
+    image: ${LCC_ADMIN_IMAGE:?set LCC_ADMIN_IMAGE}
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [internal]
+
+  site:
+    image: ${LCC_SITE_IMAGE:?set LCC_SITE_IMAGE}
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [internal]
+
+  uptime-kuma:
+    image: louislam/uptime-kuma:1
+    restart: unless-stopped
+    volumes:
+      - uptime_data:/app/data
+    mem_limit: 256m
+    logging: *default-logging
+    networks: [internal]
+
+  glitchtip-postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: glitchtip
+      POSTGRES_PASSWORD: ${GLITCHTIP_DB_PASSWORD:-glitchtip}
+      POSTGRES_DB: glitchtip
+    volumes:
+      - glitchtip_pg:/var/lib/postgresql/data
+    mem_limit: 256m
+    logging: *default-logging
+    networks: [internal]
+
+  glitchtip-valkey:
+    image: valkey/valkey:8
+    restart: unless-stopped
+    command:
+      [
+        "valkey-server",
+        "--appendonly",
+        "no",
+        "--maxmemory",
+        "64mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+      ]
+    mem_limit: 96m
+    logging: *default-logging
+    networks: [internal]
+
+  glitchtip-web:
+    image: glitchtip/glitchtip:v4.2
+    restart: unless-stopped
+    depends_on:
+      - glitchtip-postgres
+      - glitchtip-valkey
+    environment:
+      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:-glitchtip}@glitchtip-postgres:5432/glitchtip
+      REDIS_URL: redis://glitchtip-valkey:6379
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-change-me-glitchtip-secret}
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://glitchtip-web:8000}
+      DEFAULT_FROM_EMAIL: noreply@staging.lawyerchess.club
+      EMAIL_URL: consolemail://
+      ENABLE_OPEN_USER_REGISTRATION: "false"
+    mem_limit: 512m
+    logging: *default-logging
+    networks: [internal]
+
+  glitchtip-worker:
+    image: glitchtip/glitchtip:v4.2
+    restart: unless-stopped
+    command: ./bin/run-celery-with-beat.sh
+    depends_on:
+      - glitchtip-postgres
+      - glitchtip-valkey
+    environment:
+      DATABASE_URL: postgres://glitchtip:${GLITCHTIP_DB_PASSWORD:-glitchtip}@glitchtip-postgres:5432/glitchtip
+      REDIS_URL: redis://glitchtip-valkey:6379
+      SECRET_KEY: ${GLITCHTIP_SECRET_KEY:-change-me-glitchtip-secret}
+      GLITCHTIP_DOMAIN: ${GLITCHTIP_DOMAIN:-http://glitchtip-web:8000}
+      DEFAULT_FROM_EMAIL: noreply@staging.lawyerchess.club
+      EMAIL_URL: consolemail://
+    mem_limit: 384m
+    logging: *default-logging
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  valkey_data:
+  caddy_data:
+  caddy_config:
+  uptime_data:
+  glitchtip_pg:

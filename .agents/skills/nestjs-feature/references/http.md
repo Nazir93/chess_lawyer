@@ -26,8 +26,15 @@ When the API contract fixes a different error body, map every `HttpException` in
 
 ```typescript
 // src/common/http-error.filter.ts
-import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
-import type { Response } from 'express';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+  Logger,
+} from "@nestjs/common";
+import type { Response } from "express";
 
 @Catch()
 export class HttpErrorFilter implements ExceptionFilter {
@@ -38,12 +45,20 @@ export class HttpErrorFilter implements ExceptionFilter {
     if (exception instanceof HttpException) {
       const body = exception.getResponse();
       const message =
-        typeof body === 'string' ? body : [(body as { message?: string | string[] }).message ?? exception.message].flat().join('; ');
-      res.status(exception.getStatus()).json({ code: exception.getStatus(), detail: message }); // the contract's shape
+        typeof body === "string"
+          ? body
+          : [(body as { message?: string | string[] }).message ?? exception.message]
+              .flat()
+              .join("; ");
+      res
+        .status(exception.getStatus())
+        .json({ code: exception.getStatus(), detail: message }); // the contract's shape
       return;
     }
     this.logger.error(exception);
-    res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ code: 500, detail: 'Internal server error' });
+    res
+      .status(HttpStatus.INTERNAL_SERVER_ERROR)
+      .json({ code: 500, detail: "Internal server error" });
   }
 }
 
@@ -61,15 +76,18 @@ An unparseable JSON body is a 400 from the body parser, which reaches the filter
 
 ```typescript
 // main.ts
-import type { NestExpressApplication } from '@nestjs/platform-express';
+import type { NestExpressApplication } from "@nestjs/platform-express";
 
 const app = await NestFactory.create<NestExpressApplication>(AppModule, {
   rawBody: true, // keeps req.rawBody (a Buffer) for webhook signature checks
 });
-app.useBodyParser('json', { limit: '100kb' }); // larger bodies: 413
-app.setGlobalPrefix('api', { exclude: ['health'] }); // /api/notes, but /health stays at the root
-app.enableVersioning({ type: VersioningType.URI, defaultVersion: ['1', VERSION_NEUTRAL] }); // /api/v1/notes and /api/notes
-app.set('trust proxy', 1); // Express: behind one proxy, req.ip is the client's address, not the proxy's
+app.useBodyParser("json", { limit: "100kb" }); // larger bodies: 413
+app.setGlobalPrefix("api", { exclude: ["health"] }); // /api/notes, but /health stays at the root
+app.enableVersioning({
+  type: VersioningType.URI,
+  defaultVersion: ["1", VERSION_NEUTRAL],
+}); // /api/v1/notes and /api/notes
+app.set("trust proxy", 1); // Express: behind one proxy, req.ip is the client's address, not the proxy's
 await app.listen(process.env.PORT ?? 3000);
 ```
 
@@ -88,9 +106,9 @@ export class RequestIdInterceptor implements NestInterceptor {
     const http = context.switchToHttp();
     const req = http.getRequest<Request>();
     const res = http.getResponse<Response>();
-    const incoming = req.header('x-request-id');
+    const incoming = req.header("x-request-id");
     const id = incoming && /^[\w.-]{1,128}$/.test(incoming) ? incoming : randomUUID();
-    res.setHeader('X-Request-Id', id);
+    res.setHeader("X-Request-Id", id);
     return next.handle();
   }
 }
@@ -147,15 +165,15 @@ findOne(@Param('id') raw: string) {
 ## Server-Sent Events
 
 ```typescript
-import { Controller, MessageEvent, Sse } from '@nestjs/common';
-import { CurrentUser } from '@nestjs/authentication';
-import { Observable, finalize, map } from 'rxjs';
+import { Controller, MessageEvent, Sse } from "@nestjs/common";
+import { CurrentUser } from "@nestjs/authentication";
+import { Observable, finalize, map } from "rxjs";
 
 @Controller()
 export class EventsController {
   constructor(private readonly events: EventsService) {}
 
-  @Sse('events')
+  @Sse("events")
   stream(@CurrentUser() user: User): Observable<MessageEvent> {
     return this.events.forUser(user.id).pipe(
       map((e): MessageEvent => ({ type: e.type, data: e.payload })), // event name; data is a string or an object

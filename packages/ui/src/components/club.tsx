@@ -1,0 +1,518 @@
+import {
+  Bell,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Home,
+  Trophy,
+  User,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import { formatDuration, t } from "@lcc/i18n";
+import { Avatar, AvatarStack, Button, Switch } from "./primitives.js";
+import { cn } from "../lib/cn.js";
+
+export function BrandMark({ showWordmark = true }: { showWordmark?: boolean }) {
+  return (
+    <div className="lcc-brand">
+      <svg className="lcc-brand__mark" viewBox="0 0 48 48" aria-hidden="true">
+        <path
+          d="M8 34h32v4H8v-4Zm2-4 6-14 8 10 8-10 6 14H10Z"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinejoin="round"
+          fill="none"
+        />
+        <circle cx="10" cy="16" r="2.5" fill="currentColor" />
+        <circle cx="24" cy="12" r="2.5" fill="currentColor" />
+        <circle cx="38" cy="16" r="2.5" fill="currentColor" />
+      </svg>
+      {showWordmark ? (
+        <div>
+          <p className="lcc-brand__meta">{t("brand.meta")}</p>
+          <h1 className="lcc-brand__title">{t("brand.name")}</h1>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function EventCard({
+  title,
+  placeLine,
+  dateLine,
+  coverUrl,
+  hostName,
+  spotsLabel,
+  ctaLabel,
+  avatars = [],
+  onCta,
+  past,
+  statusSlot,
+}: {
+  title: string;
+  placeLine: string;
+  dateLine: string;
+  coverUrl?: string;
+  hostName?: string;
+  spotsLabel?: string;
+  ctaLabel?: string;
+  avatars?: Array<{ name: string; src?: string }>;
+  onCta?: () => void;
+  past?: boolean;
+  statusSlot?: ReactNode;
+}) {
+  return (
+    <article className="lcc-event-card">
+      <div className="lcc-event-card__media">
+        {coverUrl ? (
+          <img className="lcc-event-card__cover" src={coverUrl} alt="" />
+        ) : (
+          <div className="lcc-event-card__cover" />
+        )}
+        {statusSlot ? <div className="lcc-event-card__status">{statusSlot}</div> : null}
+      </div>
+      <div className="lcc-event-card__body">
+        <h2 className="lcc-event-card__title">{title}</h2>
+        {hostName ? <p className="lcc-event-card__host">{hostName}</p> : null}
+        <p className="lcc-event-card__meta">
+          {placeLine}
+          {placeLine && dateLine ? " · " : ""}
+          {dateLine}
+          {spotsLabel ? ` · ${spotsLabel}` : ""}
+        </p>
+        <div className="lcc-event-card__footer">
+          {avatars.length ? (
+            <AvatarStack
+              people={avatars.slice(0, 5)}
+              overflowLabel={avatars.length > 5 ? `+${avatars.length - 5}` : undefined}
+            />
+          ) : (
+            <span />
+          )}
+          {!past && ctaLabel ? (
+            <Button variant="primary" onClick={onCta}>
+              {ctaLabel}
+            </Button>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+export function EventCardPast(props: Parameters<typeof EventCard>[0]) {
+  return <EventCard {...props} past />;
+}
+
+export function RatingRow({
+  rank,
+  name,
+  rating,
+  deltaLabel,
+  deltaTone,
+  meta,
+  avatarSrc,
+}: {
+  rank: number;
+  name: string;
+  rating: number;
+  deltaLabel?: string;
+  /** positive | negative | zero — colors the delta label */
+  deltaTone?: "positive" | "negative" | "zero";
+  meta?: string;
+  avatarSrc?: string;
+}) {
+  return (
+    <div className="lcc-row lcc-row--with-avatar">
+      <strong>{rank}</strong>
+      <Avatar name={name} src={avatarSrc} />
+      <div>
+        <div>{name}</div>
+        {meta ? <div className="lcc-event-card__meta">{meta}</div> : null}
+      </div>
+      <div className="lcc-row__rating">
+        <span>{rating}</span>
+        {deltaLabel ? (
+          <span
+            className={cn(
+              "lcc-delta",
+              deltaTone === "positive" && "lcc-delta--pos",
+              deltaTone === "negative" && "lcc-delta--neg",
+            )}
+          >
+            {deltaLabel}
+          </span>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function ShareEveningCard({
+  displayName,
+  avatarSrc,
+  place,
+  placeLabel,
+  pointsLabel,
+  pointsSubLabel,
+  ratingDeltaLabel,
+  ratingSubLabel,
+  venueLine,
+  dateLine,
+  siteLabel,
+  brandLabel = t("brand.name"),
+  eveningLabel,
+}: {
+  displayName: string;
+  avatarSrc?: string;
+  place: number;
+  placeLabel: string;
+  pointsLabel: string;
+  pointsSubLabel: string;
+  ratingDeltaLabel?: string;
+  ratingSubLabel?: string;
+  venueLine: string;
+  dateLine: string;
+  siteLabel?: string;
+  brandLabel?: string;
+  eveningLabel: string;
+}) {
+  return (
+    <article className="lcc-share-card" data-testid="share-evening-card">
+      <header className="lcc-share-card__head">
+        <span>{brandLabel}</span>
+        <span>{eveningLabel}</span>
+      </header>
+      <div className="lcc-share-card__person">
+        <Avatar name={displayName} src={avatarSrc} />
+        <strong>{displayName}</strong>
+      </div>
+      <p className="lcc-share-card__place">
+        <span className="lcc-share-card__place-num">{place}</span>
+        <span>{placeLabel}</span>
+      </p>
+      <div className="lcc-share-card__stats">
+        <div className="lcc-share-card__stat">
+          <strong>{pointsLabel}</strong>
+          <span>{pointsSubLabel}</span>
+        </div>
+        {ratingDeltaLabel ? (
+          <div className="lcc-share-card__stat">
+            <strong
+              className={cn(
+                ratingDeltaLabel.startsWith("+") && "lcc-delta--pos",
+                ratingDeltaLabel.startsWith("−") || ratingDeltaLabel.startsWith("-")
+                  ? "lcc-delta--neg"
+                  : false,
+              )}
+            >
+              {ratingDeltaLabel}
+            </strong>
+            {ratingSubLabel ? <span>{ratingSubLabel}</span> : null}
+          </div>
+        ) : null}
+      </div>
+      <footer className="lcc-share-card__foot">
+        <p>{venueLine}</p>
+        <p>{dateLine}</p>
+        {siteLabel ? <p className="lcc-share-card__site">{siteLabel}</p> : null}
+      </footer>
+    </article>
+  );
+}
+
+export function StandingsRow({
+  rank,
+  name,
+  rating,
+  wdlLabel,
+  pointsLabel,
+  medal,
+}: {
+  rank: number;
+  name: string;
+  rating?: number;
+  wdlLabel?: string;
+  pointsLabel?: string;
+  /** Highlight places 1–3 */
+  medal?: boolean;
+}) {
+  return (
+    <div className={cn("lcc-row", medal && "lcc-row--medal")}>
+      <strong className={medal ? "lcc-medal" : undefined} aria-label={String(rank)}>
+        {medal && rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : rank}
+      </strong>
+      <div>
+        <div>{name}</div>
+        {rating != null ? <div className="lcc-event-card__meta">{rating}</div> : null}
+      </div>
+      <div className="lcc-row__rating">
+        {pointsLabel ? <span>{pointsLabel}</span> : null}
+        {wdlLabel ? <span className="lcc-event-card__meta">{wdlLabel}</span> : null}
+      </div>
+    </div>
+  );
+}
+
+export function MetricTiles({
+  items,
+}: {
+  items: Array<{ label: string; value: string }>;
+}) {
+  return (
+    <div className="lcc-metrics">
+      {items.map((item) => (
+        <div className="lcc-metric" key={item.label}>
+          <p className="lcc-metric__value">{item.value}</p>
+          <p className="lcc-metric__label">{item.label}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function WdlBar({
+  wins,
+  draws,
+  losses,
+  gamesLabel,
+  winRateLabel,
+}: {
+  wins: number;
+  draws: number;
+  losses: number;
+  /** Optional header left, e.g. "34 партии" */
+  gamesLabel?: string;
+  /** Optional header right, e.g. "91% побед" */
+  winRateLabel?: string;
+}) {
+  const total = wins + draws + losses;
+  const wPct = total > 0 ? (wins / total) * 100 : 0;
+  const dPct = total > 0 ? (draws / total) * 100 : 0;
+  const lPct = total > 0 ? (losses / total) * 100 : 0;
+  return (
+    <div
+      className="lcc-wdl"
+      aria-label={`${t("wdl.w")} ${wins}, ${t("wdl.d")} ${draws}, ${t("wdl.l")} ${losses}`}
+    >
+      {gamesLabel || winRateLabel ? (
+        <div className="lcc-wdl__head">
+          <span>{gamesLabel}</span>
+          <span>{winRateLabel}</span>
+        </div>
+      ) : null}
+      <div className="lcc-wdl__track" aria-hidden>
+        {wPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--w"
+            style={{ width: `${wPct}%` }}
+          />
+        ) : null}
+        {dPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--d"
+            style={{ width: `${dPct}%` }}
+          />
+        ) : null}
+        {lPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--l"
+            style={{ width: `${lPct}%` }}
+          />
+        ) : null}
+        {total === 0 ? <span className="lcc-wdl__seg lcc-wdl__seg--empty" /> : null}
+      </div>
+      <div className="lcc-wdl__legend">
+        <span className="lcc-wdl__w">
+          <i className="lcc-wdl__dot lcc-wdl__dot--w" aria-hidden />
+          {wins} {t("wdl.w")}
+        </span>
+        <span className="lcc-wdl__d">
+          <i className="lcc-wdl__dot lcc-wdl__dot--d" aria-hidden />
+          {draws} {t("wdl.d")}
+        </span>
+        <span className="lcc-wdl__l">
+          <i className="lcc-wdl__dot lcc-wdl__dot--l" aria-hidden />
+          {losses} {t("wdl.l")}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export function GameRow({
+  whiteName,
+  blackName,
+  resultLabel,
+  deltaLabel,
+}: {
+  whiteName: string;
+  blackName: string;
+  resultLabel: string;
+  deltaLabel?: string;
+}) {
+  return (
+    <div className="lcc-row">
+      <Avatar name={whiteName} />
+      <div>
+        <div>
+          {whiteName} — {blackName}
+        </div>
+        <div className="lcc-event-card__meta">{resultLabel}</div>
+      </div>
+      <div>{deltaLabel}</div>
+    </div>
+  );
+}
+
+export function SettingsRow({
+  label,
+  onClick,
+}: {
+  label: string;
+  onClick?: () => void;
+}) {
+  return (
+    <button type="button" className="lcc-settings-row" onClick={onClick}>
+      <span>{label}</span>
+      <ChevronRight size={18} aria-hidden />
+    </button>
+  );
+}
+
+export function SettingsSwitchRow({
+  label,
+  checked,
+  onCheckedChange,
+}: {
+  label: string;
+  checked: boolean;
+  onCheckedChange: (next: boolean) => void;
+}) {
+  return (
+    <div className="lcc-settings-row">
+      <span>{label}</span>
+      <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={label} />
+    </div>
+  );
+}
+
+export function PhotoUpload({
+  previewUrl,
+  onPick,
+  onRemove,
+}: {
+  previewUrl?: string;
+  onPick?: () => void;
+  onRemove?: () => void;
+}) {
+  return (
+    <div className="lcc-photo">
+      {previewUrl ? (
+        <img className="lcc-photo__preview" src={previewUrl} alt="" />
+      ) : (
+        <div className="lcc-photo__preview" />
+      )}
+      <div style={{ display: "flex", gap: 8 }}>
+        <Button variant="secondary" onClick={onPick}>
+          {t("actions.upload")}
+        </Button>
+        {previewUrl ? (
+          <Button variant="ghost" onClick={onRemove}>
+            {t("actions.remove")}
+          </Button>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+export function TimerBar({ expiresAt, now }: { expiresAt: string; now: number }) {
+  const remaining = new Date(expiresAt).getTime() - now;
+  const expired = remaining <= 0;
+  return (
+    <div className="lcc-timer" role="timer">
+      <span>{t("timer.label")}</span>
+      <span>{expired ? t("timer.expired") : formatDuration(remaining)}</span>
+    </div>
+  );
+}
+
+export function TabBar({
+  active,
+  onChange,
+}: {
+  active: "home" | "events" | "rating" | "profile";
+  onChange: (id: "home" | "events" | "rating" | "profile") => void;
+}) {
+  const items = [
+    { id: "home" as const, label: t("nav.home"), Icon: Home },
+    { id: "events" as const, label: t("nav.events"), Icon: Calendar },
+    { id: "rating" as const, label: t("nav.rating"), Icon: Trophy },
+    { id: "profile" as const, label: t("nav.profile"), Icon: User },
+  ];
+  return (
+    <nav className="lcc-tab-bar" aria-label={t("a11y.mainNav")}>
+      {items.map(({ id, label, Icon }) => (
+        <button
+          key={id}
+          type="button"
+          className={cn("lcc-tab", active === id && "lcc-tab--active")}
+          aria-current={active === id ? "page" : undefined}
+          onClick={() => onChange(id)}
+        >
+          <Icon size={20} strokeWidth={1.5} aria-hidden />
+          {label}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+export function AppHeader({
+  title,
+  onBack,
+  onBell,
+  unreadCount = 0,
+}: {
+  title: string;
+  onBack?: () => void;
+  onBell?: () => void;
+  unreadCount?: number;
+}) {
+  return (
+    <header className="lcc-header">
+      {onBack ? (
+        <button
+          type="button"
+          className="lcc-icon-btn"
+          aria-label={t("actions.back")}
+          onClick={onBack}
+        >
+          <ChevronLeft size={20} strokeWidth={1.5} aria-hidden />
+        </button>
+      ) : (
+        <span style={{ width: 44 }} />
+      )}
+      <h1 className="lcc-header__title">{title}</h1>
+      {onBell ? (
+        <button
+          type="button"
+          className="lcc-icon-btn lcc-icon-btn--bell"
+          aria-label={t("a11y.notifications")}
+          onClick={onBell}
+        >
+          <Bell size={20} strokeWidth={1.5} aria-hidden />
+          {unreadCount > 0 ? (
+            <span className="lcc-bell-badge" aria-hidden>
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          ) : null}
+        </button>
+      ) : (
+        <span style={{ width: 44 }} />
+      )}
+    </header>
+  );
+}

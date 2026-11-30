@@ -23,7 +23,7 @@ export class AppModule {}
 ## Policies
 
 ```typescript
-import { Policy, type PolicyBefore } from '@nestjs/authorization';
+import { Policy, type PolicyBefore } from "@nestjs/authorization";
 
 @Policy()
 export class NotePolicy implements PolicyBefore<User> {
@@ -31,7 +31,7 @@ export class NotePolicy implements PolicyBefore<User> {
 
   // Runs ahead of every ability of this policy, on routes and in services alike.
   before(user: User | null) {
-    if (user?.role === 'admin') return true; // true allows, false denies, nothing lets the ability decide
+    if (user?.role === "admin") return true; // true allows, false denies, nothing lets the ability decide
   }
 
   // Route abilities: the guard has no record, and may have a guest (null).
@@ -86,20 +86,28 @@ export class NotesController {
 ```typescript
 @Injectable()
 export class NotesService {
-  constructor(private readonly authorization: AuthorizationService, private readonly context: AuthenticationContext) {}
+  constructor(
+    private readonly authorization: AuthorizationService,
+    private readonly context: AuthenticationContext,
+  ) {}
 
   async edit(id: string, changes: UpdateNote) {
     const user = this.context.requireUser();
     const note = await this.repository.findById(id);
-    if (!note) throw new NotFoundException();                          // 404 first
-    await this.authorization.authorize(NotePolicy, 'edit', user, note); // 403 (401 for a guest) when denied
+    if (!note) throw new NotFoundException(); // 404 first
+    await this.authorization.authorize(NotePolicy, "edit", user, note); // 403 (401 for a guest) when denied
     return this.repository.update(id, changes);
   }
 
   async list() {
     const user = this.context.requireUser();
     const notes = await this.repository.findVisibleTo(user); // filter in the query, not by checking every row
-    return Promise.all(notes.map(async (note) => ({ ...note, canEdit: await this.authorization.can(NotePolicy, 'edit', user, note) })));
+    return Promise.all(
+      notes.map(async (note) => ({
+        ...note,
+        canEdit: await this.authorization.can(NotePolicy, "edit", user, note),
+      })),
+    );
   }
 }
 ```
@@ -111,11 +119,11 @@ export class NotesService {
 
 ## 401 or 403
 
-| Caller | Status | From |
-| --- | --- | --- |
-| No or bad credentials on a route that needs a user | 401 (`WWW-Authenticate`) | authentication, before any policy |
-| Guest on an optional route, policy denies `null` | 401 | authorization: signing in might change the answer |
-| Signed-in user, policy denies | 403 | authorization |
+| Caller                                             | Status                   | From                                              |
+| -------------------------------------------------- | ------------------------ | ------------------------------------------------- |
+| No or bad credentials on a route that needs a user | 401 (`WWW-Authenticate`) | authentication, before any policy                 |
+| Guest on an optional route, policy denies `null`   | 401                      | authorization: signing in might change the answer |
+| Signed-in user, policy denies                      | 403                      | authorization                                     |
 
 ## Errors and events
 
@@ -128,7 +136,14 @@ export class DenialLog implements OnModuleInit {
   private readonly logger = new Logger(DenialLog.name);
   constructor(private readonly events: AuthorizationEvents) {}
   onModuleInit() {
-    this.events.events$.subscribe((e) => this.logger.warn('Denied', { policy: e.policy, ability: e.ability, reason: e.reason, userId: (e.user as User | null)?.id }));
+    this.events.events$.subscribe((e) =>
+      this.logger.warn("Denied", {
+        policy: e.policy,
+        ability: e.ability,
+        reason: e.reason,
+        userId: (e.user as User | null)?.id,
+      }),
+    );
   }
 }
 ```
@@ -144,10 +159,10 @@ export class DenialLog implements OnModuleInit {
 // Unit: a policy is a plain class. Calling an ability directly skips before(); test before() on its own.
 const quotas = new QuotaService();
 const policy = new NotePolicy(quotas);
-vi.spyOn(quotas, 'maxNotesFor').mockResolvedValue(1);
+vi.spyOn(quotas, "maxNotesFor").mockResolvedValue(1);
 expect(await policy.createMore(alice, 0)).toBe(true);
 expect(await policy.createMore(alice, 1)).toBe(false);
-expect(policy.before({ ...alice, role: 'admin' })).toBe(true);
+expect(policy.before({ ...alice, role: "admin" })).toBe(true);
 
 // Service: the real policy and module, no HTTP. A denial stays an AuthorizationError outside a handler.
 const moduleRef = await Test.createTestingModule({
@@ -159,7 +174,10 @@ const moduleRef = await Test.createTestingModule({
     { provide: AuthenticationContext, useValue: { requireUser: () => alice } },
   ],
 }).compile();
-await expect(moduleRef.get(NotesService).create('x')).rejects.toMatchObject({ reason: 'forbidden', ability: 'createMore' });
+await expect(moduleRef.get(NotesService).create("x")).rejects.toMatchObject({
+  reason: "forbidden",
+  ability: "createMore",
+});
 ```
 
 Checked with Vitest on the scaffold's config. End-to-end, sign in through the real route and check one allowed and one denied request per rule; `.overrideProvider(NotePolicy).useValue(...)` replaces a policy everywhere at once.

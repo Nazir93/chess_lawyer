@@ -1,0 +1,503 @@
+import { useEffect, useRef, useState } from "react";
+import { t } from "@lcc/i18n";
+import type { MyProfile } from "@lcc/contracts";
+import {
+  AppHeader,
+  Avatar,
+  Button,
+  EmptyState,
+  MetricTiles,
+  SettingsRow,
+  SettingsSwitchRow,
+  TabBar,
+} from "@lcc/ui";
+import { CatalogScreen } from "../catalog/CatalogScreen.js";
+import { CheckinScannerScreen, MembershipCardScreen } from "../card/index.js";
+import { MemberRatingBlock } from "../rating/MemberRatingBlock.js";
+import { logoutSession } from "../auth/api.js";
+import {
+  enableWebPush,
+  isPwaStandalone,
+  isPushSupported,
+} from "../../platform/pwa/push.js";
+import {
+  deleteAvatar,
+  fetchMyProfile,
+  fileUrl,
+  patchMyProfile,
+  patchMySettings,
+  requestErasure,
+  uploadAvatar,
+} from "./api.js";
+
+type Mode = "home" | "edit" | "notifications" | "privacy";
+
+export function ProfileScreen({
+  onHome,
+  onEvents,
+  onRating,
+  onMyEvents,
+}: {
+  onHome: () => void;
+  onEvents: () => void;
+  onRating: () => void;
+  onMyEvents?: () => void;
+}) {
+  const [mode, setMode] = useState<Mode>("home");
+  const [showCatalog, setShowCatalog] = useState(false);
+  const [showCard, setShowCard] = useState(false);
+  const [showCheckin, setShowCheckin] = useState(false);
+  const [profile, setProfile] = useState<MyProfile | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [pushDeviceOn, setPushDeviceOn] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [displayName, setDisplayName] = useState("");
+  const [about, setAbout] = useState("");
+  const [profession, setProfession] = useState("");
+  const [specialization, setSpecialization] = useState("");
+  const [externalRating, setExternalRating] = useState("");
+  const [externalRatingUrl, setExternalRatingUrl] = useState("");
+
+  async function load() {
+    setError(null);
+    const res = await fetchMyProfile();
+    if (!res.ok) {
+      setError(res.network ? t("states.offlineBody") : t("profile.loadError"));
+      return;
+    }
+    setProfile(res.data);
+    setDisplayName(res.data.displayName);
+    setAbout(res.data.about ?? "");
+    setProfession(res.data.profession ?? "");
+    setSpecialization(res.data.specialization ?? "");
+    setExternalRating(res.data.externalRating ?? "");
+    setExternalRatingUrl(res.data.externalRatingUrl ?? "");
+    if (isPushSupported()) {
+      void navigator.serviceWorker.ready
+        .then((reg) => reg.pushManager.getSubscription())
+        .then((sub) => setPushDeviceOn(Boolean(sub)))
+        .catch(() => setPushDeviceOn(false));
+    }
+  }
+
+  useEffect(() => {
+    void load();
+  }, []);
+
+  async function onSaveProfile() {
+    setSaving(true);
+    const res = await patchMyProfile({
+      displayName,
+      about: about.trim() || null,
+      profession: profession.trim() || null,
+      specialization: specialization.trim() || null,
+      externalRating: externalRating.trim() || null,
+      externalRatingUrl: externalRatingUrl.trim() || null,
+    });
+    setSaving(false);
+    if (!res.ok) {
+      setToast(t("profile.saveError"));
+      return;
+    }
+    setProfile(res.data);
+    setToast(t("profile.saved"));
+    setMode("home");
+  }
+
+  async function onToggleVisibility(
+    key: keyof MyProfile["visibilityFlags"],
+    value: boolean,
+  ) {
+    const res = await patchMySettings({
+      visibilityFlags: { [key]: value },
+    });
+    if (!res.ok) {
+      setToast(t("profile.saveError"));
+      return;
+    }
+    setProfile(res.data);
+  }
+
+  async function onToggleReminders(value: boolean) {
+    const res = await patchMySettings({
+      notificationPrefs: { eventReminders: value },
+    });
+    if (!res.ok) {
+      setToast(t("profile.saveError"));
+      return;
+    }
+    setProfile(res.data);
+  }
+
+  async function onToggleWebPushPref(value: boolean) {
+    const res = await patchMySettings({
+      notificationPrefs: { webPush: value },
+    });
+    if (!res.ok) {
+      setToast(t("profile.saveError"));
+      return;
+    }
+    setProfile(res.data);
+  }
+
+  async function onEnableDevicePush() {
+    const res = await enableWebPush();
+    if (res.ok) {
+      setPushDeviceOn(true);
+      setToast(t("inbox.pushBannerDone"));
+      return;
+    }
+    if (res.reason === "denied") {
+      setToast(t("notificationPrefs.webPushDenied"));
+      return;
+    }
+    if (res.reason === "not_standalone") {
+      setToast(t("notificationPrefs.webPushNeedInstall"));
+      return;
+    }
+    setToast(t("notificationPrefs.webPushError"));
+  }
+
+  async function onDismissPwa() {
+    const res = await patchMySettings({ pwaBannerDismissed: true });
+    if (!res.ok) {
+      setToast(t("profile.saveError"));
+      return;
+    }
+    setProfile(res.data);
+  }
+
+  async function onPickAvatar(file: File | null) {
+    if (!file) return;
+    const mime = file.type;
+    if (mime !== "image/jpeg" && mime !== "image/png" && mime !== "image/webp") {
+      setToast(t("profile.avatarTypeError"));
+      return;
+    }
+    const buffer = await file.arrayBuffer();
+    const bytes = new Uint8Array(buffer);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 1) {
+      binary += String.fromCharCode(bytes[i]!);
+    }
+    const contentBase64 = btoa(binary);
+    const res = await uploadAvatar({ mime, contentBase64 });
+    if (!res.ok) {
+      setToast(t("profile.avatarError"));
+      return;
+    }
+    setProfile(res.data);
+    setToast(t("profile.avatarSaved"));
+  }
+
+  async function onRemoveAvatar() {
+    const res = await deleteAvatar();
+    if (!res.ok) {
+      setToast(t("profile.avatarError"));
+      return;
+    }
+    setProfile(res.data);
+  }
+
+  async function onErasure() {
+    if (!window.confirm(t("profile.erasureConfirm"))) return;
+    const res = await requestErasure();
+    if (!res.ok) {
+      setToast(t("profile.erasureError"));
+      return;
+    }
+    void load();
+    setToast(t("profile.erasureRequested"));
+  }
+
+  if (showCatalog) {
+    return <CatalogScreen onBack={() => setShowCatalog(false)} />;
+  }
+  if (showCard) {
+    return <MembershipCardScreen onBack={() => setShowCard(false)} />;
+  }
+  if (showCheckin) {
+    return <CheckinScannerScreen onBack={() => setShowCheckin(false)} />;
+  }
+
+  if (error && !profile) {
+    return (
+      <div className="app-shell">
+        <EmptyState title={t("states.errorTitle")} body={error} />
+        <Button type="button" onClick={() => void load()}>
+          {t("actions.retry")}
+        </Button>
+      </div>
+    );
+  }
+
+  if (!profile) {
+    return (
+      <div className="app-shell">
+        <p className="muted">{t("a11y.loading")}</p>
+      </div>
+    );
+  }
+
+  const avatarSrc = fileUrl(profile.avatarUrl) ?? undefined;
+  const ratingValue = profile.rating.provisional
+    ? t("clubRating.provisionalValue", { rating: profile.rating.rating })
+    : String(profile.rating.rating);
+
+  const onTabChange = (id: string) => {
+    if (id === "profile") {
+      setMode("home");
+      setShowCatalog(false);
+      setShowCard(false);
+      setShowCheckin(false);
+      return;
+    }
+    if (id === "home") onHome();
+    else if (id === "events") onEvents();
+    else if (id === "rating") onRating();
+  };
+
+  if (mode === "edit") {
+    return (
+      <div className="app-shell">
+        <AppHeader title={t("profile.editTitle")} onBack={() => setMode("home")} />
+        {toast ? <p className="muted">{toast}</p> : null}
+        <section className="home-card profile-edit">
+          <p className="home-section-label">{t("profile.photo")}</p>
+          <div className="profile-edit__photo">
+            <Avatar name={profile.displayName} src={avatarSrc} size="lg" />
+            <input
+              ref={fileInputRef}
+              className="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => void onPickAvatar(e.target.files?.[0] ?? null)}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {t("actions.upload")}
+            </Button>
+            {profile.avatarFileId ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => void onRemoveAvatar()}
+              >
+                {t("actions.remove")}
+              </Button>
+            ) : null}
+          </div>
+          <label className="profile-field">
+            {t("profile.displayName")}
+            <input
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.about")}
+            <textarea
+              value={about}
+              onChange={(e) => setAbout(e.target.value)}
+              maxLength={2000}
+              rows={3}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.profession")}
+            <input
+              value={profession}
+              onChange={(e) => setProfession(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.specialization")}
+            <input
+              value={specialization}
+              onChange={(e) => setSpecialization(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.externalRating")}
+            <input
+              value={externalRating}
+              onChange={(e) => setExternalRating(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.externalRatingUrl")}
+            <input
+              value={externalRatingUrl}
+              onChange={(e) => setExternalRatingUrl(e.target.value)}
+              maxLength={500}
+            />
+          </label>
+          <Button type="button" disabled={saving} onClick={() => void onSaveProfile()}>
+            {t("profile.save")}
+          </Button>
+        </section>
+        <TabBar active="profile" onChange={onTabChange} />
+      </div>
+    );
+  }
+
+  if (mode === "notifications") {
+    return (
+      <div className="app-shell">
+        <AppHeader
+          title={t("profile.menuNotifications")}
+          onBack={() => setMode("home")}
+        />
+        {toast ? <p className="muted">{toast}</p> : null}
+        <section className="home-card">
+          <p className="muted">{t("notificationPrefs.webPushExplain")}</p>
+          <SettingsSwitchRow
+            label={t("notificationPrefs.eventReminders")}
+            checked={profile.notificationPrefs.eventReminders}
+            onCheckedChange={(next) => void onToggleReminders(next)}
+          />
+          <SettingsSwitchRow
+            label={t("notificationPrefs.webPush")}
+            checked={profile.notificationPrefs.webPush !== false}
+            onCheckedChange={(next) => void onToggleWebPushPref(next)}
+          />
+          {isPushSupported() ? (
+            pushDeviceOn ? (
+              <p className="muted">{t("notificationPrefs.webPushEnabled")}</p>
+            ) : isPwaStandalone() ? (
+              <Button type="button" onClick={() => void onEnableDevicePush()}>
+                {t("notificationPrefs.webPushEnable")}
+              </Button>
+            ) : (
+              <p className="muted">{t("notificationPrefs.webPushNeedInstall")}</p>
+            )
+          ) : null}
+        </section>
+        <TabBar active="profile" onChange={onTabChange} />
+      </div>
+    );
+  }
+
+  if (mode === "privacy") {
+    return (
+      <div className="app-shell">
+        <AppHeader title={t("profile.privacyTitle")} onBack={() => setMode("home")} />
+        {toast ? <p className="muted">{toast}</p> : null}
+        <section className="home-card">
+          <p className="home-section-label">{t("profile.visibilityTitle")}</p>
+          {(
+            [
+              ["showInCatalog", "profile.visCatalog"],
+              ["telegram", "profile.visTelegram"],
+              ["about", "profile.visAbout"],
+              ["profession", "profile.visProfession"],
+            ] as const
+          ).map(([key, label]) => (
+            <SettingsSwitchRow
+              key={key}
+              label={t(label)}
+              checked={profile.visibilityFlags[key]}
+              onCheckedChange={(next) => void onToggleVisibility(key, next)}
+            />
+          ))}
+          {profile.erasure ? (
+            <p className="muted">
+              {t("profile.erasureStatus", {
+                status: profile.erasure.status,
+                due: profile.erasure.dueAt.slice(0, 10),
+              })}
+            </p>
+          ) : (
+            <Button type="button" variant="secondary" onClick={() => void onErasure()}>
+              {t("profile.erasureRequest")}
+            </Button>
+          )}
+          <p className="muted">{t("profile.privacyLinkStub")}</p>
+          <p className="muted">{t("profile.supportLinkStub")}</p>
+        </section>
+        <TabBar active="profile" onChange={onTabChange} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="app-shell">
+      <AppHeader title={t("profile.title")} />
+      {toast ? <p className="muted">{toast}</p> : null}
+
+      <header className="profile-hero">
+        <Avatar name={profile.displayName} src={avatarSrc} size="lg" />
+        <h1 className="profile-hero__name">{profile.displayName}</h1>
+        <p className="profile-hero__meta">
+          {profile.membershipNumber}
+          {profile.honorary ? ` · ${t("profile.honorary")}` : ""}
+        </p>
+      </header>
+
+      <MetricTiles
+        items={[
+          { value: ratingValue, label: t("profile.tileRating") },
+          { value: profile.membershipNumber, label: t("profile.tileMember") },
+        ]}
+      />
+
+      {!profile.notificationPrefs.pwaBannerDismissed ? (
+        <article className="home-card">
+          <p>{t("profile.pwaBanner")}</p>
+          <Button type="button" variant="secondary" onClick={() => void onDismissPwa()}>
+            {t("profile.pwaDismiss")}
+          </Button>
+        </article>
+      ) : null}
+
+      <MemberRatingBlock rating={profile.rating} showMetrics={false} />
+
+      <section className="home-card profile-menu">
+        <SettingsRow label={t("profile.menuEdit")} onClick={() => setMode("edit")} />
+        <SettingsRow label={t("profile.menuCard")} onClick={() => setShowCard(true)} />
+        {onMyEvents ? (
+          <SettingsRow label={t("myEvents.open")} onClick={onMyEvents} />
+        ) : null}
+        <SettingsRow
+          label={t("profile.menuCatalog")}
+          onClick={() => setShowCatalog(true)}
+        />
+        <SettingsRow
+          label={t("profile.menuCheckin")}
+          onClick={() => setShowCheckin(true)}
+        />
+        <SettingsRow label={t("profile.menuRating")} onClick={onRating} />
+        <SettingsRow
+          label={t("profile.menuNotifications")}
+          onClick={() => setMode("notifications")}
+        />
+        <SettingsRow
+          label={t("profile.menuPrivacy")}
+          onClick={() => setMode("privacy")}
+        />
+      </section>
+
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() => {
+          void logoutSession().then(() => window.location.reload());
+        }}
+      >
+        {t("actions.signOut")}
+      </Button>
+
+      <TabBar active="profile" onChange={onTabChange} />
+    </div>
+  );
+}

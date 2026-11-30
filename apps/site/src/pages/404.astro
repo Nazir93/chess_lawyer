@@ -1,0 +1,13 @@
+---
+import { ru } from "@lcc/i18n";
+import BaseLayout from "../layouts/BaseLayout.astro";
+const s = ru.site;
+---
+
+<BaseLayout title={s.notFoundTitle} description={s.notFoundBody} canonicalPath="/404">
+  <main class="wrap">
+    <h1>{s.notFoundTitle}</h1>
+    <p>{s.notFoundBody}</p>
+    <p><a href="/">{s.title}</a></p>
+  </main>
+</BaseLayout>

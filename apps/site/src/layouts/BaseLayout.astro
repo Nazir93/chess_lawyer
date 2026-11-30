@@ -1,0 +1,171 @@
+---
+import "@lcc/ui/tokens.css";
+
+interface Props {
+  title: string;
+  description: string;
+  canonicalPath?: string;
+  jsonLd?: Record<string, unknown>;
+}
+
+const indexing =
+  import.meta.env.PUBLIC_SITE_INDEXING === "1" ||
+  import.meta.env.PUBLIC_SITE_INDEXING === "true";
+const siteOrigin = (
+  import.meta.env.PUBLIC_SITE_ORIGIN ?? "http://localhost:4321"
+).replace(/\/$/, "");
+const { title, description, canonicalPath = "/", jsonLd } = Astro.props;
+const canonical = `${siteOrigin}${canonicalPath}`;
+---
+
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {!indexing && <meta name="robots" content="noindex, nofollow" />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:locale" content="ru_RU" />
+    {
+      jsonLd && (
+        <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+      )
+    }
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    color-scheme: light;
+  }
+  body {
+    margin: 0;
+    font-family: "Montserrat", "Segoe UI", sans-serif;
+    background: var(--lcc-bg);
+    color: var(--lcc-fg);
+    line-height: 1.55;
+  }
+  a {
+    color: var(--lcc-primary);
+  }
+  .wrap {
+    width: min(720px, calc(100% - 2rem));
+    margin-inline: auto;
+    padding-block: 2rem 4rem;
+  }
+  .eyebrow {
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lcc-accent);
+    font-size: 0.85rem;
+  }
+  h1,
+  h2 {
+    font-family: "Source Serif 4", Georgia, serif;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+  h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+    margin: 0.25rem 0 0.75rem;
+  }
+  h2 {
+    font-size: 1.5rem;
+    margin: 2.5rem 0 0.75rem;
+  }
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0.6rem 1.1rem;
+    border-radius: 8px;
+    border: 1px solid var(--lcc-border-strong);
+    background: var(--lcc-surface);
+    color: var(--lcc-fg);
+    text-decoration: none;
+    font: inherit;
+    cursor: pointer;
+  }
+  .btn-primary {
+    background: var(--lcc-primary);
+    color: var(--lcc-on-primary);
+    border-color: transparent;
+  }
+  .muted {
+    color: var(--lcc-muted, #666);
+  }
+  .draft {
+    font-size: 0.85rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px dashed var(--lcc-border);
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+  }
+  form {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1rem;
+  }
+  label {
+    display: grid;
+    gap: 0.35rem;
+    font-size: 0.95rem;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    padding: 0.55rem 0.7rem;
+    border-radius: 8px;
+    border: 1px solid var(--lcc-border-strong);
+    background: var(--lcc-surface);
+    color: var(--lcc-fg);
+  }
+  .hp {
+    position: absolute;
+    left: -9999px;
+    opacity: 0;
+    height: 0;
+    width: 0;
+    overflow: hidden;
+  }
+  #cookie-banner {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    padding: 1rem;
+    background: var(--lcc-surface);
+    border-top: 1px solid var(--lcc-border);
+    display: none;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    z-index: 20;
+  }
+  footer {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--lcc-border);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    font-size: 0.95rem;
+  }
+</style>

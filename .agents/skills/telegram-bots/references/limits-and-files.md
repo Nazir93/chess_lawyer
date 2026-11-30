@@ -3,16 +3,16 @@
 **Load this when** sending at volume, broadcasting, or moving anything larger
 than a photo.
 
-*Rate limits from `core.telegram.org/bots/faq`, file limits from the Bot API
-reference, read 2026-08-25.*
+_Rate limits from `core.telegram.org/bots/faq`, file limits from the Bot API
+reference, read 2026-08-25._
 
 ## The published rates
 
-| Scope | Limit |
-|---|---|
-| One chat | ~1 message per second; short bursts tolerated, then 429 |
-| One group | 20 messages per minute |
-| Bulk, across users | ~30 messages per second |
+| Scope                | Limit                                                           |
+| -------------------- | --------------------------------------------------------------- |
+| One chat             | ~1 message per second; short bursts tolerated, then 429         |
+| One group            | 20 messages per minute                                          |
+| Bulk, across users   | ~30 messages per second                                         |
 | With paid broadcasts | up to 1000 per second, 0.1 Stars per message past the free 30/s |
 
 Telegram's own advice for bulk notifications is to spread them over **8–12
@@ -48,11 +48,11 @@ The shape that works:
 
 ## Files
 
-| Operation | Ceiling |
-|---|---|
-| `getFile` download | **20 MB** |
-| Upload through the cloud API | **50 MB** |
-| Upload via a **local Bot API server** | 2 GB |
+| Operation                             | Ceiling   |
+| ------------------------------------- | --------- |
+| `getFile` download                    | **20 MB** |
+| Upload through the cloud API          | **50 MB** |
+| Upload via a **local Bot API server** | 2 GB      |
 
 - **`file_id` is per-bot and not a URL.** It is valid for the bot that received
   it, it is stable enough to resend cheaply, and it is not an archival reference —

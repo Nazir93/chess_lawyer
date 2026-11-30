@@ -1,0 +1,30 @@
+name: Ops backup smoke
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 4 * * 1"
+
+jobs:
+  minio-wal-g:
+    name: MinIO backup-push / fetch
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Backup smoke
+        run: bash infra/scripts/backup-smoke.sh
+
+  deploy-digest-stub:
+    name: Deploy script references digest + lock
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assert deploy/migrate contracts
+        run: |
+          grep -q IMAGE_DIGEST infra/scripts/deploy.sh
+          grep -q previous_digest infra/scripts/deploy.sh
+          grep -q pg_advisory_lock infra/scripts/migrate.sh
+          grep -q '300' infra/scripts/migrate.sh
+          grep -q api-1 infra/compose/compose.production.yml
+          grep -q api-2 infra/compose/compose.production.yml
