@@ -123,9 +123,20 @@ export function Badge({
   return <span className={cn("lcc-badge", `lcc-badge--${tone}`)}>{children}</span>;
 }
 
-export function Avatar({ name, src }: { name: string; src?: string }) {
+export function Avatar({
+  name,
+  src,
+  size = "md",
+}: {
+  name: string;
+  src?: string;
+  size?: "md" | "lg";
+}) {
   return (
-    <span className="lcc-avatar" aria-label={name}>
+    <span
+      className={cn("lcc-avatar", size === "lg" && "lcc-avatar--lg")}
+      aria-label={name}
+    >
       {src ? <img src={src} alt="" /> : initials(name)}
     </span>
   );

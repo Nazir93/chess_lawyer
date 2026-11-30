@@ -116,6 +116,83 @@
   color: var(--lcc-muted);
 }
 
+.club-rating-disclaimer {
+  margin: 0;
+  font-size: var(--lcc-text-sm);
+}
+
+.rating-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.rating-list__btn {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-hero {
+  display: grid;
+  justify-items: center;
+  gap: var(--lcc-space-2);
+  text-align: center;
+  padding-block: var(--lcc-space-2);
+}
+
+.profile-hero__name {
+  margin: 0;
+  font-size: var(--lcc-text-2xl);
+  font-weight: 700;
+}
+
+.profile-hero__meta {
+  margin: 0;
+  color: var(--lcc-muted);
+  font-size: var(--lcc-text-sm);
+}
+
+.profile-menu .lcc-settings-row:last-child {
+  border-bottom: 0;
+}
+
+.profile-edit {
+  gap: var(--lcc-space-3);
+}
+
+.profile-edit__photo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--lcc-space-3);
+}
+
+.profile-field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--lcc-text-sm);
+  color: var(--lcc-muted);
+}
+
+.profile-field input,
+.profile-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--lcc-radius-md);
+  border: 1px solid var(--lcc-border-strong);
+  background: var(--lcc-bg);
+  color: var(--lcc-fg);
+  font: inherit;
+}
+
 .icon-btn {
   border: 0;
   background: transparent;

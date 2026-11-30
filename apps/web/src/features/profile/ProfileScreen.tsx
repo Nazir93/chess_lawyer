@@ -1,7 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { MyProfile } from "@lcc/contracts";
-import { Button, EmptyState, TabBar } from "@lcc/ui";
+import {
+  AppHeader,
+  Avatar,
+  Button,
+  EmptyState,
+  MetricTiles,
+  SettingsRow,
+  SettingsSwitchRow,
+  TabBar,
+} from "@lcc/ui";
 import { CatalogScreen } from "../catalog/CatalogScreen.js";
 import { CheckinScannerScreen, MembershipCardScreen } from "../card/index.js";
 import { MemberRatingBlock } from "../rating/MemberRatingBlock.js";
@@ -21,6 +30,8 @@ import {
   uploadAvatar,
 } from "./api.js";
 
+type Mode = "home" | "edit" | "notifications" | "privacy";
+
 export function ProfileScreen({
   onHome,
   onEvents,
@@ -30,6 +41,7 @@ export function ProfileScreen({
   onEvents: () => void;
   onRating: () => void;
 }) {
+  const [mode, setMode] = useState<Mode>("home");
   const [showCatalog, setShowCatalog] = useState(false);
   const [showCard, setShowCard] = useState(false);
   const [showCheckin, setShowCheckin] = useState(false);
@@ -38,6 +50,7 @@ export function ProfileScreen({
   const [toast, setToast] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [pushDeviceOn, setPushDeviceOn] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [displayName, setDisplayName] = useState("");
   const [about, setAbout] = useState("");
@@ -89,6 +102,7 @@ export function ProfileScreen({
     }
     setProfile(res.data);
     setToast(t("profile.saved"));
+    setMode("home");
   }
 
   async function onToggleVisibility(
@@ -221,222 +235,270 @@ export function ProfileScreen({
   if (!profile) {
     return (
       <div className="app-shell">
-        <p>{t("auth.splashLoading")}</p>
+        <p className="muted">{t("a11y.loading")}</p>
       </div>
     );
   }
 
-  const avatarSrc = fileUrl(profile.avatarUrl);
+  const avatarSrc = fileUrl(profile.avatarUrl) ?? undefined;
+  const ratingValue = profile.rating.provisional
+    ? `${profile.rating.rating}?`
+    : String(profile.rating.rating);
+
+  if (mode === "edit") {
+    return (
+      <div className="app-shell">
+        <AppHeader title={t("profile.editTitle")} onBack={() => setMode("home")} />
+        {toast ? <p className="muted">{toast}</p> : null}
+        <section className="home-card profile-edit">
+          <p className="home-section-label">{t("profile.photo")}</p>
+          <div className="profile-edit__photo">
+            <Avatar name={profile.displayName} src={avatarSrc} size="lg" />
+            <input
+              ref={fileInputRef}
+              className="sr-only"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => void onPickAvatar(e.target.files?.[0] ?? null)}
+            />
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={() => fileInputRef.current?.click()}
+            >
+              {t("actions.upload")}
+            </Button>
+            {profile.avatarFileId ? (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => void onRemoveAvatar()}
+              >
+                {t("actions.remove")}
+              </Button>
+            ) : null}
+          </div>
+          <label className="profile-field">
+            {t("profile.displayName")}
+            <input
+              value={displayName}
+              onChange={(e) => setDisplayName(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.about")}
+            <textarea
+              value={about}
+              onChange={(e) => setAbout(e.target.value)}
+              maxLength={2000}
+              rows={3}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.profession")}
+            <input
+              value={profession}
+              onChange={(e) => setProfession(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.specialization")}
+            <input
+              value={specialization}
+              onChange={(e) => setSpecialization(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.externalRating")}
+            <input
+              value={externalRating}
+              onChange={(e) => setExternalRating(e.target.value)}
+              maxLength={120}
+            />
+          </label>
+          <label className="profile-field">
+            {t("profile.externalRatingUrl")}
+            <input
+              value={externalRatingUrl}
+              onChange={(e) => setExternalRatingUrl(e.target.value)}
+              maxLength={500}
+            />
+          </label>
+          <p className="home-section-label">{t("profile.visibilityTitle")}</p>
+          {(
+            [
+              ["showInCatalog", "profile.visCatalog"],
+              ["telegram", "profile.visTelegram"],
+              ["about", "profile.visAbout"],
+              ["profession", "profile.visProfession"],
+            ] as const
+          ).map(([key, label]) => (
+            <SettingsSwitchRow
+              key={key}
+              label={t(label)}
+              checked={profile.visibilityFlags[key]}
+              onCheckedChange={(next) => void onToggleVisibility(key, next)}
+            />
+          ))}
+          <Button type="button" disabled={saving} onClick={() => void onSaveProfile()}>
+            {t("profile.save")}
+          </Button>
+        </section>
+        <TabBar
+          active="profile"
+          onChange={(id) => {
+            if (id === "home") onHome();
+            else if (id === "events") onEvents();
+            else if (id === "rating") onRating();
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (mode === "notifications") {
+    return (
+      <div className="app-shell">
+        <AppHeader
+          title={t("profile.menuNotifications")}
+          onBack={() => setMode("home")}
+        />
+        {toast ? <p className="muted">{toast}</p> : null}
+        <section className="home-card">
+          <p className="muted">{t("notificationPrefs.webPushExplain")}</p>
+          <SettingsSwitchRow
+            label={t("notificationPrefs.eventReminders")}
+            checked={profile.notificationPrefs.eventReminders}
+            onCheckedChange={(next) => void onToggleReminders(next)}
+          />
+          <SettingsSwitchRow
+            label={t("notificationPrefs.webPush")}
+            checked={profile.notificationPrefs.webPush !== false}
+            onCheckedChange={(next) => void onToggleWebPushPref(next)}
+          />
+          {isPushSupported() ? (
+            pushDeviceOn ? (
+              <p className="muted">{t("notificationPrefs.webPushEnabled")}</p>
+            ) : isPwaStandalone() ? (
+              <Button type="button" onClick={() => void onEnableDevicePush()}>
+                {t("notificationPrefs.webPushEnable")}
+              </Button>
+            ) : (
+              <p className="muted">{t("notificationPrefs.webPushNeedInstall")}</p>
+            )
+          ) : null}
+        </section>
+        <TabBar
+          active="profile"
+          onChange={(id) => {
+            if (id === "home") onHome();
+            else if (id === "events") onEvents();
+            else if (id === "rating") onRating();
+          }}
+        />
+      </div>
+    );
+  }
+
+  if (mode === "privacy") {
+    return (
+      <div className="app-shell">
+        <AppHeader title={t("profile.privacyTitle")} onBack={() => setMode("home")} />
+        {toast ? <p className="muted">{toast}</p> : null}
+        <section className="home-card">
+          {profile.erasure ? (
+            <p className="muted">
+              {t("profile.erasureStatus", {
+                status: profile.erasure.status,
+                due: profile.erasure.dueAt.slice(0, 10),
+              })}
+            </p>
+          ) : (
+            <Button type="button" variant="secondary" onClick={() => void onErasure()}>
+              {t("profile.erasureRequest")}
+            </Button>
+          )}
+          <p className="muted">{t("profile.privacyLinkStub")}</p>
+          <p className="muted">{t("profile.supportLinkStub")}</p>
+        </section>
+        <TabBar
+          active="profile"
+          onChange={(id) => {
+            if (id === "home") onHome();
+            else if (id === "events") onEvents();
+            else if (id === "rating") onRating();
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <h1>{t("profile.title")}</h1>
-          <p className="muted">
-            {profile.membershipNumber}
-            {profile.honorary ? ` · ${t("profile.honorary")}` : ""}
-          </p>
-        </div>
+      <AppHeader title={t("profile.title")} />
+      {toast ? <p className="muted">{toast}</p> : null}
+
+      <header className="profile-hero">
+        <Avatar name={profile.displayName} src={avatarSrc} size="lg" />
+        <h1 className="profile-hero__name">{profile.displayName}</h1>
+        <p className="profile-hero__meta">
+          {profile.membershipNumber}
+          {profile.honorary ? ` · ${t("profile.honorary")}` : ""}
+        </p>
       </header>
 
-      {toast ? <p className="toast">{toast}</p> : null}
+      <MetricTiles
+        items={[
+          { value: ratingValue, label: t("profile.tileRating") },
+          { value: profile.membershipNumber, label: t("profile.tileMember") },
+        ]}
+      />
 
       {!profile.notificationPrefs.pwaBannerDismissed ? (
-        <article className="card">
+        <article className="home-card">
           <p>{t("profile.pwaBanner")}</p>
-          <Button type="button" onClick={() => void onDismissPwa()}>
+          <Button type="button" variant="secondary" onClick={() => void onDismissPwa()}>
             {t("profile.pwaDismiss")}
           </Button>
         </article>
       ) : null}
 
-      <p>
-        <Button type="button" onClick={() => setShowCard(true)}>
-          {t("card.open")}
-        </Button>{" "}
-        <Button type="button" onClick={() => setShowCatalog(true)}>
-          {t("catalog.open")}
-        </Button>{" "}
-        <Button type="button" onClick={() => setShowCheckin(true)}>
-          {t("checkin.open")}
-        </Button>
-      </p>
-
-      <section>
-        <h2>{t("profile.photo")}</h2>
-        {avatarSrc ? (
-          <img
-            src={avatarSrc}
-            alt=""
-            width={96}
-            height={96}
-            style={{ borderRadius: "50%", objectFit: "cover" }}
-          />
-        ) : (
-          <p className="muted">{t("profile.noPhoto")}</p>
-        )}
-        <label className="muted">
-          {t("actions.upload")}
-          <input
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            onChange={(e) => void onPickAvatar(e.target.files?.[0] ?? null)}
-          />
-        </label>
-        {profile.avatarFileId ? (
-          <Button type="button" onClick={() => void onRemoveAvatar()}>
-            {t("actions.remove")}
-          </Button>
-        ) : null}
-      </section>
-
-      <section>
-        <h2>{t("profile.aboutSection")}</h2>
-        <label>
-          {t("profile.displayName")}
-          <input
-            value={displayName}
-            onChange={(e) => setDisplayName(e.target.value)}
-            maxLength={120}
-          />
-        </label>
-        <label>
-          {t("profile.about")}
-          <textarea
-            value={about}
-            onChange={(e) => setAbout(e.target.value)}
-            maxLength={2000}
-            rows={3}
-          />
-        </label>
-        <label>
-          {t("profile.profession")}
-          <input
-            value={profession}
-            onChange={(e) => setProfession(e.target.value)}
-            maxLength={120}
-          />
-        </label>
-        <label>
-          {t("profile.specialization")}
-          <input
-            value={specialization}
-            onChange={(e) => setSpecialization(e.target.value)}
-            maxLength={120}
-          />
-        </label>
-        <label>
-          {t("profile.externalRating")}
-          <input
-            value={externalRating}
-            onChange={(e) => setExternalRating(e.target.value)}
-            maxLength={120}
-          />
-        </label>
-        <label>
-          {t("profile.externalRatingUrl")}
-          <input
-            value={externalRatingUrl}
-            onChange={(e) => setExternalRatingUrl(e.target.value)}
-            maxLength={500}
-          />
-        </label>
-        <Button type="button" disabled={saving} onClick={() => void onSaveProfile()}>
-          {t("profile.save")}
-        </Button>
-      </section>
-
       <MemberRatingBlock rating={profile.rating} />
-      <p>
-        <button type="button" onClick={onRating}>
-          {t("clubRating.openTable")}
-        </button>
-      </p>
 
-      <section>
-        <h2>{t("profile.visibilityTitle")}</h2>
-        {(
-          [
-            ["showInCatalog", "profile.visCatalog"],
-            ["telegram", "profile.visTelegram"],
-            ["about", "profile.visAbout"],
-            ["profession", "profile.visProfession"],
-          ] as const
-        ).map(([key, label]) => (
-          <label key={key}>
-            <input
-              type="checkbox"
-              checked={profile.visibilityFlags[key]}
-              onChange={(e) => void onToggleVisibility(key, e.target.checked)}
-            />{" "}
-            {t(label)}
-          </label>
-        ))}
+      <section className="home-card profile-menu">
+        <SettingsRow label={t("profile.menuEdit")} onClick={() => setMode("edit")} />
+        <SettingsRow label={t("profile.menuCard")} onClick={() => setShowCard(true)} />
+        <SettingsRow
+          label={t("profile.menuCatalog")}
+          onClick={() => setShowCatalog(true)}
+        />
+        <SettingsRow
+          label={t("profile.menuCheckin")}
+          onClick={() => setShowCheckin(true)}
+        />
+        <SettingsRow label={t("profile.menuRating")} onClick={onRating} />
+        <SettingsRow
+          label={t("profile.menuNotifications")}
+          onClick={() => setMode("notifications")}
+        />
+        <SettingsRow
+          label={t("profile.menuPrivacy")}
+          onClick={() => setMode("privacy")}
+        />
       </section>
 
-      <section>
-        <h2>{t("notificationPrefs.title")}</h2>
-        <p className="muted">{t("notificationPrefs.webPushExplain")}</p>
-        <label>
-          <input
-            type="checkbox"
-            checked={profile.notificationPrefs.eventReminders}
-            onChange={(e) => void onToggleReminders(e.target.checked)}
-          />{" "}
-          {t("notificationPrefs.eventReminders")}
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={profile.notificationPrefs.webPush !== false}
-            onChange={(e) => void onToggleWebPushPref(e.target.checked)}
-          />{" "}
-          {t("notificationPrefs.webPush")}
-        </label>
-        {isPushSupported() ? (
-          pushDeviceOn ? (
-            <p className="muted">{t("notificationPrefs.webPushEnabled")}</p>
-          ) : isPwaStandalone() ? (
-            <p>
-              <Button type="button" onClick={() => void onEnableDevicePush()}>
-                {t("notificationPrefs.webPushEnable")}
-              </Button>
-            </p>
-          ) : (
-            <p className="muted">{t("notificationPrefs.webPushNeedInstall")}</p>
-          )
-        ) : null}
-      </section>
-
-      <section>
-        <h2>{t("profile.privacyTitle")}</h2>
-        {profile.erasure ? (
-          <p className="muted">
-            {t("profile.erasureStatus", {
-              status: profile.erasure.status,
-              due: profile.erasure.dueAt.slice(0, 10),
-            })}
-          </p>
-        ) : (
-          <Button type="button" onClick={() => void onErasure()}>
-            {t("profile.erasureRequest")}
-          </Button>
-        )}
-        <p className="muted">{t("profile.privacyLinkStub")}</p>
-        <p className="muted">{t("profile.supportLinkStub")}</p>
-      </section>
-
-      <p>
-        <Button
-          type="button"
-          onClick={() => {
-            void logoutSession().then(() => window.location.reload());
-          }}
-        >
-          {t("actions.signOut")}
-        </Button>
-      </p>
+      <Button
+        type="button"
+        variant="ghost"
+        onClick={() => {
+          void logoutSession().then(() => window.location.reload());
+        }}
+      >
+        {t("actions.signOut")}
+      </Button>
 
       <TabBar
         active="profile"

@@ -317,6 +317,16 @@
   grid-template-columns: auto auto 1fr auto;
 }
 
+.lcc-row--with-avatar > div > div:first-child {
+  font-weight: 600;
+}
+
+.lcc-avatar--lg {
+  width: 88px;
+  height: 88px;
+  font-size: var(--lcc-text-2xl);
+}
+
 .lcc-row--medal {
   background: color-mix(in srgb, var(--lcc-accent, #b08d57) 8%, transparent);
   border-radius: var(--lcc-radius-md, 0.5rem);
@@ -379,8 +389,9 @@
 }
 
 .lcc-metric__value {
-  font-family: var(--lcc-font-display);
+  font-family: var(--lcc-font-ui);
   font-size: var(--lcc-text-2xl);
+  font-weight: 700;
   margin: 0;
 }
 
