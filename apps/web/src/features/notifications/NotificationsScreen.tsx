@@ -7,6 +7,7 @@ import {
   isPwaStandalone,
   isPushSupported,
 } from "../../platform/pwa/push.js";
+import { fetchMyProfile } from "../profile/api.js";
 import { listNotifications, markNotificationsRead } from "./api.js";
 
 export type NotificationNav =
@@ -26,6 +27,7 @@ export function NotificationsScreen({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [pushOn, setPushOn] = useState(false);
+  const [webPushPref, setWebPushPref] = useState(true);
   const [pushToast, setPushToast] = useState<string | null>(null);
 
   async function load() {
@@ -43,6 +45,9 @@ export function NotificationsScreen({
 
   useEffect(() => {
     void load();
+    void fetchMyProfile().then((res) => {
+      if (res.ok) setWebPushPref(res.data.notificationPrefs.webPush !== false);
+    });
     if (isPushSupported()) {
       void navigator.serviceWorker.ready
         .then((reg) => reg.pushManager.getSubscription())
@@ -88,19 +93,27 @@ export function NotificationsScreen({
 
   async function onEnablePush() {
     if (!isPwaStandalone()) {
-      setPushToast(t("inbox.pushBannerNeedInstall"));
+      setPushToast(t("notificationPrefs.webPushNeedInstall"));
       return;
     }
     const res = await enableWebPush();
-    if (!res.ok) {
-      setPushToast(t("inbox.pushBannerNeedInstall"));
+    if (res.ok) {
+      setPushOn(true);
+      setPushToast(t("inbox.pushBannerDone"));
       return;
     }
-    setPushOn(true);
-    setPushToast(t("inbox.pushBannerDone"));
+    if (res.reason === "denied") {
+      setPushToast(t("notificationPrefs.webPushDenied"));
+      return;
+    }
+    if (res.reason === "not_standalone") {
+      setPushToast(t("notificationPrefs.webPushNeedInstall"));
+      return;
+    }
+    setPushToast(t("notificationPrefs.webPushError"));
   }
 
-  const showPushBanner = isPushSupported() && !pushOn;
+  const showPushBanner = webPushPref && isPushSupported() && !pushOn;
 
   return (
     <div className="app-shell">

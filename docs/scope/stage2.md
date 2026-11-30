@@ -65,7 +65,7 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
   - [x] Follow-up: S08/S09, S12/S15, catalog S13–S14, inbox S16
 - [x] Verify it: `/check verify UI parity оболочка и главная` · [verify](../specs/0041-ui-parity-shell-home/verify.md)
 - [x] Test it: `/test UI parity оболочка и главная` · theme + WdlBar CSS + i18n keys
-- [ ] Review it (fresh model): `/check review UI parity оболочка и главная`
+- [x] Review it (fresh model): `/check review UI parity оболочка и главная` · [findings](../reviews/2026-11-30-feat-ui-parity-shell-home.md) majors fixed
 - [ ] Document it: `/document UI parity оболочка и главная`
 
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked

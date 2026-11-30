@@ -24,3 +24,10 @@ export function formatRatingDelta(delta: number | null | undefined): string {
   if (delta == null) return "—";
   return formatDelta(delta);
 }
+
+/** Win rate percent; 0 when there are no games. */
+export function winRatePct(wins: number, draws: number, losses: number): number {
+  const total = wins + draws + losses;
+  if (total === 0) return 0;
+  return Math.round((wins / total) * 100);
+}

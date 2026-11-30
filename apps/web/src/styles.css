@@ -39,6 +39,10 @@
     calc(var(--lcc-safe-bottom) + 5.5rem);
 }
 
+.app-shell > .lcc-header {
+  margin: 0 calc(var(--lcc-space-4) * -1);
+}
+
 .app-header {
   display: flex;
   justify-content: space-between;
@@ -525,6 +529,12 @@
   z-index: 40;
   touch-action: none;
   user-select: none;
+}
+
+.clock-screen > .lcc-header {
+  margin: 0;
+  padding-top: max(var(--lcc-space-2), env(safe-area-inset-top, 0px));
+  padding-inline: var(--lcc-space-3);
 }
 
 .clock-back {

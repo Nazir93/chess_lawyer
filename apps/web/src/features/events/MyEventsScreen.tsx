@@ -20,12 +20,14 @@ export function MyEventsScreen({
   onBack,
   onBell,
   unreadCount = 0,
+  initialTab = "upcoming",
 }: {
   onBack: () => void;
   onBell?: () => void;
   unreadCount?: number;
+  initialTab?: Tab;
 }) {
-  const [tab, setTab] = useState<Tab>("upcoming");
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [items, setItems] = useState<MyEventItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);

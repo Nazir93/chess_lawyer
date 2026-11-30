@@ -36,10 +36,12 @@ export function ProfileScreen({
   onHome,
   onEvents,
   onRating,
+  onMyEvents,
 }: {
   onHome: () => void;
   onEvents: () => void;
   onRating: () => void;
+  onMyEvents?: () => void;
 }) {
   const [mode, setMode] = useState<Mode>("home");
   const [showCatalog, setShowCatalog] = useState(false);
@@ -471,6 +473,9 @@ export function ProfileScreen({
       <section className="home-card profile-menu">
         <SettingsRow label={t("profile.menuEdit")} onClick={() => setMode("edit")} />
         <SettingsRow label={t("profile.menuCard")} onClick={() => setShowCard(true)} />
+        {onMyEvents ? (
+          <SettingsRow label={t("myEvents.open")} onClick={onMyEvents} />
+        ) : null}
         <SettingsRow
           label={t("profile.menuCatalog")}
           onClick={() => setShowCatalog(true)}

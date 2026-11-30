@@ -19,7 +19,7 @@ import { NotificationsScreen } from "../notifications/NotificationsScreen.js";
 import { listNotifications } from "../notifications/api.js";
 import { ProfileScreen } from "../profile/ProfileScreen.js";
 import { RatingScreen } from "../rating/RatingScreen.js";
-import { formatRatingDelta } from "../rating/format.js";
+import { formatRatingDelta, winRatePct } from "../rating/format.js";
 import { AnnouncementsScreen } from "./AnnouncementsScreen.js";
 import { coverFromFileId } from "../events/api.js";
 import { fileUrl } from "../catalog/api.js";
@@ -33,7 +33,7 @@ type Phase =
 type Screen =
   | { kind: "home" }
   | { kind: "events"; eventId?: string }
-  | { kind: "myEvents" }
+  | { kind: "myEvents"; tab?: "upcoming" | "waitlist" | "past" }
   | { kind: "inbox" }
   | { kind: "profile" }
   | { kind: "rating" }
@@ -95,6 +95,7 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
         onBack={() => setScreen({ kind: "home" })}
         onBell={() => setScreen({ kind: "inbox" })}
         unreadCount={unreadCount}
+        initialTab={screen.tab}
       />
     );
   }
@@ -144,6 +145,7 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
         onHome={() => setScreen({ kind: "home" })}
         onEvents={() => setScreen({ kind: "events" })}
         onRating={() => setScreen({ kind: "rating" })}
+        onMyEvents={() => setScreen({ kind: "myEvents" })}
       />
     );
   }
@@ -242,6 +244,15 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
           ) : (
             <p className="muted">{t("home.nextEventEmpty")}</p>
           )}
+          <p>
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={() => setScreen({ kind: "myEvents" })}
+            >
+              {t("myEvents.open")}
+            </Button>
+          </p>
         </section>
 
         <section>
@@ -264,14 +275,7 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
                   count: myRating.ratedGamesCount,
                 })}
                 winRateLabel={t("clubRating.winRate", {
-                  pct:
-                    myRating.wins + myRating.draws + myRating.losses === 0
-                      ? 0
-                      : Math.round(
-                          (myRating.wins /
-                            (myRating.wins + myRating.draws + myRating.losses)) *
-                            100,
-                        ),
+                  pct: winRatePct(myRating.wins, myRating.draws, myRating.losses),
                 })}
               />
               <Button
@@ -309,7 +313,7 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => setScreen({ kind: "myEvents" })}
+                onClick={() => setScreen({ kind: "myEvents", tab: "past" })}
               >
                 {t("home.resultsAllPast")}
               </Button>

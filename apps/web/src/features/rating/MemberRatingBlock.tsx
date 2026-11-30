@@ -5,13 +5,7 @@ import type {
   MemberTournamentHistoryItem,
 } from "@lcc/contracts";
 import { GameRow, MetricTiles, WdlBar } from "@lcc/ui";
-import { formatRatingDelta, gameScoreLabel } from "./format.js";
-
-function winRatePct(wins: number, draws: number, losses: number): number {
-  const total = wins + draws + losses;
-  if (total === 0) return 0;
-  return Math.round((wins / total) * 100);
-}
+import { formatRatingDelta, gameScoreLabel, winRatePct } from "./format.js";
 
 function resultScore(result: MemberGameHistoryItem["result"]): string {
   if (result === "win") return t("clubRating.scoreWin");
