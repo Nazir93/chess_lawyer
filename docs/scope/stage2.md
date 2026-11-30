@@ -64,7 +64,7 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
   - [x] Wire root tabs + i18n + typecheck (AC-2, AC-6)
   - [x] Follow-up: S08/S09, S12/S15, catalog S13–S14, inbox S16
 - [x] Verify it: `/check verify UI parity оболочка и главная` · [verify](../specs/0041-ui-parity-shell-home/verify.md)
-- [ ] Test it: `/test UI parity оболочка и главная`
+- [x] Test it: `/test UI parity оболочка и главная` · theme + WdlBar CSS + i18n keys
 - [ ] Review it (fresh model): `/check review UI parity оболочка и главная`
 - [ ] Document it: `/document UI parity оболочка и главная`
 

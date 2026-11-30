@@ -1,0 +1,23 @@
+import { describe, expect, it } from "vitest";
+import { t } from "./index.js";
+
+describe("UI parity i18n keys (spec 0041)", () => {
+  it("formats club rating stats labels", () => {
+    expect(t("clubRating.gamesCount", { count: 34 })).toBe("34 партий");
+    expect(t("clubRating.winRate", { pct: 91 })).toBe("91% побед");
+    expect(t("clubRating.tournamentsCount", { count: 3 })).toBe("3 турнира");
+    expect(t("clubRating.bestPlace", { place: 1 })).toBe("лучшее — 1-е");
+    expect(t("clubRating.gamesTitle")).toBe("История партий");
+  });
+
+  it("exposes catalog member and clock titles", () => {
+    expect(t("catalog.memberTitle")).toBe("Профиль");
+    expect(t("clock.title")).toBe("Часы");
+  });
+
+  it("keeps inbox empty and push banner copy", () => {
+    expect(t("inbox.emptyTitle")).toBe("Пока пусто");
+    expect(t("inbox.pushBannerTitle")).toBe("Уведомления на устройстве");
+    expect(t("inbox.pushBannerBody")).toMatch(/push/i);
+  });
+});
