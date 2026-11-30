@@ -7,88 +7,143 @@ import type {
 import { GameRow, MetricTiles, WdlBar } from "@lcc/ui";
 import { formatRatingDelta, gameScoreLabel } from "./format.js";
 
+function winRatePct(wins: number, draws: number, losses: number): number {
+  const total = wins + draws + losses;
+  if (total === 0) return 0;
+  return Math.round((wins / total) * 100);
+}
+
+function resultScore(result: MemberGameHistoryItem["result"]): string {
+  if (result === "win") return t("clubRating.scoreWin");
+  if (result === "draw") return t("clubRating.scoreDraw");
+  return t("clubRating.scoreLoss");
+}
+
 export function MemberRatingBlock({
   rating,
   tournamentHistory,
   games,
+  showMetrics = true,
 }: {
   rating: MemberRatingSummary;
   tournamentHistory?: MemberTournamentHistoryItem[];
   games?: MemberGameHistoryItem[];
+  showMetrics?: boolean;
 }) {
+  const bestPlace = tournamentHistory
+    ?.map((item) => item.place)
+    .filter((p): p is number => p != null)
+    .sort((a, b) => a - b)[0];
+
   return (
-    <section>
-      <h2>{t("clubRating.summaryTitle")}</h2>
-      <MetricTiles
-        items={[
-          {
-            label: t("clubRating.ratingLabel"),
-            value: String(rating.rating),
-          },
-          {
-            label: t("clubRating.deltaLabel"),
-            value: formatRatingDelta(rating.delta),
-          },
-          {
-            label: t("clubRating.gamesLabel"),
-            value: String(rating.ratedGamesCount),
-          },
-        ]}
-      />
+    <section className="member-rating">
+      {showMetrics ? (
+        <MetricTiles
+          items={[
+            {
+              label: t("clubRating.ratingLabel"),
+              value: String(rating.rating),
+            },
+            {
+              label: t("clubRating.deltaLabel"),
+              value: formatRatingDelta(rating.delta),
+            },
+          ]}
+        />
+      ) : null}
       {rating.provisional ? (
         <p className="muted">{t("clubRating.provisional")}</p>
       ) : null}
-      <WdlBar wins={rating.wins} draws={rating.draws} losses={rating.losses} />
+
+      <article className="home-card member-rating__stats">
+        <WdlBar
+          wins={rating.wins}
+          draws={rating.draws}
+          losses={rating.losses}
+          gamesLabel={t("clubRating.gamesCount", { count: rating.ratedGamesCount })}
+          winRateLabel={t("clubRating.winRate", {
+            pct: winRatePct(rating.wins, rating.draws, rating.losses),
+          })}
+        />
+        <div className="member-rating__tournaments-line">
+          <div>
+            <strong>
+              {t("clubRating.tournamentsCount", { count: rating.tournamentsCount })}
+            </strong>
+            {bestPlace != null ? (
+              <p className="muted">{t("clubRating.bestPlace", { place: bestPlace })}</p>
+            ) : null}
+          </div>
+        </div>
+      </article>
 
       {tournamentHistory && tournamentHistory.length > 0 ? (
-        <>
-          <h3>{t("clubRating.tournamentsTitle")}</h3>
-          <ul className="event-list">
+        <div>
+          <p className="home-section-label">{t("clubRating.tournamentsTitle")}</p>
+          <ul className="member-rating__list">
             {tournamentHistory.map((item) => (
-              <li key={item.tournamentId}>
+              <li key={item.tournamentId} className="home-card member-rating__tour">
                 <strong>{item.title}</strong>
                 <span className="muted">
-                  {formatDateTime(item.startAt)}
+                  {formatDateTime(item.startAt, {
+                    day: "numeric",
+                    month: "long",
+                  })}
                   {" · "}
                   {item.ratingPolicy === "rated"
                     ? t("clubRating.rated")
                     : t("clubRating.unrated")}
+                </span>
+                <span className="member-rating__tour-meta">
                   {item.place != null
-                    ? ` · ${t("clubRating.place", { place: item.place })}`
-                    : ""}
+                    ? t("clubRating.place", { place: item.place })
+                    : null}
                   {item.points != null
-                    ? ` · ${t("clubRating.points", { points: item.points })}`
-                    : ""}
+                    ? `${item.place != null ? " · " : ""}${t("clubRating.points", {
+                        points: item.points,
+                      })}`
+                    : null}
                   {" · Δ "}
                   {formatRatingDelta(item.ratingDelta)}
                 </span>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       ) : null}
 
       {games && games.length > 0 ? (
-        <>
-          <h3>{t("clubRating.gamesTitle")}</h3>
-          <ul className="event-list">
+        <div>
+          <p className="home-section-label">{t("clubRating.gamesTitle")}</p>
+          <ul className="member-rating__list">
             {games.map((g, i) => {
               const selfLabel = t("clubRating.selfShort");
               const whiteName = g.color === "white" ? selfLabel : g.opponentLabel;
               const blackName = g.color === "black" ? selfLabel : g.opponentLabel;
               const resultLabel = `${gameScoreLabel(g.color, g.result)} · ${g.timeControl}`;
+              const scoreClass =
+                g.result === "win"
+                  ? "member-rating__score--win"
+                  : g.result === "loss"
+                    ? "member-rating__score--loss"
+                    : "member-rating__score--draw";
               return (
                 <li key={`${g.tournamentId}-${g.roundNo}-${g.boardNo}-${i}`}>
-                  <GameRow
-                    whiteName={whiteName}
-                    blackName={blackName}
-                    resultLabel={resultLabel}
-                  />
+                  <div className="home-card member-rating__game">
+                    <GameRow
+                      whiteName={whiteName}
+                      blackName={blackName}
+                      resultLabel={resultLabel}
+                    />
+                    <span className={`member-rating__score ${scoreClass}`}>
+                      {resultScore(g.result)}
+                    </span>
+                  </div>
                 </li>
               );
             })}
           </ul>
-        </>
+        </div>
       ) : null}
     </section>
   );

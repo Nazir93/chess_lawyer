@@ -1,7 +1,12 @@
 import { useEffect, useState } from "react";
 import { t, formatDateTime } from "@lcc/i18n";
 import type { NotificationItem } from "@lcc/contracts";
-import { Button, EmptyState } from "@lcc/ui";
+import { AppHeader, BrandMark, Button, EmptyState } from "@lcc/ui";
+import {
+  enableWebPush,
+  isPwaStandalone,
+  isPushSupported,
+} from "../../platform/pwa/push.js";
 import { listNotifications, markNotificationsRead } from "./api.js";
 
 export type NotificationNav =
@@ -20,6 +25,8 @@ export function NotificationsScreen({
   const [unreadCount, setUnreadCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [pushOn, setPushOn] = useState(false);
+  const [pushToast, setPushToast] = useState<string | null>(null);
 
   async function load() {
     setLoading(true);
@@ -36,6 +43,12 @@ export function NotificationsScreen({
 
   useEffect(() => {
     void load();
+    if (isPushSupported()) {
+      void navigator.serviceWorker.ready
+        .then((reg) => reg.pushManager.getSubscription())
+        .then((sub) => setPushOn(Boolean(sub)))
+        .catch(() => setPushOn(false));
+    }
   }, []);
 
   async function onOpen(item: NotificationItem) {
@@ -73,56 +86,90 @@ export function NotificationsScreen({
     void load();
   }
 
+  async function onEnablePush() {
+    if (!isPwaStandalone()) {
+      setPushToast(t("inbox.pushBannerNeedInstall"));
+      return;
+    }
+    const res = await enableWebPush();
+    if (!res.ok) {
+      setPushToast(t("inbox.pushBannerNeedInstall"));
+      return;
+    }
+    setPushOn(true);
+    setPushToast(t("inbox.pushBannerDone"));
+  }
+
+  const showPushBanner = isPushSupported() && !pushOn;
+
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <button type="button" className="icon-btn" onClick={onBack}>
-            {t("actions.back")}
-          </button>
-          <h1>{t("inbox.title")}</h1>
-          {unreadCount > 0 ? (
-            <p className="muted">{t("inbox.unread", { count: unreadCount })}</p>
-          ) : null}
-        </div>
-        {unreadCount > 0 ? (
-          <button type="button" onClick={() => void onMarkAll()}>
+      <AppHeader title={t("inbox.title")} onBack={onBack} />
+
+      {showPushBanner ? (
+        <button
+          type="button"
+          className="inbox-push-banner"
+          onClick={() => void onEnablePush()}
+        >
+          <BrandMark showWordmark={false} />
+          <span className="inbox-push-banner__text">
+            <strong>{t("inbox.pushBannerTitle")}</strong>
+            <span className="muted">{t("inbox.pushBannerBody")}</span>
+          </span>
+          <span className="inbox-push-banner__cta" aria-hidden>
+            ›
+          </span>
+        </button>
+      ) : null}
+
+      {pushToast ? <p className="muted">{pushToast}</p> : null}
+
+      {unreadCount > 0 ? (
+        <div className="inbox-toolbar">
+          <p className="muted">{t("inbox.unread", { count: unreadCount })}</p>
+          <Button type="button" variant="ghost" onClick={() => void onMarkAll()}>
             {t("inbox.markAll")}
-          </button>
-        ) : null}
-      </header>
+          </Button>
+        </div>
+      ) : null}
 
       {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
-      {error ? <p className="error">{error}</p> : null}
+      {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
 
-      {!loading && items.length === 0 ? (
-        <EmptyState title={t("inbox.emptyTitle")} body={t("inbox.emptyBody")} />
-      ) : (
-        <ul className="event-list">
+      {!loading && !error && items.length === 0 ? (
+        <div className="inbox-empty">
+          <div className="inbox-empty__mark">
+            <BrandMark showWordmark={false} />
+          </div>
+          <EmptyState title={t("inbox.emptyTitle")} body={t("inbox.emptyBody")} />
+        </div>
+      ) : null}
+
+      {!loading && items.length > 0 ? (
+        <ul className="inbox-list">
           {items.map((item) => (
             <li key={item.id}>
               <button
                 type="button"
-                className="home-next-event"
+                className={`home-card inbox-item${item.readAt ? "" : " inbox-item--unread"}`}
                 onClick={() => void onOpen(item)}
               >
                 <strong>
-                  {!item.readAt ? "● " : ""}
+                  {!item.readAt ? (
+                    <span className="inbox-item__dot" aria-hidden />
+                  ) : null}
                   {item.title}
                 </strong>
                 <span className="muted">{item.body}</span>
-                <span className="muted">{formatDateTime(item.createdAt)}</span>
+                <span className="inbox-item__time muted">
+                  {formatDateTime(item.createdAt)}
+                </span>
               </button>
             </li>
           ))}
         </ul>
-      )}
-
-      <p>
-        <Button type="button" onClick={onBack}>
-          {t("actions.back")}
-        </Button>
-      </p>
+      ) : null}
     </div>
   );
 }

@@ -163,6 +163,235 @@
   border-bottom: 0;
 }
 
+.member-rating {
+  display: grid;
+  gap: var(--lcc-space-5);
+}
+
+.member-rating__stats {
+  gap: var(--lcc-space-4);
+}
+
+.member-rating__tournaments-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--lcc-space-3);
+  padding-top: var(--lcc-space-2);
+  border-top: 1px solid var(--lcc-border);
+}
+
+.member-rating__tournaments-line strong {
+  font-size: var(--lcc-text-base);
+}
+
+.member-rating__tournaments-line p {
+  margin: 0.25rem 0 0;
+  font-size: var(--lcc-text-sm);
+}
+
+.member-rating__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lcc-space-3);
+}
+
+.member-rating__tour {
+  gap: var(--lcc-space-1);
+}
+
+.member-rating__tour-meta {
+  font-size: var(--lcc-text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.member-rating__game {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: var(--lcc-space-3);
+  padding-block: var(--lcc-space-2);
+}
+
+.member-rating__game .lcc-row {
+  border-bottom: 0;
+  padding: 0;
+}
+
+.member-rating__score {
+  font-size: var(--lcc-text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.member-rating__score--win {
+  color: var(--lcc-success);
+}
+
+.member-rating__score--loss {
+  color: var(--lcc-danger);
+}
+
+.member-rating__score--draw {
+  color: var(--lcc-muted);
+}
+
+.catalog-filters {
+  gap: var(--lcc-space-3);
+}
+
+.catalog-about {
+  margin: 0;
+  color: var(--lcc-fg);
+  line-height: 1.45;
+}
+
+.catalog-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.catalog-list__btn {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--lcc-space-3);
+  align-items: center;
+  width: 100%;
+  padding: var(--lcc-space-3) 0;
+  border: 0;
+  border-bottom: 1px solid var(--lcc-border);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.catalog-list__btn strong {
+  display: block;
+}
+
+.catalog-list__btn .muted {
+  display: block;
+  font-size: var(--lcc-text-sm);
+}
+
+.inbox-push-banner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: var(--lcc-space-3);
+  align-items: center;
+  width: 100%;
+  padding: var(--lcc-space-3) var(--lcc-space-4);
+  border: 1px solid color-mix(in srgb, var(--lcc-accent) 35%, var(--lcc-border));
+  border-radius: var(--lcc-radius-xl);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--lcc-accent) 22%, var(--lcc-surface)),
+    var(--lcc-surface)
+  );
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.inbox-push-banner__text {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.inbox-push-banner__text strong {
+  font-size: var(--lcc-text-sm);
+}
+
+.inbox-push-banner__text .muted {
+  font-size: var(--lcc-text-xs);
+  line-height: 1.35;
+}
+
+.inbox-push-banner__cta {
+  color: var(--lcc-accent);
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.inbox-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lcc-space-3);
+}
+
+.inbox-toolbar p {
+  margin: 0;
+}
+
+.inbox-empty {
+  display: grid;
+  gap: var(--lcc-space-4);
+  place-items: center;
+  padding-block: var(--lcc-space-6);
+}
+
+.inbox-empty__mark {
+  width: 96px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: var(--lcc-surface);
+  border: 1px solid var(--lcc-border);
+}
+
+.inbox-empty__mark .lcc-brand__mark {
+  width: 56px;
+  height: 56px;
+}
+
+.inbox-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lcc-space-3);
+}
+
+.inbox-item {
+  width: 100%;
+  border: 1px solid var(--lcc-border);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  gap: var(--lcc-space-2);
+}
+
+.inbox-item strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.inbox-item__dot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--lcc-accent);
+  flex-shrink: 0;
+}
+
+.inbox-item--unread {
+  border-color: color-mix(in srgb, var(--lcc-accent) 40%, var(--lcc-border));
+}
+
+.inbox-item__time {
+  font-size: var(--lcc-text-xs);
+}
+
 .profile-edit {
   gap: var(--lcc-space-3);
 }

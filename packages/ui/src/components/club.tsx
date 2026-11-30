@@ -276,25 +276,67 @@ export function WdlBar({
   wins,
   draws,
   losses,
+  gamesLabel,
+  winRateLabel,
 }: {
   wins: number;
   draws: number;
   losses: number;
+  /** Optional header left, e.g. "34 партии" */
+  gamesLabel?: string;
+  /** Optional header right, e.g. "91% побед" */
+  winRateLabel?: string;
 }) {
+  const total = wins + draws + losses;
+  const wPct = total > 0 ? (wins / total) * 100 : 0;
+  const dPct = total > 0 ? (draws / total) * 100 : 0;
+  const lPct = total > 0 ? (losses / total) * 100 : 0;
   return (
     <div
       className="lcc-wdl"
       aria-label={`${t("wdl.w")} ${wins}, ${t("wdl.d")} ${draws}, ${t("wdl.l")} ${losses}`}
     >
-      <span className="lcc-wdl__w">
-        +{wins} {t("wdl.w")}
-      </span>
-      <span className="lcc-wdl__d">
-        ={draws} {t("wdl.d")}
-      </span>
-      <span className="lcc-wdl__l">
-        −{losses} {t("wdl.l")}
-      </span>
+      {gamesLabel || winRateLabel ? (
+        <div className="lcc-wdl__head">
+          <span>{gamesLabel}</span>
+          <span>{winRateLabel}</span>
+        </div>
+      ) : null}
+      <div className="lcc-wdl__track" aria-hidden>
+        {wPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--w"
+            style={{ width: `${wPct}%` }}
+          />
+        ) : null}
+        {dPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--d"
+            style={{ width: `${dPct}%` }}
+          />
+        ) : null}
+        {lPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--l"
+            style={{ width: `${lPct}%` }}
+          />
+        ) : null}
+        {total === 0 ? <span className="lcc-wdl__seg lcc-wdl__seg--empty" /> : null}
+      </div>
+      <div className="lcc-wdl__legend">
+        <span className="lcc-wdl__w">
+          <i className="lcc-wdl__dot lcc-wdl__dot--w" aria-hidden />
+          {wins} {t("wdl.w")}
+        </span>
+        <span className="lcc-wdl__d">
+          <i className="lcc-wdl__dot lcc-wdl__dot--d" aria-hidden />
+          {draws} {t("wdl.d")}
+        </span>
+        <span className="lcc-wdl__l">
+          <i className="lcc-wdl__dot lcc-wdl__dot--l" aria-hidden />
+          {losses} {t("wdl.l")}
+        </span>
+      </div>
     </div>
   );
 }

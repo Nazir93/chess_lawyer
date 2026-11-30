@@ -466,7 +466,7 @@ export function ProfileScreen({
         </article>
       ) : null}
 
-      <MemberRatingBlock rating={profile.rating} />
+      <MemberRatingBlock rating={profile.rating} showMetrics={false} />
 
       <section className="home-card profile-menu">
         <SettingsRow label={t("profile.menuEdit")} onClick={() => setMode("edit")} />

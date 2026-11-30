@@ -248,6 +248,19 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
                 wins={myRating.wins}
                 draws={myRating.draws}
                 losses={myRating.losses}
+                gamesLabel={t("clubRating.gamesCount", {
+                  count: myRating.ratedGamesCount,
+                })}
+                winRateLabel={t("clubRating.winRate", {
+                  pct:
+                    myRating.wins + myRating.draws + myRating.losses === 0
+                      ? 0
+                      : Math.round(
+                          (myRating.wins /
+                            (myRating.wins + myRating.draws + myRating.losses)) *
+                            100,
+                        ),
+                })}
               />
               <Button
                 type="button"
