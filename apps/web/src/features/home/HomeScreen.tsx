@@ -186,7 +186,7 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
 
   const { home } = phase;
   const statusLabel = home.honorary ? t("home.statusHonorary") : t("home.statusActive");
-  const next = home.sections.nextEvent;
+  const upcoming = home.sections.upcomingEvents ?? [];
   const myRating = home.sections.myRating;
   const recent = home.sections.recentResults;
 
@@ -229,30 +229,35 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
 
         <section>
           <p className="home-section-label">{t("home.nextEventTitle")}</p>
-          {next ? (
-            <EventCard
-              title={next.title}
-              placeLine={next.venueName ?? ""}
-              dateLine={`${formatDateTime(next.startAt)} · ${next.regulation}`}
-              coverUrl={coverFromFileId(next.coverFileId)}
-              hostName={next.hostName ?? undefined}
-              avatars={next.participantsPreview.map((p) => ({
-                name: p.displayName,
-                src: fileUrl(p.avatarUrl) ?? undefined,
-              }))}
-              ctaLabel={
-                showEventRegisterCta({
-                  status: next.status,
-                  cutoffAt: next.cutoffAt,
-                  myRegistration: next.myRegistration,
-                })
-                  ? t("actions.register")
-                  : t("events.openDetail")
-              }
-              onCta={() => setScreen({ kind: "events", eventId: next.id })}
-            />
-          ) : (
+          {upcoming.length === 0 ? (
             <p className="muted">{t("home.nextEventEmpty")}</p>
+          ) : (
+            <div className="home-upcoming-list">
+              {upcoming.map((ev) => (
+                <EventCard
+                  key={ev.id}
+                  title={ev.title}
+                  placeLine={ev.venueName ?? ""}
+                  dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
+                  coverUrl={coverFromFileId(ev.coverFileId)}
+                  hostName={ev.hostName ?? undefined}
+                  avatars={ev.participantsPreview.map((p) => ({
+                    name: p.displayName,
+                    src: fileUrl(p.avatarUrl) ?? undefined,
+                  }))}
+                  ctaLabel={
+                    showEventRegisterCta({
+                      status: ev.status,
+                      cutoffAt: ev.cutoffAt,
+                      myRegistration: ev.myRegistration,
+                    })
+                      ? t("actions.register")
+                      : t("events.openDetail")
+                  }
+                  onCta={() => setScreen({ kind: "events", eventId: ev.id })}
+                />
+              ))}
+            </div>
           )}
           <p>
             <Button

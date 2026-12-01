@@ -116,6 +116,11 @@
   gap: 0.5rem;
 }
 
+.home-upcoming-list {
+  display: grid;
+  gap: var(--lcc-space-4);
+}
+
 .muted {
   color: var(--lcc-muted);
 }

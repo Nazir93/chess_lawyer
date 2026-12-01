@@ -29,7 +29,7 @@ export class HomeController {
     }
     const displayName = await this.profiles.getDisplayName(user.id);
     const base = await this.membership.getHomeForUser(user.id, displayName);
-    const nextEvent = await this.events.getNextEventSummary(user.id);
+    const upcomingEvents = await this.events.listUpcomingSummaries(user.id);
     const myRating = await this.memberRead.getSummaryForUser(user.id);
     const recentResults = await this.memberRead.recentResults();
     const announcements = await this.content.listPublishedForHome(3);
@@ -39,7 +39,7 @@ export class HomeController {
       membershipStatus: base.membershipStatus,
       honorary: base.honorary,
       sections: {
-        nextEvent,
+        upcomingEvents,
         myRating,
         recentResults,
         announcements,

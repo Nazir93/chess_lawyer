@@ -34,7 +34,7 @@ Each feature lives under `src/modules/<name>/` with layers `http` → `applicati
 
 ## Home (features 10 + 12 + 25)
 
-- Module `modules/home`: `GET /v1/home` facade (membership card + `events.getNextEventSummary` + published announcements preview). Exists so membership and events do not import each other. `@Global` also binds `MEMBERSHIP_ERASURE_PORT` for profiles erasure fulfill (feature 26).
+- Module `modules/home`: `GET /v1/home` facade (membership card + `events.listUpcomingSummaries` capped feed + published announcements preview). Exists so membership and events do not import each other. `@Global` also binds `MEMBERSHIP_ERASURE_PORT` for profiles erasure fulfill (feature 26).
 
 ## Content / announcements (feature 25)
 
@@ -43,7 +43,7 @@ Each feature lives under `src/modules/<name>/` with layers `http` → `applicati
 ## Events (features 12–15 + 19)
 
 - Module `modules/events`: admin CRUD/publish/cancel/complete; `POST …/announce` (Idempotency-Key, club-wide `event.announce` outbox + `EVENT_ANNOUNCE`); member list/detail/ICS; register/unregister with `Idempotency-Key`, FOR UPDATE capacity; waitlist + `seat_offers` (FIFO / broadcast near cutoff); offer accept/decline; `SeatOfferExpiryService` poller (BR10); `GET /v1/me/events`; participants/checkin/onsite; `POST /v1/checkin/verify` (QR door); complete → `no_show` leftovers; event organizers via access `RoleGrantService` (`listOrganizersForEvents` batch). Member DTOs carry `coverFileId` (venue) + `participantsPreview` (cap 5, active + registered/attended, Q27 catalog mask via `profiles`; admin lists skip preview). List/home also enrich `hostName` (earliest organizer) and slim `myRegistration.status` for the caller only (admin list always null registration). Member detail also returns `organizers`, Q28-filtered `noShows`, and `completionSummary` on completed events. Standings include `eveningStats` (played / firstTimers / games / white·black points; spec 0040).
-- Specs: `0014`, `0015`, `0016`, `0017`, `0022`, `0036`, `0037`, `0038`, `0043`.
+- Specs: `0014`, `0015`, `0016`, `0017`, `0022`, `0036`, `0037`, `0038`, `0043`, `0044`.
 
 ## Tournaments (feature 21)
 

@@ -93,6 +93,37 @@ spec [0043](../specs/0043-home-list-registration-hostname/index.md) · code in `
 - [x] Review it (fresh model): `/check review home myRegistration hostName` · [review](../reviews/2026-11-30-feat-home-event-card-cta.md) (majors fixed: batch organizers + enrichment tests)
 - [x] Document it: `/document home myRegistration hostName`
 
+### 46. Home: несколько upcoming мероприятий · done · from spec 0041/0043
+
+На главной лента ближайших встреч (рефы 04/05/12), а не одна `nextEvent` карточка.
+**Done when:** Home показывает упорядоченный список опубликованных upcoming; CTA и hostName как в 0043; без утечки чужих регистраций.
+spec [0044](../specs/0044-home-upcoming-events/index.md) · code in `packages/contracts`, `apps/server/src/modules/events`, `apps/server/src/modules/home`, `apps/web/src/features/home`
+
+- [x] Design it (spec): `/architect Home несколько upcoming`
+- [x] Build it: `/develop Home несколько upcoming` · code: `packages/contracts`, `apps/server`, `apps/web`
+  - [x] Contracts `upcomingEvents` + OpenAPI (AC-1, AC-4)
+  - [x] Server `listUpcomingSummaries` + HomeController (AC-2)
+  - [x] Web HomeScreen multi EventCard (AC-3)
+  - [x] Tests + typecheck/depcruise (AC-4)
+- [x] Verify it: `/check verify Home несколько upcoming` · [verify](../specs/0044-home-upcoming-events/verify.md)
+- [x] Test it: `/test Home несколько upcoming` · events.service listUpcomingSummaries
+- [x] Review it (fresh model): `/check review Home несколько upcoming` · [review](../reviews/2026-12-01-feat-home-upcoming-events.md) (Approve; minors fixed)
+- [x] Document it: `/document Home несколько upcoming`
+
+### 47. Паритет S08/S09 по рефам (Milestone B) · planned · needs a decision · from spec 0041
+
+Визуальное выравнивание списка и карточки мероприятия с рефами 06, 10, 11, 12 после оболочки 0041.
+**Done when:** S08/S09 читаются как одна композиция с рефами (типографика, блоки, empty), без новых API без нужды.
+
+- [ ] Design it (spec): `/architect паритет S08 S09 рефы`
+
+### 48. Позиция в листе ожидания на карточке · planned · needs a decision · from spec 0043
+
+На Home/list при `waitlisted` понятный copy (место в очереди), не только «Открыть».
+**Done when:** slim DTO или согласованный fallback даёт позицию; CTA copy честный; без id регистрации на list.
+
+- [ ] Design it (spec): `/architect waitlist позиция на карточке`
+
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 
 Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.
