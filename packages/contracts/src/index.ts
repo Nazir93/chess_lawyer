@@ -526,6 +526,8 @@ export type RegistrationStatus = z.infer<typeof RegistrationStatusSchema>;
 export const EventListRegistrationSchema = z
   .object({
     status: RegistrationStatusSchema,
+    /** Spec 0046: set when status is waitlisted; otherwise null. */
+    waitlistPosition: z.number().int().positive().nullable(),
   })
   .nullable();
 export type EventListRegistration = z.infer<typeof EventListRegistrationSchema>;

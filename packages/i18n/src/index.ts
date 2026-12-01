@@ -512,6 +512,8 @@ export const ru = {
     registerError: "Не удалось записаться. Попробуйте снова.",
     fullError: "Мест больше нет.",
     waitlisted: "Вы в листе ожидания, место {{position}}",
+    waitlistedCta: "Лист · место {{position}}",
+    waitlistedCtaUnknown: "В листе ожидания",
     offerTitle: "Вам предложили место",
     declineOffer: "Отказаться",
     offerError: "Не удалось обработать предложение.",

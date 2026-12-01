@@ -32,6 +32,7 @@ import {
   unregisterEvent,
 } from "./api.js";
 import { showEventRegisterCta } from "./event-card-cta.js";
+import { eventCardCtaLabel } from "./event-card-cta-label.js";
 import { showUpcomingStatusBadge } from "./event-list-chrome.js";
 import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
@@ -424,15 +425,12 @@ export function EventsScreen({
                   hostName={nextUpcoming.hostName ?? undefined}
                   spotsLabel={spotsLabel(nextUpcoming)}
                   avatars={previewAvatars(nextUpcoming.participantsPreview)}
-                  ctaLabel={
-                    showEventRegisterCta({
-                      status: nextUpcoming.status,
-                      cutoffAt: nextUpcoming.cutoffAt,
-                      myRegistration: nextUpcoming.myRegistration,
-                    })
-                      ? t("events.nextUpcomingCta")
-                      : t("events.openDetail")
-                  }
+                  ctaLabel={eventCardCtaLabel({
+                    status: nextUpcoming.status,
+                    cutoffAt: nextUpcoming.cutoffAt,
+                    myRegistration: nextUpcoming.myRegistration,
+                    registerLabel: t("events.nextUpcomingCta"),
+                  })}
                   onCta={() => setView({ kind: "detail", id: nextUpcoming.id })}
                 />
               </section>
@@ -535,15 +533,11 @@ export function EventsScreen({
                 coverUrl={coverFromFileId(ev.coverFileId)}
                 hostName={ev.hostName ?? undefined}
                 avatars={previewAvatars(ev.participantsPreview)}
-                ctaLabel={
-                  showEventRegisterCta({
-                    status: ev.status,
-                    cutoffAt: ev.cutoffAt,
-                    myRegistration: ev.myRegistration,
-                  })
-                    ? t("actions.register")
-                    : t("events.openDetail")
-                }
+                ctaLabel={eventCardCtaLabel({
+                  status: ev.status,
+                  cutoffAt: ev.cutoffAt,
+                  myRegistration: ev.myRegistration,
+                })}
                 past={tab === "past"}
                 statusSlot={
                   tab === "past" || showUpcomingStatusBadge(ev.status) ? (

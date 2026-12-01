@@ -15,6 +15,7 @@ import { SettingsService } from "../../settings/index.js";
 import { VenuesService } from "../../venues/index.js";
 import { pickHostName } from "../domain/host-name.js";
 import { buildEventIcs } from "../domain/ics.js";
+import { toListRegistration } from "../domain/list-registration.js";
 import { regulationLine } from "../domain/regulation.js";
 import {
   assertTransition,
@@ -514,7 +515,7 @@ export class EventsService {
           previews.get(r.event.id) ?? [],
           {
             hostName: hosts.get(r.event.id) ?? null,
-            myRegistration: { status: r.registration.status },
+            myRegistration: toListRegistration(r.registration),
           },
         ),
         registration: {
@@ -761,7 +762,7 @@ export class EventsService {
         const reg = regs.get(r.id);
         return this.toListItem(r, previews.get(r.id) ?? [], {
           hostName: hosts.get(r.id) ?? null,
-          myRegistration: reg ? { status: reg.status } : null,
+          myRegistration: reg ? toListRegistration(reg) : null,
         });
       }),
     };
@@ -1071,7 +1072,7 @@ export class EventsService {
         coverFileId: row.venueCoverFileId,
         participantsPreview: previews.get(row.id) ?? [],
         hostName: hosts.get(row.id) ?? null,
-        myRegistration: reg ? { status: reg.status } : null,
+        myRegistration: reg ? toListRegistration(reg) : null,
       };
     });
   }
@@ -1127,7 +1128,10 @@ export class EventsService {
     preview: ParticipantPreview[] = [],
     extras?: {
       hostName?: string | null;
-      myRegistration?: { status: RegistrationRecord["status"] } | null;
+      myRegistration?: {
+        status: RegistrationRecord["status"];
+        waitlistPosition: number | null;
+      } | null;
     },
   ) {
     return {
@@ -1177,7 +1181,7 @@ export class EventsService {
     return {
       ...this.toListItem(row, preview, {
         hostName: extras?.hostName ?? null,
-        myRegistration: myRegistration ? { status: myRegistration.status } : null,
+        myRegistration: myRegistration ? toListRegistration(myRegistration) : null,
       }),
       description: row.description,
       venue:
