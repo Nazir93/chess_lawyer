@@ -379,16 +379,7 @@ export class EventStore {
     return enriched;
   }
 
-  async findNextPublished(
-    now: Date,
-  ): Promise<
-    (EventRecord & VenueJoin & { tournament: TournamentRecord | null }) | null
-  > {
-    const rows = await this.findUpcomingPublished(now, 1);
-    return rows[0] ?? null;
-  }
-
-  /** Spec 0044: nearest published / registration_closed, startAt ASC, capped. */
+  /** Spec 0044: nearest published / registration_closed, startAt ASC then id, capped. */
   async findUpcomingPublished(
     now: Date,
     limit: number,
@@ -411,7 +402,7 @@ export class EventStore {
           gt(events.startAt, now),
         ),
       )
-      .orderBy(asc(events.startAt))
+      .orderBy(asc(events.startAt), asc(events.id))
       .limit(limit);
     if (rows.length === 0) return [];
     return this.attachTournaments(rows);

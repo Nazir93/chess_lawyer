@@ -186,7 +186,7 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
 
   const { home } = phase;
   const statusLabel = home.honorary ? t("home.statusHonorary") : t("home.statusActive");
-  const upcoming = home.sections.upcomingEvents;
+  const upcoming = home.sections.upcomingEvents ?? [];
   const myRating = home.sections.myRating;
   const recent = home.sections.recentResults;
 

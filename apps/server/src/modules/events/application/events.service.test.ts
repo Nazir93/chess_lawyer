@@ -15,7 +15,6 @@ describe("EventsService", () => {
     completeWithNoShows: vi.fn(),
     listAdmin: vi.fn(),
     listMember: vi.fn(),
-    findNextPublished: vi.fn(),
     findUpcomingPublished: vi.fn(),
     listRegistrationPreview: vi.fn(),
     listParticipants: vi.fn(),
@@ -969,7 +968,7 @@ describe("EventsService", () => {
     expect(items[0]?.myRegistration).toBeNull();
   });
 
-  it("listUpcomingSummaries respects store order and passes limit", async () => {
+  it("listUpcomingSummaries requests HOME_UPCOMING_LIMIT and keeps store order", async () => {
     const early = {
       ...publishedListRow,
       id: "e-early",
@@ -986,8 +985,49 @@ describe("EventsService", () => {
       startAt: new Date("2031-03-01T18:00:00.000Z"),
     };
     store.findUpcomingPublished.mockResolvedValue([early, mid, late]);
-    const items = await service.listUpcomingSummaries("u1", 3);
-    expect(store.findUpcomingPublished).toHaveBeenCalledWith(expect.any(Date), 3);
+    const items = await service.listUpcomingSummaries("u1");
+    expect(store.findUpcomingPublished).toHaveBeenCalledWith(
+      expect.any(Date),
+      EventsService.HOME_UPCOMING_LIMIT,
+    );
     expect(items.map((i) => i.id)).toEqual(["e-early", "e-mid", "e-late"]);
+  });
+
+  it("listUpcomingSummaries maps registration only for matching event ids", async () => {
+    const first = { ...publishedListRow, id: "e-a" };
+    const second = {
+      ...publishedListRow,
+      id: "e-b",
+      startAt: new Date("2031-02-01T18:00:00.000Z"),
+    };
+    store.findUpcomingPublished.mockResolvedValue([first, second]);
+    membership.findActiveByUserId.mockResolvedValue({
+      id: "m-self",
+      userId: "u1",
+      number: "LCC-0001",
+    });
+    store.findRegistrationsByEvents.mockResolvedValue(
+      new Map([
+        [
+          "e-b",
+          {
+            id: "reg-b",
+            eventId: "e-b",
+            memberId: "m-self",
+            status: "registered",
+            waitlistPosition: null,
+            createdAt: new Date(),
+            checkedInAt: null,
+          },
+        ],
+      ]),
+    );
+    const items = await service.listUpcomingSummaries("u1");
+    expect(store.findRegistrationsByEvents).toHaveBeenCalledWith("m-self", [
+      "e-a",
+      "e-b",
+    ]);
+    expect(items[0]?.myRegistration).toBeNull();
+    expect(items[1]?.myRegistration).toEqual({ status: "registered" });
   });
 });

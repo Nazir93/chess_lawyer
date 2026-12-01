@@ -1035,11 +1035,11 @@ export class EventsService {
   /** Spec 0044: Home upcoming feed; hard cap (not a BR). */
   static readonly HOME_UPCOMING_LIMIT = 3;
 
-  async listUpcomingSummaries(
-    userId: string,
-    limit = EventsService.HOME_UPCOMING_LIMIT,
-  ) {
-    const rows = await this.store.findUpcomingPublished(new Date(), Math.max(0, limit));
+  async listUpcomingSummaries(userId: string) {
+    const rows = await this.store.findUpcomingPublished(
+      new Date(),
+      EventsService.HOME_UPCOMING_LIMIT,
+    );
     if (rows.length === 0) return [];
     const ids = rows.map((r) => r.id);
     const previews = await this.buildPreviews(ids);
