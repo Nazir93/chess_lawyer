@@ -121,6 +121,16 @@
   gap: var(--lcc-space-4);
 }
 
+.event-noshow-row {
+  padding: var(--lcc-space-3) 0;
+  border-bottom: 1px solid var(--lcc-border);
+  font-weight: 600;
+}
+
+.event-noshow-row:last-child {
+  border-bottom: 0;
+}
+
 .muted {
   color: var(--lcc-muted);
 }
