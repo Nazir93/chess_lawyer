@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { RatingLeaderboardRow } from "@lcc/contracts";
-import { AppHeader, Button, EmptyState, RatingRow, TabBar } from "@lcc/ui";
+import { AppHeader, Button, EmptyState, RatingRow, SkeletonRow, TabBar } from "@lcc/ui";
 import { CatalogScreen } from "../catalog/CatalogScreen.js";
 import { formatRatingDelta, ratingDeltaTone } from "./format.js";
 import { fileUrl, listRatings } from "./api.js";
@@ -62,7 +62,11 @@ export function RatingScreen({
 
       {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
       {loading && items.length === 0 ? (
-        <p className="muted">{t("a11y.loading")}</p>
+        <div className="rating-list" aria-busy="true" aria-label={t("a11y.loading")}>
+          {Array.from({ length: 6 }, (_, i) => (
+            <SkeletonRow key={i} />
+          ))}
+        </div>
       ) : null}
       {!loading && !error && items.length === 0 ? (
         <EmptyState

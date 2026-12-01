@@ -218,7 +218,14 @@
 }
 
 .member-rating__tour {
+  display: grid;
   gap: var(--lcc-space-1);
+  padding-block: var(--lcc-space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+}
+
+.member-rating__list > .member-rating__tour:last-child {
+  border-bottom: 0;
 }
 
 .member-rating__tour-meta {

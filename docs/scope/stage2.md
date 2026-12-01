@@ -144,6 +144,51 @@ spec [0046](../specs/0046-waitlist-card-position/index.md) · code in `packages/
 - [x] Review it (fresh model): `/check review waitlist позиция` · [review](../reviews/2026-12-01-feat-waitlist-card-position.md) (Changes requested → major fixed)
 - [x] Document it: `/document waitlist позиция` · CHANGELOG + PR
 
+### 49. Паритет S12 / S13 / S15 (Milestone C) · done · from spec 0041/0045
+
+Довести рейтинг, профиль игрока и свой профиль до композиции рефов 13 / 31 / 32 / 38 без новых API, где данных уже хватает.
+**Done when:** S12/S13/S15 читаются как референсы по иерархии, отступам и ключевым блокам; без выдуманных полей API.
+spec [0047](../specs/0047-s12-s13-s15-parity/index.md) · code in `apps/web/src/features`
+
+- [x] Design it (spec): `/architect паритет S12 S13 S15 Milestone C`
+- [x] Build it: `/develop паритет S12 S13 S15` · rating + catalog block + profile
+  - [x] S12 skeletons + EmptyState + labels (AC-1, AC-2)
+  - [x] S13 home-card + GameRow (AC-3, AC-4)
+  - [x] S15 PhotoUpload + language + rhythm (AC-5…AC-7)
+  - [x] i18n / typecheck / depcruise (AC-8)
+- [x] Verify it: `/check verify паритет S12 S13 S15` · [verify](../specs/0047-s12-s13-s15-parity/verify.md)
+- [x] Test it: `/test паритет S12 S13 S15` · language + showStats helpers + parity-keys
+- [x] Review it (fresh model): `/check review паритет S12 S13 S15` · [review](../reviews/2026-12-02-feat-s12-s13-s15-parity.md) (majors fixed)
+- [x] Document it: `/document паритет S12 S13 S15` · CHANGELOG + PR
+
+### 50. Плотная позиция waitlist (compact rank) · planned · from spec 0046
+
+`waitlist_position` сейчас ticket (дыры после ухода); на Home/list и detail «место N» должно быть плотным рангом FIFO.
+**Done when:** позиция на detail и slim list = плотный ранг среди текущих waitlisted; тесты на уход из середины очереди.
+
+- [ ] Design it (spec): `/architect waitlist dense rank`
+
+### 51. CTA оффера места на карточке списка · planned · from spec 0046
+
+На Home/list при `offered` честный CTA (принять / таймер), не только «Открыть».
+**Done when:** slim DTO или согласованный fallback даёт срок оффера; CTA на карточке честный; detail без регрессии.
+
+- [ ] Design it (spec): `/architect offered CTA на карточке`
+
+### 52. Past list: EventCardPast / топ-3 сниппет · planned · from spec 0045
+
+Вкладка «Прошедшие» ближе к рефу: past-карточка и короткий сниппет итогов, где DTO позволяет.
+**Done when:** past tab визуально и по copy отличается от upcoming; без утечки чужих ПДн.
+
+- [ ] Design it (spec): `/architect past EventCard сниппет`
+
+### 53. Standings row: рейтинг (+ аватар) · planned · from spec 0045
+
+В таблице результатов на S09 показывать LCC Rating (и опционально аватар), когда DTO это уже несёт или добавляется узко.
+**Done when:** standings row с рейтингом по правилам видимости каталога; без N+1 и лишних ПДн.
+
+- [ ] Design it (spec): `/architect standings row рейтинг`
+
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 
 Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.

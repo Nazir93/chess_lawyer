@@ -7,6 +7,7 @@ import {
   Button,
   EmptyState,
   MetricTiles,
+  PhotoUpload,
   SettingsRow,
   SettingsSwitchRow,
   TabBar,
@@ -29,8 +30,13 @@ import {
   requestErasure,
   uploadAvatar,
 } from "./api.js";
+import { normalizedLanguage } from "./language.js";
 
-type Mode = "home" | "edit" | "notifications" | "privacy";
+type Mode = "home" | "edit" | "notifications" | "privacy" | "language";
+
+function languageLabel(code: "ru" | "en"): string {
+  return code === "en" ? t("profile.languageEn") : t("profile.languageRu");
+}
 
 export function ProfileScreen({
   onHome,
@@ -170,6 +176,20 @@ export function ProfileScreen({
     setProfile(res.data);
   }
 
+  async function onSaveLanguage(next: "ru" | "en") {
+    if (!profile || saving) return;
+    if (normalizedLanguage(profile.language) === next) return;
+    setSaving(true);
+    const res = await patchMySettings({ language: next });
+    setSaving(false);
+    if (!res.ok) {
+      setToast(t("profile.saveError"));
+      return;
+    }
+    setProfile(res.data);
+    setToast(t("profile.saved"));
+  }
+
   async function onPickAvatar(file: File | null) {
     if (!file) return;
     const mime = file.type;
@@ -268,7 +288,6 @@ export function ProfileScreen({
         <section className="home-card profile-edit">
           <p className="home-section-label">{t("profile.photo")}</p>
           <div className="profile-edit__photo">
-            <Avatar name={profile.displayName} src={avatarSrc} size="lg" />
             <input
               ref={fileInputRef}
               className="sr-only"
@@ -276,22 +295,11 @@ export function ProfileScreen({
               accept="image/jpeg,image/png,image/webp"
               onChange={(e) => void onPickAvatar(e.target.files?.[0] ?? null)}
             />
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {t("actions.upload")}
-            </Button>
-            {profile.avatarFileId ? (
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => void onRemoveAvatar()}
-              >
-                {t("actions.remove")}
-              </Button>
-            ) : null}
+            <PhotoUpload
+              previewUrl={avatarSrc}
+              onPick={() => fileInputRef.current?.click()}
+              onRemove={avatarSrc ? () => void onRemoveAvatar() : undefined}
+            />
           </div>
           <label className="profile-field">
             {t("profile.displayName")}
@@ -345,6 +353,31 @@ export function ProfileScreen({
           <Button type="button" disabled={saving} onClick={() => void onSaveProfile()}>
             {t("profile.save")}
           </Button>
+        </section>
+        <TabBar active="profile" onChange={onTabChange} />
+      </div>
+    );
+  }
+
+  if (mode === "language") {
+    const current = normalizedLanguage(profile.language);
+    return (
+      <div className="app-shell">
+        <AppHeader title={t("profile.languageTitle")} onBack={() => setMode("home")} />
+        {toast ? <p className="muted">{toast}</p> : null}
+        <section className="home-card">
+          <p className="muted">{t("profile.languageHint")}</p>
+          <SettingsRow
+            label={t("profile.languageRu")}
+            onClick={() => void onSaveLanguage("ru")}
+          />
+          <SettingsRow
+            label={t("profile.languageEn")}
+            onClick={() => void onSaveLanguage("en")}
+          />
+          <p className="muted">
+            {t("profile.languageCurrent", { label: languageLabel(current) })}
+          </p>
         </section>
         <TabBar active="profile" onChange={onTabChange} />
       </div>
@@ -444,12 +477,15 @@ export function ProfileScreen({
         </p>
       </header>
 
-      <MetricTiles
-        items={[
-          { value: ratingValue, label: t("profile.tileRating") },
-          { value: profile.membershipNumber, label: t("profile.tileMember") },
-        ]}
-      />
+      <section className="home-card">
+        <p className="home-section-label">{t("profile.tilesSection")}</p>
+        <MetricTiles
+          items={[
+            { value: ratingValue, label: t("profile.tileRating") },
+            { value: profile.membershipNumber, label: t("profile.tileMember") },
+          ]}
+        />
+      </section>
 
       {!profile.notificationPrefs.pwaBannerDismissed ? (
         <article className="home-card">
@@ -484,6 +520,12 @@ export function ProfileScreen({
         <SettingsRow
           label={t("profile.menuPrivacy")}
           onClick={() => setMode("privacy")}
+        />
+        <SettingsRow
+          label={`${t("profile.menuLanguage")} · ${languageLabel(
+            normalizedLanguage(profile.language),
+          )}`}
+          onClick={() => setMode("language")}
         />
       </section>
 
