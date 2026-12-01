@@ -1032,40 +1032,48 @@ export class EventsService {
     return { body, filename: `event-${row.id}.ics` };
   }
 
-  async getNextEventSummary(userId: string) {
-    const row = await this.store.findNextPublished(new Date());
-    if (!row) return null;
-    const previews = await this.buildPreviews([row.id]);
-    const hosts = await this.hostNameForEvents([row.id]);
-    let myRegistration: { status: RegistrationRecord["status"] } | null = null;
+  /** Spec 0044: Home upcoming feed; hard cap (not a BR). */
+  static readonly HOME_UPCOMING_LIMIT = 3;
+
+  async listUpcomingSummaries(
+    userId: string,
+    limit = EventsService.HOME_UPCOMING_LIMIT,
+  ) {
+    const rows = await this.store.findUpcomingPublished(new Date(), Math.max(0, limit));
+    if (rows.length === 0) return [];
+    const ids = rows.map((r) => r.id);
+    const previews = await this.buildPreviews(ids);
+    const hosts = await this.hostNameForEvents(ids);
     const member = await this.membership.findActiveByUserId(userId);
-    if (member) {
-      const reg = await this.store.findRegistration(row.id, member.id);
-      if (reg) myRegistration = { status: reg.status };
-    }
-    return {
-      id: row.id,
-      title: row.title,
-      type: row.type,
-      status: row.status,
-      startAt: row.startAt.toISOString(),
-      cutoffAt: row.cutoffAt.toISOString(),
-      venueName: row.venueName,
-      regulation: regulationLine(
-        row.type,
-        row.tournament
-          ? {
-              system: row.tournament.system,
-              timeControl: row.tournament.timeControl,
-              rounds: row.tournament.rounds,
-            }
-          : null,
-      ),
-      coverFileId: row.venueCoverFileId,
-      participantsPreview: previews.get(row.id) ?? [],
-      hostName: hosts.get(row.id) ?? null,
-      myRegistration,
-    };
+    const regs = member
+      ? await this.store.findRegistrationsByEvents(member.id, ids)
+      : new Map();
+    return rows.map((row) => {
+      const reg = regs.get(row.id);
+      return {
+        id: row.id,
+        title: row.title,
+        type: row.type,
+        status: row.status,
+        startAt: row.startAt.toISOString(),
+        cutoffAt: row.cutoffAt.toISOString(),
+        venueName: row.venueName,
+        regulation: regulationLine(
+          row.type,
+          row.tournament
+            ? {
+                system: row.tournament.system,
+                timeControl: row.tournament.timeControl,
+                rounds: row.tournament.rounds,
+              }
+            : null,
+        ),
+        coverFileId: row.venueCoverFileId,
+        participantsPreview: previews.get(row.id) ?? [],
+        hostName: hosts.get(row.id) ?? null,
+        myRegistration: reg ? { status: reg.status } : null,
+      };
+    });
   }
 
   private async requireEvent(id: string): Promise<EventRecord> {

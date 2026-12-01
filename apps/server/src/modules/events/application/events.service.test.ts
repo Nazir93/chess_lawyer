@@ -16,6 +16,7 @@ describe("EventsService", () => {
     listAdmin: vi.fn(),
     listMember: vi.fn(),
     findNextPublished: vi.fn(),
+    findUpcomingPublished: vi.fn(),
     listRegistrationPreview: vi.fn(),
     listParticipants: vi.fn(),
     claimEventAnnounce: vi.fn(),
@@ -311,42 +312,49 @@ describe("EventsService", () => {
     });
   });
 
-  it("getNextEventSummary returns null when empty", async () => {
-    store.findNextPublished.mockResolvedValue(null);
-    expect(await service.getNextEventSummary("u1")).toBeNull();
+  it("listUpcomingSummaries returns empty array when none", async () => {
+    store.findUpcomingPublished.mockResolvedValue([]);
+    expect(await service.listUpcomingSummaries("u1")).toEqual([]);
+    expect(store.findUpcomingPublished).toHaveBeenCalledWith(
+      expect.any(Date),
+      EventsService.HOME_UPCOMING_LIMIT,
+    );
   });
 
-  it("getNextEventSummary maps published row", async () => {
-    store.findNextPublished.mockResolvedValue({
-      id: "e9",
-      type: "club_night",
-      title: "Soon",
-      status: "published",
-      startAt: new Date("2031-01-01T18:00:00.000Z"),
-      cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
-      capacity: null,
-      registeredCount: 0,
-      freePlayAfter: false,
-      cancelReason: null,
-      description: null,
-      venueId: "v1",
-      venueName: "Hall",
-      venueAddress: "Addr",
-      venueMapUrl: null,
-      venueCoverFileId: null,
-      createdBy: "a1",
-      createdAt: new Date(),
-      tournament: null,
-    });
-    const next = await service.getNextEventSummary("u1");
-    expect(next?.id).toBe("e9");
-    expect(next?.venueName).toBe("Hall");
-    expect(next?.coverFileId).toBeNull();
-    expect(next?.participantsPreview).toEqual([]);
-    expect(next?.status).toBe("published");
-    expect(next?.cutoffAt).toBe("2030-12-31T18:00:00.000Z");
-    expect(next?.hostName).toBeNull();
-    expect(next?.myRegistration).toBeNull();
+  it("listUpcomingSummaries maps published rows", async () => {
+    store.findUpcomingPublished.mockResolvedValue([
+      {
+        id: "e9",
+        type: "club_night",
+        title: "Soon",
+        status: "published",
+        startAt: new Date("2031-01-01T18:00:00.000Z"),
+        cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
+        capacity: null,
+        registeredCount: 0,
+        freePlayAfter: false,
+        cancelReason: null,
+        description: null,
+        venueId: "v1",
+        venueName: "Hall",
+        venueAddress: "Addr",
+        venueMapUrl: null,
+        venueCoverFileId: null,
+        createdBy: "a1",
+        createdAt: new Date(),
+        tournament: null,
+      },
+    ]);
+    const items = await service.listUpcomingSummaries("u1");
+    expect(items).toHaveLength(1);
+    expect(items[0]?.id).toBe("e9");
+    expect(items[0]?.venueName).toBe("Hall");
+    expect(items[0]?.coverFileId).toBeNull();
+    expect(items[0]?.participantsPreview).toEqual([]);
+    expect(items[0]?.status).toBe("published");
+    expect(items[0]?.cutoffAt).toBe("2030-12-31T18:00:00.000Z");
+    expect(items[0]?.hostName).toBeNull();
+    expect(items[0]?.myRegistration).toBeNull();
   });
 
   it("masks hidden catalog members in participantsPreview", async () => {
@@ -925,32 +933,61 @@ describe("EventsService", () => {
     expect(roles.listOrganizersForEvents).toHaveBeenCalledWith(["e1"]);
   });
 
-  it("getNextEventSummary attaches myRegistration for active member", async () => {
-    store.findNextPublished.mockResolvedValue(publishedListRow);
+  it("listUpcomingSummaries attaches myRegistration via batch for active member", async () => {
+    store.findUpcomingPublished.mockResolvedValue([publishedListRow]);
     membership.findActiveByUserId.mockResolvedValue({
       id: "m-self",
       userId: "u1",
       number: "LCC-0001",
     });
-    store.findRegistration.mockResolvedValue({
-      id: "reg1",
-      eventId: "e1",
-      memberId: "m-self",
-      status: "waitlisted",
-      waitlistPosition: 2,
-      createdAt: new Date(),
-      checkedInAt: null,
-    });
-    const next = await service.getNextEventSummary("u1");
-    expect(store.findRegistration).toHaveBeenCalledWith("e1", "m-self");
-    expect(next?.myRegistration).toEqual({ status: "waitlisted" });
+    store.findRegistrationsByEvents.mockResolvedValue(
+      new Map([
+        [
+          "e1",
+          {
+            id: "reg1",
+            eventId: "e1",
+            memberId: "m-self",
+            status: "waitlisted",
+            waitlistPosition: 2,
+            createdAt: new Date(),
+            checkedInAt: null,
+          },
+        ],
+      ]),
+    );
+    const items = await service.listUpcomingSummaries("u1");
+    expect(store.findRegistrationsByEvents).toHaveBeenCalledWith("m-self", ["e1"]);
+    expect(items[0]?.myRegistration).toEqual({ status: "waitlisted" });
   });
 
-  it("getNextEventSummary leaves myRegistration null without membership", async () => {
-    store.findNextPublished.mockResolvedValue(publishedListRow);
+  it("listUpcomingSummaries leaves myRegistration null without membership", async () => {
+    store.findUpcomingPublished.mockResolvedValue([publishedListRow]);
     membership.findActiveByUserId.mockResolvedValue(null);
-    const next = await service.getNextEventSummary("u1");
-    expect(store.findRegistration).not.toHaveBeenCalled();
-    expect(next?.myRegistration).toBeNull();
+    const items = await service.listUpcomingSummaries("u1");
+    expect(store.findRegistrationsByEvents).not.toHaveBeenCalled();
+    expect(items[0]?.myRegistration).toBeNull();
+  });
+
+  it("listUpcomingSummaries respects store order and passes limit", async () => {
+    const early = {
+      ...publishedListRow,
+      id: "e-early",
+      startAt: new Date("2031-01-01T18:00:00.000Z"),
+    };
+    const mid = {
+      ...publishedListRow,
+      id: "e-mid",
+      startAt: new Date("2031-02-01T18:00:00.000Z"),
+    };
+    const late = {
+      ...publishedListRow,
+      id: "e-late",
+      startAt: new Date("2031-03-01T18:00:00.000Z"),
+    };
+    store.findUpcomingPublished.mockResolvedValue([early, mid, late]);
+    const items = await service.listUpcomingSummaries("u1", 3);
+    expect(store.findUpcomingPublished).toHaveBeenCalledWith(expect.any(Date), 3);
+    expect(items.map((i) => i.id)).toEqual(["e-early", "e-mid", "e-late"]);
   });
 });

@@ -569,7 +569,8 @@ export const HomeResponseSchema = z.object({
   membershipStatus: z.enum(["active", "suspended", "terminated"]),
   honorary: z.boolean(),
   sections: z.object({
-    nextEvent: HomeNextEventSchema.nullable(),
+    /** Spec 0044: up to HOME_UPCOMING_LIMIT nearest published events. */
+    upcomingEvents: z.array(HomeNextEventSchema),
     myRating: MemberRatingSummarySchema.nullable(),
     recentResults: HomeRecentResultsSchema.nullable(),
     announcements: z.array(AnnouncementHomeItemSchema),

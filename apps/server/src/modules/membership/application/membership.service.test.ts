@@ -115,7 +115,7 @@ describe("MembershipService", () => {
     const home = await service.getHomeForUser("u1", "Ann");
     expect(home.displayName).toBe("Ann");
     expect(home.membershipNumber).toBe("LCC-0003");
-    expect(home.sections.nextEvent).toBeNull();
+    expect(home.sections.upcomingEvents).toEqual([]);
     expect(home.sections.announcements).toEqual([]);
   });
 });

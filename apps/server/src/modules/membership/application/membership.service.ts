@@ -229,7 +229,7 @@ export class MembershipService {
       membershipStatus: row.status,
       honorary: row.honorary,
       sections: {
-        nextEvent: null,
+        upcomingEvents: [] as [],
         myRating: null,
         recentResults: null,
         announcements: [] as [],
