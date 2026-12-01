@@ -139,9 +139,9 @@ spec [0046](../specs/0046-waitlist-card-position/index.md) · code in `packages/
   - [x] Server enrichment + tests (AC-2)
   - [x] Web CTA label helper + Home/Events (AC-3)
   - [x] typecheck/depcruise (AC-4)
-- [ ] Verify it: `/check verify waitlist позиция`
-- [ ] Test it: `/test waitlist позиция`
-- [ ] Review it (fresh model): `/check review waitlist позиция`
+- [x] Verify it: `/check verify waitlist позиция` · [verify](../specs/0046-waitlist-card-position/verify.md)
+- [x] Test it: `/test waitlist позиция` · list-registration + event-card-cta-label + enrichment
+- [x] Review it (fresh model): `/check review waitlist позиция` · [review](../reviews/2026-12-01-feat-waitlist-card-position.md) (Changes requested → major fixed)
 - [ ] Document it: `/document waitlist позиция`
 
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked

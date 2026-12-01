@@ -76,6 +76,7 @@
 ## Follow-up
 
 - [ ] Optional offered CTA countdown on list (out of this slice)
+- [ ] Waitlist position compaction / dense rank on leave (ticket numbers can skip; same issue on detail)
 
 ## Rationale
 

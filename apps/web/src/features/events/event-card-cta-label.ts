@@ -11,8 +11,14 @@ export function eventCardCtaLabel(input: {
     waitlistPosition?: number | null;
   } | null;
   now?: Date;
+  /** Override register copy (e.g. next-upcoming CTA). */
+  registerLabel?: string;
 }): string {
   const reg = input.myRegistration;
+  // Cancelled / completed: open detail even if still waitlisted in DB.
+  if (input.status === "cancelled" || input.status === "completed") {
+    return t("events.openDetail");
+  }
   if (reg?.status === "waitlisted") {
     const pos = reg.waitlistPosition;
     if (typeof pos === "number" && pos > 0) {
@@ -28,7 +34,7 @@ export function eventCardCtaLabel(input: {
       now: input.now,
     })
   ) {
-    return t("actions.register");
+    return input.registerLabel ?? t("actions.register");
   }
   return t("events.openDetail");
 }

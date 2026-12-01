@@ -1,3 +1,4 @@
+import { t } from "@lcc/i18n";
 import { describe, expect, it } from "vitest";
 import { eventCardCtaLabel } from "./event-card-cta-label.js";
 
@@ -13,18 +14,18 @@ describe("eventCardCtaLabel (spec 0046 AC-3)", () => {
         myRegistration: { status: "waitlisted", waitlistPosition: 2 },
         now,
       }),
-    ).toContain("2");
+    ).toBe(t("events.waitlistedCta", { position: "2" }));
   });
 
   it("fallback when waitlisted without position", () => {
-    const label = eventCardCtaLabel({
-      status: "published",
-      cutoffAt: cutoff,
-      myRegistration: { status: "waitlisted", waitlistPosition: null },
-      now,
-    });
-    expect(label.length).toBeGreaterThan(0);
-    expect(label).not.toMatch(/Записаться/);
+    expect(
+      eventCardCtaLabel({
+        status: "published",
+        cutoffAt: cutoff,
+        myRegistration: { status: "waitlisted", waitlistPosition: null },
+        now,
+      }),
+    ).toBe(t("events.waitlistedCtaUnknown"));
   });
 
   it("register when open and no registration", () => {
@@ -35,7 +36,7 @@ describe("eventCardCtaLabel (spec 0046 AC-3)", () => {
         myRegistration: null,
         now,
       }),
-    ).toMatch(/Записаться/);
+    ).toBe(t("actions.register"));
   });
 
   it("open detail when registered", () => {
@@ -46,6 +47,17 @@ describe("eventCardCtaLabel (spec 0046 AC-3)", () => {
         myRegistration: { status: "registered", waitlistPosition: null },
         now,
       }),
-    ).toMatch(/Открыть/);
+    ).toBe(t("events.openDetail"));
+  });
+
+  it("open detail when cancelled even if waitlisted", () => {
+    expect(
+      eventCardCtaLabel({
+        status: "cancelled",
+        cutoffAt: cutoff,
+        myRegistration: { status: "waitlisted", waitlistPosition: 1 },
+        now,
+      }),
+    ).toBe(t("events.openDetail"));
   });
 });

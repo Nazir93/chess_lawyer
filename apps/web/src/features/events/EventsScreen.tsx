@@ -425,16 +425,12 @@ export function EventsScreen({
                   hostName={nextUpcoming.hostName ?? undefined}
                   spotsLabel={spotsLabel(nextUpcoming)}
                   avatars={previewAvatars(nextUpcoming.participantsPreview)}
-                  ctaLabel={(() => {
-                    const label = eventCardCtaLabel({
-                      status: nextUpcoming.status,
-                      cutoffAt: nextUpcoming.cutoffAt,
-                      myRegistration: nextUpcoming.myRegistration,
-                    });
-                    return label === t("actions.register")
-                      ? t("events.nextUpcomingCta")
-                      : label;
-                  })()}
+                  ctaLabel={eventCardCtaLabel({
+                    status: nextUpcoming.status,
+                    cutoffAt: nextUpcoming.cutoffAt,
+                    myRegistration: nextUpcoming.myRegistration,
+                    registerLabel: t("events.nextUpcomingCta"),
+                  })}
                   onCta={() => setView({ kind: "detail", id: nextUpcoming.id })}
                 />
               </section>

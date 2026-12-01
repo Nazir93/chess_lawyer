@@ -1,5 +1,15 @@
+import type { RegistrationStatus } from "@lcc/contracts";
 import { describe, expect, it } from "vitest";
 import { toListRegistration } from "./list-registration.js";
+
+const NON_WAITLISTED: RegistrationStatus[] = [
+  "registered",
+  "offered",
+  "offer_expired",
+  "cancelled",
+  "attended",
+  "no_show",
+];
 
 describe("toListRegistration (spec 0046)", () => {
   it("keeps waitlistPosition when waitlisted", () => {
@@ -15,9 +25,9 @@ describe("toListRegistration (spec 0046)", () => {
     ).toEqual({ status: "waitlisted", waitlistPosition: null });
   });
 
-  it("nulls position for non-waitlisted statuses", () => {
-    expect(toListRegistration({ status: "registered", waitlistPosition: 1 })).toEqual({
-      status: "registered",
+  it.each(NON_WAITLISTED)("nulls position for status %s", (status) => {
+    expect(toListRegistration({ status, waitlistPosition: 1 })).toEqual({
+      status,
       waitlistPosition: null,
     });
   });
