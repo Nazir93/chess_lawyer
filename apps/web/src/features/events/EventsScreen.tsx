@@ -133,15 +133,17 @@ export function EventsScreen({
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [nextUpcoming, setNextUpcoming] = useState<EventListItem | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(view.kind === "list");
   const [filterOpen, setFilterOpen] = useState(false);
 
   useEffect(() => {
     if (view.kind !== "list") return;
+    let ignore = false;
     void (async () => {
       setLoading(true);
       setError(null);
       const res = await listEvents(tab, filter || undefined);
+      if (ignore) return;
       setLoading(false);
       if (!res.ok) {
         setError(res.network ? t("states.offlineBody") : t("events.loadError"));
@@ -149,6 +151,9 @@ export function EventsScreen({
       }
       setItems(res.data.items);
     })();
+    return () => {
+      ignore = true;
+    };
   }, [tab, filter, view.kind]);
 
   useEffect(() => {
@@ -375,20 +380,39 @@ export function EventsScreen({
                 </ul>
               </section>
             ) : null}
-            <section className="home-card">
-              <p className="home-section-label">{t("events.actionsTitle")}</p>
-              <RegistrationActions
-                detail={detail}
-                onError={setError}
-                onRefresh={setDetail}
-              />
-              {detail.status === "published" ||
-              detail.status === "registration_closed" ? (
-                <p>
-                  <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
-                </p>
-              ) : null}
-            </section>
+            {(() => {
+              const showIcs =
+                detail.status === "published" ||
+                detail.status === "registration_closed";
+              const mine = detail.myRegistration;
+              const showRegActions =
+                mine?.status === "registered" ||
+                mine?.status === "waitlisted" ||
+                mine?.status === "offered" ||
+                showEventRegisterCta({
+                  status: detail.status,
+                  cutoffAt: detail.cutoffAt,
+                  myRegistration: mine,
+                });
+              if (!showIcs && !showRegActions) return null;
+              return (
+                <section className="home-card">
+                  <p className="home-section-label">{t("events.actionsTitle")}</p>
+                  {showRegActions ? (
+                    <RegistrationActions
+                      detail={detail}
+                      onError={setError}
+                      onRefresh={setDetail}
+                    />
+                  ) : null}
+                  {showIcs ? (
+                    <p>
+                      <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
+                    </p>
+                  ) : null}
+                </section>
+              );
+            })()}
             {nextUpcoming && detail.status === "completed" ? (
               <section className="home-card">
                 <p className="home-section-label">{t("events.nextUpcomingTitle")}</p>
@@ -456,11 +480,11 @@ export function EventsScreen({
         </button>
       </div>
 
-      <div className="filters">
+      <p>
         <Button type="button" variant="secondary" onClick={() => setFilterOpen(true)}>
-          {t("events.filterOpen")}: {filterLabel(filter)}
+          {t("events.filterTrigger", { value: filterLabel(filter) })}
         </Button>
-      </div>
+      </p>
 
       <FilterSheet
         open={filterOpen}
@@ -473,6 +497,7 @@ export function EventsScreen({
               key={value || "all"}
               type="button"
               variant={filter === value ? "primary" : "secondary"}
+              aria-pressed={filter === value}
               onClick={() => {
                 setFilter(value);
                 setFilterOpen(false);
@@ -755,6 +780,16 @@ function RegistrationActions({
         </Button>
       </div>
     );
+  }
+
+  if (
+    !showEventRegisterCta({
+      status: detail.status,
+      cutoffAt: detail.cutoffAt,
+      myRegistration: mine,
+    })
+  ) {
+    return null;
   }
 
   return (

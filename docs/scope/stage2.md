@@ -110,7 +110,7 @@ spec [0044](../specs/0044-home-upcoming-events/index.md) · code in `packages/co
 - [x] Review it (fresh model): `/check review Home несколько upcoming` · [review](../reviews/2026-12-01-feat-home-upcoming-events.md) (Approve; minors fixed)
 - [x] Document it: `/document Home несколько upcoming`
 
-### 47. Паритет S08/S09 по рефам (Milestone B) · in-progress · from spec 0041
+### 47. Паритет S08/S09 по рефам (Milestone B) · done · from spec 0041
 
 Визуальное выравнивание списка и карточки мероприятия с рефами 06, 10, 11, 12 после оболочки 0041.
 **Done when:** S08/S09 читаются как одна композиция с рефами (типографика, блоки, empty), без новых API без нужды.
@@ -122,10 +122,10 @@ spec [0045](../specs/0045-events-s08-s09-parity/index.md) · code in `apps/web/s
   - [x] FilterSheet + upcoming badge (AC-3, AC-4)
   - [x] S09 home-card sections + no-shows (AC-5, AC-6)
   - [x] typecheck/depcruise (AC-7)
-- [ ] Verify it: `/check verify паритет S08 S09`
-- [ ] Test it: `/test паритет S08 S09`
-- [ ] Review it (fresh model): `/check review паритет S08 S09`
-- [ ] Document it: `/document паритет S08 S09`
+- [x] Verify it: `/check verify паритет S08 S09` · [verify](../specs/0045-events-s08-s09-parity/verify.md)
+- [x] Test it: `/test паритет S08 S09` · event-list-chrome.test.ts
+- [x] Review it (fresh model): `/check review паритет S08 S09` · [review](../reviews/2026-12-01-feat-events-s08-s09-parity.md) (Approve; minors fixed)
+- [x] Document it: `/document паритет S08 S09`
 
 ### 48. Позиция в листе ожидания на карточке · planned · needs a decision · from spec 0043
 

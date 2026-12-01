@@ -493,6 +493,7 @@ export const ru = {
     filterBlitz: "Блиц",
     filterSheetTitle: "Тип мероприятия",
     filterOpen: "Фильтр",
+    filterTrigger: "Фильтр: {{value}}",
     typeClubNight: "Клубный вечер",
     typeTournament: "Турнир",
     typeLecture: "Лекция",

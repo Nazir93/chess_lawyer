@@ -1,7 +1,7 @@
 # 0045. Паритет S08/S09 по рефам (Milestone B)
 
 **Date**: 2026-12-01
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
