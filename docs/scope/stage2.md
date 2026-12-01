@@ -127,7 +127,7 @@ spec [0045](../specs/0045-events-s08-s09-parity/index.md) · code in `apps/web/s
 - [x] Review it (fresh model): `/check review паритет S08 S09` · [review](../reviews/2026-12-01-feat-events-s08-s09-parity.md) (Approve; minors fixed)
 - [x] Document it: `/document паритет S08 S09`
 
-### 48. Позиция в листе ожидания на карточке · in-progress · from spec 0043
+### 48. Позиция в листе ожидания на карточке · done · from spec 0043
 
 На Home/list при `waitlisted` понятный copy (место в очереди), не только «Открыть».
 **Done when:** slim DTO или согласованный fallback даёт позицию; CTA copy честный; без id регистрации на list.
@@ -142,7 +142,7 @@ spec [0046](../specs/0046-waitlist-card-position/index.md) · code in `packages/
 - [x] Verify it: `/check verify waitlist позиция` · [verify](../specs/0046-waitlist-card-position/verify.md)
 - [x] Test it: `/test waitlist позиция` · list-registration + event-card-cta-label + enrichment
 - [x] Review it (fresh model): `/check review waitlist позиция` · [review](../reviews/2026-12-01-feat-waitlist-card-position.md) (Changes requested → major fixed)
-- [ ] Document it: `/document waitlist позиция`
+- [x] Document it: `/document waitlist позиция` · CHANGELOG + PR
 
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 

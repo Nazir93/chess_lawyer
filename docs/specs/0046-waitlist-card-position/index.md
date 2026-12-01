@@ -1,7 +1,7 @@
 # 0046. Позиция в листе ожидания на карточке
 
 **Date**: 2026-12-01
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
