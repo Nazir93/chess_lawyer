@@ -1,7 +1,7 @@
 # 0047. Паритет S12 / S13 / S15 (Milestone C)
 
 **Date**: 2026-12-02
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

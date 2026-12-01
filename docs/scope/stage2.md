@@ -144,7 +144,7 @@ spec [0046](../specs/0046-waitlist-card-position/index.md) · code in `packages/
 - [x] Review it (fresh model): `/check review waitlist позиция` · [review](../reviews/2026-12-01-feat-waitlist-card-position.md) (Changes requested → major fixed)
 - [x] Document it: `/document waitlist позиция` · CHANGELOG + PR
 
-### 49. Паритет S12 / S13 / S15 (Milestone C) · in-progress · from spec 0041/0045
+### 49. Паритет S12 / S13 / S15 (Milestone C) · done · from spec 0041/0045
 
 Довести рейтинг, профиль игрока и свой профиль до композиции рефов 13 / 31 / 32 / 38 без новых API, где данных уже хватает.
 **Done when:** S12/S13/S15 читаются как референсы по иерархии, отступам и ключевым блокам; без выдуманных полей API.
@@ -157,9 +157,9 @@ spec [0047](../specs/0047-s12-s13-s15-parity/index.md) · code in `apps/web/src/
   - [x] S15 PhotoUpload + language + rhythm (AC-5…AC-7)
   - [x] i18n / typecheck / depcruise (AC-8)
 - [x] Verify it: `/check verify паритет S12 S13 S15` · [verify](../specs/0047-s12-s13-s15-parity/verify.md)
-- [x] Test it: `/test паритет S12 S13 S15` · parity-keys Milestone C keys
-- [ ] Review it (fresh model): `/check review паритет S12 S13 S15`
-- [ ] Document it: `/document паритет S12 S13 S15`
+- [x] Test it: `/test паритет S12 S13 S15` · language + showStats helpers + parity-keys
+- [x] Review it (fresh model): `/check review паритет S12 S13 S15` · [review](../reviews/2026-12-02-feat-s12-s13-s15-parity.md) (majors fixed)
+- [x] Document it: `/document паритет S12 S13 S15` · CHANGELOG + PR
 
 ### 50. Плотная позиция waitlist (compact rank) · planned · from spec 0046
 
