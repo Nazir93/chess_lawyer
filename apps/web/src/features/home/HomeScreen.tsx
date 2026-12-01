@@ -22,7 +22,7 @@ import { RatingScreen } from "../rating/RatingScreen.js";
 import { formatRatingDelta, winRatePct } from "../rating/format.js";
 import { AnnouncementsScreen } from "./AnnouncementsScreen.js";
 import { coverFromFileId } from "../events/api.js";
-import { showEventRegisterCta } from "../events/event-card-cta.js";
+import { eventCardCtaLabel } from "../events/event-card-cta-label.js";
 import { fileUrl } from "../catalog/api.js";
 import { fetchHome } from "./api.js";
 
@@ -245,15 +245,11 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
                     name: p.displayName,
                     src: fileUrl(p.avatarUrl) ?? undefined,
                   }))}
-                  ctaLabel={
-                    showEventRegisterCta({
-                      status: ev.status,
-                      cutoffAt: ev.cutoffAt,
-                      myRegistration: ev.myRegistration,
-                    })
-                      ? t("actions.register")
-                      : t("events.openDetail")
-                  }
+                  ctaLabel={eventCardCtaLabel({
+                    status: ev.status,
+                    cutoffAt: ev.cutoffAt,
+                    myRegistration: ev.myRegistration,
+                  })}
                   onCta={() => setScreen({ kind: "events", eventId: ev.id })}
                 />
               ))}

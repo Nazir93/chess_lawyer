@@ -866,7 +866,10 @@ describe("EventsService", () => {
       userId: "u1",
     });
     expect(store.findRegistrationsByEvents).toHaveBeenCalledWith("m-self", ["e1"]);
-    expect(items[0]?.myRegistration).toEqual({ status: "registered" });
+    expect(items[0]?.myRegistration).toEqual({
+      status: "registered",
+      waitlistPosition: null,
+    });
   });
 
   it("listMember leaves myRegistration null without active membership", async () => {
@@ -957,7 +960,10 @@ describe("EventsService", () => {
     );
     const items = await service.listUpcomingSummaries("u1");
     expect(store.findRegistrationsByEvents).toHaveBeenCalledWith("m-self", ["e1"]);
-    expect(items[0]?.myRegistration).toEqual({ status: "waitlisted" });
+    expect(items[0]?.myRegistration).toEqual({
+      status: "waitlisted",
+      waitlistPosition: 2,
+    });
   });
 
   it("listUpcomingSummaries leaves myRegistration null without membership", async () => {
@@ -1028,6 +1034,9 @@ describe("EventsService", () => {
       "e-b",
     ]);
     expect(items[0]?.myRegistration).toBeNull();
-    expect(items[1]?.myRegistration).toEqual({ status: "registered" });
+    expect(items[1]?.myRegistration).toEqual({
+      status: "registered",
+      waitlistPosition: null,
+    });
   });
 });
