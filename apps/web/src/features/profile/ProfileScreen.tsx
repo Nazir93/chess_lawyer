@@ -30,12 +30,9 @@ import {
   requestErasure,
   uploadAvatar,
 } from "./api.js";
+import { normalizedLanguage } from "./language.js";
 
 type Mode = "home" | "edit" | "notifications" | "privacy" | "language";
-
-function normalizedLanguage(raw: string | null | undefined): "ru" | "en" {
-  return raw === "en" ? "en" : "ru";
-}
 
 function languageLabel(code: "ru" | "en"): string {
   return code === "en" ? t("profile.languageEn") : t("profile.languageRu");
@@ -180,7 +177,11 @@ export function ProfileScreen({
   }
 
   async function onSaveLanguage(next: "ru" | "en") {
+    if (!profile || saving) return;
+    if (normalizedLanguage(profile.language) === next) return;
+    setSaving(true);
     const res = await patchMySettings({ language: next });
+    setSaving(false);
     if (!res.ok) {
       setToast(t("profile.saveError"));
       return;
@@ -297,11 +298,7 @@ export function ProfileScreen({
             <PhotoUpload
               previewUrl={avatarSrc}
               onPick={() => fileInputRef.current?.click()}
-              onRemove={
-                profile.avatarFileId || avatarSrc
-                  ? () => void onRemoveAvatar()
-                  : undefined
-              }
+              onRemove={avatarSrc ? () => void onRemoveAvatar() : undefined}
             />
           </div>
           <label className="profile-field">

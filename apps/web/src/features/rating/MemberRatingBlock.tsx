@@ -6,6 +6,7 @@ import type {
 } from "@lcc/contracts";
 import { GameRow, MetricTiles, WdlBar } from "@lcc/ui";
 import { formatRatingDelta, gameScoreLabel, winRatePct } from "./format.js";
+import { showMemberRatingStats } from "./member-rating-visibility.js";
 
 function resultScore(result: MemberGameHistoryItem["result"]): string {
   if (result === "win") return t("clubRating.scoreWin");
@@ -29,7 +30,10 @@ export function MemberRatingBlock({
     .filter((p): p is number => p != null)
     .sort((a, b) => a - b)[0];
 
-  const showStats = rating.ratedGamesCount > 0 || rating.tournamentsCount > 0;
+  const showStats = showMemberRatingStats({
+    ratedGamesCount: rating.ratedGamesCount,
+    tournamentsCount: rating.tournamentsCount,
+  });
 
   return (
     <section className="member-rating">

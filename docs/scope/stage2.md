@@ -156,8 +156,8 @@ spec [0047](../specs/0047-s12-s13-s15-parity/index.md) · code in `apps/web/src/
   - [x] S13 home-card + GameRow (AC-3, AC-4)
   - [x] S15 PhotoUpload + language + rhythm (AC-5…AC-7)
   - [x] i18n / typecheck / depcruise (AC-8)
-- [ ] Verify it: `/check verify паритет S12 S13 S15`
-- [ ] Test it: `/test паритет S12 S13 S15`
+- [x] Verify it: `/check verify паритет S12 S13 S15` · [verify](../specs/0047-s12-s13-s15-parity/verify.md)
+- [x] Test it: `/test паритет S12 S13 S15` · parity-keys Milestone C keys
 - [ ] Review it (fresh model): `/check review паритет S12 S13 S15`
 - [ ] Document it: `/document паритет S12 S13 S15`
 

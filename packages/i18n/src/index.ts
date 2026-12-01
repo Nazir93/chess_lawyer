@@ -688,7 +688,7 @@ export const ru = {
     languageEn: "English",
     languageHint:
       "Сейчас интерфейс на русском. Английский словарь появится позже; выбор сохранится в профиле.",
-    languageCurrent: "{{label}}",
+    languageCurrent: "Выбрано: {{label}}",
     tileRating: "Рейтинг",
     tileMember: "Номер",
     tilesSection: "Сводка",
