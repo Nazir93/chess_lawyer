@@ -121,6 +121,16 @@
   gap: var(--lcc-space-4);
 }
 
+.event-noshow-row {
+  padding: var(--lcc-space-3) 0;
+  border-bottom: 1px solid var(--lcc-border);
+  font-weight: 600;
+}
+
+.event-noshow-row:last-child {
+  border-bottom: 0;
+}
+
 .muted {
   color: var(--lcc-muted);
 }
@@ -453,14 +463,7 @@
 }
 
 .tabs,
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tabs button,
-.filters button {
+.tabs button {
   border: 1px solid var(--lcc-border, #ddd);
   background: transparent;
   padding: 0.35rem 0.65rem;
@@ -468,8 +471,7 @@
   border-radius: 0.35rem;
 }
 
-.tabs button[aria-current="page"],
-.filters button[aria-pressed="true"] {
+.tabs button[aria-current="page"] {
   font-weight: 600;
   border-color: var(--lcc-fg, #111);
 }

@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Events S08/S09 visual parity Milestone B (feature 47, spec 0045): calendar header bell, list skeletons, FilterSheet for type, upcoming status badges, detail sections in home-card rhythm; client-only.
 - Home upcoming feed (feature 46, spec 0044): `sections.upcomingEvents` (up to 3 nearest published / registration_closed) replaces single `nextEvent`; same 0043 card enrichment and CTA. Deploy API before web (breaking Home JSON).
 - Home and event list CTA accuracy (feature 45, spec 0043): `hostName` and slim `myRegistration.status` on list/home DTOs; «Записаться» only when published, before cutoff, and registration is non-blocking; batched organizer lookup via `listOrganizersForEvents`.
 - UI parity shell and Home (feature 43, spec 0041): member app dark Emerald by default (Q25); Montserrat UI font; shared `TabBar` / `AppHeader` (bell + unread badge) on root and nested screens; Home as card feed (Now, upcoming EventCard with register CTA, recent medals, announcements) without push/prefs on Home; follow-up polish for S08/S09, S12/S15, catalog S13–S14, inbox S16 (WDL track, player history, push banner). Client-only, no new `/v1` paths.
