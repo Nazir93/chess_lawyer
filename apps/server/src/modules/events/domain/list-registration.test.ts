@@ -11,22 +11,31 @@ const NON_WAITLISTED: RegistrationStatus[] = [
   "no_show",
 ];
 
-describe("toListRegistration (spec 0046)", () => {
-  it("keeps waitlistPosition when waitlisted", () => {
-    expect(toListRegistration({ status: "waitlisted", waitlistPosition: 3 })).toEqual({
+describe("toListRegistration (spec 0046 / 0048)", () => {
+  it("uses dense displayPosition when waitlisted", () => {
+    expect(
+      toListRegistration({ status: "waitlisted", waitlistPosition: 5 }, 2),
+    ).toEqual({
       status: "waitlisted",
-      waitlistPosition: 3,
+      waitlistPosition: 2,
     });
   });
 
-  it("nulls position when waitlisted without number", () => {
+  it("does not fall back to ticket when displayPosition omitted", () => {
+    expect(toListRegistration({ status: "waitlisted", waitlistPosition: 3 })).toEqual({
+      status: "waitlisted",
+      waitlistPosition: null,
+    });
+  });
+
+  it("allows explicit null displayPosition", () => {
     expect(
-      toListRegistration({ status: "waitlisted", waitlistPosition: null }),
+      toListRegistration({ status: "waitlisted", waitlistPosition: 4 }, null),
     ).toEqual({ status: "waitlisted", waitlistPosition: null });
   });
 
   it.each(NON_WAITLISTED)("nulls position for status %s", (status) => {
-    expect(toListRegistration({ status, waitlistPosition: 1 })).toEqual({
+    expect(toListRegistration({ status, waitlistPosition: 1 }, 9)).toEqual({
       status,
       waitlistPosition: null,
     });

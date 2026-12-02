@@ -21,6 +21,7 @@ describe("EventsService", () => {
     claimEventAnnounce: vi.fn(),
     findRegistration: vi.fn(),
     findRegistrationsByEvents: vi.fn(),
+    findWaitlistedPeersByEvents: vi.fn(),
   };
   const venues = {
     getAdmin: vi.fn(),
@@ -70,6 +71,7 @@ describe("EventsService", () => {
     roles.listEventOrganizers.mockResolvedValue({ items: [] });
     roles.listOrganizersForEvents.mockResolvedValue(new Map());
     store.findRegistrationsByEvents.mockResolvedValue(new Map());
+    store.findWaitlistedPeersByEvents.mockResolvedValue(new Map());
     store.findRegistration.mockResolvedValue(null);
     membership.findActiveByUserId.mockResolvedValue(null);
     profiles.getDisplayNames.mockResolvedValue(new Map());
@@ -951,15 +953,35 @@ describe("EventsService", () => {
             eventId: "e1",
             memberId: "m-self",
             status: "waitlisted",
-            waitlistPosition: 2,
-            createdAt: new Date(),
+            waitlistPosition: 5,
+            createdAt: new Date("2030-01-02T00:00:00.000Z"),
             checkedInAt: null,
           },
         ],
       ]),
     );
+    store.findWaitlistedPeersByEvents.mockResolvedValue(
+      new Map([
+        [
+          "e1",
+          [
+            {
+              id: "reg-earlier",
+              waitlistPosition: 1,
+              createdAt: new Date("2030-01-01T00:00:00.000Z"),
+            },
+            {
+              id: "reg1",
+              waitlistPosition: 5,
+              createdAt: new Date("2030-01-02T00:00:00.000Z"),
+            },
+          ],
+        ],
+      ]),
+    );
     const items = await service.listUpcomingSummaries("u1");
     expect(store.findRegistrationsByEvents).toHaveBeenCalledWith("m-self", ["e1"]);
+    expect(store.findWaitlistedPeersByEvents).toHaveBeenCalledWith(["e1"]);
     expect(items[0]?.myRegistration).toEqual({
       status: "waitlisted",
       waitlistPosition: 2,
