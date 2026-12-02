@@ -516,6 +516,9 @@ export const ru = {
     waitlistedCtaUnknown: "В листе ожидания",
     offeredCta: "Принять место",
     offeredCtaWithTime: "Принять · {{time}}",
+    offerRemainingHours: "{{hours}} ч {{minutes}} мин",
+    offerRemainingMinutes: "{{minutes}} мин",
+    offerRemainingUnderMinute: "меньше минуты",
     offerTitle: "Вам предложили место",
     declineOffer: "Отказаться",
     offerError: "Не удалось обработать предложение.",
@@ -950,4 +953,21 @@ export function formatDuration(ms: number): string {
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+/** Spec 0049: coarse remaining for list CTA (BR10 offers last hours; no seconds). */
+export function formatOfferRemaining(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) {
+    return t("events.offerRemainingUnderMinute");
+  }
+  const totalMinutes = Math.floor(ms / 60_000);
+  if (totalMinutes < 1) {
+    return t("events.offerRemainingUnderMinute");
+  }
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours >= 1) {
+    return t("events.offerRemainingHours", { hours, minutes });
+  }
+  return t("events.offerRemainingMinutes", { minutes });
 }

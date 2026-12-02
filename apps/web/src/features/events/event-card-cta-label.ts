@@ -1,5 +1,5 @@
 import type { EventStatus, RegistrationStatus } from "@lcc/contracts";
-import { formatDuration, t } from "@lcc/i18n";
+import { formatOfferRemaining, t } from "@lcc/i18n";
 import { showEventRegisterCta } from "./event-card-cta.js";
 
 /** Spec 0046 / 0049: CTA copy for Home / Events list cards. */
@@ -34,11 +34,12 @@ export function eventCardCtaLabel(input: {
       const remainingMs = new Date(expires).getTime() - now.getTime();
       if (remainingMs > 0) {
         return t("events.offeredCtaWithTime", {
-          time: formatDuration(remainingMs),
+          time: formatOfferRemaining(remainingMs),
         });
       }
     }
-    return t("events.offeredCta");
+    // Expired or missing pending offer: do not invite accept on the card.
+    return t("events.openDetail");
   }
   if (
     showEventRegisterCta({

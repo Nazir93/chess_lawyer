@@ -28,7 +28,7 @@ describe("eventCardCtaLabel (spec 0046 AC-3 / 0049 AC-3)", () => {
     ).toBe(t("events.waitlistedCtaUnknown"));
   });
 
-  it("shows offered CTA with remaining time", () => {
+  it("shows offered CTA with coarse remaining time (minutes)", () => {
     expect(
       eventCardCtaLabel({
         status: "published",
@@ -40,10 +40,33 @@ describe("eventCardCtaLabel (spec 0046 AC-3 / 0049 AC-3)", () => {
         },
         now,
       }),
-    ).toBe(t("events.offeredCtaWithTime", { time: "15:00" }));
+    ).toBe(
+      t("events.offeredCtaWithTime", {
+        time: t("events.offerRemainingMinutes", { minutes: 15 }),
+      }),
+    );
   });
 
-  it("fallback offered CTA without expiry", () => {
+  it("shows offered CTA with coarse remaining time (hours)", () => {
+    expect(
+      eventCardCtaLabel({
+        status: "published",
+        cutoffAt: cutoff,
+        myRegistration: {
+          status: "offered",
+          waitlistPosition: null,
+          offerExpiresAt: "2030-05-01T23:45:00.000Z",
+        },
+        now,
+      }),
+    ).toBe(
+      t("events.offeredCtaWithTime", {
+        time: t("events.offerRemainingHours", { hours: 11, minutes: 45 }),
+      }),
+    );
+  });
+
+  it("open detail when offered without expiry", () => {
     expect(
       eventCardCtaLabel({
         status: "published",
@@ -55,10 +78,10 @@ describe("eventCardCtaLabel (spec 0046 AC-3 / 0049 AC-3)", () => {
         },
         now,
       }),
-    ).toBe(t("events.offeredCta"));
+    ).toBe(t("events.openDetail"));
   });
 
-  it("fallback offered CTA when expiry already passed", () => {
+  it("open detail when offered expiry already passed", () => {
     expect(
       eventCardCtaLabel({
         status: "published",
@@ -70,7 +93,7 @@ describe("eventCardCtaLabel (spec 0046 AC-3 / 0049 AC-3)", () => {
         },
         now,
       }),
-    ).toBe(t("events.offeredCta"));
+    ).toBe(t("events.openDetail"));
   });
 
   it("register when open and no registration", () => {

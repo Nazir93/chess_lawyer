@@ -1,7 +1,7 @@
 # 0049. CTA оффера места на карточке списка
 
 **Date**: 2026-12-02
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
@@ -18,7 +18,7 @@ When a member has a pending seat offer, Home and Events list cards show an hones
 
 - **AC-1**: Slim `EventListRegistrationSchema` includes `offerExpiresAt` (`string` datetime or `null`). Set only when status is `offered` and a pending seat offer exists; otherwise `null`. Non offered statuses keep `null`.
 - **AC-2**: List and Home enrichment load pending offers in one batch for the caller's `offered` registrations (no N+1). Skip the query when none are offered.
-- **AC-3**: `eventCardCtaLabel` for `offered` returns dedicated copy (accept place, with remaining time when `offerExpiresAt` is present and in the future; fallback without timer when missing or expired). Cancelled and completed still force open detail copy.
+- **AC-3**: `eventCardCtaLabel` for `offered` returns accept copy with coarse remaining time (hours and minutes, no seconds; BR10 default is hours) when `offerExpiresAt` is present and in the future. When expiry is missing or already past, use open detail copy (do not invite accept). Cancelled and completed still force open detail copy.
 - **AC-4**: Card `onCta` keeps navigating to event detail (no accept or decline from the card). Detail offer UI and DTOs unchanged.
 - **AC-5**: `waitlistPosition` rules from 0046/0048 unchanged. Admin list `myRegistration` stays null. Typecheck, OpenAPI regen if contracts change, depcruise green. Unit tests for CTA label and slim mapping.
 
