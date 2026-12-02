@@ -15,6 +15,7 @@ import { SettingsService } from "../../settings/index.js";
 import { VenuesService } from "../../venues/index.js";
 import { pickHostName } from "../domain/host-name.js";
 import { buildEventIcs } from "../domain/ics.js";
+import { denseWaitlistRank, type WaitlistPeer } from "../domain/dense-waitlist-rank.js";
 import { toListRegistration } from "../domain/list-registration.js";
 import { regulationLine } from "../domain/regulation.js";
 import {
@@ -504,28 +505,35 @@ export class EventsService {
     const eventIds = rows.map((r) => r.event.id);
     const previews = await this.buildPreviews(eventIds);
     const hosts = await this.hostNameForEvents(eventIds);
+    const peersByEvent = await this.store.findWaitlistedPeersByEvents(eventIds);
     return {
-      items: rows.map((r) => ({
-        event: this.toListItem(
-          {
-            ...r.event,
-            ...r.venue,
-            tournament: r.tournament,
+      items: rows.map((r) => {
+        const display = this.displayWaitlistPosition(
+          r.registration,
+          peersByEvent.get(r.event.id) ?? [],
+        );
+        return {
+          event: this.toListItem(
+            {
+              ...r.event,
+              ...r.venue,
+              tournament: r.tournament,
+            },
+            previews.get(r.event.id) ?? [],
+            {
+              hostName: hosts.get(r.event.id) ?? null,
+              myRegistration: toListRegistration(r.registration, display),
+            },
+          ),
+          registration: {
+            id: r.registration.id,
+            status: r.registration.status,
+            waitlistPosition: r.registration.status === "waitlisted" ? display : null,
+            checkedInAt: r.registration.checkedInAt?.toISOString() ?? null,
+            createdAt: r.registration.createdAt.toISOString(),
           },
-          previews.get(r.event.id) ?? [],
-          {
-            hostName: hosts.get(r.event.id) ?? null,
-            myRegistration: toListRegistration(r.registration),
-          },
-        ),
-        registration: {
-          id: r.registration.id,
-          status: r.registration.status,
-          waitlistPosition: r.registration.waitlistPosition,
-          checkedInAt: r.registration.checkedInAt?.toISOString() ?? null,
-          createdAt: r.registration.createdAt.toISOString(),
-        },
-      })),
+        };
+      }),
     };
   }
 
@@ -595,7 +603,7 @@ export class EventsService {
       },
     });
     if (!result.ok) throw mapRegError(result.code);
-    return toRegDto(result.registration);
+    return this.toRegistrationDto(result.registration);
   }
 
   async verifyQrCheckin(user: AuthUser, input: { eventId: string; token: string }) {
@@ -657,7 +665,7 @@ export class EventsService {
       outcome: fresh ? ("admitted" as const) : ("already_checked_in" as const),
       displayName,
       membershipNumber: member.number,
-      registration: toRegDto(result.registration),
+      registration: await this.toRegistrationDto(result.registration),
     };
   }
 
@@ -701,7 +709,7 @@ export class EventsService {
       },
     });
     if (!result.ok) throw mapRegError(result.code);
-    return toRegDto(result.registration);
+    return this.toRegistrationDto(result.registration);
   }
 
   async assignOrganizer(eventId: string, userId: string, actorId: string) {
@@ -757,12 +765,16 @@ export class EventsService {
     const regs = member
       ? await this.store.findRegistrationsByEvents(member.id, ids)
       : new Map();
+    const peersByEvent = await this.store.findWaitlistedPeersByEvents(ids);
     return {
       items: rows.map((r) => {
         const reg = regs.get(r.id);
+        const display = reg
+          ? this.displayWaitlistPosition(reg, peersByEvent.get(r.id) ?? [])
+          : null;
         return this.toListItem(r, previews.get(r.id) ?? [], {
           hostName: hosts.get(r.id) ?? null,
-          myRegistration: reg ? toListRegistration(reg) : null,
+          myRegistration: reg ? toListRegistration(reg, display) : null,
         });
       }),
     };
@@ -844,12 +856,27 @@ export class EventsService {
       }
     }
 
+    let waitlistDisplayPosition: number | null | undefined;
+    if (myRegistration?.status === "waitlisted") {
+      const peersByEvent = await this.store.findWaitlistedPeersByEvents([id]);
+      waitlistDisplayPosition = this.displayWaitlistPosition(
+        myRegistration,
+        peersByEvent.get(id) ?? [],
+      );
+    }
+
     return this.toDetail(
       row,
       myRegistration,
       { offerExpiresAt, offerId },
       previews.get(id) ?? [],
-      { organizers, noShows, completionSummary, hostName },
+      {
+        organizers,
+        noShows,
+        completionSummary,
+        hostName,
+        waitlistDisplayPosition,
+      },
     );
   }
 
@@ -898,7 +925,7 @@ export class EventsService {
     if (!result.ok) {
       throw mapRegError(result.code);
     }
-    return toRegDto(result.registration);
+    return this.toRegistrationDto(result.registration);
   }
 
   async cancelUpcomingForMember(membershipId: string): Promise<number> {
@@ -940,7 +967,7 @@ export class EventsService {
     if (!result.ok) {
       throw mapRegError(result.code);
     }
-    return toRegDto(result.registration);
+    return this.toRegistrationDto(result.registration);
   }
 
   async acceptOffer(eventId: string, offerId: string, userId: string) {
@@ -970,7 +997,7 @@ export class EventsService {
       },
     });
     if (!result.ok) throw mapRegError(result.code);
-    return toRegDto(result.registration);
+    return this.toRegistrationDto(result.registration);
   }
 
   async declineOffer(eventId: string, offerId: string, userId: string) {
@@ -1004,7 +1031,7 @@ export class EventsService {
       },
     });
     if (!result.ok) throw mapRegError(result.code);
-    return toRegDto(result.registration);
+    return this.toRegistrationDto(result.registration);
   }
 
   async expireSeatOffers(): Promise<number> {
@@ -1049,8 +1076,12 @@ export class EventsService {
     const regs = member
       ? await this.store.findRegistrationsByEvents(member.id, ids)
       : new Map();
+    const peersByEvent = await this.store.findWaitlistedPeersByEvents(ids);
     return rows.map((row) => {
       const reg = regs.get(row.id);
+      const display = reg
+        ? this.displayWaitlistPosition(reg, peersByEvent.get(row.id) ?? [])
+        : null;
       return {
         id: row.id,
         title: row.title,
@@ -1072,7 +1103,7 @@ export class EventsService {
         coverFileId: row.venueCoverFileId,
         participantsPreview: previews.get(row.id) ?? [],
         hostName: hosts.get(row.id) ?? null,
-        myRegistration: reg ? toListRegistration(reg) : null,
+        myRegistration: reg ? toListRegistration(reg, display) : null,
       };
     });
   }
@@ -1176,12 +1207,21 @@ export class EventsService {
         noShowCount: number;
       } | null;
       hostName?: string | null;
+      waitlistDisplayPosition?: number | null;
     },
   ) {
+    const display =
+      extras?.waitlistDisplayPosition !== undefined
+        ? extras.waitlistDisplayPosition
+        : myRegistration?.status === "waitlisted"
+          ? myRegistration.waitlistPosition
+          : null;
     return {
       ...this.toListItem(row, preview, {
         hostName: extras?.hostName ?? null,
-        myRegistration: myRegistration ? toListRegistration(myRegistration) : null,
+        myRegistration: myRegistration
+          ? toListRegistration(myRegistration, display)
+          : null,
       }),
       description: row.description,
       venue:
@@ -1206,7 +1246,7 @@ export class EventsService {
         ? {
             id: myRegistration.id,
             status: myRegistration.status,
-            waitlistPosition: myRegistration.waitlistPosition,
+            waitlistPosition: myRegistration.status === "waitlisted" ? display : null,
             offerId: offer?.offerId ?? null,
             offerExpiresAt: offer?.offerExpiresAt ?? null,
             createdAt: myRegistration.createdAt.toISOString(),
@@ -1218,6 +1258,27 @@ export class EventsService {
       completionSummary: extras?.completionSummary ?? null,
       createdAt: row.createdAt.toISOString(),
     };
+  }
+
+  /** Spec 0048: dense display rank among current waitlisted peers. */
+  private displayWaitlistPosition(
+    reg: RegistrationRecord,
+    peers: WaitlistPeer[],
+  ): number | null {
+    if (reg.status !== "waitlisted") return null;
+    return denseWaitlistRank(reg.id, peers);
+  }
+
+  private async toRegistrationDto(reg: RegistrationRecord) {
+    if (reg.status !== "waitlisted") {
+      return toRegDto(reg, null);
+    }
+    const peersByEvent = await this.store.findWaitlistedPeersByEvents([reg.eventId]);
+    const display = this.displayWaitlistPosition(
+      reg,
+      peersByEvent.get(reg.eventId) ?? [],
+    );
+    return toRegDto(reg, display);
   }
 
   private async buildPreviews(
@@ -1272,12 +1333,12 @@ export class EventsService {
   }
 }
 
-function toRegDto(reg: RegistrationRecord) {
+function toRegDto(reg: RegistrationRecord, displayPosition: number | null = null) {
   return {
     id: reg.id,
     eventId: reg.eventId,
     status: reg.status,
-    waitlistPosition: reg.waitlistPosition,
+    waitlistPosition: reg.status === "waitlisted" ? displayPosition : null,
     checkedInAt: reg.checkedInAt?.toISOString() ?? null,
     createdAt: reg.createdAt.toISOString(),
   };

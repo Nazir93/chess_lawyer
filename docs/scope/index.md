@@ -62,7 +62,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 47  | Паритет S08/S09 по рефам (Milestone B)     | Stage 2    | done        |
 | 48  | Позиция в листе ожидания на карточке       | Stage 2    | done        |
 | 49  | Паритет S12 / S13 / S15 (Milestone C)      | Stage 2    | done        |
-| 50  | Плотная позиция waitlist (compact rank)    | Stage 2    | planned     |
+| 50  | Плотная позиция waitlist (compact rank)    | Stage 2    | in-progress |
 | 51  | CTA оффера места на карточке списка        | Stage 2    | planned     |
 | 52  | Past list: EventCardPast / топ-3 сниппет   | Stage 2    | planned     |
 | 53  | Standings row: рейтинг (+ аватар)          | Stage 2    | planned     |

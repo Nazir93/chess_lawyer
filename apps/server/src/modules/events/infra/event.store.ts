@@ -489,6 +489,52 @@ export class EventStore {
     return map;
   }
 
+  /**
+   * Spec 0048: current waitlisted peers per event for dense display rank.
+   * Sorted for stable FIFO: ticket ASC, createdAt ASC, id ASC.
+   */
+  async findWaitlistedPeersByEvents(
+    eventIds: string[],
+  ): Promise<
+    Map<string, Array<{ id: string; waitlistPosition: number | null; createdAt: Date }>>
+  > {
+    const map = new Map<
+      string,
+      Array<{ id: string; waitlistPosition: number | null; createdAt: Date }>
+    >();
+    if (eventIds.length === 0) return map;
+    for (const id of eventIds) map.set(id, []);
+    const rows = await this.db
+      .select({
+        id: registrations.id,
+        eventId: registrations.eventId,
+        waitlistPosition: registrations.waitlistPosition,
+        createdAt: registrations.createdAt,
+      })
+      .from(registrations)
+      .where(
+        and(
+          inArray(registrations.eventId, eventIds),
+          eq(registrations.status, "waitlisted"),
+        ),
+      )
+      .orderBy(
+        asc(registrations.waitlistPosition),
+        asc(registrations.createdAt),
+        asc(registrations.id),
+      );
+    for (const row of rows) {
+      const list = map.get(row.eventId) ?? [];
+      list.push({
+        id: row.id,
+        waitlistPosition: row.waitlistPosition,
+        createdAt: row.createdAt,
+      });
+      map.set(row.eventId, list);
+    }
+    return map;
+  }
+
   /** Earliest registered/attended active members per event (AvatarStack, cap in SQL). */
   async listRegistrationPreview(
     eventIds: string[],
