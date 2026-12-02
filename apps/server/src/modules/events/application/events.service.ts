@@ -505,7 +505,13 @@ export class EventsService {
     const eventIds = rows.map((r) => r.event.id);
     const previews = await this.buildPreviews(eventIds);
     const hosts = await this.hostNameForEvents(eventIds);
-    const peersByEvent = await this.store.findWaitlistedPeersByEvents(eventIds);
+    const waitlistEventIds = rows
+      .filter((r) => r.registration.status === "waitlisted")
+      .map((r) => r.event.id);
+    const peersByEvent =
+      waitlistEventIds.length > 0
+        ? await this.store.findWaitlistedPeersByEvents(waitlistEventIds)
+        : new Map();
     return {
       items: rows.map((r) => {
         const display = this.displayWaitlistPosition(
@@ -765,7 +771,11 @@ export class EventsService {
     const regs = member
       ? await this.store.findRegistrationsByEvents(member.id, ids)
       : new Map();
-    const peersByEvent = await this.store.findWaitlistedPeersByEvents(ids);
+    const waitlistEventIds = ids.filter((id) => regs.get(id)?.status === "waitlisted");
+    const peersByEvent =
+      waitlistEventIds.length > 0
+        ? await this.store.findWaitlistedPeersByEvents(waitlistEventIds)
+        : new Map();
     return {
       items: rows.map((r) => {
         const reg = regs.get(r.id);
@@ -1076,7 +1086,11 @@ export class EventsService {
     const regs = member
       ? await this.store.findRegistrationsByEvents(member.id, ids)
       : new Map();
-    const peersByEvent = await this.store.findWaitlistedPeersByEvents(ids);
+    const waitlistEventIds = ids.filter((id) => regs.get(id)?.status === "waitlisted");
+    const peersByEvent =
+      waitlistEventIds.length > 0
+        ? await this.store.findWaitlistedPeersByEvents(waitlistEventIds)
+        : new Map();
     return rows.map((row) => {
       const reg = regs.get(row.id);
       const display = reg
@@ -1211,11 +1225,9 @@ export class EventsService {
     },
   ) {
     const display =
-      extras?.waitlistDisplayPosition !== undefined
-        ? extras.waitlistDisplayPosition
-        : myRegistration?.status === "waitlisted"
-          ? myRegistration.waitlistPosition
-          : null;
+      myRegistration?.status === "waitlisted"
+        ? (extras?.waitlistDisplayPosition ?? null)
+        : null;
     return {
       ...this.toListItem(row, preview, {
         hostName: extras?.hostName ?? null,

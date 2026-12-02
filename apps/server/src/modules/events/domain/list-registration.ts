@@ -2,14 +2,14 @@ import type { RegistrationStatus } from "@lcc/contracts";
 
 /**
  * Spec 0046 + 0048: slim list/home registration.
- * Position only when waitlisted; displayPosition is dense rank when provided.
+ * When waitlisted, `displayPosition` must be the dense rank (never the raw ticket).
  */
 export function toListRegistration(
   reg: {
     status: RegistrationStatus;
     waitlistPosition: number | null;
   },
-  displayPosition?: number | null,
+  displayPosition: number | null = null,
 ): {
   status: RegistrationStatus;
   waitlistPosition: number | null;
@@ -17,10 +17,8 @@ export function toListRegistration(
   if (reg.status !== "waitlisted") {
     return { status: reg.status, waitlistPosition: null };
   }
-  const position =
-    displayPosition !== undefined ? displayPosition : reg.waitlistPosition;
   return {
     status: reg.status,
-    waitlistPosition: position,
+    waitlistPosition: displayPosition,
   };
 }
