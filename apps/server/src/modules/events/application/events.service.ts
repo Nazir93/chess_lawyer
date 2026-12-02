@@ -512,6 +512,9 @@ export class EventsService {
       waitlistEventIds.length > 0
         ? await this.store.findWaitlistedPeersByEvents(waitlistEventIds)
         : new Map();
+    const offerExpiresByReg = await this.offerExpiresByRegistrations(
+      rows.map((r) => r.registration),
+    );
     return {
       items: rows.map((r) => {
         const display = this.displayWaitlistPosition(
@@ -528,7 +531,11 @@ export class EventsService {
             previews.get(r.event.id) ?? [],
             {
               hostName: hosts.get(r.event.id) ?? null,
-              myRegistration: toListRegistration(r.registration, display),
+              myRegistration: toListRegistration(
+                r.registration,
+                display,
+                offerExpiresByReg.get(r.registration.id) ?? null,
+              ),
             },
           ),
           registration: {
@@ -776,6 +783,7 @@ export class EventsService {
       waitlistEventIds.length > 0
         ? await this.store.findWaitlistedPeersByEvents(waitlistEventIds)
         : new Map();
+    const offerExpiresByReg = await this.offerExpiresByRegistrations(regs.values());
     return {
       items: rows.map((r) => {
         const reg = regs.get(r.id);
@@ -784,7 +792,9 @@ export class EventsService {
           : null;
         return this.toListItem(r, previews.get(r.id) ?? [], {
           hostName: hosts.get(r.id) ?? null,
-          myRegistration: reg ? toListRegistration(reg, display) : null,
+          myRegistration: reg
+            ? toListRegistration(reg, display, offerExpiresByReg.get(reg.id) ?? null)
+            : null,
         });
       }),
     };
@@ -1091,6 +1101,7 @@ export class EventsService {
       waitlistEventIds.length > 0
         ? await this.store.findWaitlistedPeersByEvents(waitlistEventIds)
         : new Map();
+    const offerExpiresByReg = await this.offerExpiresByRegistrations(regs.values());
     return rows.map((row) => {
       const reg = regs.get(row.id);
       const display = reg
@@ -1117,7 +1128,9 @@ export class EventsService {
         coverFileId: row.venueCoverFileId,
         participantsPreview: previews.get(row.id) ?? [],
         hostName: hosts.get(row.id) ?? null,
-        myRegistration: reg ? toListRegistration(reg, display) : null,
+        myRegistration: reg
+          ? toListRegistration(reg, display, offerExpiresByReg.get(reg.id) ?? null)
+          : null,
       };
     });
   }
@@ -1168,6 +1181,23 @@ export class EventsService {
     return map;
   }
 
+  /** Spec 0049: pending offer expiry ISO by registration id (offered only). */
+  private async offerExpiresByRegistrations(
+    regs: Iterable<{ id: string; status: string }>,
+  ): Promise<Map<string, string>> {
+    const offeredIds: string[] = [];
+    for (const reg of regs) {
+      if (reg.status === "offered") offeredIds.push(reg.id);
+    }
+    const map = new Map<string, string>();
+    if (offeredIds.length === 0) return map;
+    const offers = await this.store.findPendingOffersByRegistrationIds(offeredIds);
+    for (const [registrationId, offer] of offers) {
+      map.set(registrationId, offer.expiresAt.toISOString());
+    }
+    return map;
+  }
+
   private toListItem(
     row: Enriched,
     preview: ParticipantPreview[] = [],
@@ -1176,6 +1206,7 @@ export class EventsService {
       myRegistration?: {
         status: RegistrationRecord["status"];
         waitlistPosition: number | null;
+        offerExpiresAt: string | null;
       } | null;
     },
   ) {

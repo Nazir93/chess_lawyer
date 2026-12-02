@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Offered seat CTA on Home/list cards (feature 51, spec 0049): slim `myRegistration.offerExpiresAt`; CTA «Принять · N ч M мин» (coarse remaining); card still opens detail for accept/decline.
 - Dense waitlist display rank (feature 50, spec 0048): member detail, Home/list, my-events and register/waitlist DTOs show gap-free place N among current waitlisted peers; DB ticket and FIFO offer order unchanged; peers query skipped when the caller is not waitlisted.
 - S12/S13/S15 Milestone C parity (feature 49, spec 0047): rating skeletons, MemberRatingBlock home-card sections, PhotoUpload + language preference on profile (persist only; UI stays Russian).
 - Waitlist position on Home/list cards (feature 48, spec 0046): slim `myRegistration.waitlistPosition` (only when waitlisted); CTA `Лист · место N` via `eventCardCtaLabel` (open detail when cancelled/completed).

@@ -22,6 +22,7 @@ describe("EventsService", () => {
     findRegistration: vi.fn(),
     findRegistrationsByEvents: vi.fn(),
     findWaitlistedPeersByEvents: vi.fn(),
+    findPendingOffersByRegistrationIds: vi.fn(),
   };
   const venues = {
     getAdmin: vi.fn(),
@@ -72,6 +73,7 @@ describe("EventsService", () => {
     roles.listOrganizersForEvents.mockResolvedValue(new Map());
     store.findRegistrationsByEvents.mockResolvedValue(new Map());
     store.findWaitlistedPeersByEvents.mockResolvedValue(new Map());
+    store.findPendingOffersByRegistrationIds.mockResolvedValue(new Map());
     store.findRegistration.mockResolvedValue(null);
     membership.findActiveByUserId.mockResolvedValue(null);
     profiles.getDisplayNames.mockResolvedValue(new Map());
@@ -871,6 +873,7 @@ describe("EventsService", () => {
     expect(items[0]?.myRegistration).toEqual({
       status: "registered",
       waitlistPosition: null,
+      offerExpiresAt: null,
     });
   });
 
@@ -982,9 +985,57 @@ describe("EventsService", () => {
     const items = await service.listUpcomingSummaries("u1");
     expect(store.findRegistrationsByEvents).toHaveBeenCalledWith("m-self", ["e1"]);
     expect(store.findWaitlistedPeersByEvents).toHaveBeenCalledWith(["e1"]);
+    expect(store.findPendingOffersByRegistrationIds).not.toHaveBeenCalled();
     expect(items[0]?.myRegistration).toEqual({
       status: "waitlisted",
       waitlistPosition: 2,
+      offerExpiresAt: null,
+    });
+  });
+
+  it("listUpcomingSummaries attaches offerExpiresAt for offered registration", async () => {
+    store.findUpcomingPublished.mockResolvedValue([publishedListRow]);
+    membership.findActiveByUserId.mockResolvedValue({
+      id: "m-self",
+      userId: "u1",
+      number: "LCC-0001",
+    });
+    store.findRegistrationsByEvents.mockResolvedValue(
+      new Map([
+        [
+          "e1",
+          {
+            id: "reg1",
+            eventId: "e1",
+            memberId: "m-self",
+            status: "offered",
+            waitlistPosition: null,
+            createdAt: new Date("2030-01-02T00:00:00.000Z"),
+            checkedInAt: null,
+          },
+        ],
+      ]),
+    );
+    store.findPendingOffersByRegistrationIds.mockResolvedValue(
+      new Map([
+        [
+          "reg1",
+          {
+            id: "offer1",
+            registrationId: "reg1",
+            status: "pending",
+            expiresAt: new Date("2030-05-01T12:15:00.000Z"),
+          },
+        ],
+      ]),
+    );
+    const items = await service.listUpcomingSummaries("u1");
+    expect(store.findWaitlistedPeersByEvents).not.toHaveBeenCalled();
+    expect(store.findPendingOffersByRegistrationIds).toHaveBeenCalledWith(["reg1"]);
+    expect(items[0]?.myRegistration).toEqual({
+      status: "offered",
+      waitlistPosition: null,
+      offerExpiresAt: "2030-05-01T12:15:00.000Z",
     });
   });
 
@@ -1059,6 +1110,7 @@ describe("EventsService", () => {
     expect(items[1]?.myRegistration).toEqual({
       status: "registered",
       waitlistPosition: null,
+      offerExpiresAt: null,
     });
   });
 });
