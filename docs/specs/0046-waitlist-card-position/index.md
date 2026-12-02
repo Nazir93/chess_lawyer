@@ -75,7 +75,7 @@
 
 ## Follow-up
 
-- [ ] Optional offered CTA countdown on list (out of this slice)
+- [x] Optional offered CTA countdown on list → spec [0049](../0049-offered-cta-list-card/index.md)
 - [ ] Waitlist position compaction / dense rank on leave (ticket numbers can skip; same issue on detail)
 
 ## Rationale

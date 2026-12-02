@@ -178,12 +178,14 @@ spec [0048](../specs/0048-waitlist-dense-rank/index.md) · code in `apps/server/
 - [x] Review it (fresh model): `/check review waitlist dense rank` · [review](../reviews/2026-12-02-feat-waitlist-dense-rank.md) (nits applied)
 - [x] Document it: `/document waitlist dense rank` · CHANGELOG + PR
 
-### 51. CTA оффера места на карточке списка · planned · from spec 0046
+### 51. CTA оффера места на карточке списка · in-progress · from spec 0046
 
 На Home/list при `offered` честный CTA (принять / таймер), не только «Открыть».
 **Done when:** slim DTO или согласованный fallback даёт срок оффера; CTA на карточке честный; detail без регрессии.
+spec [0049](../specs/0049-offered-cta-list-card/index.md) · code in `packages/contracts`, `apps/server/src/modules/events`, `apps/web/src/features/events`
 
-- [ ] Design it (spec): `/architect offered CTA на карточке`
+- [x] Design it (spec): `/architect offered CTA на карточке`
+- [ ] Build it: `/develop offered CTA на карточке`
 
 ### 52. Past list: EventCardPast / топ-3 сниппет · planned · from spec 0045
 

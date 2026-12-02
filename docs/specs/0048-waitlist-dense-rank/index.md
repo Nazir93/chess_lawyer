@@ -80,7 +80,7 @@
 ## Follow-up
 
 - [ ] Optional compact-on-leave if ops want ticket == display
-- [ ] Feature 51 offered CTA on list cards
+- [x] Feature 51 offered CTA on list cards → [0049](../0049-offered-cta-list-card/index.md)
 
 ## Rationale
 
