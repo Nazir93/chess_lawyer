@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Dense waitlist display rank (feature 50, spec 0048): member detail, Home/list, my-events and register/waitlist DTOs show gap-free place N among current waitlisted peers; DB ticket and FIFO offer order unchanged; peers query skipped when the caller is not waitlisted.
 - S12/S13/S15 Milestone C parity (feature 49, spec 0047): rating skeletons, MemberRatingBlock home-card sections, PhotoUpload + language preference on profile (persist only; UI stays Russian).
 - Waitlist position on Home/list cards (feature 48, spec 0046): slim `myRegistration.waitlistPosition` (only when waitlisted); CTA `Лист · место N` via `eventCardCtaLabel` (open detail when cancelled/completed).
 - Events S08/S09 visual parity Milestone B (feature 47, spec 0045): calendar header bell, list skeletons, FilterSheet for type, upcoming status badges, detail sections in home-card rhythm; client-only.

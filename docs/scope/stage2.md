@@ -161,7 +161,7 @@ spec [0047](../specs/0047-s12-s13-s15-parity/index.md) · code in `apps/web/src/
 - [x] Review it (fresh model): `/check review паритет S12 S13 S15` · [review](../reviews/2026-12-02-feat-s12-s13-s15-parity.md) (majors fixed)
 - [x] Document it: `/document паритет S12 S13 S15` · CHANGELOG + PR
 
-### 50. Плотная позиция waitlist (compact rank) · in-progress · from spec 0046
+### 50. Плотная позиция waitlist (compact rank) · done · from spec 0046
 
 `waitlist_position` сейчас ticket (дыры после ухода); на Home/list и detail «место N» должно быть плотным рангом FIFO.
 **Done when:** позиция на detail и slim list = плотный ранг среди текущих waitlisted; тесты на уход из середины очереди.
@@ -173,10 +173,10 @@ spec [0048](../specs/0048-waitlist-dense-rank/index.md) · code in `apps/server/
   - [x] Store peers + service enrichment/detail/DTO (AC-2, AC-5)
   - [x] toListRegistration display position (AC-2, AC-4)
   - [x] typecheck/depcruise (AC-5)
-- [ ] Verify it: `/check verify waitlist dense rank`
-- [ ] Test it: `/test waitlist dense rank`
-- [ ] Review it (fresh model): `/check review waitlist dense rank`
-- [ ] Document it: `/document waitlist dense rank`
+- [x] Verify it: `/check verify waitlist dense rank` · [verify](../specs/0048-waitlist-dense-rank/verify.md)
+- [x] Test it: `/test waitlist dense rank` · dense-waitlist-rank + list-registration + events.service
+- [x] Review it (fresh model): `/check review waitlist dense rank` · [review](../reviews/2026-12-02-feat-waitlist-dense-rank.md) (nits applied)
+- [x] Document it: `/document waitlist dense rank` · CHANGELOG + PR
 
 ### 51. CTA оффера места на карточке списка · planned · from spec 0046
 
