@@ -585,6 +585,28 @@ export class EventStore {
     return rows[0] ?? null;
   }
 
+  /**
+   * Spec 0049: pending seat offers for slim list/home `offerExpiresAt`.
+   * Map key = registrationId.
+   */
+  async findPendingOffersByRegistrationIds(
+    registrationIds: string[],
+  ): Promise<Map<string, SeatOfferRecord>> {
+    const map = new Map<string, SeatOfferRecord>();
+    if (registrationIds.length === 0) return map;
+    const rows = await this.db
+      .select()
+      .from(seatOffers)
+      .where(
+        and(
+          inArray(seatOffers.registrationId, registrationIds),
+          eq(seatOffers.status, "pending"),
+        ),
+      );
+    for (const row of rows) map.set(row.registrationId, row);
+    return map;
+  }
+
   async registerMember(input: {
     eventId: string;
     memberId: string;

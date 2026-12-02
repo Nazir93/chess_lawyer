@@ -514,6 +514,8 @@ export const ru = {
     waitlisted: "Вы в листе ожидания, место {{position}}",
     waitlistedCta: "Лист · место {{position}}",
     waitlistedCtaUnknown: "В листе ожидания",
+    offeredCta: "Принять место",
+    offeredCtaWithTime: "Принять · {{time}}",
     offerTitle: "Вам предложили место",
     declineOffer: "Отказаться",
     offerError: "Не удалось обработать предложение.",

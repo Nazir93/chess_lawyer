@@ -1,7 +1,7 @@
 # 0049. CTA оффера места на карточке списка
 
 **Date**: 2026-12-02
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -69,11 +69,11 @@ When a member has a pending seat offer, Home and Events list cards show an hones
 
 ## Build plan
 
-1. [ ] Contracts: add `offerExpiresAt` to `EventListRegistrationSchema`; OpenAPI → **AC-1**
-2. [ ] Store batch pending offers by registration ids; service wire on list/home (+ my list cards if same slim) → **AC-1, AC-2**
-3. [ ] Domain/helper `toListRegistration` (or sibling) passes expiry; tests → **AC-1, AC-5**
-4. [ ] Web: i18n + `eventCardCtaLabel` offered branch + tests → **AC-3, AC-4**
-5. [ ] typecheck / contracts:openapi / depcruise → **AC-5**
+1. [x] Contracts: add `offerExpiresAt` to `EventListRegistrationSchema`; OpenAPI → **AC-1**
+2. [x] Store batch pending offers by registration ids; service wire on list/home (+ my list cards if same slim) → **AC-1, AC-2**
+3. [x] Domain/helper `toListRegistration` (or sibling) passes expiry; tests → **AC-1, AC-5**
+4. [x] Web: i18n + `eventCardCtaLabel` offered branch + tests → **AC-3, AC-4**
+5. [x] typecheck / contracts:openapi / depcruise → **AC-5**
 
 ## Consequences
 

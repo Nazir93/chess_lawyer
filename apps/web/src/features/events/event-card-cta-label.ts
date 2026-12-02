@@ -1,14 +1,15 @@
 import type { EventStatus, RegistrationStatus } from "@lcc/contracts";
-import { t } from "@lcc/i18n";
+import { formatDuration, t } from "@lcc/i18n";
 import { showEventRegisterCta } from "./event-card-cta.js";
 
-/** Spec 0046 AC-3: CTA copy for Home / Events list cards. */
+/** Spec 0046 / 0049: CTA copy for Home / Events list cards. */
 export function eventCardCtaLabel(input: {
   status: EventStatus | string;
   cutoffAt: string;
   myRegistration: {
     status: RegistrationStatus;
     waitlistPosition?: number | null;
+    offerExpiresAt?: string | null;
   } | null;
   now?: Date;
   /** Override register copy (e.g. next-upcoming CTA). */
@@ -25,6 +26,19 @@ export function eventCardCtaLabel(input: {
       return t("events.waitlistedCta", { position: String(pos) });
     }
     return t("events.waitlistedCtaUnknown");
+  }
+  if (reg?.status === "offered") {
+    const expires = reg.offerExpiresAt;
+    if (expires) {
+      const now = input.now ?? new Date();
+      const remainingMs = new Date(expires).getTime() - now.getTime();
+      if (remainingMs > 0) {
+        return t("events.offeredCtaWithTime", {
+          time: formatDuration(remainingMs),
+        });
+      }
+    }
+    return t("events.offeredCta");
   }
   if (
     showEventRegisterCta({
