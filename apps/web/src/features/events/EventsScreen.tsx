@@ -12,8 +12,11 @@ import {
   Button,
   EmptyState,
   EventCard,
+  EventCardPast,
+  FilterSheet,
   MetricTiles,
   ShareEveningCard,
+  SkeletonEventCard,
   StandingsRow,
   TabBar,
   statusTone,
@@ -30,10 +33,13 @@ import {
   unregisterEvent,
 } from "./api.js";
 import { showEventRegisterCta } from "./event-card-cta.js";
+import { eventCardCtaLabel } from "./event-card-cta-label.js";
+import { showUpcomingStatusBadge } from "./event-list-chrome.js";
+import { toCardResultsTop } from "./past-results-top.js";
 import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
 import { fetchMyProfile } from "../profile/api.js";
-import { formatRatingDelta } from "../rating/format.js";
+import { formatRatingDelta, ratingDeltaTone } from "../rating/format.js";
 import { formatColorScore } from "./evening-stats.js";
 import {
   appendRatingDelta,
@@ -86,6 +92,19 @@ function organizerLine(detail: EventDetail): string | undefined {
 type Tab = "upcoming" | "past";
 type Filter = "" | "club_night" | "rapid" | "blitz" | "lecture";
 
+const TYPE_FILTERS = [
+  ["", "events.filterAll"],
+  ["club_night", "events.typeClubNight"],
+  ["rapid", "events.filterRapid"],
+  ["blitz", "events.filterBlitz"],
+  ["lecture", "events.typeLecture"],
+] as const;
+
+function filterLabel(filter: Filter): string {
+  const hit = TYPE_FILTERS.find(([value]) => value === filter);
+  return t(hit?.[1] ?? "events.filterAll");
+}
+
 type View = { kind: "list" } | { kind: "detail"; id: string };
 
 export function EventsScreen({
@@ -117,14 +136,17 @@ export function EventsScreen({
   const [shareNotice, setShareNotice] = useState<string | null>(null);
   const [nextUpcoming, setNextUpcoming] = useState<EventListItem | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(view.kind === "list");
+  const [filterOpen, setFilterOpen] = useState(false);
 
   useEffect(() => {
     if (view.kind !== "list") return;
+    let ignore = false;
     void (async () => {
       setLoading(true);
       setError(null);
       const res = await listEvents(tab, filter || undefined);
+      if (ignore) return;
       setLoading(false);
       if (!res.ok) {
         setError(res.network ? t("states.offlineBody") : t("events.loadError"));
@@ -132,6 +154,9 @@ export function EventsScreen({
       }
       setItems(res.data.items);
     })();
+    return () => {
+      ignore = true;
+    };
   }, [tab, filter, view.kind]);
 
   useEffect(() => {
@@ -241,25 +266,36 @@ export function EventsScreen({
               }
             />
             {detail.venue?.mapUrl ? (
-              <p>
-                <a href={detail.venue.mapUrl} target="_blank" rel="noreferrer">
-                  {t("events.mapLink")}
-                </a>
-              </p>
+              <section className="home-card">
+                <p className="home-section-label">{t("events.venueTitle")}</p>
+                <p>
+                  <a href={detail.venue.mapUrl} target="_blank" rel="noreferrer">
+                    {t("events.mapLink")}
+                  </a>
+                </p>
+              </section>
             ) : null}
-            {detail.description ? <p>{detail.description}</p> : null}
+            {detail.description ? (
+              <section className="home-card">
+                <p className="home-section-label">{t("events.aboutTitle")}</p>
+                <p>{detail.description}</p>
+              </section>
+            ) : null}
             {hasStandings ? (
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => {
-                  document
-                    .getElementById("event-standings")
-                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-              >
-                {t("events.standingsCta")}
-              </Button>
+              <section className="home-card">
+                <p className="home-section-label">{t("events.standingsTitle")}</p>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    document
+                      .getElementById("event-standings")
+                      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                  }}
+                >
+                  {t("events.standingsCta")}
+                </Button>
+              </section>
             ) : null}
             {detail.completionSummary ? (
               <section className="home-card">
@@ -313,6 +349,15 @@ export function EventsScreen({
                           row.membershipNumber ??
                           row.memberId.slice(0, 8)
                         }
+                        rating={row.rating}
+                        ratingDelta={row.ratingDelta}
+                        ratingDeltaLabel={
+                          row.ratingDelta != null
+                            ? formatRatingDelta(row.ratingDelta)
+                            : undefined
+                        }
+                        ratingDeltaTone={ratingDeltaTone(row.ratingDelta)}
+                        avatarSrc={fileUrl(row.avatarUrl ?? null) ?? null}
                         wdlLabel={`+${row.wins} =${row.draws} −${row.losses}`}
                         pointsLabel={String(row.points)}
                         medal={row.place <= 3}
@@ -338,26 +383,50 @@ export function EventsScreen({
             {detail.noShows.length > 0 ? (
               <section className="home-card">
                 <p className="home-section-label">{t("events.noShowsTitle")}</p>
-                <ul className="event-list">
+                <ul className="home-standings">
                   {detail.noShows.map((row, i) => (
-                    <li key={`${row.displayName}-${i}`}>{row.displayName}</li>
+                    <li key={`${row.displayName}-${i}`} className="event-noshow-row">
+                      {row.displayName}
+                    </li>
                   ))}
                 </ul>
               </section>
             ) : null}
-            <RegistrationActions
-              detail={detail}
-              onError={setError}
-              onRefresh={setDetail}
-            />
-            {detail.status === "published" ||
-            detail.status === "registration_closed" ? (
-              <p>
-                <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
-              </p>
-            ) : null}
+            {(() => {
+              const showIcs =
+                detail.status === "published" ||
+                detail.status === "registration_closed";
+              const mine = detail.myRegistration;
+              const showRegActions =
+                mine?.status === "registered" ||
+                mine?.status === "waitlisted" ||
+                mine?.status === "offered" ||
+                showEventRegisterCta({
+                  status: detail.status,
+                  cutoffAt: detail.cutoffAt,
+                  myRegistration: mine,
+                });
+              if (!showIcs && !showRegActions) return null;
+              return (
+                <section className="home-card">
+                  <p className="home-section-label">{t("events.actionsTitle")}</p>
+                  {showRegActions ? (
+                    <RegistrationActions
+                      detail={detail}
+                      onError={setError}
+                      onRefresh={setDetail}
+                    />
+                  ) : null}
+                  {showIcs ? (
+                    <p>
+                      <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
+                    </p>
+                  ) : null}
+                </section>
+              );
+            })()}
             {nextUpcoming && detail.status === "completed" ? (
-              <section>
+              <section className="home-card">
                 <p className="home-section-label">{t("events.nextUpcomingTitle")}</p>
                 <EventCard
                   title={nextUpcoming.title}
@@ -367,15 +436,12 @@ export function EventsScreen({
                   hostName={nextUpcoming.hostName ?? undefined}
                   spotsLabel={spotsLabel(nextUpcoming)}
                   avatars={previewAvatars(nextUpcoming.participantsPreview)}
-                  ctaLabel={
-                    showEventRegisterCta({
-                      status: nextUpcoming.status,
-                      cutoffAt: nextUpcoming.cutoffAt,
-                      myRegistration: nextUpcoming.myRegistration,
-                    })
-                      ? t("events.nextUpcomingCta")
-                      : t("events.openDetail")
-                  }
+                  ctaLabel={eventCardCtaLabel({
+                    status: nextUpcoming.status,
+                    cutoffAt: nextUpcoming.cutoffAt,
+                    myRegistration: nextUpcoming.myRegistration,
+                    registerLabel: t("events.nextUpcomingCta"),
+                  })}
                   onCta={() => setView({ kind: "detail", id: nextUpcoming.id })}
                 />
               </section>
@@ -400,7 +466,11 @@ export function EventsScreen({
 
   return (
     <div className="app-shell">
-      <AppHeader title={t("events.calendarTitle")} />
+      <AppHeader
+        title={t("events.calendarTitle")}
+        onBell={onBell}
+        unreadCount={unreadCount}
+      />
 
       <div className="tabs">
         <button
@@ -419,66 +489,83 @@ export function EventsScreen({
         </button>
       </div>
 
-      <div className="filters">
-        {(
-          [
-            ["", "events.filterAll"],
-            ["club_night", "events.typeClubNight"],
-            ["rapid", "events.filterRapid"],
-            ["blitz", "events.filterBlitz"],
-            ["lecture", "events.typeLecture"],
-          ] as const
-        ).map(([value, label]) => (
-          <button
-            key={value || "all"}
-            type="button"
-            aria-pressed={filter === value}
-            onClick={() => setFilter(value)}
-          >
-            {t(label)}
-          </button>
-        ))}
-      </div>
+      <p>
+        <Button type="button" variant="secondary" onClick={() => setFilterOpen(true)}>
+          {t("events.filterTrigger", { value: filterLabel(filter) })}
+        </Button>
+      </p>
 
-      {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
+      <FilterSheet
+        open={filterOpen}
+        onOpenChange={setFilterOpen}
+        title={t("events.filterSheetTitle")}
+      >
+        <div className="stack">
+          {TYPE_FILTERS.map(([value, label]) => (
+            <Button
+              key={value || "all"}
+              type="button"
+              variant={filter === value ? "primary" : "secondary"}
+              aria-pressed={filter === value}
+              onClick={() => {
+                setFilter(value);
+                setFilterOpen(false);
+              }}
+            >
+              {t(label)}
+            </Button>
+          ))}
+        </div>
+      </FilterSheet>
+
+      {loading ? (
+        <div
+          className="home-upcoming-list"
+          aria-busy="true"
+          aria-label={t("a11y.loading")}
+        >
+          <SkeletonEventCard />
+          <SkeletonEventCard />
+        </div>
+      ) : null}
       {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
       {!loading && !error && items.length === 0 ? (
         <EmptyState title={t("events.emptyTitle")} body={t("events.emptyBody")} />
-      ) : (
+      ) : null}
+      {!loading && !error && items.length > 0 ? (
         <ul className="event-list">
-          {items.map((ev) => (
-            <li key={ev.id}>
-              <EventCard
-                title={ev.title}
-                placeLine={ev.venueName ?? "—"}
-                dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
-                spotsLabel={tab === "upcoming" ? spotsLabel(ev) : undefined}
-                coverUrl={coverFromFileId(ev.coverFileId)}
-                hostName={ev.hostName ?? undefined}
-                avatars={previewAvatars(ev.participantsPreview)}
-                ctaLabel={
-                  showEventRegisterCta({
+          {items.map((ev) => {
+            const Card = tab === "past" ? EventCardPast : EventCard;
+            return (
+              <li key={ev.id}>
+                <Card
+                  title={ev.title}
+                  placeLine={ev.venueName ?? "—"}
+                  dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
+                  spotsLabel={tab === "upcoming" ? spotsLabel(ev) : undefined}
+                  coverUrl={coverFromFileId(ev.coverFileId)}
+                  hostName={ev.hostName ?? undefined}
+                  avatars={previewAvatars(ev.participantsPreview)}
+                  ctaLabel={eventCardCtaLabel({
                     status: ev.status,
                     cutoffAt: ev.cutoffAt,
                     myRegistration: ev.myRegistration,
-                  })
-                    ? t("actions.register")
-                    : t("events.openDetail")
-                }
-                past={tab === "past"}
-                statusSlot={
-                  tab === "past" ? (
-                    <Badge tone={statusTone("event", ev.status)}>
-                      {eventStatusLabel(ev.status)}
-                    </Badge>
-                  ) : undefined
-                }
-                onCta={() => setView({ kind: "detail", id: ev.id })}
-              />
-            </li>
-          ))}
+                  })}
+                  resultsTop={tab === "past" ? toCardResultsTop(ev.resultsTop) : []}
+                  statusSlot={
+                    tab === "past" || showUpcomingStatusBadge(ev.status) ? (
+                      <Badge tone={statusTone("event", ev.status)}>
+                        {eventStatusLabel(ev.status)}
+                      </Badge>
+                    ) : undefined
+                  }
+                  onCta={() => setView({ kind: "detail", id: ev.id })}
+                />
+              </li>
+            );
+          })}
         </ul>
-      )}
+      ) : null}
 
       <TabBar
         active="events"
@@ -701,6 +788,16 @@ function RegistrationActions({
         </Button>
       </div>
     );
+  }
+
+  if (
+    !showEventRegisterCta({
+      status: detail.status,
+      cutoffAt: detail.cutoffAt,
+      myRegistration: mine,
+    })
+  ) {
+    return null;
   }
 
   return (

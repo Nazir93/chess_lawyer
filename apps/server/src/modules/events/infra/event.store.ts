@@ -10,6 +10,7 @@ import {
   lt,
   lte,
   max,
+  ne,
   or,
   sql,
 } from "drizzle-orm";
@@ -344,9 +345,13 @@ export class EventStore {
   > {
     const conditions = [inArray(events.status, [...input.statuses])];
     if (input.tab === "upcoming") {
-      conditions.push(gt(events.startAt, input.now));
+      // Completed never belongs in upcoming even if seed left startAt in the future.
+      conditions.push(gt(events.startAt, input.now), ne(events.status, "completed"));
     } else {
-      conditions.push(lt(events.startAt, input.now));
+      // Past: completed always, or anything already started (align with listMine).
+      conditions.push(
+        or(lt(events.startAt, input.now), eq(events.status, "completed"))!,
+      );
     }
     if (input.type) {
       conditions.push(eq(events.type, input.type));
@@ -379,11 +384,12 @@ export class EventStore {
     return enriched;
   }
 
-  async findNextPublished(
+  /** Spec 0044: nearest published / registration_closed, startAt ASC then id, capped. */
+  async findUpcomingPublished(
     now: Date,
-  ): Promise<
-    (EventRecord & VenueJoin & { tournament: TournamentRecord | null }) | null
-  > {
+    limit: number,
+  ): Promise<Array<EventRecord & VenueJoin & { tournament: TournamentRecord | null }>> {
+    if (limit <= 0) return [];
     const rows = await this.db
       .select({
         event: events,
@@ -401,11 +407,10 @@ export class EventStore {
           gt(events.startAt, now),
         ),
       )
-      .orderBy(asc(events.startAt))
-      .limit(1);
-    if (rows.length === 0) return null;
-    const [one] = await this.attachTournaments(rows);
-    return one ?? null;
+      .orderBy(asc(events.startAt), asc(events.id))
+      .limit(limit);
+    if (rows.length === 0) return [];
+    return this.attachTournaments(rows);
   }
 
   private async attachTournaments(
@@ -489,6 +494,52 @@ export class EventStore {
     return map;
   }
 
+  /**
+   * Spec 0048: current waitlisted peers per event for dense display rank.
+   * Sorted for stable FIFO: ticket ASC, createdAt ASC, id ASC.
+   */
+  async findWaitlistedPeersByEvents(
+    eventIds: string[],
+  ): Promise<
+    Map<string, Array<{ id: string; waitlistPosition: number | null; createdAt: Date }>>
+  > {
+    const map = new Map<
+      string,
+      Array<{ id: string; waitlistPosition: number | null; createdAt: Date }>
+    >();
+    if (eventIds.length === 0) return map;
+    for (const id of eventIds) map.set(id, []);
+    const rows = await this.db
+      .select({
+        id: registrations.id,
+        eventId: registrations.eventId,
+        waitlistPosition: registrations.waitlistPosition,
+        createdAt: registrations.createdAt,
+      })
+      .from(registrations)
+      .where(
+        and(
+          inArray(registrations.eventId, eventIds),
+          eq(registrations.status, "waitlisted"),
+        ),
+      )
+      .orderBy(
+        asc(registrations.waitlistPosition),
+        asc(registrations.createdAt),
+        asc(registrations.id),
+      );
+    for (const row of rows) {
+      const list = map.get(row.eventId) ?? [];
+      list.push({
+        id: row.id,
+        waitlistPosition: row.waitlistPosition,
+        createdAt: row.createdAt,
+      });
+      map.set(row.eventId, list);
+    }
+    return map;
+  }
+
   /** Earliest registered/attended active members per event (AvatarStack, cap in SQL). */
   async listRegistrationPreview(
     eventIds: string[],
@@ -537,6 +588,28 @@ export class EventStore {
       )
       .limit(1);
     return rows[0] ?? null;
+  }
+
+  /**
+   * Spec 0049: pending seat offers for slim list/home `offerExpiresAt`.
+   * Map key = registrationId.
+   */
+  async findPendingOffersByRegistrationIds(
+    registrationIds: string[],
+  ): Promise<Map<string, SeatOfferRecord>> {
+    const map = new Map<string, SeatOfferRecord>();
+    if (registrationIds.length === 0) return map;
+    const rows = await this.db
+      .select()
+      .from(seatOffers)
+      .where(
+        and(
+          inArray(seatOffers.registrationId, registrationIds),
+          eq(seatOffers.status, "pending"),
+        ),
+      );
+    for (const row of rows) map.set(row.registrationId, row);
+    return map;
   }
 
   async registerMember(input: {

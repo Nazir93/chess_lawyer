@@ -131,6 +131,8 @@ export const ru = {
     errorLoginInvalid: "Не удалось проверить вход через Telegram. Попробуйте ещё раз.",
     errorLoginStale: "Данные входа устарели. Нажмите «Войти через Telegram» снова.",
     errorLoginReplay: "Этот вход уже использован. Войдите через Telegram снова.",
+    errorHandoffInvalid: "Ссылка входа недействительна. Напишите /start боту ещё раз.",
+    errorHandoffStale: "Ссылка входа устарела. Напишите /start боту ещё раз.",
     errorAccountBlocked: "Аккаунт заблокирован. Обратитесь к администрации клуба.",
     errorAuthUnavailable: "Вход временно недоступен. Попробуйте чуть позже.",
     errorRateLimited: "Слишком много попыток. Подождите и попробуйте снова.",
@@ -491,6 +493,9 @@ export const ru = {
     filterAll: "Все",
     filterRapid: "Рапид",
     filterBlitz: "Блиц",
+    filterSheetTitle: "Тип мероприятия",
+    filterOpen: "Фильтр",
+    filterTrigger: "Фильтр: {{value}}",
     typeClubNight: "Клубный вечер",
     typeTournament: "Турнир",
     typeLecture: "Лекция",
@@ -498,6 +503,9 @@ export const ru = {
     emptyTitle: "Нет мероприятий",
     emptyBody: "Анонсы появятся после публикации администратором.",
     loadError: "Не удалось загрузить календарь.",
+    aboutTitle: "О мероприятии",
+    venueTitle: "Площадка",
+    actionsTitle: "Действия",
     mapLink: "На карте",
     capacityUnlimited: "Мест без ограничения",
     participantsSoon: "Список участников с аватарами появится позже.",
@@ -506,6 +514,13 @@ export const ru = {
     registerError: "Не удалось записаться. Попробуйте снова.",
     fullError: "Мест больше нет.",
     waitlisted: "Вы в листе ожидания, место {{position}}",
+    waitlistedCta: "Лист · место {{position}}",
+    waitlistedCtaUnknown: "В листе ожидания",
+    offeredCta: "Принять место",
+    offeredCtaWithTime: "Принять · {{time}}",
+    offerRemainingHours: "{{hours}} ч {{minutes}} мин",
+    offerRemainingMinutes: "{{minutes}} мин",
+    offerRemainingUnderMinute: "меньше минуты",
     offerTitle: "Вам предложили место",
     declineOffer: "Отказаться",
     offerError: "Не удалось обработать предложение.",
@@ -674,9 +689,17 @@ export const ru = {
     menuRating: "Клубный рейтинг",
     menuNotifications: "Уведомления",
     menuPrivacy: "Конфиденциальность",
+    menuLanguage: "Язык",
+    languageTitle: "Язык",
+    languageRu: "Русский",
+    languageEn: "English",
+    languageHint:
+      "Сейчас интерфейс на русском. Английский словарь появится позже; выбор сохранится в профиле.",
+    languageCurrent: "Выбрано: {{label}}",
     themeLight: "Светлая тема",
     tileRating: "Рейтинг",
     tileMember: "Номер",
+    tilesSection: "Сводка",
     photo: "Фото",
     noPhoto: "Фото пока нет",
     aboutSection: "О себе",
@@ -933,4 +956,21 @@ export function formatDuration(ms: number): string {
   const m = Math.floor(total / 60);
   const s = total % 60;
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+/** Spec 0049: coarse remaining for list CTA (BR10 offers last hours; no seconds). */
+export function formatOfferRemaining(ms: number): string {
+  if (!Number.isFinite(ms) || ms <= 0) {
+    return t("events.offerRemainingUnderMinute");
+  }
+  const totalMinutes = Math.floor(ms / 60_000);
+  if (totalMinutes < 1) {
+    return t("events.offerRemainingUnderMinute");
+  }
+  const hours = Math.floor(totalMinutes / 60);
+  const minutes = totalMinutes % 60;
+  if (hours >= 1) {
+    return t("events.offerRemainingHours", { hours, minutes });
+  }
+  return t("events.offerRemainingMinutes", { minutes });
 }

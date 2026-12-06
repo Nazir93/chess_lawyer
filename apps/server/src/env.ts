@@ -22,6 +22,11 @@ export const envSchema = z
       .enum(["fatal", "error", "warn", "log", "debug", "verbose"])
       .default("log"),
     DEV_SESSION_ISSUER: boolFromEnv,
+    /**
+     * Staging/local load windows only. When true, raises global throttler limit.
+     * Ignored (forced off) in production.
+     */
+    THROTTLE_OVERRIDE_HIGH: boolFromEnv,
     LEADS_PUBLIC_ENABLED: boolFromEnv,
     PUBLIC_SITE_ORIGIN: z.string().default("http://localhost:4321"),
     SMARTCAPTCHA_SERVER_KEY: z.string().default(""),
@@ -129,6 +134,11 @@ export function validateEnv(config: Record<string, unknown>): AppEnv {
   if (parsed.data.DEV_SESSION_ISSUER && parsed.data.APP_ENV !== "local") {
     throw new Error(
       "Invalid environment: DEV_SESSION_ISSUER is allowed only when APP_ENV=local",
+    );
+  }
+  if (parsed.data.THROTTLE_OVERRIDE_HIGH && parsed.data.APP_ENV === "production") {
+    throw new Error(
+      "Invalid environment: THROTTLE_OVERRIDE_HIGH is not allowed when APP_ENV=production",
     );
   }
   return parsed.data;

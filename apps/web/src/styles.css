@@ -24,6 +24,24 @@
   text-align: left;
 }
 
+.invite-form .lcc-input,
+.invite-form .lcc-textarea,
+.invite-form .lcc-select {
+  border: none;
+  border-bottom: 1px solid var(--lcc-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.invite-form .lcc-input:focus,
+.invite-form .lcc-textarea:focus,
+.invite-form .lcc-select:focus {
+  outline: none;
+  border-bottom-color: var(--lcc-fg);
+  box-shadow: none;
+}
+
 .invite-error {
   margin: 0;
   color: var(--lcc-danger);
@@ -116,6 +134,21 @@
   gap: 0.5rem;
 }
 
+.home-upcoming-list {
+  display: grid;
+  gap: var(--lcc-space-4);
+}
+
+.event-noshow-row {
+  padding: var(--lcc-space-3) 0;
+  border-bottom: 1px solid var(--lcc-border);
+  font-weight: 600;
+}
+
+.event-noshow-row:last-child {
+  border-bottom: 0;
+}
+
 .muted {
   color: var(--lcc-muted);
 }
@@ -203,7 +236,14 @@
 }
 
 .member-rating__tour {
+  display: grid;
   gap: var(--lcc-space-1);
+  padding-block: var(--lcc-space-2);
+  border-bottom: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+}
+
+.member-rating__list > .member-rating__tour:last-child {
+  border-bottom: 0;
 }
 
 .member-rating__tour-meta {
@@ -448,14 +488,7 @@
 }
 
 .tabs,
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-}
-
-.tabs button,
-.filters button {
+.tabs button {
   border: 1px solid var(--lcc-border, #ddd);
   background: transparent;
   padding: 0.35rem 0.65rem;
@@ -463,8 +496,7 @@
   border-radius: 0.35rem;
 }
 
-.tabs button[aria-current="page"],
-.filters button[aria-pressed="true"] {
+.tabs button[aria-current="page"] {
   font-weight: 600;
   border-color: var(--lcc-fg, #111);
 }

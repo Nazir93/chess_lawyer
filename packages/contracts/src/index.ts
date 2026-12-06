@@ -281,6 +281,12 @@ export const MiniAppAuthBodySchema = z.object({
 
 export type MiniAppAuthBody = z.infer<typeof MiniAppAuthBodySchema>;
 
+/** Bot `/start` signed link exchange when Mini App initData is missing (spec 0052). */
+export const BotHandoffAuthBodySchema = z.object({
+  token: z.string().min(10).max(512),
+});
+export type BotHandoffAuthBody = z.infer<typeof BotHandoffAuthBodySchema>;
+
 export const MiniAppAuthResponseSchema = z.object({
   userId: z.string().uuid(),
   base: z.enum([
@@ -526,6 +532,10 @@ export type RegistrationStatus = z.infer<typeof RegistrationStatusSchema>;
 export const EventListRegistrationSchema = z
   .object({
     status: RegistrationStatusSchema,
+    /** Spec 0046/0048: dense rank when waitlisted; otherwise null. */
+    waitlistPosition: z.number().int().positive().nullable(),
+    /** Spec 0049: pending seat offer expiry when offered; otherwise null. */
+    offerExpiresAt: z.string().datetime().nullable(),
   })
   .nullable();
 export type EventListRegistration = z.infer<typeof EventListRegistrationSchema>;
@@ -569,7 +579,8 @@ export const HomeResponseSchema = z.object({
   membershipStatus: z.enum(["active", "suspended", "terminated"]),
   honorary: z.boolean(),
   sections: z.object({
-    nextEvent: HomeNextEventSchema.nullable(),
+    /** Spec 0044: up to HOME_UPCOMING_LIMIT nearest published events. */
+    upcomingEvents: z.array(HomeNextEventSchema),
     myRating: MemberRatingSummarySchema.nullable(),
     recentResults: HomeRecentResultsSchema.nullable(),
     announcements: z.array(AnnouncementHomeItemSchema),
@@ -922,6 +933,14 @@ export const EventVenueSummarySchema = z.object({
 });
 export type EventVenueSummary = z.infer<typeof EventVenueSummarySchema>;
 
+/** Top podium row for past list cards (catalog-masked names). Spec 0050. */
+export const EventResultsTopRowSchema = z.object({
+  place: z.number().int().positive(),
+  displayName: z.string(),
+  points: z.number(),
+});
+export type EventResultsTopRow = z.infer<typeof EventResultsTopRowSchema>;
+
 export const EventListItemSchema = z.object({
   id: z.string().uuid(),
   type: EventTypeSchema,
@@ -939,6 +958,8 @@ export const EventListItemSchema = z.object({
   participantsPreview: z.array(EventParticipantPreviewSchema),
   hostName: z.string().nullable(),
   myRegistration: EventListRegistrationSchema,
+  /** Up to 3 podium rows when standings published; else []. Spec 0050. */
+  resultsTop: z.array(EventResultsTopRowSchema).max(3),
 });
 export type EventListItem = z.infer<typeof EventListItemSchema>;
 
@@ -1048,6 +1069,12 @@ export const TournamentStandingRowSchema = z.object({
   place: z.number().int().positive(),
   displayName: z.string().optional(),
   membershipNumber: z.string().optional(),
+  /** LCC current rating when known (spec 0051). */
+  rating: z.number().int().optional().nullable(),
+  /** Catalog-visible avatar URL; null when hidden or missing (spec 0051). */
+  avatarUrl: z.string().nullable().optional(),
+  /** Delta from this tournament's latest rating run (spec 0053). */
+  ratingDelta: z.number().int().optional().nullable(),
 });
 export type TournamentStandingRow = z.infer<typeof TournamentStandingRowSchema>;
 

@@ -6,6 +6,7 @@ import type {
 } from "@lcc/contracts";
 import { GameRow, MetricTiles, WdlBar } from "@lcc/ui";
 import { formatRatingDelta, gameScoreLabel, winRatePct } from "./format.js";
+import { showMemberRatingStats } from "./member-rating-visibility.js";
 
 function resultScore(result: MemberGameHistoryItem["result"]): string {
   if (result === "win") return t("clubRating.scoreWin");
@@ -29,6 +30,11 @@ export function MemberRatingBlock({
     .filter((p): p is number => p != null)
     .sort((a, b) => a - b)[0];
 
+  const showStats = showMemberRatingStats({
+    ratedGamesCount: rating.ratedGamesCount,
+    tournamentsCount: rating.tournamentsCount,
+  });
+
   return (
     <section className="member-rating">
       {showMetrics ? (
@@ -49,34 +55,42 @@ export function MemberRatingBlock({
         <p className="muted">{t("clubRating.provisional")}</p>
       ) : null}
 
-      <article className="home-card member-rating__stats">
-        <WdlBar
-          wins={rating.wins}
-          draws={rating.draws}
-          losses={rating.losses}
-          gamesLabel={t("clubRating.gamesCount", { count: rating.ratedGamesCount })}
-          winRateLabel={t("clubRating.winRate", {
-            pct: winRatePct(rating.wins, rating.draws, rating.losses),
-          })}
-        />
-        <div className="member-rating__tournaments-line">
-          <div>
-            <strong>
-              {t("clubRating.tournamentsCount", { count: rating.tournamentsCount })}
-            </strong>
-            {bestPlace != null ? (
-              <p className="muted">{t("clubRating.bestPlace", { place: bestPlace })}</p>
-            ) : null}
+      {showStats ? (
+        <article className="home-card member-rating__stats">
+          <WdlBar
+            wins={rating.wins}
+            draws={rating.draws}
+            losses={rating.losses}
+            gamesLabel={t("clubRating.gamesCount", {
+              count: rating.ratedGamesCount,
+            })}
+            winRateLabel={t("clubRating.winRate", {
+              pct: winRatePct(rating.wins, rating.draws, rating.losses),
+            })}
+          />
+          <div className="member-rating__tournaments-line">
+            <div>
+              <strong>
+                {t("clubRating.tournamentsCount", {
+                  count: rating.tournamentsCount,
+                })}
+              </strong>
+              {bestPlace != null ? (
+                <p className="muted">
+                  {t("clubRating.bestPlace", { place: bestPlace })}
+                </p>
+              ) : null}
+            </div>
           </div>
-        </div>
-      </article>
+        </article>
+      ) : null}
 
       {tournamentHistory && tournamentHistory.length > 0 ? (
-        <div>
+        <section className="home-card">
           <p className="home-section-label">{t("clubRating.tournamentsTitle")}</p>
           <ul className="member-rating__list">
             {tournamentHistory.map((item) => (
-              <li key={item.tournamentId} className="home-card member-rating__tour">
+              <li key={item.tournamentId} className="member-rating__tour">
                 <strong>{item.title}</strong>
                 <span className="muted">
                   {formatDateTime(item.startAt, {
@@ -103,11 +117,11 @@ export function MemberRatingBlock({
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
 
       {games && games.length > 0 ? (
-        <div>
+        <section className="home-card">
           <p className="home-section-label">{t("clubRating.gamesTitle")}</p>
           <ul className="member-rating__list">
             {games.map((g, i) => {
@@ -123,7 +137,7 @@ export function MemberRatingBlock({
                     : "member-rating__score--draw";
               return (
                 <li key={`${g.tournamentId}-${g.roundNo}-${g.boardNo}-${i}`}>
-                  <div className="home-card member-rating__game">
+                  <div className="member-rating__game">
                     <GameRow
                       whiteName={whiteName}
                       blackName={blackName}
@@ -137,7 +151,7 @@ export function MemberRatingBlock({
               );
             })}
           </ul>
-        </div>
+        </section>
       ) : null}
     </section>
   );

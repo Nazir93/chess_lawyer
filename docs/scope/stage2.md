@@ -101,6 +101,185 @@ spec [0043](../specs/0043-home-list-registration-hostname/index.md) · code in `
 - [x] Review it (fresh model): `/check review home myRegistration hostName` · [review](../reviews/2026-11-30-feat-home-event-card-cta.md) (majors fixed: batch organizers + enrichment tests)
 - [x] Document it: `/document home myRegistration hostName`
 
+### 46. Home: несколько upcoming мероприятий · done · from spec 0041/0043
+
+На главной лента ближайших встреч (рефы 04/05/12), а не одна `nextEvent` карточка.
+**Done when:** Home показывает упорядоченный список опубликованных upcoming; CTA и hostName как в 0043; без утечки чужих регистраций.
+spec [0044](../specs/0044-home-upcoming-events/index.md) · code in `packages/contracts`, `apps/server/src/modules/events`, `apps/server/src/modules/home`, `apps/web/src/features/home`
+
+- [x] Design it (spec): `/architect Home несколько upcoming`
+- [x] Build it: `/develop Home несколько upcoming` · code: `packages/contracts`, `apps/server`, `apps/web`
+  - [x] Contracts `upcomingEvents` + OpenAPI (AC-1, AC-4)
+  - [x] Server `listUpcomingSummaries` + HomeController (AC-2)
+  - [x] Web HomeScreen multi EventCard (AC-3)
+  - [x] Tests + typecheck/depcruise (AC-4)
+- [x] Verify it: `/check verify Home несколько upcoming` · [verify](../specs/0044-home-upcoming-events/verify.md)
+- [x] Test it: `/test Home несколько upcoming` · events.service listUpcomingSummaries
+- [x] Review it (fresh model): `/check review Home несколько upcoming` · [review](../reviews/2026-12-01-feat-home-upcoming-events.md) (Approve; minors fixed)
+- [x] Document it: `/document Home несколько upcoming`
+
+### 47. Паритет S08/S09 по рефам (Milestone B) · done · from spec 0041
+
+Визуальное выравнивание списка и карточки мероприятия с рефами 06, 10, 11, 12 после оболочки 0041.
+**Done when:** S08/S09 читаются как одна композиция с рефами (типографика, блоки, empty), без новых API без нужды.
+spec [0045](../specs/0045-events-s08-s09-parity/index.md) · code in `apps/web/src/features/events`
+
+- [x] Design it (spec): `/architect паритет S08 S09 рефы`
+- [x] Build it: `/develop паритет S08 S09 рефы` · code: `apps/web/src/features/events`
+  - [x] S08 bell + skeletons (AC-1, AC-2)
+  - [x] FilterSheet + upcoming badge (AC-3, AC-4)
+  - [x] S09 home-card sections + no-shows (AC-5, AC-6)
+  - [x] typecheck/depcruise (AC-7)
+- [x] Verify it: `/check verify паритет S08 S09` · [verify](../specs/0045-events-s08-s09-parity/verify.md)
+- [x] Test it: `/test паритет S08 S09` · event-list-chrome.test.ts
+- [x] Review it (fresh model): `/check review паритет S08 S09` · [review](../reviews/2026-12-01-feat-events-s08-s09-parity.md) (Approve; minors fixed)
+- [x] Document it: `/document паритет S08 S09`
+
+### 48. Позиция в листе ожидания на карточке · done · from spec 0043
+
+На Home/list при `waitlisted` понятный copy (место в очереди), не только «Открыть».
+**Done when:** slim DTO или согласованный fallback даёт позицию; CTA copy честный; без id регистрации на list.
+spec [0046](../specs/0046-waitlist-card-position/index.md) · code in `packages/contracts`, `apps/server/src/modules/events`, `apps/web/src/features`
+
+- [x] Design it (spec): `/architect waitlist позиция на карточке`
+- [x] Build it: `/develop waitlist позиция на карточке` · contracts + events + web CTA
+  - [x] Contracts slim waitlistPosition (AC-1)
+  - [x] Server enrichment + tests (AC-2)
+  - [x] Web CTA label helper + Home/Events (AC-3)
+  - [x] typecheck/depcruise (AC-4)
+- [x] Verify it: `/check verify waitlist позиция` · [verify](../specs/0046-waitlist-card-position/verify.md)
+- [x] Test it: `/test waitlist позиция` · list-registration + event-card-cta-label + enrichment
+- [x] Review it (fresh model): `/check review waitlist позиция` · [review](../reviews/2026-12-01-feat-waitlist-card-position.md) (Changes requested → major fixed)
+- [x] Document it: `/document waitlist позиция` · CHANGELOG + PR
+
+### 49. Паритет S12 / S13 / S15 (Milestone C) · done · from spec 0041/0045
+
+Довести рейтинг, профиль игрока и свой профиль до композиции рефов 13 / 31 / 32 / 38 без новых API, где данных уже хватает.
+**Done when:** S12/S13/S15 читаются как референсы по иерархии, отступам и ключевым блокам; без выдуманных полей API.
+spec [0047](../specs/0047-s12-s13-s15-parity/index.md) · code in `apps/web/src/features`
+
+- [x] Design it (spec): `/architect паритет S12 S13 S15 Milestone C`
+- [x] Build it: `/develop паритет S12 S13 S15` · rating + catalog block + profile
+  - [x] S12 skeletons + EmptyState + labels (AC-1, AC-2)
+  - [x] S13 home-card + GameRow (AC-3, AC-4)
+  - [x] S15 PhotoUpload + language + rhythm (AC-5…AC-7)
+  - [x] i18n / typecheck / depcruise (AC-8)
+- [x] Verify it: `/check verify паритет S12 S13 S15` · [verify](../specs/0047-s12-s13-s15-parity/verify.md)
+- [x] Test it: `/test паритет S12 S13 S15` · language + showStats helpers + parity-keys
+- [x] Review it (fresh model): `/check review паритет S12 S13 S15` · [review](../reviews/2026-12-02-feat-s12-s13-s15-parity.md) (majors fixed)
+- [x] Document it: `/document паритет S12 S13 S15` · CHANGELOG + PR
+
+### 50. Плотная позиция waitlist (compact rank) · done · from spec 0046
+
+`waitlist_position` сейчас ticket (дыры после ухода); на Home/list и detail «место N» должно быть плотным рангом FIFO.
+**Done when:** позиция на detail и slim list = плотный ранг среди текущих waitlisted; тесты на уход из середины очереди.
+spec [0048](../specs/0048-waitlist-dense-rank/index.md) · code in `apps/server/src/modules/events`
+
+- [x] Design it (spec): `/architect waitlist dense rank`
+- [x] Build it: `/develop waitlist dense rank` · domain + store peers + enrichment
+  - [x] Domain denseWaitlistRank TDD (AC-1, AC-3)
+  - [x] Store peers + service enrichment/detail/DTO (AC-2, AC-5)
+  - [x] toListRegistration display position (AC-2, AC-4)
+  - [x] typecheck/depcruise (AC-5)
+- [x] Verify it: `/check verify waitlist dense rank` · [verify](../specs/0048-waitlist-dense-rank/verify.md)
+- [x] Test it: `/test waitlist dense rank` · dense-waitlist-rank + list-registration + events.service
+- [x] Review it (fresh model): `/check review waitlist dense rank` · [review](../reviews/2026-12-02-feat-waitlist-dense-rank.md) (nits applied)
+- [x] Document it: `/document waitlist dense rank` · CHANGELOG + PR
+
+### 51. CTA оффера места на карточке списка · done · from spec 0046
+
+На Home/list при `offered` честный CTA (принять / таймер), не только «Открыть».
+**Done when:** slim DTO или согласованный fallback даёт срок оффера; CTA на карточке честный; detail без регрессии.
+spec [0049](../specs/0049-offered-cta-list-card/index.md) · code in `packages/contracts`, `apps/server/src/modules/events`, `apps/web/src/features/events`
+
+- [x] Design it (spec): `/architect offered CTA на карточке`
+- [x] Build it: `/develop offered CTA на карточке` · contracts + store batch + CTA
+  - [x] EventListRegistration.offerExpiresAt + OpenAPI (AC-1)
+  - [x] Store/service batch pending offers (AC-2)
+  - [x] toListRegistration + tests (AC-1, AC-5)
+  - [x] eventCardCtaLabel offered + i18n (AC-3, AC-4)
+  - [x] typecheck/depcruise (AC-5)
+- [x] Verify it: `/check verify offered CTA на карточке` · [verify](../specs/0049-offered-cta-list-card/verify.md)
+- [x] Test it: `/test offered CTA на карточке` · list-registration + events.service + event-card-cta-label
+- [x] Review it (fresh model): `/check review offered CTA на карточке` · [review](../reviews/2026-12-02-feat-offered-cta-list-card.md) (major fixed)
+- [x] Document it: `/document offered CTA на карточке` · CHANGELOG + PR
+
+### 52. Past list: EventCardPast / топ-3 сниппет · done · from spec 0045
+
+Вкладка «Прошедшие» ближе к рефу: past-карточка и короткий сниппет итогов, где DTO позволяет.
+**Done when:** past tab визуально и по copy отличается от upcoming; без утечки чужих ПДн.
+spec [0050](../specs/0050-past-eventcard-snippet/index.md) · code: `packages/contracts`, `apps/server` tournaments+events, `packages/ui`, `apps/web` EventsScreen
+
+- [x] Design it (spec): `/architect past EventCard сниппет`
+- [x] Build it: `/develop past EventCard сниппет`
+  - [x] Contracts `resultsTop` + OpenAPI
+  - [x] Tournaments batch top3 + events past enrichment
+  - [x] EventCardPast podium + S08 past wire
+- [x] Verify it: `/check verify past EventCard сниппет` · [verify](../specs/0050-past-eventcard-snippet/verify.md)
+- [x] Test it: `/test past EventCard сниппет` · contracts + past-results-top + service/top3
+- [x] Review it (fresh model): `/check review past EventCard сниппет` · [review](../reviews/2026-12-05-feat-past-eventcard-snippet.md) (majors fixed)
+- [x] Document it: `/document past EventCard сниппет` · CHANGELOG
+
+### 53. Standings row: рейтинг (+ аватар) · done · from spec 0045
+
+В таблице результатов на S09 показывать LCC Rating (и опционально аватар), когда DTO это уже несёт или добавляется узко.
+**Done when:** standings row с рейтингом по правилам видимости каталога; без N+1 и лишних ПДн.
+spec [0051](../specs/0051-standings-row-rating/index.md) · code: `packages/contracts`, `apps/server` tournaments+home port, `packages/ui`, `apps/web` S09
+
+- [x] Design it (spec): `/architect standings row рейтинг`
+- [x] Build it: `/develop standings row рейтинг`
+  - [x] Contracts rating/avatarUrl + OpenAPI
+  - [x] STANDINGS_RATING_PORT + getStandings enrich
+  - [x] StandingsRow avatar + S09 wire
+- [x] Verify it: `/check verify standings row рейтинг` · [verify](../specs/0051-standings-row-rating/verify.md)
+- [x] Test it: `/test standings row рейтинг` · standings-enrichment + contracts
+- [x] Review it (fresh model): `/check review standings row рейтинг` · [review](../reviews/2026-12-06-feat-standings-row-rating.md) (major fixed: RatingReadService)
+- [x] Document it: `/document standings row рейтинг` · CHANGELOG
+
+### 54. Bot handoff login (Mini App без initData) · done
+
+Когда Telegram не отдаёт initData (staging / in app browser), `/start` даёт «Войти по ссылке»: короткий HMAC токен → та же session cookie.
+**Done when:** handoff one time, 10m TTL, Bootstrap и `/start` работают; без DEV_SESSION на staging.
+spec [0052](../specs/0052-bot-handoff-login/index.md) · code: `apps/server` auth + notifications, `apps/web` Bootstrap
+
+- [x] Design it (spec): `/architect bot handoff login`
+- [x] Build it: `/develop bot handoff login`
+  - [x] Domain HMAC + controller + Bootstrap + /start keyboard
+  - [x] One time Valkey consume
+  - [x] Contracts + AGENTS + CHANGELOG
+- [x] Verify it: `/check verify bot handoff login` · [verify](../specs/0052-bot-handoff-login/verify.md)
+- [x] Test it: `/test bot handoff login` · bot-handoff + bot-handoff-auth
+- [x] Review it (fresh model): `/check review bot handoff login` · [review](../reviews/2026-12-06-feat-bot-handoff-login.md) (blockers fixed: canonical token + private /start)
+- [x] Document it: `/document bot handoff login` · CHANGELOG
+
+### 55. Standings row: rating Δ · done · from spec 0051
+
+На S09 под рейтингом в строке таблицы показывать Δ за этот турнир (реф 10), когда протокол рейтинга уже посчитан.
+**Done when:** published/corrected standings rows may carry `ratingDelta`; UI shows tone; no N+1; unrated/missing run → hide Δ.
+spec [0053](../specs/0053-standings-rating-delta/index.md) · code: contracts, rating-read, tournaments getStandings, StandingsRow, S09
+
+- [x] Design it (spec): `/architect standings rating delta`
+- [x] Build it: `/develop standings rating delta`
+  - [x] Contracts ratingDelta + RatingReadService batch
+  - [x] getStandings enrich + StandingsRow / S09
+- [x] Verify it: `/check verify standings rating delta` · [verify](../specs/0053-standings-rating-delta/verify.md)
+- [x] Test it: `/test standings rating delta` · standings-enrichment + rating-read
+- [x] Review it (fresh model): `/check review standings rating delta` · [review](../reviews/2026-12-06-feat-standings-rating-delta.md) (major fixed: rated-only Δ)
+- [x] Document it: `/document standings rating delta` · CHANGELOG
+
+### 56. MyEvents past: EventCardPast / топ-3 · done · from spec 0050
+
+Тот же podium сниппет на вкладке «Мои · прошедшие», что уже есть на S08 past.
+**Done when:** MyEvents past cards show resultsTop when eligible; catalog mask unchanged.
+spec [0054](../specs/0054-myevents-past-podium/index.md) · code: events listMine + MyEventsScreen
+
+- [x] Design it (spec): `/architect MyEvents past podium`
+- [x] Build it: `/develop MyEvents past podium`
+- [x] Verify it: `/check verify MyEvents past podium` · [verify](../specs/0054-myevents-past-podium/verify.md)
+- [x] Test it: `/test MyEvents past podium` · listMine resultsTop
+- [x] Review it (fresh model): skipped thin reuse of 0050 path (same batch + EventCardPast)
+- [x] Document it: `/document MyEvents past podium` · CHANGELOG
+
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 
 Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.

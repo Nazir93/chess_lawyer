@@ -6,8 +6,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Pilot staging load (DEF-001): `THROTTLE_OVERRIDE_HIGH` read via `ThrottlerModule.forRootAsync` (staging/local only; rejected in production); sslip compose defaults override on.
+- S08 past empty after demo seed (DEF-002): member past list includes `completed` even if `startAt` is still in the future; seed uses past `startAt` and backfills older rows.
+
 ### Added
 
+- MyEvents past podium (feature 56, spec 0054): `listMine` past fills `event.resultsTop`; EventCardPast + open detail.
+- Standings rating Δ on S09 (feature 55, spec 0053): `ratingDelta` from this tournament's ledger run (rated only); `StandingsRow` tone + aria-label.
+- Bot handoff login (feature 54, spec 0052): `/start` «Войти по ссылке» → `POST /v1/auth/telegram/handoff` (HMAC, one-time Valkey `handoff`, 10m TTL) when Mini App initData is missing; Bootstrap strips `?handoff=`.
+- Standings row rating + avatar on S09 (feature 53, spec 0051): `TournamentStandingRow.rating` / `avatarUrl`; `STANDINGS_RATING_PORT` bound via `RatingReadService` (no Nest cycle); catalog mask on member standings; `StandingsRow` optional avatar; S09 wires rating and `fileUrl` avatar.
+- Past list EventCardPast + top-3 snippet (feature 52, spec 0050): `EventListItem.resultsTop` (batch from tournaments, catalog-masked); S08 «Прошедшие» shows podium and secondary «Открыть»; MyEvents unchanged.
+- Offered seat CTA on Home/list cards (feature 51, spec 0049): slim `myRegistration.offerExpiresAt`; CTA «Принять · N ч M мин» (coarse remaining); card still opens detail for accept/decline.
+- Dense waitlist display rank (feature 50, spec 0048): member detail, Home/list, my-events and register/waitlist DTOs show gap-free place N among current waitlisted peers; DB ticket and FIFO offer order unchanged; peers query skipped when the caller is not waitlisted.
+- S12/S13/S15 Milestone C parity (feature 49, spec 0047): rating skeletons, MemberRatingBlock home-card sections, PhotoUpload + language preference on profile (persist only; UI stays Russian).
+- Waitlist position on Home/list cards (feature 48, spec 0046): slim `myRegistration.waitlistPosition` (only when waitlisted); CTA `Лист · место N` via `eventCardCtaLabel` (open detail when cancelled/completed).
+- Events S08/S09 visual parity Milestone B (feature 47, spec 0045): calendar header bell, list skeletons, FilterSheet for type, upcoming status badges, detail sections in home-card rhythm; client-only.
+- Home upcoming feed (feature 46, spec 0044): `sections.upcomingEvents` (up to 3 nearest published / registration_closed) replaces single `nextEvent`; same 0043 card enrichment and CTA. Deploy API before web (breaking Home JSON).
 - Home and event list CTA accuracy (feature 45, spec 0043): `hostName` and slim `myRegistration.status` on list/home DTOs; «Записаться» only when published, before cutoff, and registration is non-blocking; batched organizer lookup via `listOrganizersForEvents`.
 - Profile light theme toggle (feature 44, spec 0042): device `localStorage` preference (`lcc.theme`), switch «Светлая тема» on profile above sign out, sync `data-theme` before paint, Telegram chrome best effort. Default remains dark Emerald (Q25).
 - UI parity shell and Home (feature 43, spec 0041): member app dark Emerald by default (Q25); Montserrat UI font; shared `TabBar` / `AppHeader` (bell + unread badge) on root and nested screens; Home as card feed (Now, upcoming EventCard with register CTA, recent medals, announcements) without push/prefs on Home; follow-up polish for S08/S09, S12/S15, catalog S13–S14, inbox S16 (WDL track, player history, push banner). Client-only, no new `/v1` paths.

@@ -36,8 +36,18 @@ describe("RatingService", () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
+    const reads = {
+      listCurrentByMemberIds: vi.fn(async (ids: string[]) => {
+        const rows = (await store.getMembers(ids)) as Array<{
+          memberId: string;
+          lccRating: number;
+        }>;
+        return new Map(rows.map((r) => [r.memberId, r.lccRating]));
+      }),
+    };
     service = new RatingService(
       store as never,
+      reads as never,
       tournaments as never,
       audit as never,
       membership as never,

@@ -1,10 +1,6 @@
 /// <reference lib="webworker" />
 import { clientsClaim } from "workbox-core";
-import {
-  cleanupOutdatedCaches,
-  createHandlerBoundToURL,
-  precacheAndRoute,
-} from "workbox-precaching";
+import { cleanupOutdatedCaches, precacheAndRoute } from "workbox-precaching";
 import { NavigationRoute, registerRoute } from "workbox-routing";
 
 declare let self: ServiceWorkerGlobalScope;
@@ -14,10 +10,26 @@ precacheAndRoute(self.__WB_MANIFEST);
 void self.skipWaiting();
 clientsClaim();
 
+// Network-first shell: avoid sticky precached index.html in Telegram WebViews.
 registerRoute(
-  new NavigationRoute(createHandlerBoundToURL("/index.html"), {
-    denylist: [/^\/v1\//, /^\/live$/, /^\/ready$/],
-  }),
+  new NavigationRoute(
+    async ({ request }) => {
+      try {
+        const fresh = await fetch(request);
+        if (fresh.ok) return fresh;
+      } catch {
+        /* fall through to precache */
+      }
+      const cached = await caches.match("/index.html", {
+        ignoreSearch: true,
+      });
+      if (cached) return cached;
+      return fetch(request);
+    },
+    {
+      denylist: [/^\/v1\//, /^\/live$/, /^\/ready$/],
+    },
+  ),
 );
 
 self.addEventListener("push", (event) => {

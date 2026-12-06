@@ -215,6 +215,14 @@
   line-height: 1.4;
 }
 
+.lcc-event-card__podium {
+  list-style: none;
+  margin: var(--lcc-space-2) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lcc-space-1);
+}
+
 .lcc-event-card__footer {
   display: flex;
   align-items: center;

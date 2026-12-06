@@ -2,7 +2,7 @@ import { Inject, Injectable, ServiceUnavailableException } from "@nestjs/common"
 import type { Redis } from "ioredis";
 import { VALKEY } from "../../../infra/valkey/valkey.module.js";
 
-export type AuthReplayKind = "initdata" | "tglogin" | "adminlogin";
+export type AuthReplayKind = "initdata" | "tglogin" | "adminlogin" | "handoff";
 
 @Injectable()
 export class InitDataReplayStore {

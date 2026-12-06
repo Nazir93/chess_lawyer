@@ -7,6 +7,7 @@ import {
 } from "@nestjs/common";
 import { Can } from "@nestjs/authorization";
 import { CurrentUser, Public } from "@nestjs/authentication";
+import { BotHandoffAuthBodySchema } from "@lcc/contracts";
 import { z } from "zod";
 import { MatrixPolicy, type AuthUser } from "../../access/index.js";
 import { MiniAppAuthService } from "../application/miniapp-auth.service.js";
@@ -55,6 +56,20 @@ export class MiniAppAuthController {
       });
     }
     return this.auth.authenticateLogin(parsed.data);
+  }
+
+  @Public()
+  @Post("telegram/handoff")
+  @HttpCode(200)
+  async handoff(@Body() raw: unknown) {
+    const parsed = BotHandoffAuthBodySchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new UnauthorizedException({
+        code: "handoff_invalid",
+        message: "Invalid login link",
+      });
+    }
+    return this.auth.authenticateHandoff(parsed.data.token);
   }
 
   @Post("logout")

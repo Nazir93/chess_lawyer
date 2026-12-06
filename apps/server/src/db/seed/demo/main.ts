@@ -16,7 +16,9 @@ import { ProfileSeedService } from "../../../modules/profiles/index.js";
 import { RatingService } from "../../../modules/rating/index.js";
 import { TournamentsService } from "../../../modules/tournaments/index.js";
 import { VenuesService } from "../../../modules/venues/index.js";
+import { eq } from "drizzle-orm";
 import { DB, type AppDatabase } from "../../db.module.js";
+import { events as eventsTable } from "../../schema/events.js";
 import { DEMO_PEOPLE, DEMO_VENUES } from "./dataset.js";
 import { assertDemoSeedAllowed } from "./guards.js";
 
@@ -230,8 +232,8 @@ async function main() {
             type: "tournament",
             title: ratedTitle,
             venueId: venueIds[2]!,
-            startAt: new Date(now + 2 * hour).toISOString(),
-            cutoffAt: new Date(now + 1 * hour).toISOString(),
+            startAt: new Date(now - 2 * 24 * hour).toISOString(),
+            cutoffAt: new Date(now - 3 * 24 * hour).toISOString(),
             capacity: 8,
             tournament: {
               system: "swiss",
@@ -321,6 +323,17 @@ async function main() {
       }
     } else {
       ratedEventId = existingRated.id;
+      // Older seeds left completed startAt in the future → S08 past was empty (DEF-002).
+      // events.update refuses completed; patch via Drizzle.
+      if (new Date(existingRated.startAt).getTime() > now) {
+        await db
+          .update(eventsTable)
+          .set({
+            startAt: new Date(now - 2 * 24 * hour),
+            cutoffAt: new Date(now - 3 * 24 * hour),
+          })
+          .where(eq(eventsTable.id, existingRated.id));
+      }
     }
 
     console.log(

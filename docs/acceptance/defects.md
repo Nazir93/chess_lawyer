@@ -27,6 +27,7 @@
 
 ## Реестр
 
-| ID  | UC/§17 | Severity | Steps | Evidence | Owner | Opened | Closed | Status |
-| --- | ------ | -------- | ----- | -------- | ----- | ------ | ------ | ------ |
-|     |        |          |       |          |       |        |        |        |
+| ID      | UC/§17       | Severity | Steps                                                                                                                                                                             | Evidence                                                             | Owner | Opened     | Closed     | Status                                                              |
+| ------- | ------------ | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ----- | ---------- | ---------- | ------------------------------------------------------------------- |
+| DEF-001 | §17 нагрузка | medium   | k6 `mixed-reads` с одного IP: после ~120 req/min auth → 429; `THROTTLE_OVERRIDE_HIGH` в compose есть, в коде не читался; load-скрипт бьёт несуществующих telegram id без членства | `/tmp/k6-mixed-100.txt` on VPS; load-results.md 2026-12-06 re-verify | eng   | 2026-12-06 | 2026-12-06 | verified fixed (`9c4e32f` redeploy; 100 VU 0×429; 9 VU 100% checks) |
+| DEF-002 | UC04 / S08   | medium   | После `seed:demo` completed event есть; `GET /v1/me/events?tab=past` отдаёт `resultsTop`, но `GET /v1/events?tab=past` → `items: []`                                              | API smoke 2026-12-06 post-redeploy                                   | eng   | 2026-12-06 | 2026-12-06 | verified fixed (`GET /v1/events?tab=past` → 1 item + resultsTop=2)  |

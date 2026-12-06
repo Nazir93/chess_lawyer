@@ -2,7 +2,11 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import type { AppEnv } from "../../../env.js";
 import { PrincipalLoader } from "../../access/index.js";
-import { TelegramUpdatesStore, UsersLookupStore } from "../../auth/index.js";
+import {
+  MiniAppAuthService,
+  TelegramUpdatesStore,
+  UsersLookupStore,
+} from "../../auth/index.js";
 import {
   helpMessage,
   startMessage,
@@ -27,6 +31,7 @@ export class TelegramWebhookService {
     private readonly users: UsersLookupStore,
     private readonly bot: TelegramBotClient,
     private readonly principals: PrincipalLoader,
+    private readonly miniAppAuth: MiniAppAuthService,
     private readonly config: ConfigService<AppEnv, true>,
   ) {}
 
@@ -46,6 +51,8 @@ export class TelegramWebhookService {
     const command = (cmd ?? "").split("@")[0]?.toLowerCase() ?? "";
 
     if (command === "/start") {
+      // Handoff links are account credentials: never post them in groups.
+      if (message.chat.type !== "private") return;
       await this.replyStart(chatId, message.from.id);
       return;
     }
@@ -57,13 +64,16 @@ export class TelegramWebhookService {
   private async replyStart(chatId: number, telegramId: number): Promise<void> {
     const userId = await this.users.findIdByTelegramId(telegramId);
     const appOrigin = this.config.get("APP_ORIGIN", { infer: true });
+    const handoffUrl = this.miniAppAuth.issueHandoffUrl(telegramId);
 
     if (!userId) {
       const copy = startMessage({ base: "visitor", applicationStatus: null });
       await this.bot.sendMessage({
         chatId,
-        text: copy.text,
-        replyMarkup: copy.withAppButton ? webAppKeyboard(appOrigin) : undefined,
+        text: `${copy.text}\n\nЕсли Mini App не входит — нажмите «Войти по ссылке».`,
+        replyMarkup: copy.withAppButton
+          ? startKeyboard(appOrigin, handoffUrl)
+          : undefined,
       });
       return;
     }
@@ -75,14 +85,19 @@ export class TelegramWebhookService {
     });
     await this.bot.sendMessage({
       chatId,
-      text: copy.text,
-      replyMarkup: copy.withAppButton ? webAppKeyboard(appOrigin) : undefined,
+      text: `${copy.text}\n\nЕсли Mini App не входит — нажмите «Войти по ссылке».`,
+      replyMarkup: copy.withAppButton
+        ? startKeyboard(appOrigin, handoffUrl)
+        : undefined,
     });
   }
 }
 
-function webAppKeyboard(appOrigin: string) {
-  return {
-    inline_keyboard: [[{ text: "Открыть приложение", web_app: { url: appOrigin } }]],
-  };
+function startKeyboard(appOrigin: string, handoffUrl: string | null) {
+  const rows: Array<Array<Record<string, unknown>>> = [];
+  if (handoffUrl) {
+    rows.push([{ text: "Войти по ссылке", url: handoffUrl }]);
+  }
+  rows.push([{ text: "Открыть Mini App", web_app: { url: appOrigin } }]);
+  return { inline_keyboard: rows };
 }

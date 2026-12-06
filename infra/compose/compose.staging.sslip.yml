@@ -1,0 +1,163 @@
+# Slim staging on free sslip.io hostnames (no GlitchTip / Kuma / WAL-G yet).
+# Replace with compose.staging.yml after real domain + registry digests.
+name: lcc-staging-sslip
+
+x-logging: &default-logging
+  driver: local
+  options:
+    max-size: "20m"
+    max-file: "10"
+
+services:
+  caddy:
+    image: caddy:2.9-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ../caddy/Caddyfile.staging.sslip:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    logging: *default-logging
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [internal]
+
+  api:
+    image: ${LCC_API_IMAGE:-lcc/api:sslip}
+    restart: unless-stopped
+    stop_grace_period: 30s
+    environment:
+      APP_ENV: staging
+      NODE_ENV: production
+      PORT: 3000
+      ROLE: api
+      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_POOL_MAX: "10"
+      VALKEY_URL: ${VALKEY_URL:-redis://valkey:6379}
+      LOG_LEVEL: ${LOG_LEVEL:-log}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      TELEGRAM_WEBHOOK_SECRET: ${TELEGRAM_WEBHOOK_SECRET:-}
+      TELEGRAM_WEBHOOK_URL: ${TELEGRAM_WEBHOOK_URL:-}
+      APP_ORIGIN: ${APP_ORIGIN}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN}
+      PUBLIC_SITE_ORIGIN: ${PUBLIC_SITE_ORIGIN}
+      MFA_ENCRYPTION_KEY: ${MFA_ENCRYPTION_KEY}
+      INVITE_CODE_PEPPER: ${INVITE_CODE_PEPPER}
+      CARD_QR_SECRET: ${CARD_QR_SECRET}
+      SESSION_COOKIE_SECURE: "1"
+      SUPERADMIN_TELEGRAM_IDS: ${SUPERADMIN_TELEGRAM_IDS:-}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:ops@lawyerchess.club}
+      FILES_LOCAL_DIR: .data/files
+      # Raise API throttle for k6 from one IP (DEF-001). Off in production compose.
+      THROTTLE_OVERRIDE_HIGH: ${THROTTLE_OVERRIDE_HIGH:-1}
+    volumes:
+      - api_files:/app/apps/server/.data/files
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    logging: *default-logging
+    networks: [internal]
+
+  worker:
+    image: ${LCC_API_IMAGE:-lcc/api:sslip}
+    command: ["node", "dist/main.worker.js"]
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      APP_ENV: staging
+      NODE_ENV: production
+      ROLE: worker
+      DATABASE_URL: ${DATABASE_URL}
+      DATABASE_POOL_MAX: "5"
+      VALKEY_URL: ${VALKEY_URL:-redis://valkey:6379}
+      LOG_LEVEL: ${LOG_LEVEL:-log}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      SESSION_COOKIE_SECURE: "1"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    logging: *default-logging
+    networks: [internal]
+
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-lcc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-lcc}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-lcc} -d ${POSTGRES_DB:-lcc}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    logging: *default-logging
+    networks: [internal]
+
+  valkey:
+    image: valkey/valkey:8
+    restart: unless-stopped
+    command:
+      ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    logging: *default-logging
+    networks: [internal]
+
+  web:
+    image: ${LCC_WEB_IMAGE:-lcc/web:sslip}
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [internal]
+
+  admin:
+    image: ${LCC_ADMIN_IMAGE:-lcc/admin:sslip}
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [internal]
+
+  site:
+    image: ${LCC_SITE_IMAGE:-lcc/site:sslip}
+    restart: unless-stopped
+    logging: *default-logging
+    networks: [internal]
+
+networks:
+  internal:
+    driver: bridge
+
+volumes:
+  postgres_data:
+  valkey_data:
+  caddy_data:
+  caddy_config:
+  api_files:

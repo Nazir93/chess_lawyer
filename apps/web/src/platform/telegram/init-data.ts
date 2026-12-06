@@ -7,10 +7,36 @@ type TelegramWindow = Window & {
   Telegram?: { WebApp?: TelegramWebApp };
 };
 
+function currentHash(): string {
+  try {
+    return typeof window !== "undefined" ? (window.location?.hash ?? "") : "";
+  } catch {
+    return "";
+  }
+}
+
+/** Telegram puts the signed payload in the location hash when opening a Mini App. */
+export function initDataFromLocationHash(hash = currentHash()): string {
+  const raw = hash.startsWith("#") ? hash.slice(1) : hash;
+  if (!raw) return "";
+  const params = new URLSearchParams(raw);
+  const fromKey = params.get("tgWebAppData");
+  if (fromKey && fromKey.trim().length > 0) return fromKey;
+  // Some clients pass the query string itself as the hash body.
+  if (raw.includes("user=") && raw.includes("hash=")) return raw;
+  return "";
+}
+
 /** Signed initData string only. Never use initDataUnsafe for auth. */
 export function getInitData(): string {
-  const webApp = (window as TelegramWindow).Telegram?.WebApp;
-  return webApp?.initData ?? "";
+  try {
+    const webApp = (window as TelegramWindow).Telegram?.WebApp;
+    const fromSdk = webApp?.initData ?? "";
+    if (fromSdk.length > 0) return fromSdk;
+  } catch {
+    /* no window */
+  }
+  return initDataFromLocationHash();
 }
 
 /**

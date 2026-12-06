@@ -10,6 +10,13 @@ declare global {
 
 /** Public bot username for the Login Widget (no token). */
 export function getTelegramBotUsername(): string {
+  const fromWindow =
+    typeof window !== "undefined"
+      ? String(
+          (window as unknown as { __LCC_BOT__?: string }).__LCC_BOT__ ?? "",
+        ).replace(/^@/, "")
+      : "";
+  if (fromWindow) return fromWindow;
   return import.meta.env.VITE_TELEGRAM_BOT_USERNAME?.replace(/^@/, "") ?? "";
 }
 
@@ -35,6 +42,10 @@ export function mountTelegramLoginWidget(
 
   window.onTelegramAuth = onAuth;
 
+  // Login Widget mutates window.Telegram; keep Mini App WebApp if the SDK already set it.
+  const prior = (window as unknown as { Telegram?: { WebApp?: unknown } }).Telegram;
+  const priorWebApp = prior?.WebApp;
+
   const script = document.createElement("script");
   script.async = true;
   script.src = "https://telegram.org/js/telegram-widget.js?22";
@@ -43,6 +54,16 @@ export function mountTelegramLoginWidget(
   script.setAttribute("data-radius", "8");
   script.setAttribute("data-onauth", "onTelegramAuth(user)");
   script.setAttribute("data-request-access", "write");
+  script.addEventListener("load", () => {
+    const tg = (window as unknown as { Telegram?: { WebApp?: unknown } }).Telegram;
+    if (
+      tg &&
+      priorWebApp &&
+      !(tg.WebApp && typeof tg.WebApp === "object" && "initData" in tg.WebApp)
+    ) {
+      tg.WebApp = priorWebApp;
+    }
+  });
   host.appendChild(script);
 
   return () => {

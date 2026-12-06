@@ -15,6 +15,8 @@ export const baseConfig = tseslint.config(
       "**/.turbo/**",
       // k6 scripts use __ENV / __VU globals outside Node
       "infra/load/**",
+      // Vendored Telegram WebApp SDK (browser IIFE; not app source)
+      "apps/web/public/telegram-web-app.js",
     ],
   },
   eslint.configs.recommended,

@@ -23,6 +23,14 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("inbox.pushBannerBody")).toMatch(/push/i);
   });
 
+  it("exposes Milestone C profile language keys (spec 0047)", () => {
+    expect(t("profile.menuLanguage")).toBe("Язык");
+    expect(t("profile.languageRu")).toBe("Русский");
+    expect(t("profile.languageEn")).toBe("English");
+    expect(t("profile.languageHint").length).toBeGreaterThan(10);
+    expect(t("profile.tilesSection")).toBe("Сводка");
+  });
+
   it("exposes profile light theme label (spec 0042)", () => {
     expect(t("profile.themeLight")).toBe("Светлая тема");
   });

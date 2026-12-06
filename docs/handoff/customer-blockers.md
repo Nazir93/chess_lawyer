@@ -29,29 +29,31 @@
 
 **Дата:** 2026-11-29
 
-## Нужно до staging выката
+## Staging (уже есть)
 
 ### Q17 — Хостинг и S3 в РФ
 
-Конкретный провайдер двух VPS (production + staging) и S3-совместимого хранилища в РФ (аккаунт на заказчике).
-
-**Провайдер VPS:** нет (заказчик: серверов пока нет)  
-**Провайдер S3 / бакеты:** нет  
-**Дата:** 2026-11-29
+**Staging VPS:** да — `85.198.87.91`, стек `compose.staging.sslip.yml` в `/opt/lcc/`, живые хосты sslip (проверено 2026-12-06: app/site/ready → 200).  
+**Файлы на staging:** локальный volume API (`FILES_LOCAL_DIR`), не отдельный S3.  
+**Production VPS / S3 бакеты для боя:** ещё не зафиксированы (нужны до боевого выката и акта).  
+**Дата обновления:** 2026-12-06
 
 ### Q21 — Домены
 
-Корневой домен клуба; подтверждение, что `app.<домен>` можно привязать к Telegram Login.
+**Временные (staging):**
 
-**Домен:** нет  
-**DNS уже у вас?** нет  
-**Дата:** 2026-11-29
+- Mini App / PWA: `https://app.85-198-87-91.sslip.io/` (+ `m.85-198-87-91.sslip.io` для чистого SW)
+- Admin: `https://admin.85-198-87-91.sslip.io/`
+- Сайт: `https://85-198-87-91.sslip.io/`
+
+**Боевой домен клуба:** ещё нет (нужен для production и привязки `app.` в BotFather / Telegram Login).  
+**Дата обновления:** 2026-12-06
 
 ## После ответов (чеклист с нашей стороны)
 
-1. Обновить `docs/product/open-questions.md` (статус `decided`) — Q01 done; Q33 ещё open.
-2. Снять `TODO(customer)` в [index.md](./index.md) ownership — **только** когда появятся домен/VPS/бот; пока остаются.
+1. Обновить `docs/product/open-questions.md` — Q01 форма decided; Q33 ещё open; Q17/Q21: staging sslip зафиксирован, бой ждёт домен/S3.
+2. Снять `TODO(customer)` в [index.md](./index.md) ownership для staging VPS/бота — **частично**; домен боя / S3 / GlitchTip / release tag остаются.
 3. Независимый человек: [dry-run-log.md](./dry-run-log.md) — **pass** (Nazir93, 2026-11-29).
-4. Staging: device matrix + k6 → `docs/ops/` — **parked** до VPS/домена (вернуться при данных).
-5. Заполнить `docs/acceptance/*`, закрыть critical/high в defects — local/fictional можно; акт без staging нельзя.
-6. Акт (вне репозитория); ротация ключей по [deploy.md](./deploy.md) — после ФИО, Q33 ассетов, staging evidence.
+4. Staging: device matrix + k6 → `docs/ops/` — **можно на sslip** (вымышленные данные).
+5. Заполнить `docs/acceptance/*`, закрыть critical/high в defects — local/staging fictional; акт без боевого домена/ФИО/Q33 нельзя.
+6. Акт (вне репозитория); ротация ключей по [deploy.md](./deploy.md) — после ФИО, Q33 ассетов, production evidence.

@@ -90,6 +90,37 @@ describe("validateEnv", () => {
     ).toThrow(/TELEGRAM_BOT_TOKEN/);
   });
 
+  it("rejects THROTTLE_OVERRIDE_HIGH in production", () => {
+    expect(() =>
+      validateEnv({
+        ...base,
+        APP_ENV: "production",
+        ROLE: "api",
+        TELEGRAM_BOT_TOKEN: "1:token",
+        MFA_ENCRYPTION_KEY: "k",
+        INVITE_CODE_PEPPER: "p",
+        CARD_QR_SECRET: "qr",
+        SESSION_COOKIE_SECURE: "1",
+        THROTTLE_OVERRIDE_HIGH: "1",
+      }),
+    ).toThrow(/THROTTLE_OVERRIDE_HIGH/);
+  });
+
+  it("allows THROTTLE_OVERRIDE_HIGH on staging", () => {
+    const env = validateEnv({
+      ...base,
+      APP_ENV: "staging",
+      ROLE: "api",
+      TELEGRAM_BOT_TOKEN: "1:token",
+      MFA_ENCRYPTION_KEY: "k",
+      INVITE_CODE_PEPPER: "p",
+      CARD_QR_SECRET: "qr",
+      SESSION_COOKIE_SECURE: "1",
+      THROTTLE_OVERRIDE_HIGH: "1",
+    });
+    expect(env.THROTTLE_OVERRIDE_HIGH).toBe(true);
+  });
+
   it("requires CARD_QR_SECRET and SESSION_COOKIE_SECURE in production", () => {
     expect(() =>
       validateEnv({
