@@ -24,6 +24,24 @@
   text-align: left;
 }
 
+.invite-form .lcc-input,
+.invite-form .lcc-textarea,
+.invite-form .lcc-select {
+  border: none;
+  border-bottom: 1px solid var(--lcc-border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.invite-form .lcc-input:focus,
+.invite-form .lcc-textarea:focus,
+.invite-form .lcc-select:focus {
+  outline: none;
+  border-bottom-color: var(--lcc-fg);
+  box-shadow: none;
+}
+
 .invite-error {
   margin: 0;
   color: var(--lcc-danger);

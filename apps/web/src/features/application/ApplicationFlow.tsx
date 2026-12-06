@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { t } from "@lcc/i18n";
 import type { ApplicationDetail } from "@lcc/contracts";
-import { BrandMark, Button, EmptyState, TextField } from "@lcc/ui";
+import { BrandMark, Button, EmptyState, TextArea, TextField } from "@lcc/ui";
 import { NotificationsScreen } from "../notifications/NotificationsScreen.js";
 import {
   acceptConsent,
@@ -355,10 +355,13 @@ export function ApplicationFlow({
           name="organization"
           defaultValue={data.organization ?? ""}
         />
-        <label>
-          {t("application.about")}
-          <textarea name="about" rows={4} defaultValue={data.about ?? ""} required />
-        </label>
+        <TextArea
+          label={t("application.about")}
+          name="about"
+          rows={4}
+          defaultValue={data.about ?? ""}
+          required
+        />
         <TextField
           label={t("application.contact")}
           name="contact"
