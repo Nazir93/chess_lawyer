@@ -18,10 +18,12 @@ describe("telegram theme bridge", () => {
   it("detects Mini App via initData, not bare WebApp", () => {
     (globalThis as { window?: unknown }).window = {
       Telegram: { WebApp: { platform: "unknown" } },
+      location: { hash: "" },
     };
     expect(isTelegramMiniApp()).toBe(false);
     (globalThis as { window?: unknown }).window = {
       Telegram: { WebApp: { initData: "query_id=1" } },
+      location: { hash: "" },
     };
     expect(isTelegramMiniApp()).toBe(true);
   });

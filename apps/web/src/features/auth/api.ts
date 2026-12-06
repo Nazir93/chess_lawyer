@@ -72,6 +72,39 @@ export async function authMiniApp(
   }
 }
 
+export async function authHandoff(
+  token: string,
+): Promise<
+  | { ok: true; data: MiniAppAuthResponse }
+  | { ok: false; status: number; code?: string; message: string; network?: boolean }
+> {
+  try {
+    const res = await fetch(`${API_BASE}/v1/auth/telegram/handoff`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    if (!res.ok) {
+      const err = await parseError(res);
+      return {
+        ok: false,
+        status: res.status,
+        code: err.code,
+        message: err.message,
+      };
+    }
+    return { ok: true, data: (await res.json()) as MiniAppAuthResponse };
+  } catch {
+    return {
+      ok: false,
+      status: 0,
+      network: true,
+      message: "network",
+    };
+  }
+}
+
 export async function authTelegramLogin(
   payload: TelegramLoginBody,
 ): Promise<

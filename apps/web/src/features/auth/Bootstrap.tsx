@@ -1,7 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "@lcc/i18n";
 import { BrandMark, Button, EmptyState } from "@lcc/ui";
-import { authMiniApp, authTelegramLogin, fetchMe, logoutSession } from "./api.js";
+import {
+  authHandoff,
+  authMiniApp,
+  authTelegramLogin,
+  fetchMe,
+  logoutSession,
+} from "./api.js";
 import { InstallPrompt } from "./InstallPrompt.js";
 import { ApplicationFlow } from "../application/ApplicationFlow.js";
 import { HomeScreen } from "../home/HomeScreen.js";
@@ -16,9 +22,10 @@ import {
   getStartParamForRouting,
   notifyTelegramReady,
 } from "../../platform/telegram/init-data.js";
-import { isTelegramMiniApp } from "../../platform/telegram/theme.js";
+import { isTelegramMiniApp, waitForInitData } from "../../platform/telegram/theme.js";
 import {
   isInstallDismissed,
+  isLikelyTelegramInAppBrowser,
   mountTelegramLoginWidget,
 } from "../../platform/pwa/telegram-login.js";
 
@@ -74,6 +81,22 @@ export function AuthBootstrap() {
         return;
       }
 
+      const handoff = new URLSearchParams(window.location.search).get("handoff");
+      if (handoff) {
+        const auth = await authHandoff(handoff);
+        if (cancelled) return;
+        const url = new URL(window.location.href);
+        url.searchParams.delete("handoff");
+        window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
+        if (!auth.ok) {
+          setScreen(authFailureScreen(auth));
+          return;
+        }
+        document.getElementById("lcc-build-banner")?.remove();
+        setScreen(afterAuth(auth.data.base, auth.data.userId, pendingInvite.current));
+        return;
+      }
+
       const me = await fetchMe();
       if (cancelled) return;
       if (me.ok) {
@@ -85,9 +108,15 @@ export function AuthBootstrap() {
         return;
       }
 
-      if (isTelegramMiniApp()) {
-        const initData = getInitData();
+      const telegramUa = /Telegram/i.test(navigator.userAgent || "");
+      const inTelegramShell =
+        isTelegramMiniApp() || isLikelyTelegramInAppBrowser() || telegramUa;
+      if (inTelegramShell) {
+        const initData = getInitData() || (await waitForInitData(4000));
+        if (cancelled) return;
         if (!initData) {
+          // Never fall through to PWA Login Widget inside Telegram WebView:
+          // on sslip the widget is useless and looks like a broken app.
           setScreen({ kind: "openTelegram" });
           return;
         }
@@ -97,6 +126,8 @@ export function AuthBootstrap() {
           setScreen(authFailureScreen(auth));
           return;
         }
+        const banner = document.getElementById("lcc-build-banner");
+        if (banner) banner.remove();
         const fromStart =
           resolveIncomingInviteCode({ startParam: auth.data.startParam }) ??
           pendingInvite.current;
@@ -149,9 +180,10 @@ export function AuthBootstrap() {
     return (
       <main className="shell">
         <EmptyState
-          title={t("auth.openInTelegram")}
-          body={t("auth.openInTelegramBody")}
+          title="Нет данных Telegram (initData)"
+          body="Mini App открылся без подписи Telegram. Закройте окно и откройте клуб снова из бота, либо нажмите «Войти по ссылке» в ответе на /start."
         />
+        <StagingTelegramProbe />
       </main>
     );
   }
@@ -163,6 +195,7 @@ export function AuthBootstrap() {
         <h1>{t("auth.pwaLoginTitle")}</h1>
         <p>{t("auth.pwaLoginBody")}</p>
         <div ref={loginHost} />
+        <StagingTelegramProbe />
       </main>
     );
   }
@@ -211,6 +244,7 @@ export function AuthBootstrap() {
         <Button type="button" onClick={() => window.location.reload()}>
           {t("actions.retry")}
         </Button>
+        <StagingTelegramProbe />
       </main>
     );
   }
@@ -297,10 +331,20 @@ function afterAuth(
   return next;
 }
 
-function authFailureScreen(auth: { network?: boolean; code?: string }): Screen {
+function authFailureScreen(auth: {
+  network?: boolean;
+  code?: string;
+  status?: number;
+  message?: string;
+}): Screen {
   if (auth.network) return { kind: "offline" };
   if (auth.code === "account_blocked") return { kind: "suspended" };
-  return { kind: "error", message: messageForAuthCode(auth.code) };
+  const base = messageForAuthCode(auth.code);
+  const detail =
+    typeof window !== "undefined" && window.location.hostname.includes("sslip.io")
+      ? ` [${auth.code ?? "no_code"}/${auth.status ?? "?"}]`
+      : "";
+  return { kind: "error", message: `${base}${detail}` };
 }
 
 function screenFromBase(
@@ -337,6 +381,10 @@ function messageForAuthCode(code: string | undefined): string {
       return t("auth.errorInitdataReplay");
     case "login_replay":
       return t("auth.errorLoginReplay");
+    case "handoff_invalid":
+      return t("auth.errorHandoffInvalid");
+    case "handoff_stale":
+      return t("auth.errorHandoffStale");
     case "account_blocked":
       return t("auth.errorAccountBlocked");
     case "auth_unavailable":
@@ -346,4 +394,36 @@ function messageForAuthCode(code: string | undefined): string {
     default:
       return t("states.errorBody");
   }
+}
+
+/** Staging-only probe so phone screenshots show why Mini App auth did not start. */
+function StagingTelegramProbe() {
+  if (typeof window === "undefined" || !window.location.hostname.includes("sslip.io")) {
+    return null;
+  }
+  const tg = (
+    window as unknown as {
+      Telegram?: { WebApp?: { initData?: string; platform?: string } };
+    }
+  ).Telegram?.WebApp;
+  const lines = [
+    `mini=${isTelegramMiniApp() ? "1" : "0"}`,
+    `init=${getInitData().length}`,
+    `sdk=${tg?.initData?.length ?? 0}`,
+    `plat=${tg?.platform ?? "-"}`,
+    `hash=${window.location.hash ? "1" : "0"}`,
+    `path=${window.location.pathname}`,
+  ];
+  return (
+    <p
+      style={{
+        marginTop: "1.5rem",
+        fontSize: "12px",
+        opacity: 0.7,
+        wordBreak: "break-all",
+      }}
+    >
+      {lines.join(" · ")}
+    </p>
+  );
 }

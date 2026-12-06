@@ -131,6 +131,8 @@ export const ru = {
     errorLoginInvalid: "Не удалось проверить вход через Telegram. Попробуйте ещё раз.",
     errorLoginStale: "Данные входа устарели. Нажмите «Войти через Telegram» снова.",
     errorLoginReplay: "Этот вход уже использован. Войдите через Telegram снова.",
+    errorHandoffInvalid: "Ссылка входа недействительна. Напишите /start боту ещё раз.",
+    errorHandoffStale: "Ссылка входа устарела. Напишите /start боту ещё раз.",
     errorAccountBlocked: "Аккаунт заблокирован. Обратитесь к администрации клуба.",
     errorAuthUnavailable: "Вход временно недоступен. Попробуйте чуть позже.",
     errorRateLimited: "Слишком много попыток. Подождите и попробуйте снова.",

@@ -41,7 +41,7 @@ export function startMessage(input: {
     case "anonymous":
     default:
       return {
-        text: "Lawyer Chess Club — закрытый клуб. Вступление по приглашению администрации. Если у вас есть код, откройте приложение по ссылке из приглашения.",
+        text: "Lawyer Chess Club — закрытый клуб. Вступление по приглашению.\n\nНажмите синюю кнопку «Открыть приложение» ниже в этом сообщении (не меню сверху).",
         withAppButton: true,
       };
   }

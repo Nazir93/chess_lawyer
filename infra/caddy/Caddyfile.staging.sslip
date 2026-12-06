@@ -1,0 +1,111 @@
+# Temporary free hostnames until Q21 real domain.
+# Swap this file for Caddyfile.staging when DNS is ready.
+{
+	email ops@lawyerchess.club
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}
+
+(api_upstream) {
+	reverse_proxy api:3000 {
+		health_uri /ready
+		health_interval 2s
+		health_fails 2
+		health_status 2xx
+		header_up X-Request-Id {header.X-Request-Id}
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+(app_miniapp_site) {
+	# Do not import security_headers: its X-Frame-Options DENY cannot be
+	# reliably cleared by a later `header -X-Frame-Options`, and Telegram Web
+	# embeds the Mini App in an iframe (frame-ancestors below).
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://telegram.org; connect-src 'self'; frame-ancestors https://web.telegram.org https://webk.telegram.org https://webz.telegram.org; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'"
+	header X-Robots-Tag "noindex, nofollow"
+
+	handle /api/healthz {
+		rewrite * /healthz
+		reverse_proxy api:3000
+	}
+
+	handle /v1/dev/* {
+		respond 404
+	}
+
+	# Bypass sticky Mini App service workers: legacy SW denylists /^\/v1\//
+	# so this path always hits the network and returns the fresh shell.
+	# Exact paths only — `/v1/app*` would steal `/v1/applications` etc.
+	@miniAppShell path /v1/app /v1/app/
+	handle @miniAppShell {
+		reverse_proxy web:80
+	}
+
+	# Drop sticky SW/cache after anonymous /v1/me from an old shell.
+	handle /v1/me {
+		reverse_proxy api:3000 {
+			@unauthorized status 401
+			handle_response @unauthorized {
+				copy_response
+				header Clear-Site-Data `"storage"`
+			}
+		}
+	}
+
+	handle /v1/* {
+		import api_upstream
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
+
+# Fresh Mini App host (no prior Telegram SW). Prefer this in BotFather.
+m.85-198-87-91.sslip.io {
+	import app_miniapp_site
+}
+
+app.85-198-87-91.sslip.io {
+	import app_miniapp_site
+}
+
+admin.85-198-87-91.sslip.io {
+	import security_headers
+	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+	header X-Robots-Tag "noindex, nofollow"
+
+	handle /v1/dev/* {
+		respond 404
+	}
+
+	handle /v1/* {
+		import api_upstream
+	}
+
+	handle {
+		reverse_proxy admin:80
+	}
+}
+
+85-198-87-91.sslip.io {
+	import security_headers
+	handle {
+		reverse_proxy site:80
+	}
+}

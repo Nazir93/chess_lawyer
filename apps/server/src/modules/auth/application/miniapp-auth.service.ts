@@ -1,7 +1,9 @@
+import { createHash } from "node:crypto";
 import {
   ForbiddenException,
   Inject,
   Injectable,
+  Logger,
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -15,6 +17,7 @@ import { authSessions, users } from "../../../db/schema/auth.js";
 import { newId } from "../../../db/uuid.js";
 import { PrincipalLoader } from "../../access/index.js";
 import { SettingsService } from "../../settings/index.js";
+import { issueBotHandoff, verifyBotHandoff } from "../domain/bot-handoff.js";
 import { verifyInitData } from "../domain/verify-init-data.js";
 import {
   type TelegramLoginPayload,
@@ -22,8 +25,12 @@ import {
 } from "../domain/verify-telegram-login.js";
 import { InitDataReplayStore } from "../infra/initdata-replay.store.js";
 
+const HANDOFF_TTL_SECONDS = 10 * 60;
+
 @Injectable()
 export class MiniAppAuthService {
+  private readonly log = new Logger(MiniAppAuthService.name);
+
   constructor(
     private readonly config: ConfigService<AppEnv, true>,
     private readonly settings: SettingsService,
@@ -54,6 +61,9 @@ export class MiniAppAuthService {
       nowSeconds,
     });
     if (!verified.ok) {
+      this.log.warn(
+        `miniapp auth rejected code=${verified.code} len=${initData.length} hasUser=${initData.includes("user=")} hasHash=${/(?:^|&)hash=/.test(initData)}`,
+      );
       throw new UnauthorizedException({
         code: verified.code,
         message:
@@ -122,6 +132,73 @@ export class MiniAppAuthService {
       };
     } catch (error) {
       await this.replay.release(verified.hash).catch(() => undefined);
+      throw error;
+    }
+  }
+
+  issueHandoffUrl(telegramId: number): string | null {
+    const botToken = this.config.get("TELEGRAM_BOT_TOKEN", { infer: true });
+    const appOrigin = this.config.get("APP_ORIGIN", { infer: true });
+    if (!botToken || !appOrigin) return null;
+    const token = issueBotHandoff(telegramId, botToken);
+    const base = appOrigin.replace(/\/$/, "");
+    return `${base}/?handoff=${encodeURIComponent(token)}`;
+  }
+
+  /** Signed link from the bot (/start) when Mini App initData is unavailable. */
+  async authenticateHandoff(token: string) {
+    const botToken = this.config.get("TELEGRAM_BOT_TOKEN", { infer: true });
+    if (!botToken) {
+      throw new ServiceUnavailableException({
+        code: "auth_unavailable",
+        message: "Bot token is not configured",
+      });
+    }
+    const verified = verifyBotHandoff(token, botToken);
+    if (!verified.ok) {
+      this.log.warn(`handoff auth rejected code=${verified.code}`);
+      throw new UnauthorizedException({
+        code: verified.code,
+        message:
+          verified.code === "handoff_stale"
+            ? "Login link expired; send /start to the bot again"
+            : "Invalid login link",
+      });
+    }
+
+    const tokenHash = createHash("sha256").update(token).digest("hex");
+    const begin = await this.replay.tryBegin(tokenHash, HANDOFF_TTL_SECONDS, "handoff");
+    if (begin === "exists") {
+      throw new UnauthorizedException({
+        code: "handoff_invalid",
+        message: "Invalid login link",
+      });
+    }
+
+    try {
+      const userId = await this.upsertUser(verified.telegramId, undefined);
+      await this.ensureSuperadmin(userId, verified.telegramId);
+      const principal = await this.principals.loadByUserId(userId);
+      if (principal.base === "blocked") {
+        await this.replay.release(tokenHash, "handoff");
+        throw new ForbiddenException({
+          code: "account_blocked",
+          message: "Account is blocked",
+        });
+      }
+      await this.signIn.signIn(userId, {
+        method: "telegram-bot-handoff",
+        metadata: { client: "miniapp" },
+      });
+      await this.replay.bindUser(tokenHash, userId, HANDOFF_TTL_SECONDS, "handoff");
+      return { userId, base: principal.base };
+    } catch (error) {
+      if (
+        !(error instanceof ForbiddenException) &&
+        !(error instanceof UnauthorizedException)
+      ) {
+        await this.replay.release(tokenHash, "handoff").catch(() => undefined);
+      }
       throw error;
     }
   }
@@ -240,7 +317,7 @@ export class MiniAppAuthService {
       await this.db
         .update(users)
         .set({
-          telegramUsername: username ?? null,
+          ...(username !== undefined ? { telegramUsername: username || null } : {}),
           lastLoginAt: new Date(),
         })
         .where(eq(users.id, existing[0].id));

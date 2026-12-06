@@ -12,6 +12,8 @@ export default defineConfig({
       srcDir: "src",
       filename: "sw.ts",
       registerType: "prompt",
+      // Staging on sslip: destroy sticky Telegram WebView service workers.
+      selfDestroying: true,
       includeAssets: ["favicon.svg", "icons/*.png"],
       manifest: {
         name: "Lawyer Chess Club",

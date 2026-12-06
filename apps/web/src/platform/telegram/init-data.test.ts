@@ -18,6 +18,15 @@ describe("getInitData", () => {
     expect(getInitData()).toBe("query_id=1&user=%7B%7D");
   });
 
+  it("falls back to tgWebAppData in the location hash", async () => {
+    const { initDataFromLocationHash } = await import("./init-data.js");
+    expect(
+      initDataFromLocationHash(
+        "#tgWebAppData=query_id%3D1%26user%3D%257B%257D&tgWebAppPlatform=ios",
+      ),
+    ).toBe("query_id=1&user=%7B%7D");
+  });
+
   it("calls ready when available", () => {
     let called = false;
     (globalThis as { window?: unknown }).window = {
