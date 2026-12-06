@@ -67,5 +67,6 @@
 
 ## Notes
 
-- `GET /v1/events?tab=past` returned 0 while `GET /v1/me/events?tab=past` showed completed + `resultsTop` — logged as DEF-002.
+- DEF-002 re-verified 2026-12-06 after `9c4e32f` redeploy: `GET /v1/events?tab=past` → 1 completed + `resultsTop` length 2 (same as me/events).
 - DEV_SESSION: `POST /v1/dev/sessions` → 404 (AC-6).
+- DEF-001 re-verified: k6 100 VU mixed-reads 0×429 with override; see `docs/ops/load-results.md`.

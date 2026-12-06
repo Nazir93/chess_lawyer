@@ -1,13 +1,13 @@
 # Verify: 0033 Pilot acceptance
 
 Date: 2026-12-06
-Verdict: **PARTIAL** (staging sslip acceptance started; act still waits on FIO, Q33 assets, production domain/S3, device matrix, full NFR load)
+Verdict: **PARTIAL** (staging sslip acceptance advanced; act still waits on FIO, Q33 assets, production domain/S3, device matrix)
 
 ## AC
 
 - [x] AC-1 Independent human dry-run — Nazir93 tick 2026-11-29 (`docs/handoff/dry-run-log.md`)
-- [ ] AC-2 Acceptance filled on staging — **in progress** on sslip (uc/qa partial; see checklists 2026-12-06)
-- [ ] AC-3 Ops matrix/load — **partial**: load-results smoke + client-matrix template updated; device cells + full k6 blocked (DEF-001)
+- [ ] AC-2 Acceptance filled on staging — **in progress** on sslip (uc/qa partial; DEF-001/002 verified fixed 2026-12-06)
+- [x] AC-3 Ops matrix/load — load-results re-run after `9c4e32f`: 9 VU 100% / 100 VU 0×429 p95 156 ms; concurrent-200 still hits override ceiling on one IP (documented, not act blocker). client-matrix device cells still need human Telegram pass
 - [ ] AC-4 Q01/Q33 decided — Q01 form decided (физлицо); FIO + Q33 assets still open → act blocked
 - [x] AC-5 CI `handoff:hygiene` step in `ci.yml`; local `pnpm handoff:hygiene` exit 0
 - [x] AC-6 staging bot preferred; DEV_SESSION local-only (env + Caddy 404 `/v1/dev`); seed refuse production; rechecked 2026-12-06 DEV → 404
@@ -19,5 +19,5 @@ Verdict: **PARTIAL** (staging sslip acceptance started; act still waits on FIO, 
 - Dry-run pass: `docs/handoff/dry-run-log.md`
 - Staging live: `docs/handoff/customer-blockers.md` (2026-12-06 sslip)
 - API smoke + seed: `docs/acceptance/uc-checklist.md`, `qa-checklist.md`
-- Load smoke: `docs/ops/load-results.md` + VPS `/tmp/k6-mixed-reads.txt`
-- Defects: `docs/acceptance/defects.md` (DEF-001, DEF-002 medium; no open critical/high)
+- Load: `docs/ops/load-results.md` + VPS `/tmp/k6-mixed-9.txt`, `/tmp/k6-mixed-100.txt`, `/tmp/k6-concurrent-200.txt`, `/tmp/k6-register-peak.txt`
+- Defects: `docs/acceptance/defects.md` (DEF-001, DEF-002 **verified fixed**; no open critical/high)

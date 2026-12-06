@@ -12,6 +12,6 @@ Fill manually on real devices before act. Use fictional accounts only.
 | PWA iOS (installed)       |                |       |      |                    | pending device                                                |
 | PWA Android (installed)   |                |       |      |                    | pending device                                                |
 
-**Desktop / API smoke (not a matrix row, supporting):** 2026-12-06 against build `6f7fe09` images — Mini App auth (signed initData), `/v1/me`, `/v1/home`, events, standings rating+Δ, my-events past `resultsTop`, suspended → 403, DEV_SESSION 404, `X-Robots-Tag: noindex`. App shell HTTPS 200.
+**Desktop / API smoke (not a matrix row, supporting):** 2026-12-06 against `9c4e32f` `lcc/api:sslip` — Mini App auth (signed initData), `/v1/home`, `GET /v1/events?tab=past` + resultsTop (DEF-002), upcoming, my-events past, DEV_SESSION 404, `X-Robots-Tag: noindex`. k6: see `load-results.md`.
 
-Mark each cell `ok` / `fail` + date. Attach build/digest tested: `lcc/api:sslip` + `lcc/web:sslip` 2026-12-06.
+Mark each cell `ok` / `fail` + date. Attach build/digest tested: `lcc/api:sslip` @ `9c4e32f` + `lcc/web:sslip` 2026-12-06.

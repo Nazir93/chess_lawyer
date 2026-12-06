@@ -12,9 +12,18 @@ const BOT = __ENV.STAGING_BOT_TOKEN;
 const EVENT_ID = __ENV.EVENT_ID;
 const CAPACITY = Number(__ENV.CAPACITY || 20);
 
+const DEMO_IDS = [
+  9000000001, 9000000002, 9000000003, 9000000004, 9000000005, 9000000006, 9000000007,
+  9000000008, 9000000009, 9000000010, 9000000011, 9000000012,
+];
+
 export default function () {
-  const userId = 200000 + __VU;
-  const initData = signInitData(BOT, { id: userId });
+  const userId = DEMO_IDS[(__VU - 1) % DEMO_IDS.length];
+  const initData = signInitData(
+    BOT,
+    { id: userId, username: `demo_${userId}` },
+    `k6-reg-${__VU}-${__ITER}-${Date.now()}`,
+  );
   const auth = http.post(
     `${BASE}/v1/auth/telegram/miniapp`,
     JSON.stringify({ initData }),

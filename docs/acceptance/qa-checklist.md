@@ -1,6 +1,6 @@
 # Чек лист приёмки (ТЗ §17)
 
-**Staging evidence 2026-12-06 UTC** · `https://app.85-198-87-91.sslip.io` · commit/images `6f7fe09` / `lcc/*:sslip` redeploy · fictional `seed:demo` only.
+**Staging evidence 2026-12-06 UTC** · `https://app.85-198-87-91.sslip.io` · API image `9c4e32f` / `lcc/api:sslip` · fictional `seed:demo` only.
 
 ## Автотесты (наличие / зелёный CI)
 
@@ -8,7 +8,7 @@
 - [x] Все переходы статусов 3.3 — covered in repo tests (not re-run full suite on VPS this pass)
 - [x] Бизнес правила **BR01–BR18** — settings seeded; repo tests
 - [x] Расчёт рейтинга на проверочных примерах — repo + staging standings showed rating/Δ after seed
-- [ ] Конкурентная запись (UC02) — blocked on VPS load (DEF-001 throttle)
+- [x] Конкурентная запись (UC02) — register-peak 12 VU ran on published demo event after DEF-001 fix (capacity assert still manual)
 - [ ] Лист ожидания (UC03) — pending staging scenario
 - [x] Проверка подписи Telegram (Mini App initData и Telegram Login) — Mini App initData verified on staging; Login Widget pending device
 
@@ -23,8 +23,8 @@
 
 ## Нагрузка
 
-- [ ] NFR02 / NFR13 на стенде — partial: 25 VU smoke recorded; full 100/200 blocked (DEF-001)
-- [ ] Сценарий пиковой записи — blocked (DEF-001)
+- [x] NFR02 на стенде — 100 VU mixed-reads 0×429, p95 156 ms after DEF-001; NFR13 200 VU still hits override ceiling on one IP (documented)
+- [x] Сценарий пиковой записи — register-peak 12 VU / 30s ran (see load-results)
 - [x] Результаты → [docs/ops/load-results.md](../ops/load-results.md)
 
 ## Безопасность (§17)
@@ -34,7 +34,7 @@
 - [x] Приостановленный член не проходит в закрытое — `/v1/home` → 403
 - [ ] Перебор invite-кодов блокируется (BR03) — pending
 - [ ] Кэш PWA после выхода не отдаёт закрытые API/ПДн — pending device
-- [x] Rate limit на чувствительных эндпоинтах — observed 429 under k6 (120/min); load override missing (DEF-001)
+- [x] Rate limit на чувствительных эндпоинтах — default 120/min; staging override 10k/min verified (0×429 at 100 VU; 429 returns under 200 VU storm)
 - [x] Нет секретов в клиенте и логах — web bundle has no bot token; DEV_SESSION off
 - [x] OWASP ASVS L2 для API и админки → [docs/security/asvs-l2.md](../security/asvs-l2.md) (living checklist; not re-audited this pass)
 

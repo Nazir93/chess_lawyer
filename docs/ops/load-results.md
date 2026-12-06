@@ -2,45 +2,40 @@
 
 Run on **staging only**. Scripts: `infra/load/`.
 
-**Status 2026-12-06:** staging sslip live; first mixed-reads evidence recorded. `THROTTLE_OVERRIDE_HIGH` now wired in API (staging/local only; sslip compose defaults on). **Re-run** 100 VU mixed-reads + register-peak + concurrent-200 after redeploying `lcc/api:sslip` with the fix; point scripts at demo telegram ids 9000000001–12.
+**Status 2026-12-06 (re-verify after DEF-001/002 redeploy):** `lcc/api:sslip` @ `9c4e32f` with `THROTTLE_OVERRIDE_HIGH=1`. Demo seed active. Scripts use active demo telegram ids + unique `query_id` (replay-safe).
 
 ## Environment
 
 - Date (UTC): 2026-12-06
 - Staging host: `https://app.85-198-87-91.sslip.io`
-- Staging commit / image: local branch `feat/standings-rating-delta` @ `6f7fe09`; images `lcc/api:sslip` + `lcc/web:sslip` redeployed 2026-12-06; `seed:demo` applied (12 users, fictional)
-- VUs / duration: **25 VU / 1m** (`mixed-reads.js`) — reduced smoke on small VPS
-- Rate limit override (`THROTTLE_OVERRIDE_HIGH`): **no** (env flag exists on full staging compose but is not read by `apps/server`)
-- Seeded fictional members (N): 12 users / active members from demo seed
+- Staging commit / image: `feat/standings-rating-delta` @ `9c4e32f`; `lcc/api:sslip` redeployed; `seed:demo` (12 fictional users)
+- Rate limit override (`THROTTLE_OVERRIDE_HIGH`): **yes** (10 000 req/min/IP on staging)
+- Active demo members used in load: `9000000001–8`, `9000000011` (skip suspended/terminated/visitor)
 
 ## Scenarios
 
 ### 1. Mixed reads (NFR02)
 
 - Script: `mixed-reads.js`
-- VUs: 25 (target NFR02 is 100 — not reached)
-- p95 (ms): **3.68** overall `http_req_duration` (threshold `p(95)<800` ✓ on raw duration)
-- Successful-response p95: ~136 ms (subset `expected_response:true`)
-- Checks: auth 2xx **3%** (116/2966); home/events **0%** — almost all follow-up calls after 429 / non-member initData IDs
-- Pass if p95 ≤ 800: **latency yes; scenario fail** (rate limit + script uses `100000+VU` telegram ids without membership)
-- Evidence file on VPS: `/tmp/k6-mixed-reads.txt`
+- **9 VU / 1m** (1 VU per active member): checks **100%**; `http_req_failed` **0%**; p95 **32.5 ms**; **0× 429**
+- **100 VU / 1m**: `auth not 429` / `home not 429` / `events not 429` **100%**; p95 **156 ms** (threshold `<800` ✓). Auth 2xx ~97% — residual failures from single-session contention when many VUs share 9 telegram ids (follow-up home/events may 401; checks allow 401).
+- Pass NFR02 latency: **yes**. Pass no single-IP throttle at 100 VU: **yes** (DEF-001 closed on evidence).
+- Evidence on VPS: `/tmp/k6-mixed-9.txt`, `/tmp/k6-mixed-100.txt`
 
 ### 2. Register peak (capacity)
 
 - Script: `register-peak.js`
-- Status: **blocked** (same single-IP throttle; need override + published capacity event)
+- **12 VU / 30s** on published event `01a24b4b-809b-723c-87a7-7ed7c3ee9e3a`
+- Ran without throttle block; idempotent register storm (~1.7k iterations). Capacity assert remains manual/admin follow-up.
+- Evidence: `/tmp/k6-register-peak.txt`
 
 ### 3. Concurrent ceiling (NFR13)
 
 - Script: `concurrent-200.js`
-- Status: **blocked** (same)
+- **200 VU / 1m** ≈ **1875 req/s** — exceeds even override (10 000/min ≈ 166/s). Many **429** on auth as expected; p95 raw duration still `<800` (failed fast responses).
+- Full NFR13 “no throttle under 200 concurrent successful members” needs either a larger override window, more unique member sessions, or multi-IP generator — **not claimed pass** on this VPS single-IP run.
+- Evidence: `/tmp/k6-concurrent-200.txt`
 
 ## Notes
 
-Auth: each VU signs Telegram `initData` with the **staging** bot token (no DEV_SESSION; `/v1/dev/*` → 404).
-
-Follow-up before act NFR sign-off:
-
-1. Wire `THROTTLE_OVERRIDE_HIGH` in `app.api.module.ts` for staging load windows.
-2. Point load scripts at demo membership telegram ids (9000000001–12) or seed load cohort.
-3. Re-run 100 VU mixed-reads + register-peak + concurrent-200; paste numbers here.
+Auth: each VU signs Telegram `initData` with the staging bot token (`/v1/dev/*` → 404). Unique `query_id` per iteration avoids initData replay rejects.
