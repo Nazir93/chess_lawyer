@@ -14,14 +14,23 @@ import {
 } from "./sprint-machine.js";
 
 type Props = {
+  variant?: "sprint" | "mate1";
   onBack: () => void;
   onBell?: () => void;
   unreadCount?: number;
 };
 
-export function SprintScreen({ onBack, onBell, unreadCount = 0 }: Props) {
+export function SprintScreen({
+  variant = "sprint",
+  onBack,
+  onBell,
+  unreadCount = 0,
+}: Props) {
   const [state, setState] = useState<SprintState>(() => createIdleSprint());
   const [now, setNow] = useState(() => performance.now());
+  const isMate1 = variant === "mate1";
+  const title = isMate1 ? t("trainers.mate1Title") : t("trainers.sprintTitle");
+  const backLabel = t("trainers.toHub");
 
   useEffect(() => {
     if (state.status !== "idle") return;
@@ -35,10 +44,10 @@ export function SprintScreen({ onBack, onBell, unreadCount = 0 }: Props) {
   }, [state.status]);
 
   useEffect(() => {
-    if (state.status !== "running") return;
+    if (state.status !== "running" || isMate1) return;
     const id = window.setInterval(() => setNow(performance.now()), 200);
     return () => window.clearInterval(id);
-  }, [state.status]);
+  }, [state.status, isMate1]);
 
   useEffect(() => bindClockChrome(onBack), [onBack]);
 
@@ -50,19 +59,26 @@ export function SprintScreen({ onBack, onBell, unreadCount = 0 }: Props) {
     return (
       <div className="app-shell sprint-screen">
         <AppHeader
-          title={t("trainers.sprintTitle")}
+          title={title}
           onBack={onBack}
           onBell={onBell}
           unreadCount={unreadCount}
         />
         <main className="sprint-main">
           <EmptyState
-            title={t("trainers.doneTitle")}
-            body={t("trainers.doneBody", {
-              solved: state.solvedIds.length,
-              skipped: state.skippedIds.length,
-              time: formatElapsedMs(elapsed),
-            })}
+            title={isMate1 ? t("trainers.mate1DoneTitle") : t("trainers.doneTitle")}
+            body={
+              isMate1
+                ? t("trainers.mate1DoneBody", {
+                    solved: state.solvedIds.length,
+                    skipped: state.skippedIds.length,
+                  })
+                : t("trainers.doneBody", {
+                    solved: state.solvedIds.length,
+                    skipped: state.skippedIds.length,
+                    time: formatElapsedMs(elapsed),
+                  })
+            }
           />
           <div className="sprint-actions">
             <Button
@@ -79,7 +95,7 @@ export function SprintScreen({ onBack, onBell, unreadCount = 0 }: Props) {
               {t("trainers.again")}
             </Button>
             <Button type="button" variant="secondary" onClick={onBack}>
-              {t("trainers.toHome")}
+              {backLabel}
             </Button>
           </div>
         </main>
@@ -91,7 +107,7 @@ export function SprintScreen({ onBack, onBell, unreadCount = 0 }: Props) {
     return (
       <div className="app-shell sprint-screen">
         <AppHeader
-          title={t("trainers.sprintTitle")}
+          title={title}
           onBack={onBack}
           onBell={onBell}
           unreadCount={unreadCount}
@@ -99,7 +115,7 @@ export function SprintScreen({ onBack, onBell, unreadCount = 0 }: Props) {
         <main className="sprint-main">
           <p className="muted">{t("auth.splashLoading")}</p>
           <Button type="button" variant="ghost" onClick={onBack}>
-            {t("trainers.toHome")}
+            {backLabel}
           </Button>
         </main>
       </div>
@@ -109,7 +125,7 @@ export function SprintScreen({ onBack, onBell, unreadCount = 0 }: Props) {
   return (
     <div className="app-shell sprint-screen">
       <AppHeader
-        title={t("trainers.sprintTitle")}
+        title={title}
         onBack={onBack}
         onBell={onBell}
         unreadCount={unreadCount}
@@ -122,9 +138,13 @@ export function SprintScreen({ onBack, onBell, unreadCount = 0 }: Props) {
               total: state.puzzles.length,
             })}
           </p>
-          <p className="sprint-timer" aria-live="polite">
-            {formatElapsedMs(elapsed)}
-          </p>
+          {isMate1 ? (
+            <p className="sprint-timer muted">{t("trainers.mate1NoTimer")}</p>
+          ) : (
+            <p className="sprint-timer" aria-live="polite">
+              {formatElapsedMs(elapsed)}
+            </p>
+          )}
         </div>
         <p className="muted sprint-side">
           {puzzle.sideToMove === "w"

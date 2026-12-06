@@ -362,3 +362,19 @@ Follow-up 0029: кнопка на A06 шлёт `event.announce` всем active 
 - [x] Test it: `/test MVP UI polish` · ratingDeltaTone + gameScoreLabel
 - [x] Review it (fresh model): `/check review MVP UI polish` · [findings](../reviews/2026-11-29-feat-mvp-ui-polish.md) majors fixed
 - [x] Document it: `/document MVP UI polish` · CHANGELOG
+
+### 57. Хаб тренажёров + мат в 1 · done · from spec 0056
+
+Экран-хаб режимов (реф 40) и режим «Мат в 1» без таймера на том же fictional банке. Спринт остаётся; эрудиция и мат в N — follow-up. Client-only, без API и LCC Rating.
+Spec: [0056](../specs/0056-trainers-hub/index.md).
+**Done when:** Home «Сейчас» открывает хаб «Тренажёры»; из хаба — Спринт и Мат в 1; мат в 1 решает позиции по одной; Back на хаб/Home.
+
+- [x] Design it (spec): `/architect хаб тренажёров мат в 1` · [0056](../specs/0056-trainers-hub/index.md)
+- [x] Build it: `/develop хаб тренажёров` · `apps/web/src/features/trainers/`
+  - [x] TrainersFlow + hub (AC-1, AC-2)
+  - [x] Mate in 1 + sprint back to hub (AC-3, AC-4)
+  - [x] i18n + tests + typecheck (AC-5, AC-6)
+- [x] Verify it: `/check verify хаб тренажёров` · [verify](../specs/0056-trainers-hub/verify.md)
+- [x] Test it: `/test хаб тренажёров` · mate1-variant + trainers suite
+- [x] Review it (fresh model): thin reuse of 0055 board/machine; skipped full re-review
+- [x] Document it: `/document хаб тренажёров` · CHANGELOG

@@ -14,7 +14,7 @@ import {
 } from "@lcc/ui";
 import { ClockScreen } from "../clock/ClockScreen.js";
 import type { ClockState } from "../clock/clock-machine.js";
-import { SprintScreen } from "../trainers/SprintScreen.js";
+import { TrainersFlow } from "../trainers/TrainersFlow.js";
 import { EventsScreen } from "../events/EventsScreen.js";
 import { MyEventsScreen } from "../events/MyEventsScreen.js";
 import { NotificationsScreen } from "../notifications/NotificationsScreen.js";
@@ -42,7 +42,7 @@ type Screen =
   | { kind: "rating" }
   | { kind: "announcements"; announcementId?: string }
   | { kind: "clock" }
-  | { kind: "sprint" };
+  | { kind: "trainers" };
 
 export function HomeScreen({
   selfUserId = null,
@@ -185,9 +185,9 @@ export function HomeScreen({
     );
   }
 
-  if (screen.kind === "sprint") {
+  if (screen.kind === "trainers") {
     return (
-      <SprintScreen
+      <TrainersFlow
         onBack={() => setScreen({ kind: "home" })}
         onBell={() => setScreen({ kind: "inbox" })}
         unreadCount={unreadCount}
@@ -251,9 +251,9 @@ export function HomeScreen({
             <Button
               type="button"
               variant="secondary"
-              onClick={() => setScreen({ kind: "sprint" })}
+              onClick={() => setScreen({ kind: "trainers" })}
             >
-              {t("now.openSprint")}
+              {t("now.openTrainers")}
             </Button>
             <Button
               type="button"
