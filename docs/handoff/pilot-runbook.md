@@ -9,7 +9,7 @@
 
 ## Блокеры акта
 
-См. [index.md](./index.md) Go-live. Акт не подписываем, пока Q33 `open` (ассеты), нет ФИО оператора (Q01 форма decided, реквизиты later), или ownership с `TODO(customer)` (VPS/S3 Q17, домен Q21, бот, GlitchTip, release tag). Staging matrix/k6 — только после VPS.
+См. [index.md](./index.md) Go-live. Акт не подписываем, пока Q33 `open` (ассеты), нет ФИО оператора (Q01 форма decided, реквизиты later), или ownership с `TODO(customer)` (боевой домен/S3, GlitchTip, release tag). Staging sslip (`85.198.87.91`) уже поднят: matrix/k6 можно вести на вымышленных данных (см. `docs/ops/*`, `docs/acceptance/*`).
 
 ## Auth на staging (AC-6)
 
