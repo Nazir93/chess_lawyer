@@ -8,8 +8,8 @@ import {
   MEMBERSHIP_ERASURE_PORT,
   ProfilesModule,
 } from "../profiles/index.js";
-import { RatingModule } from "../rating/index.js";
-import { TournamentsModule } from "../tournaments/index.js";
+import { RatingModule, RatingReadService } from "../rating/index.js";
+import { STANDINGS_RATING_PORT, TournamentsModule } from "../tournaments/index.js";
 import { MembershipService } from "../membership/index.js";
 import { MemberPublicReadService } from "./application/member-public-read.service.js";
 import { HomeController } from "./http/home.controller.js";
@@ -31,7 +31,13 @@ import { HomeController } from "./http/home.controller.js";
     MemberPublicReadService,
     { provide: MEMBER_RATING_PORT, useExisting: MemberPublicReadService },
     { provide: MEMBERSHIP_ERASURE_PORT, useExisting: MembershipService },
+    { provide: STANDINGS_RATING_PORT, useExisting: RatingReadService },
   ],
-  exports: [MemberPublicReadService, MEMBER_RATING_PORT, MEMBERSHIP_ERASURE_PORT],
+  exports: [
+    MemberPublicReadService,
+    MEMBER_RATING_PORT,
+    MEMBERSHIP_ERASURE_PORT,
+    STANDINGS_RATING_PORT,
+  ],
 })
 export class HomeModule {}

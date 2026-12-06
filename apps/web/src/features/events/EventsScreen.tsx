@@ -12,6 +12,7 @@ import {
   Button,
   EmptyState,
   EventCard,
+  EventCardPast,
   FilterSheet,
   MetricTiles,
   ShareEveningCard,
@@ -34,10 +35,11 @@ import {
 import { showEventRegisterCta } from "./event-card-cta.js";
 import { eventCardCtaLabel } from "./event-card-cta-label.js";
 import { showUpcomingStatusBadge } from "./event-list-chrome.js";
+import { toCardResultsTop } from "./past-results-top.js";
 import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
 import { fetchMyProfile } from "../profile/api.js";
-import { formatRatingDelta } from "../rating/format.js";
+import { formatRatingDelta, ratingDeltaTone } from "../rating/format.js";
 import { formatColorScore } from "./evening-stats.js";
 import {
   appendRatingDelta,
@@ -347,6 +349,15 @@ export function EventsScreen({
                           row.membershipNumber ??
                           row.memberId.slice(0, 8)
                         }
+                        rating={row.rating}
+                        ratingDelta={row.ratingDelta}
+                        ratingDeltaLabel={
+                          row.ratingDelta != null
+                            ? formatRatingDelta(row.ratingDelta)
+                            : undefined
+                        }
+                        ratingDeltaTone={ratingDeltaTone(row.ratingDelta)}
+                        avatarSrc={fileUrl(row.avatarUrl ?? null) ?? null}
                         wdlLabel={`+${row.wins} =${row.draws} −${row.losses}`}
                         pointsLabel={String(row.points)}
                         medal={row.place <= 3}
@@ -523,33 +534,36 @@ export function EventsScreen({
       ) : null}
       {!loading && !error && items.length > 0 ? (
         <ul className="event-list">
-          {items.map((ev) => (
-            <li key={ev.id}>
-              <EventCard
-                title={ev.title}
-                placeLine={ev.venueName ?? "—"}
-                dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
-                spotsLabel={tab === "upcoming" ? spotsLabel(ev) : undefined}
-                coverUrl={coverFromFileId(ev.coverFileId)}
-                hostName={ev.hostName ?? undefined}
-                avatars={previewAvatars(ev.participantsPreview)}
-                ctaLabel={eventCardCtaLabel({
-                  status: ev.status,
-                  cutoffAt: ev.cutoffAt,
-                  myRegistration: ev.myRegistration,
-                })}
-                past={tab === "past"}
-                statusSlot={
-                  tab === "past" || showUpcomingStatusBadge(ev.status) ? (
-                    <Badge tone={statusTone("event", ev.status)}>
-                      {eventStatusLabel(ev.status)}
-                    </Badge>
-                  ) : undefined
-                }
-                onCta={() => setView({ kind: "detail", id: ev.id })}
-              />
-            </li>
-          ))}
+          {items.map((ev) => {
+            const Card = tab === "past" ? EventCardPast : EventCard;
+            return (
+              <li key={ev.id}>
+                <Card
+                  title={ev.title}
+                  placeLine={ev.venueName ?? "—"}
+                  dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
+                  spotsLabel={tab === "upcoming" ? spotsLabel(ev) : undefined}
+                  coverUrl={coverFromFileId(ev.coverFileId)}
+                  hostName={ev.hostName ?? undefined}
+                  avatars={previewAvatars(ev.participantsPreview)}
+                  ctaLabel={eventCardCtaLabel({
+                    status: ev.status,
+                    cutoffAt: ev.cutoffAt,
+                    myRegistration: ev.myRegistration,
+                  })}
+                  resultsTop={tab === "past" ? toCardResultsTop(ev.resultsTop) : []}
+                  statusSlot={
+                    tab === "past" || showUpcomingStatusBadge(ev.status) ? (
+                      <Badge tone={statusTone("event", ev.status)}>
+                        {eventStatusLabel(ev.status)}
+                      </Badge>
+                    ) : undefined
+                  }
+                  onCta={() => setView({ kind: "detail", id: ev.id })}
+                />
+              </li>
+            );
+          })}
         </ul>
       ) : null}
 

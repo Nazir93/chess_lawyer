@@ -49,6 +49,7 @@ export function EventCard({
   onCta,
   past,
   statusSlot,
+  resultsTop = [],
 }: {
   title: string;
   placeLine: string;
@@ -61,6 +62,8 @@ export function EventCard({
   onCta?: () => void;
   past?: boolean;
   statusSlot?: ReactNode;
+  /** Spec 0050: up to 3 podium rows on past cards. */
+  resultsTop?: Array<{ place: number; displayName: string; pointsLabel: string }>;
 }) {
   return (
     <article className="lcc-event-card">
@@ -81,6 +84,20 @@ export function EventCard({
           {dateLine}
           {spotsLabel ? ` · ${spotsLabel}` : ""}
         </p>
+        {past && resultsTop.length > 0 ? (
+          <ul className="lcc-event-card__podium">
+            {resultsTop.slice(0, 3).map((row, index) => (
+              <li key={`${index}-${row.place}`}>
+                <StandingsRow
+                  rank={row.place}
+                  name={row.displayName}
+                  pointsLabel={row.pointsLabel}
+                  medal={row.place <= 3}
+                />
+              </li>
+            ))}
+          </ul>
+        ) : null}
         <div className="lcc-event-card__footer">
           {avatars.length ? (
             <AvatarStack
@@ -90,8 +107,8 @@ export function EventCard({
           ) : (
             <span />
           )}
-          {!past && ctaLabel ? (
-            <Button variant="primary" onClick={onCta}>
+          {ctaLabel && onCta ? (
+            <Button variant={past ? "secondary" : "primary"} onClick={onCta}>
               {ctaLabel}
             </Button>
           ) : null}
@@ -226,26 +243,76 @@ export function StandingsRow({
   rank,
   name,
   rating,
+  ratingDelta,
+  ratingDeltaLabel,
+  ratingDeltaTone,
   wdlLabel,
   pointsLabel,
   medal,
+  avatarSrc,
 }: {
   rank: number;
   name: string;
-  rating?: number;
+  rating?: number | null;
+  /** Raw delta; prefer ratingDeltaLabel when formatting lives in the app. */
+  ratingDelta?: number | null;
+  ratingDeltaLabel?: string;
+  ratingDeltaTone?: "positive" | "negative" | "zero";
   wdlLabel?: string;
   pointsLabel?: string;
   /** Highlight places 1–3 */
   medal?: boolean;
+  avatarSrc?: string | null;
 }) {
+  const showAvatar = avatarSrc !== undefined;
+  const deltaText =
+    ratingDeltaLabel ??
+    (ratingDelta != null
+      ? ratingDelta > 0
+        ? `+${ratingDelta}`
+        : String(ratingDelta)
+      : null);
+  const deltaTone =
+    ratingDeltaTone ??
+    (ratingDelta == null
+      ? undefined
+      : ratingDelta > 0
+        ? "positive"
+        : ratingDelta < 0
+          ? "negative"
+          : "zero");
   return (
-    <div className={cn("lcc-row", medal && "lcc-row--medal")}>
+    <div
+      className={cn(
+        "lcc-row",
+        showAvatar && "lcc-row--with-avatar",
+        medal && "lcc-row--medal",
+      )}
+    >
       <strong className={medal ? "lcc-medal" : undefined} aria-label={String(rank)}>
         {medal && rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : rank}
       </strong>
+      {showAvatar ? <Avatar name={name} src={avatarSrc ?? undefined} /> : null}
       <div>
         <div>{name}</div>
-        {rating != null ? <div className="lcc-event-card__meta">{rating}</div> : null}
+        {rating != null || deltaText != null ? (
+          <div className="lcc-event-card__meta">
+            {rating != null ? <span>{rating}</span> : null}
+            {rating != null && deltaText != null ? " " : null}
+            {deltaText != null ? (
+              <span
+                className={cn(
+                  "lcc-delta",
+                  deltaTone === "positive" && "lcc-delta--pos",
+                  deltaTone === "negative" && "lcc-delta--neg",
+                )}
+                aria-label={`Δ ${deltaText}`}
+              >
+                {deltaText}
+              </span>
+            ) : null}
+          </div>
+        ) : null}
       </div>
       <div className="lcc-row__rating">
         {pointsLabel ? <span>{pointsLabel}</span> : null}

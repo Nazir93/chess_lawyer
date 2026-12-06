@@ -93,10 +93,10 @@ Tracer Bullet: list chrome first, then detail sections.
 
 ## Follow-up
 
-- [ ] Feature 48: waitlist position on card CTA copy
-- [ ] Standings row rating (+ optional avatar) when DTO allows
-- [ ] Milestone C: S12 / S13 / S15 parity (0041)
-- [ ] Past list EventCardPast / top-3 snippet
+- [x] Feature 48: waitlist position on card CTA copy → [0046](../0046-waitlist-card-position/index.md)
+- [x] Standings row rating (+ optional avatar) → [0051](../0051-standings-row-rating/index.md)
+- [x] Milestone C: S12 / S13 / S15 parity → [0047](../0047-s12-s13-s15-parity/index.md)
+- [x] Past list EventCardPast / top-3 snippet → [0050](../0050-past-eventcard-snippet/index.md)
 
 ## Rationale
 

@@ -46,6 +46,34 @@ export class TournamentStore {
     return rows.map((r) => r.id);
   }
 
+  /** Published/corrected tournaments for the given event ids (at most one per event). */
+  async listPublishedByEventIds(eventIds: string[]) {
+    if (eventIds.length === 0) return [];
+    return this.db
+      .select()
+      .from(tournaments)
+      .where(
+        and(
+          inArray(tournaments.eventId, eventIds),
+          inArray(tournaments.status, ["published", "corrected"]),
+        ),
+      );
+  }
+
+  async listCurrentGamesForTournaments(tournamentIds: string[]) {
+    if (tournamentIds.length === 0) return [];
+    return this.db
+      .select()
+      .from(gamesResults)
+      .where(
+        and(
+          inArray(gamesResults.tournamentId, tournamentIds),
+          eq(gamesResults.isCurrent, true),
+        ),
+      )
+      .orderBy(asc(gamesResults.roundNo), asc(gamesResults.boardNo));
+  }
+
   async findEventTitleStart(eventId: string) {
     const rows = await this.db
       .select({

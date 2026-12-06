@@ -1,13 +1,19 @@
 import {
   BadRequestException,
   ForbiddenException,
+  Inject,
   Injectable,
   NotFoundException,
+  Optional,
 } from "@nestjs/common";
 import { MatrixPolicy, type AuthUser } from "../../access/index.js";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
 import { MembershipService } from "../../membership/index.js";
 import { isListedInCatalog, ProfileSeedService } from "../../profiles/index.js";
+import {
+  STANDINGS_RATING_PORT,
+  type StandingsRatingPort,
+} from "./standings-rating.port.js";
 import {
   isRatedGame,
   validateGamesDraft,
@@ -25,6 +31,8 @@ const DEFAULT_TIEBREAKS: Record<string, string[]> = {
   free_play: [],
 };
 
+const HIDDEN_STANDINGS_LABEL = "Скрытый участник";
+
 @Injectable()
 export class TournamentsService {
   constructor(
@@ -33,6 +41,9 @@ export class TournamentsService {
     private readonly audit: AuditWriter,
     private readonly memberships: MembershipService,
     private readonly profiles: ProfileSeedService,
+    @Optional()
+    @Inject(STANDINGS_RATING_PORT)
+    private readonly standingsRating: StandingsRatingPort | null = null,
   ) {}
 
   async getAdminDetail(user: AuthUser, eventId: string) {
@@ -257,51 +268,93 @@ export class TournamentsService {
     const tournament = await this.store.findById(tournamentId);
     if (!tournament) return null;
     const eventRow = await this.store.findEventTitleStart(tournament.eventId);
-    const games = await this.store.listCurrentGames(tournamentId);
-    const memberIds = [
-      ...new Set(
-        games.flatMap((g) =>
-          [g.whiteMemberId, g.blackMemberId].filter((id): id is string => Boolean(id)),
-        ),
-      ),
-    ];
-    const standingsRaw = computeStandings({
-      system: tournament.system,
-      memberIds,
-      games: games.map((g) => ({
-        roundNo: g.roundNo,
-        whiteMemberId: g.whiteMemberId,
-        blackMemberId: g.blackMemberId,
-        result: g.result as GameResultCode,
-      })),
-    });
-    const labels = await this.store.membershipLabels(memberIds);
-    const names = await this.profiles.getDisplayNames(
-      [...labels.values()].map((v) => v.userId),
-    );
-    const flags = await this.profiles.getVisibilityFlags(
-      [...labels.values()].map((v) => v.userId),
-    );
-    const HIDDEN = "Скрытый участник";
-    const top = standingsRaw.slice(0, 3).map((row) => {
-      const lab = labels.get(row.memberId);
-      const visible = lab ? isListedInCatalog(flags.get(lab.userId)) : false;
-      return {
-        place: row.place,
-        displayName: lab
-          ? visible
-            ? names.get(lab.userId)?.trim() || lab.number
-            : HIDDEN
-          : HIDDEN,
-        points: row.points,
-      };
-    });
+    const byEvent = await this.getPublishedTop3ByEventIds([tournament.eventId]);
+    const top = byEvent.get(tournament.eventId) ?? [];
     return {
       eventId: tournament.eventId,
       title: eventRow?.title ?? "Турнир",
       startAt: (eventRow?.startAt ?? new Date()).toISOString(),
       top,
     };
+  }
+
+  /**
+   * Batch podium for past list cards (spec 0050).
+   * Only published/corrected tournaments; catalog-masked names.
+   */
+  async getPublishedTop3ByEventIds(
+    eventIds: string[],
+  ): Promise<
+    Map<string, Array<{ place: number; displayName: string; points: number }>>
+  > {
+    const out = new Map<
+      string,
+      Array<{ place: number; displayName: string; points: number }>
+    >();
+    if (eventIds.length === 0) return out;
+
+    const published = await this.store.listPublishedByEventIds(eventIds);
+    if (published.length === 0) return out;
+
+    const tournamentIds = published.map((t) => t.id);
+    const allGames = await this.store.listCurrentGamesForTournaments(tournamentIds);
+    const gamesByTournament = new Map<string, typeof allGames>();
+    for (const g of allGames) {
+      const list = gamesByTournament.get(g.tournamentId) ?? [];
+      list.push(g);
+      gamesByTournament.set(g.tournamentId, list);
+    }
+
+    const memberIds = [
+      ...new Set(
+        allGames.flatMap((g) =>
+          [g.whiteMemberId, g.blackMemberId].filter((id): id is string => Boolean(id)),
+        ),
+      ),
+    ];
+    const labels = await this.store.membershipLabels(memberIds);
+    const userIds = [...labels.values()].map((v) => v.userId);
+    const names = await this.profiles.getDisplayNames(userIds);
+    const flags = await this.profiles.getVisibilityFlags(userIds);
+    const HIDDEN = "Скрытый участник";
+
+    for (const tournament of published) {
+      const games = gamesByTournament.get(tournament.id) ?? [];
+      const tMemberIds = [
+        ...new Set(
+          games.flatMap((g) =>
+            [g.whiteMemberId, g.blackMemberId].filter((id): id is string =>
+              Boolean(id),
+            ),
+          ),
+        ),
+      ];
+      const standingsRaw = computeStandings({
+        system: tournament.system,
+        memberIds: tMemberIds,
+        games: games.map((g) => ({
+          roundNo: g.roundNo,
+          whiteMemberId: g.whiteMemberId,
+          blackMemberId: g.blackMemberId,
+          result: g.result as GameResultCode,
+        })),
+      });
+      const top = standingsRaw.slice(0, 3).map((row) => {
+        const lab = labels.get(row.memberId);
+        const visible = lab ? isListedInCatalog(flags.get(lab.userId)) : false;
+        return {
+          place: row.place,
+          displayName: lab
+            ? visible
+              ? names.get(lab.userId)?.trim() || lab.number
+              : HIDDEN
+            : HIDDEN,
+          points: row.points,
+        };
+      });
+      out.set(tournament.eventId, top);
+    }
+    return out;
   }
 
   async getStandings(eventId: string) {
@@ -328,14 +381,74 @@ export class TournamentsService {
         result: g.result as GameResultCode,
       })),
     });
+    const standings = await this.enrichMemberStandings(
+      bundle.tournament.id,
+      bundle.tournament.ratingPolicy,
+      bundle.standings,
+    );
     return {
       eventId,
       tournamentId: bundle.tournament.id,
       system: bundle.tournament.system,
       status: bundle.tournament.status,
-      standings: bundle.standings,
+      standings,
       eveningStats,
     };
+  }
+
+  /** Catalog mask + LCC rating/Δ + avatar for member standings (spec 0051/0053). */
+  private async enrichMemberStandings(
+    tournamentId: string,
+    ratingPolicy: string,
+    rows: Array<{
+      memberId: string;
+      points: number;
+      wins: number;
+      draws: number;
+      losses: number;
+      tiebreakScores: number[];
+      place: number;
+      displayName?: string;
+      membershipNumber?: string;
+    }>,
+  ) {
+    if (rows.length === 0) return rows;
+    const memberIds = rows.map((r) => r.memberId);
+    const labels = await this.store.membershipLabels(memberIds);
+    const userIds = [...labels.values()].map((v) => v.userId);
+    const emptyRatings = Promise.resolve(new Map<string, number>());
+    const includeDeltas = ratingPolicy === "rated" && Boolean(this.standingsRating);
+    const [names, flags, avatars, ratings, deltas] = await Promise.all([
+      this.profiles.getDisplayNames(userIds),
+      this.profiles.getVisibilityFlags(userIds),
+      this.profiles.getAvatarFileIds(userIds),
+      this.standingsRating
+        ? this.standingsRating.listCurrentByMemberIds(memberIds)
+        : emptyRatings,
+      includeDeltas
+        ? this.standingsRating!.listDeltasForTournament(tournamentId, memberIds)
+        : emptyRatings,
+    ]);
+    return rows.map((row) => {
+      const lab = labels.get(row.memberId);
+      const visible = lab ? isListedInCatalog(flags.get(lab.userId)) : false;
+      const displayName = lab
+        ? visible
+          ? names.get(lab.userId)?.trim() || lab.number
+          : HIDDEN_STANDINGS_LABEL
+        : HIDDEN_STANDINGS_LABEL;
+      const avatarFileId = lab ? avatars.get(lab.userId) : undefined;
+      const rating = ratings.get(row.memberId);
+      const ratingDelta = deltas.get(row.memberId);
+      return {
+        ...row,
+        membershipNumber: visible ? (lab?.number ?? row.membershipNumber) : undefined,
+        displayName,
+        rating: rating ?? null,
+        ratingDelta: ratingDelta ?? null,
+        avatarUrl: visible && avatarFileId ? `/v1/files/${avatarFileId}/content` : null,
+      };
+    });
   }
 
   async putGames(user: AuthUser, eventId: string, games: DraftGame[]) {

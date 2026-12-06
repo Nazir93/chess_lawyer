@@ -17,6 +17,7 @@ import {
   type Score,
 } from "../domain/elo.js";
 import { RatingStore } from "../infra/rating.store.js";
+import { RatingReadService } from "./rating-read.service.js";
 import { newId } from "../../../db/uuid.js";
 
 const HIDDEN_LABEL = "Скрытый участник";
@@ -27,6 +28,7 @@ export class RatingService {
 
   constructor(
     private readonly store: RatingStore,
+    private readonly reads: RatingReadService,
     private readonly tournaments: TournamentsService,
     private readonly audit: AuditWriter,
     private readonly membership: MembershipService,
@@ -38,13 +40,8 @@ export class RatingService {
   }
 
   /** Bulk current ratings for export (empty map entry = no row). */
-  async listCurrentByMemberIds(memberIds: string[]): Promise<Map<string, number>> {
-    const rows = await this.store.getMembers(memberIds);
-    const map = new Map<string, number>();
-    for (const row of rows) {
-      map.set(row.memberId, row.lccRating);
-    }
-    return map;
+  listCurrentByMemberIds(memberIds: string[]): Promise<Map<string, number>> {
+    return this.reads.listCurrentByMemberIds(memberIds);
   }
 
   async getMemberSummary(membershipId: string): Promise<MemberRatingSummary> {

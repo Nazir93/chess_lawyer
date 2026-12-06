@@ -23,6 +23,7 @@ describe("EventsService", () => {
     findRegistrationsByEvents: vi.fn(),
     findWaitlistedPeersByEvents: vi.fn(),
     findPendingOffersByRegistrationIds: vi.fn(),
+    listMyRegistrations: vi.fn(),
   };
   const venues = {
     getAdmin: vi.fn(),
@@ -55,6 +56,9 @@ describe("EventsService", () => {
   const matrix = {
     allow: vi.fn().mockReturnValue(false),
   };
+  const tournaments = {
+    getPublishedTop3ByEventIds: vi.fn().mockResolvedValue(new Map()),
+  };
   const config = {
     get: vi.fn((key: string) => (key === "APP_ORIGIN" ? "http://127.0.0.1:5173" : "")),
   };
@@ -81,6 +85,7 @@ describe("EventsService", () => {
     profiles.getVisibilityFlags.mockResolvedValue(new Map());
     profiles.getAvatarFileIds.mockResolvedValue(new Map());
     matrix.allow.mockReturnValue(false);
+    tournaments.getPublishedTop3ByEventIds.mockResolvedValue(new Map());
     service = new EventsService(
       store as never,
       venues as never,
@@ -91,6 +96,7 @@ describe("EventsService", () => {
       profiles as never,
       roles as never,
       matrix as never,
+      tournaments as never,
       config as never,
     );
   });
@@ -875,6 +881,131 @@ describe("EventsService", () => {
       waitlistPosition: null,
       offerExpiresAt: null,
     });
+  });
+
+  it("listMember past attaches resultsTop from tournaments batch (0050)", async () => {
+    store.listMember.mockResolvedValue([
+      {
+        ...publishedListRow,
+        id: "e-past",
+        status: "completed",
+        startAt: new Date("2020-01-01T18:00:00.000Z"),
+        tournament: {
+          id: "t1",
+          eventId: "e-past",
+          system: "swiss",
+          timeControl: "15+10",
+          rounds: 5,
+          ratingPolicy: "rated",
+          status: "published",
+        },
+      },
+    ]);
+    tournaments.getPublishedTop3ByEventIds.mockResolvedValue(
+      new Map([["e-past", [{ place: 1, displayName: "Анна", points: 4.5 }]]]),
+    );
+    const { items } = await service.listMember({
+      tab: "past",
+      userId: "u1",
+    });
+    expect(tournaments.getPublishedTop3ByEventIds).toHaveBeenCalledWith(["e-past"]);
+    expect(items[0]?.resultsTop).toEqual([
+      { place: 1, displayName: "Анна", points: 4.5 },
+    ]);
+  });
+
+  it("listMember past skips tournaments batch when no eligible events (0050)", async () => {
+    store.listMember.mockResolvedValue([
+      {
+        ...publishedListRow,
+        id: "e-cancel",
+        status: "cancelled",
+        startAt: new Date("2020-01-01T18:00:00.000Z"),
+        tournament: null,
+      },
+    ]);
+    const { items } = await service.listMember({
+      tab: "past",
+      userId: "u1",
+    });
+    expect(tournaments.getPublishedTop3ByEventIds).not.toHaveBeenCalled();
+    expect(items[0]?.resultsTop).toEqual([]);
+  });
+
+  it("listMember upcoming keeps resultsTop empty without batch (0050)", async () => {
+    store.listMember.mockResolvedValue([publishedListRow]);
+    const { items } = await service.listMember({
+      tab: "upcoming",
+      userId: "u1",
+    });
+    expect(tournaments.getPublishedTop3ByEventIds).not.toHaveBeenCalled();
+    expect(items[0]?.resultsTop).toEqual([]);
+  });
+
+  it("listMine past attaches resultsTop (0054)", async () => {
+    membership.findActiveByUserId.mockResolvedValue({ id: "m1" });
+    store.listMyRegistrations.mockResolvedValue([
+      {
+        event: {
+          ...publishedListRow,
+          id: "e-mine-past",
+          status: "completed",
+          startAt: new Date("2020-01-01T18:00:00.000Z"),
+        },
+        venue: { venueName: "Hall", venueCoverFileId: null },
+        tournament: {
+          id: "t1",
+          eventId: "e-mine-past",
+          system: "swiss",
+          timeControl: "15+10",
+          rounds: 5,
+          ratingPolicy: "rated",
+          status: "published",
+        },
+        registration: {
+          id: "r1",
+          eventId: "e-mine-past",
+          memberId: "m1",
+          status: "attended",
+          waitlistPosition: null,
+          checkedInAt: null,
+          createdAt: new Date("2020-01-01T10:00:00.000Z"),
+        },
+      },
+    ]);
+    tournaments.getPublishedTop3ByEventIds.mockResolvedValue(
+      new Map([["e-mine-past", [{ place: 1, displayName: "Анна", points: 3 }]]]),
+    );
+    const { items } = await service.listMine("u1", "past");
+    expect(tournaments.getPublishedTop3ByEventIds).toHaveBeenCalledWith([
+      "e-mine-past",
+    ]);
+    expect(items[0]?.event.resultsTop).toEqual([
+      { place: 1, displayName: "Анна", points: 3 },
+    ]);
+  });
+
+  it("listMine upcoming keeps resultsTop empty (0054)", async () => {
+    membership.findActiveByUserId.mockResolvedValue({ id: "m1" });
+    store.listMyRegistrations.mockResolvedValue([
+      {
+        event: publishedListRow,
+        venue: { venueName: "Hall", venueCoverFileId: null },
+        tournament: null,
+        registration: {
+          id: "r1",
+          eventId: publishedListRow.id,
+          memberId: "m1",
+          status: "registered",
+          waitlistPosition: null,
+          checkedInAt: null,
+          createdAt: new Date("2020-01-01T10:00:00.000Z"),
+        },
+      },
+    ]);
+    const { items } = await service.listMine("u1", "upcoming");
+    expect(tournaments.getPublishedTop3ByEventIds).not.toHaveBeenCalled();
+    expect(items[0]?.event.resultsTop).toEqual([]);
   });
 
   it("listMember leaves myRegistration null without active membership", async () => {

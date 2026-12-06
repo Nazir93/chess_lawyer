@@ -12,6 +12,7 @@ import type { AppEnv } from "../../../env.js";
 import { CardService, MembershipService } from "../../membership/index.js";
 import { isListedInCatalog, ProfileSeedService } from "../../profiles/index.js";
 import { SettingsService } from "../../settings/index.js";
+import { TournamentsService } from "../../tournaments/index.js";
 import { VenuesService } from "../../venues/index.js";
 import { pickHostName } from "../domain/host-name.js";
 import { buildEventIcs } from "../domain/ics.js";
@@ -54,6 +55,7 @@ export class EventsService {
     private readonly profiles: ProfileSeedService,
     private readonly roles: RoleGrantService,
     private readonly matrix: MatrixPolicy,
+    private readonly tournaments: TournamentsService,
     private readonly config: ConfigService<AppEnv, true>,
   ) {}
 
@@ -515,6 +517,18 @@ export class EventsService {
     const offerExpiresByReg = await this.offerExpiresByRegistrations(
       rows.map((r) => r.registration),
     );
+    const enrichedRows = rows.map((r) => ({
+      ...r.event,
+      ...r.venue,
+      tournament: r.tournament,
+    }));
+    const resultsTopByEvent =
+      tab === "past"
+        ? await this.resultsTopForPastRows(enrichedRows as never)
+        : new Map<
+            string,
+            Array<{ place: number; displayName: string; points: number }>
+          >();
     return {
       items: rows.map((r) => {
         const display = this.displayWaitlistPosition(
@@ -536,6 +550,7 @@ export class EventsService {
                 display,
                 offerExpiresByReg.get(r.registration.id) ?? null,
               ),
+              resultsTop: resultsTopByEvent.get(r.event.id) ?? [],
             },
           ),
           registration: {
@@ -784,6 +799,13 @@ export class EventsService {
         ? await this.store.findWaitlistedPeersByEvents(waitlistEventIds)
         : new Map();
     const offerExpiresByReg = await this.offerExpiresByRegistrations(regs.values());
+    const resultsTopByEvent =
+      input.tab === "past"
+        ? await this.resultsTopForPastRows(rows)
+        : new Map<
+            string,
+            Array<{ place: number; displayName: string; points: number }>
+          >();
     return {
       items: rows.map((r) => {
         const reg = regs.get(r.id);
@@ -795,6 +817,7 @@ export class EventsService {
           myRegistration: reg
             ? toListRegistration(reg, display, offerExpiresByReg.get(reg.id) ?? null)
             : null,
+          resultsTop: resultsTopByEvent.get(r.id) ?? [],
         });
       }),
     };
@@ -1198,6 +1221,21 @@ export class EventsService {
     return map;
   }
 
+  private async resultsTopForPastRows(
+    rows: Enriched[],
+  ): Promise<
+    Map<string, Array<{ place: number; displayName: string; points: number }>>
+  > {
+    // Publish visibility is owned by tournaments (listPublishedByEventIds).
+    const eligible = rows
+      .filter((r) => r.status === "completed" && r.tournament != null)
+      .map((r) => r.id);
+    if (eligible.length === 0) {
+      return new Map();
+    }
+    return this.tournaments.getPublishedTop3ByEventIds(eligible);
+  }
+
   private toListItem(
     row: Enriched,
     preview: ParticipantPreview[] = [],
@@ -1208,6 +1246,7 @@ export class EventsService {
         waitlistPosition: number | null;
         offerExpiresAt: string | null;
       } | null;
+      resultsTop?: Array<{ place: number; displayName: string; points: number }>;
     },
   ) {
     return {
@@ -1236,6 +1275,7 @@ export class EventsService {
       participantsPreview: preview,
       hostName: extras?.hostName ?? null,
       myRegistration: extras?.myRegistration ?? null,
+      resultsTop: extras?.resultsTop ?? [],
     };
   }
 
