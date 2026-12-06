@@ -23,6 +23,13 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("trainers.again")).toBe("Ещё раз");
   });
 
+  it("exposes trainers hub keys (spec 0056)", () => {
+    expect(t("now.openTrainers")).toBe("Тренажёры");
+    expect(t("trainers.hubTitle")).toBe("Тренажёры");
+    expect(t("trainers.mate1Title")).toBe("Мат в 1");
+    expect(t("trainers.toHub")).toBe("К тренажёрам");
+  });
+
   it("keeps inbox empty and push banner copy", () => {
     expect(t("inbox.emptyTitle")).toBe("Пока пусто");
     expect(t("inbox.pushBannerTitle")).toBe("Уведомления на устройстве");

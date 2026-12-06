@@ -105,7 +105,8 @@ Same as Home / clock: active member session only (UI gate).
 ## Follow-up
 
 - [ ] Replace fictional bank with club-approved positions
-- [ ] Trainer hub (реф 40) and other modes
+- [x] Trainer hub (реф 40) and mate in 1 → spec 0056 / feature 57
+- [ ] Other modes (quiz / mate in N)
 - [ ] Optional server progress / leaderboard (new spec)
 - [ ] Live pairing on «Сейчас» (0034 follow-up)
 
