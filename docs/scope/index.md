@@ -81,7 +81,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 - [chess.md](./chess.md): фичи 21–23, срез 4, турниры и рейтинг (UC04). 3 из 3. Неделя 8.
 - [operations.md](./operations.md): фичи 24–28, срез 5, админка, эксплуатация, приёмка. 5 из 5. Недели 9–12.
 - [pilot.md](./pilot.md): фича 34, пилот и акт. 0 из 1. Staging sslip evidence + iOS ok; parked для акта: ФИО / Q33 / боевой домен; dry-run AC-1 закрыт.
-- [stage2.md](./stage2.md): 35–57 done; 58 visual parity in-progress (0057 Phase A…); 34 акт parked.
+- [stage2.md](./stage2.md): 35–57 done; 58 visual parity in-progress (0057 A–F landed, Phase D Invite/Application remainder); 34 акт parked.
 
 Номера фич постоянные и порядок сборки не задают: порядок задаёт место в таблице и в файле среза (29 строится сразу после 6, 31 перед 12, 32 после 16, 30 после 20).
 

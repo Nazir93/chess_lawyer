@@ -396,4 +396,5 @@ Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
 - [x] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · local docker web @ 23878ca + DEV_SESSION demo_member 2026-12-06
 - [x] Test it: `/test visual parity` · i18n parity keys + `components-parity.test.ts`
 - [x] Review it (fresh model): `/check review visual parity` · [review](../reviews/2026-12-06-feat-visual-parity-phase-a.md) · Major QR fix landed
-- [ ] Document it: `/document visual parity`
+- [x] Document it: `/document visual parity` · CHANGELOG + PR #16
+- [x] Sync it: `/sync visual parity` · `apps/web` + `packages/ui` AGENTS; Phase D remainder noted
