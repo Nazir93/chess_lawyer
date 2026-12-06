@@ -6,8 +6,8 @@ Verdict: **PARTIAL** (staging sslip acceptance advanced; act still waits on FIO,
 ## AC
 
 - [x] AC-1 Independent human dry-run — Nazir93 tick 2026-11-29 (`docs/handoff/dry-run-log.md`)
-- [ ] AC-2 Acceptance filled on staging — **in progress** on sslip (uc/qa partial; DEF-001/002 verified fixed 2026-12-06)
-- [x] AC-3 Ops matrix/load — load-results re-run after `9c4e32f`: 9 VU 100% / 100 VU 0×429 p95 156 ms; concurrent-200 still hits override ceiling on one IP (documented, not act blocker). client-matrix device cells still need human Telegram pass
+- [ ] AC-2 Acceptance filled on staging — **partial** on sslip (uc/qa partial; DEF-001/002 verified; Telegram iOS device pass ok 2026-12-06; Android/Desktop/PWA still open)
+- [x] AC-3 Ops matrix/load — load-results re-run after `9c4e32f`: 9 VU 100% / 100 VU 0×429 p95 156 ms; concurrent-200 still hits override ceiling on one IP (documented, not act blocker). client-matrix: Telegram iOS ok
 - [ ] AC-4 Q01/Q33 decided — Q01 form decided (физлицо); FIO + Q33 assets still open → act blocked
 - [x] AC-5 CI `handoff:hygiene` step in `ci.yml`; local `pnpm handoff:hygiene` exit 0
 - [x] AC-6 staging bot preferred; DEV_SESSION local-only (env + Caddy 404 `/v1/dev`); seed refuse production; rechecked 2026-12-06 DEV → 404
