@@ -280,12 +280,22 @@ spec [0054](../specs/0054-myevents-past-podium/index.md) · code: events listMin
 - [x] Review it (fresh model): skipped thin reuse of 0050 path (same batch + EventCardPast)
 - [x] Document it: `/document MyEvents past podium` · CHANGELOG
 
-### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
+### 36. Тренажёры / спринт (рефы 40–41) · done · from spec 0055
 
-Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.
-**Done when:** спека и продукт решат формат и источник задач.
+Client-only спринт с вымышленным банком позиций в репо (Assumed до клубного контента). Без движка и без API. Хаб режимов — follow-up.
+Spec: [0055](../specs/0055-trainers-sprint/index.md).
+**Done when:** Home «Сейчас» → CTA «Спринт»; таймер, доска, сверка с solution; конец серии; без LCC Rating и без логотипов.
 
-- [ ] Design it (spec): `/architect тренажёры спринт` _(когда будет контент)_
+- [x] Design it (spec): `/architect тренажёры спринт` · [0055](../specs/0055-trainers-sprint/index.md)
+- [x] Build it: `/develop тренажёры спринт` · `apps/web/src/features/trainers/`
+  - [x] Puzzle bank + solution match (AC-2, AC-4)
+  - [x] SprintScreen + board (AC-3, AC-4)
+  - [x] Home Now CTA + i18n (AC-1, AC-5)
+  - [x] Unit tests + typecheck (AC-6)
+- [x] Verify it: `/check verify тренажёры спринт` · [verify](../specs/0055-trainers-sprint/verify.md)
+- [x] Test it: `/test тренажёры спринт` · solution + sprint-machine + bank sanity
+- [x] Review it (fresh model): `/check review тренажёры спринт` · [findings](../reviews/2026-12-06-feat-trainers-sprint.md) majors fixed
+- [x] Document it: `/document тренажёры спринт` · CHANGELOG
 
 ### 38. Обложки и аватарки в карточках мероприятий · done
 

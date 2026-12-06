@@ -14,6 +14,7 @@ import {
 } from "@lcc/ui";
 import { ClockScreen } from "../clock/ClockScreen.js";
 import type { ClockState } from "../clock/clock-machine.js";
+import { SprintScreen } from "../trainers/SprintScreen.js";
 import { EventsScreen } from "../events/EventsScreen.js";
 import { MyEventsScreen } from "../events/MyEventsScreen.js";
 import { NotificationsScreen } from "../notifications/NotificationsScreen.js";
@@ -40,7 +41,8 @@ type Screen =
   | { kind: "profile" }
   | { kind: "rating" }
   | { kind: "announcements"; announcementId?: string }
-  | { kind: "clock" };
+  | { kind: "clock" }
+  | { kind: "sprint" };
 
 export function HomeScreen({
   selfUserId = null,
@@ -183,6 +185,16 @@ export function HomeScreen({
     );
   }
 
+  if (screen.kind === "sprint") {
+    return (
+      <SprintScreen
+        onBack={() => setScreen({ kind: "home" })}
+        onBell={() => setScreen({ kind: "inbox" })}
+        unreadCount={unreadCount}
+      />
+    );
+  }
+
   if (phase.kind === "loading") {
     return (
       <main className="shell">
@@ -239,6 +251,13 @@ export function HomeScreen({
             <Button
               type="button"
               variant="secondary"
+              onClick={() => setScreen({ kind: "sprint" })}
+            >
+              {t("now.openSprint")}
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
               onClick={() => setScreen({ kind: "events" })}
             >
               {t("now.toEvents")}

@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Trainers sprint (feature 36, spec 0055): Home «Сейчас» CTA «Спринт»; client-only timed series from fictional in-repo FEN bank; board UCI match; no API / LCC Rating / logos (Assumed bank until club content).
 - MyEvents past podium (feature 56, spec 0054): `listMine` past fills `event.resultsTop`; EventCardPast + open detail.
 - Standings rating Δ on S09 (feature 55, spec 0053): `ratingDelta` from this tournament's ledger run (rated only); `StandingsRow` tone + aria-label.
 - Bot handoff login (feature 54, spec 0052): `/start` «Войти по ссылке» → `POST /v1/auth/telegram/handoff` (HMAC, one-time Valkey `handoff`, 10m TTL) when Mini App initData is missing; Bootstrap strips `?handoff=`.
