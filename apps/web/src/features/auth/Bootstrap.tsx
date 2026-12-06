@@ -168,7 +168,7 @@ export function AuthBootstrap({
 
   if (screen.kind === "splash") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
         <p>{t("auth.splashLoading")}</p>
       </main>
@@ -177,7 +177,7 @@ export function AuthBootstrap({
 
   if (screen.kind === "offline") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <EmptyState title={t("states.offlineTitle")} body={t("states.offlineBody")} />
       </main>
     );
@@ -185,7 +185,7 @@ export function AuthBootstrap({
 
   if (screen.kind === "openTelegram") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <EmptyState
           title="Нет данных Telegram (initData)"
           body="Mini App открылся без подписи Telegram. Закройте окно и откройте клуб снова из бота, либо нажмите «Войти по ссылке» в ответе на /start."
@@ -197,7 +197,7 @@ export function AuthBootstrap({
 
   if (screen.kind === "pwaLogin") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
         <h1>{t("auth.pwaLoginTitle")}</h1>
         <p>{t("auth.pwaLoginBody")}</p>
@@ -235,7 +235,7 @@ export function AuthBootstrap({
 
   if (screen.kind === "suspended") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <EmptyState
           title={t("states.suspendedTitle")}
           body={t("auth.errorAccountBlocked")}
@@ -246,7 +246,7 @@ export function AuthBootstrap({
 
   if (screen.kind === "error") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <EmptyState title={t("states.errorTitle")} body={screen.message} />
         <Button type="button" onClick={() => window.location.reload()}>
           {t("actions.retry")}
@@ -258,7 +258,7 @@ export function AuthBootstrap({
 
   if (screen.kind === "visitor") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
         <h1>{t("auth.welcomeTitle")}</h1>
         <p>{t("auth.welcomeBody")}</p>
@@ -287,7 +287,7 @@ export function AuthBootstrap({
 
   if (screen.kind === "restricted") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
         <h1>{t("auth.restrictedTitle")}</h1>
         <p>{t("auth.restrictedBody")}</p>

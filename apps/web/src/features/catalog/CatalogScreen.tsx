@@ -62,35 +62,42 @@ export function CatalogScreen({
     return (
       <div className="app-shell">
         <AppHeader title={t("catalog.memberTitle")} onBack={() => setDetail(null)} />
-        <header className="profile-hero">
-          <Avatar name={detail.displayName} src={avatar} size="lg" />
-          <h1 className="profile-hero__name">{detail.displayName}</h1>
-          {meta ? <p className="profile-hero__meta">{meta}</p> : null}
-          {detail.telegramUsername ? (
-            <p className="profile-hero__meta">@{detail.telegramUsername}</p>
-          ) : null}
-        </header>
-
-        {detail.about ? <p className="catalog-about">{detail.about}</p> : null}
-        {detail.externalRating ? (
-          <p className="muted">
-            {t("catalog.externalRating")}: {detail.externalRating}
-            {detail.externalRatingUrl ? (
-              <>
-                {" · "}
-                <a href={detail.externalRatingUrl} rel="noreferrer" target="_blank">
-                  {t("catalog.externalLink")}
-                </a>
-              </>
+        <div className="catalog-detail-block">
+          <header className="profile-hero">
+            <Avatar name={detail.displayName} src={avatar} size="lg" />
+            <h1 className="profile-hero__name">{detail.displayName}</h1>
+            {meta ? <p className="profile-hero__meta">{meta}</p> : null}
+            {detail.telegramUsername ? (
+              <p className="profile-hero__meta">@{detail.telegramUsername}</p>
             ) : null}
-          </p>
-        ) : null}
+          </header>
 
-        <MemberRatingBlock
-          rating={detail.rating}
-          tournamentHistory={detail.tournamentHistory}
-          games={detail.games}
-        />
+          {detail.about ? (
+            <article className="home-card">
+              <p className="home-section-label">{t("profile.about")}</p>
+              <p className="catalog-about">{detail.about}</p>
+            </article>
+          ) : null}
+          {detail.externalRating ? (
+            <p className="muted">
+              {t("catalog.externalRating")}: {detail.externalRating}
+              {detail.externalRatingUrl ? (
+                <>
+                  {" · "}
+                  <a href={detail.externalRatingUrl} rel="noreferrer" target="_blank">
+                    {t("catalog.externalLink")}
+                  </a>
+                </>
+              ) : null}
+            </p>
+          ) : null}
+
+          <MemberRatingBlock
+            rating={detail.rating}
+            tournamentHistory={detail.tournamentHistory}
+            games={detail.games}
+          />
+        </div>
       </div>
     );
   }

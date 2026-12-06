@@ -408,8 +408,7 @@ export function EventsScreen({
                 });
               if (!showIcs && !showRegActions) return null;
               return (
-                <section className="home-card">
-                  <p className="home-section-label">{t("events.actionsTitle")}</p>
+                <div className="event-actions-dock">
                   {showRegActions ? (
                     <RegistrationActions
                       detail={detail}
@@ -418,11 +417,11 @@ export function EventsScreen({
                     />
                   ) : null}
                   {showIcs ? (
-                    <p>
+                    <p className="event-actions-dock__ics">
                       <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
                     </p>
                   ) : null}
-                </section>
+                </div>
               );
             })()}
             {nextUpcoming && detail.status === "completed" ? (
@@ -433,7 +432,11 @@ export function EventsScreen({
                   placeLine={nextUpcoming.venueName ?? ""}
                   dateLine={`${formatDateTime(nextUpcoming.startAt)} · ${nextUpcoming.regulation}`}
                   coverUrl={coverFromFileId(nextUpcoming.coverFileId)}
-                  hostName={nextUpcoming.hostName ?? undefined}
+                  hostName={
+                    nextUpcoming.hostName
+                      ? t("events.organizerLabel", { name: nextUpcoming.hostName })
+                      : undefined
+                  }
                   spotsLabel={spotsLabel(nextUpcoming)}
                   avatars={previewAvatars(nextUpcoming.participantsPreview)}
                   ctaLabel={eventCardCtaLabel({
@@ -472,9 +475,11 @@ export function EventsScreen({
         unreadCount={unreadCount}
       />
 
-      <div className="tabs">
+      <div className="tabs" role="tablist" aria-label={t("events.calendarTitle")}>
         <button
           type="button"
+          role="tab"
+          aria-selected={tab === "upcoming"}
           aria-current={tab === "upcoming" ? "page" : undefined}
           onClick={() => setTab("upcoming")}
         >
@@ -482,6 +487,8 @@ export function EventsScreen({
         </button>
         <button
           type="button"
+          role="tab"
+          aria-selected={tab === "past"}
           aria-current={tab === "past" ? "page" : undefined}
           onClick={() => setTab("past")}
         >
@@ -489,11 +496,11 @@ export function EventsScreen({
         </button>
       </div>
 
-      <p>
+      <div className="events-toolbar">
         <Button type="button" variant="secondary" onClick={() => setFilterOpen(true)}>
           {t("events.filterTrigger", { value: filterLabel(filter) })}
         </Button>
-      </p>
+      </div>
 
       <FilterSheet
         open={filterOpen}
@@ -544,7 +551,11 @@ export function EventsScreen({
                   dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
                   spotsLabel={tab === "upcoming" ? spotsLabel(ev) : undefined}
                   coverUrl={coverFromFileId(ev.coverFileId)}
-                  hostName={ev.hostName ?? undefined}
+                  hostName={
+                    ev.hostName
+                      ? t("events.organizerLabel", { name: ev.hostName })
+                      : undefined
+                  }
                   avatars={previewAvatars(ev.participantsPreview)}
                   ctaLabel={eventCardCtaLabel({
                     status: ev.status,
