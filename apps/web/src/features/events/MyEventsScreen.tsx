@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t, formatDateTime, type MessageKey } from "@lcc/i18n";
 import type { MyEventItem } from "@lcc/contracts";
-import { Button, EmptyState } from "@lcc/ui";
+import { AppHeader, Button, EmptyState } from "@lcc/ui";
 import { listMyEvents } from "./my-events-api.js";
 
 type Tab = "upcoming" | "waitlist" | "past";
@@ -16,8 +16,18 @@ const STATUS_KEYS: Record<MyEventItem["registration"]["status"], MessageKey> = {
   no_show: "myEvents.status.no_show",
 };
 
-export function MyEventsScreen({ onBack }: { onBack: () => void }) {
-  const [tab, setTab] = useState<Tab>("upcoming");
+export function MyEventsScreen({
+  onBack,
+  onBell,
+  unreadCount = 0,
+  initialTab = "upcoming",
+}: {
+  onBack: () => void;
+  onBell?: () => void;
+  unreadCount?: number;
+  initialTab?: Tab;
+}) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [items, setItems] = useState<MyEventItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -38,14 +48,12 @@ export function MyEventsScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <button type="button" className="icon-btn" onClick={onBack}>
-            {t("actions.back")}
-          </button>
-          <h1>{t("myEvents.title")}</h1>
-        </div>
-      </header>
+      <AppHeader
+        title={t("myEvents.title")}
+        onBack={onBack}
+        onBell={onBell}
+        unreadCount={unreadCount}
+      />
 
       <div className="tabs">
         {(

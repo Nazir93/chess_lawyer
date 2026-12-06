@@ -143,6 +143,6 @@ export class EventsController {
   @Get(":id")
   @Can(MatrixPolicy, "eventsReadCalendar")
   async get(@Param("id", ParseUUIDPipe) id: string, @CurrentUser() user: AuthUser) {
-    return this.events.getMember(id, user.id);
+    return this.events.getMember(id, user);
   }
 }

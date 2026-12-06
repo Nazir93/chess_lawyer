@@ -5,10 +5,12 @@ import {
   Injectable,
   NotFoundException,
 } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
 import { MatrixPolicy, RoleGrantService, type AuthUser } from "../../access/index.js";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
+import type { AppEnv } from "../../../env.js";
 import { CardService, MembershipService } from "../../membership/index.js";
-import { ProfileSeedService } from "../../profiles/index.js";
+import { isListedInCatalog, ProfileSeedService } from "../../profiles/index.js";
 import { SettingsService } from "../../settings/index.js";
 import { VenuesService } from "../../venues/index.js";
 import { buildEventIcs } from "../domain/ics.js";
@@ -31,6 +33,12 @@ import {
 
 type Enriched = EventRecord & VenueJoin & { tournament: TournamentRecord | null };
 
+type ParticipantPreview = { displayName: string; avatarUrl: string | null };
+
+const PREVIEW_CAP = 5;
+/** Q27 label for members hidden from the catalog. */
+const HIDDEN_PREVIEW_LABEL = "Участник клуба";
+
 @Injectable()
 export class EventsService {
   constructor(
@@ -43,6 +51,7 @@ export class EventsService {
     private readonly profiles: ProfileSeedService,
     private readonly roles: RoleGrantService,
     private readonly matrix: MatrixPolicy,
+    private readonly config: ConfigService<AppEnv, true>,
   ) {}
 
   async countAttendedByMemberIds(memberIds: string[]): Promise<Map<string, number>> {
@@ -137,7 +146,8 @@ export class EventsService {
 
   async listAdmin(status?: EventStatus) {
     const rows = await this.store.listAdmin({ status });
-    return { items: rows.map((r) => this.toListItem(r)) };
+    // Member-surface field only (spec 0036); admin lists skip preview queries.
+    return { items: rows.map((r) => this.toListItem(r, [])) };
   }
 
   /** Admin sees all; organizer-only sees granted events (spec 0028 A08 links). */
@@ -159,9 +169,8 @@ export class EventsService {
       .map((r) => r.scopeId!);
     if (eventIds.length === 0) return { items: [] };
     const rows = await this.store.listAdmin({ status });
-    return {
-      items: rows.filter((r) => eventIds.includes(r.id)).map((r) => this.toListItem(r)),
-    };
+    const filtered = rows.filter((r) => eventIds.includes(r.id));
+    return { items: filtered.map((r) => this.toListItem(r, [])) };
   }
 
   async getAdmin(id: string) {
@@ -284,6 +293,64 @@ export class EventsService {
       hoursBefore: input.hoursBefore,
       idempotencyKey: `event.reminder:${input.eventId}:${input.membershipId}:${input.hoursBefore}`,
     });
+  }
+
+  async announce(id: string, actorId: string, idempotencyKey: string) {
+    const key = idempotencyKey.trim();
+    if (!key) {
+      throw new BadRequestException({
+        code: "idempotency_key_required",
+        message: "Idempotency-Key header is required",
+      });
+    }
+    const row = await this.loadEnriched(id);
+    if (row.status !== "published" && row.status !== "registration_closed") {
+      throw new ConflictException({
+        code: "event_announce_forbidden",
+        message: "Announce is only allowed for published events",
+      });
+    }
+    const appOrigin = this.config.get("APP_ORIGIN", { infer: true }).replace(/\/$/, "");
+    const regulation = regulationLine(
+      row.type,
+      row.tournament
+        ? {
+            system: row.tournament.system,
+            timeControl: row.tournament.timeControl,
+            rounds: row.tournament.rounds,
+          }
+        : null,
+    );
+    const format = regulation;
+    const timeControl = row.tournament?.timeControl ?? "";
+    await this.store.claimEventAnnounce({
+      eventId: id,
+      actorId,
+      idempotencyKey: key,
+      payload: {
+        eventId: id,
+        title: row.title,
+        venue: row.venueName ?? "",
+        address: row.venueAddress ?? "",
+        startAt: row.startAt.toISOString(),
+        format,
+        timeControl,
+        registerUrl: `${appOrigin}/`,
+      },
+      afterWrite: async (tx) => {
+        await this.audit.write(
+          {
+            actorId,
+            action: AuditActions.EVENT_ANNOUNCE,
+            entityType: "events",
+            entityId: id,
+            metadata: {},
+          },
+          tx,
+        );
+      },
+    });
+    return this.toDetail(row);
   }
 
   async publish(id: string, actorId: string) {
@@ -415,13 +482,17 @@ export class EventsService {
       tab,
       now: new Date(),
     });
+    const previews = await this.buildPreviews(rows.map((r) => r.event.id));
     return {
       items: rows.map((r) => ({
-        event: this.toListItem({
-          ...r.event,
-          ...r.venue,
-          tournament: r.tournament,
-        }),
+        event: this.toListItem(
+          {
+            ...r.event,
+            ...r.venue,
+            tournament: r.tournament,
+          },
+          previews.get(r.event.id) ?? [],
+        ),
         registration: {
           id: r.registration.id,
           status: r.registration.status,
@@ -650,10 +721,13 @@ export class EventsService {
       now: new Date(),
       statuses: MEMBER_LIST_STATUSES,
     });
-    return { items: rows.map((r) => this.toListItem(r)) };
+    const previews = await this.buildPreviews(rows.map((r) => r.id));
+    return {
+      items: rows.map((r) => this.toListItem(r, previews.get(r.id) ?? [])),
+    };
   }
 
-  async getMember(id: string, userId?: string) {
+  async getMember(id: string, user?: AuthUser) {
     const row = await this.loadEnriched(id);
     if (!MEMBER_DETAIL_STATUSES.includes(row.status as EventStatus)) {
       throw new NotFoundException({
@@ -662,11 +736,14 @@ export class EventsService {
       });
     }
     let myRegistration: RegistrationRecord | null = null;
+    let membershipNumber: string | null = null;
     let offerExpiresAt: string | null = null;
     let offerId: string | null = null;
+    const userId = user?.id;
     if (userId) {
       const member = await this.membership.findActiveByUserId(userId);
       if (member) {
+        membershipNumber = member.number;
         myRegistration = await this.store.findRegistration(id, member.id);
         if (myRegistration?.status === "offered") {
           const offer = await this.store.findPendingOffer(myRegistration.id);
@@ -675,7 +752,57 @@ export class EventsService {
         }
       }
     }
-    return this.toDetail(row, myRegistration, { offerExpiresAt, offerId });
+    const previews = await this.buildPreviews([id]);
+    const orgRows = await this.roles.listEventOrganizers(id);
+    const orgNames = await this.profiles.getDisplayNames(
+      orgRows.items.map((o) => o.userId),
+    );
+    const organizers = orgRows.items.map((o) => ({
+      displayName: orgNames.get(o.userId)?.trim() || "Организатор",
+    }));
+
+    let noShows: Array<{ displayName: string }> = [];
+    let completionSummary: {
+      attendedCount: number;
+      noShowCount: number;
+    } | null = null;
+    if (row.status === "completed") {
+      const parts = await this.store.listParticipants(id);
+      const noShowRows = parts.filter((p) => p.registration.status === "no_show");
+      const attendedCount = parts.filter(
+        (p) => p.registration.status === "attended",
+      ).length;
+      completionSummary = {
+        attendedCount,
+        noShowCount: noShowRows.length,
+      };
+      const canSeeAllNoShows =
+        !!user && this.matrix.allow(user, "checkin.verify", { eventId: id });
+      if (canSeeAllNoShows) {
+        const names = await this.profiles.getDisplayNames(
+          noShowRows.map((p) => p.userId),
+        );
+        noShows = noShowRows.map((p) => ({
+          displayName: names.get(p.userId)?.trim() || p.membershipNumber,
+        }));
+      } else if (myRegistration?.status === "no_show" && userId) {
+        const selfName = await this.profiles.getDisplayName(userId);
+        noShows = [
+          {
+            displayName:
+              selfName?.trim() || membershipNumber || myRegistration.id.slice(0, 8),
+          },
+        ];
+      }
+    }
+
+    return this.toDetail(
+      row,
+      myRegistration,
+      { offerExpiresAt, offerId },
+      previews.get(id) ?? [],
+      { organizers, noShows, completionSummary },
+    );
   }
 
   async register(eventId: string, userId: string, idempotencyKey: string) {
@@ -861,6 +988,7 @@ export class EventsService {
   async getNextEventSummary() {
     const row = await this.store.findNextPublished(new Date());
     if (!row) return null;
+    const previews = await this.buildPreviews([row.id]);
     return {
       id: row.id,
       title: row.title,
@@ -877,6 +1005,8 @@ export class EventsService {
             }
           : null,
       ),
+      coverFileId: row.venueCoverFileId,
+      participantsPreview: previews.get(row.id) ?? [],
     };
   }
 
@@ -898,7 +1028,7 @@ export class EventsService {
     return { ...event, ...venue, tournament };
   }
 
-  private toListItem(row: Enriched) {
+  private toListItem(row: Enriched, preview: ParticipantPreview[] = []) {
     return {
       id: row.id,
       type: row.type,
@@ -921,6 +1051,8 @@ export class EventsService {
           : null,
       ),
       cancelReason: row.cancelReason,
+      coverFileId: row.venueCoverFileId,
+      participantsPreview: preview,
     };
   }
 
@@ -928,9 +1060,18 @@ export class EventsService {
     row: Enriched,
     myRegistration: RegistrationRecord | null = null,
     offer?: { offerExpiresAt: string | null; offerId: string | null },
+    preview: ParticipantPreview[] = [],
+    extras?: {
+      organizers?: Array<{ displayName: string }>;
+      noShows?: Array<{ displayName: string }>;
+      completionSummary?: {
+        attendedCount: number;
+        noShowCount: number;
+      } | null;
+    },
   ) {
     return {
-      ...this.toListItem(row),
+      ...this.toListItem(row, preview),
       description: row.description,
       venue:
         row.venueId && row.venueName && row.venueAddress
@@ -960,9 +1101,44 @@ export class EventsService {
             createdAt: myRegistration.createdAt.toISOString(),
           }
         : null,
-      participantsPreview: [] as [],
+      participantsPreview: preview,
+      organizers: extras?.organizers ?? [],
+      noShows: extras?.noShows ?? [],
+      completionSummary: extras?.completionSummary ?? null,
       createdAt: row.createdAt.toISOString(),
     };
+  }
+
+  private async buildPreviews(
+    eventIds: string[],
+  ): Promise<Map<string, ParticipantPreview[]>> {
+    const raw = await this.store.listRegistrationPreview(eventIds, PREVIEW_CAP);
+    const userIds = [
+      ...new Set([...raw.values()].flatMap((people) => people.map((p) => p.userId))),
+    ];
+    const [names, flags, avatars] = await Promise.all([
+      this.profiles.getDisplayNames(userIds),
+      this.profiles.getVisibilityFlags(userIds),
+      this.profiles.getAvatarFileIds(userIds),
+    ]);
+    const out = new Map<string, ParticipantPreview[]>();
+    for (const [eventId, people] of raw) {
+      out.set(
+        eventId,
+        people.map((p) => {
+          const visible = isListedInCatalog(flags.get(p.userId));
+          const avatarFileId = avatars.get(p.userId) ?? null;
+          return {
+            displayName: visible
+              ? names.get(p.userId)?.trim() || HIDDEN_PREVIEW_LABEL
+              : HIDDEN_PREVIEW_LABEL,
+            avatarUrl:
+              visible && avatarFileId ? `/v1/files/${avatarFileId}/content` : null,
+          };
+        }),
+      );
+    }
+    return out;
   }
 
   async countUpcomingDashboard(now: Date, eventIds: string[] | null = null) {

@@ -3,19 +3,84 @@ import { t, formatDateTime, formatDuration } from "@lcc/i18n";
 import type {
   EventDetail,
   EventListItem,
+  MeResponse,
   TournamentStandingsResponse,
 } from "@lcc/contracts";
-import { Button, EmptyState } from "@lcc/ui";
+import {
+  AppHeader,
+  Badge,
+  Button,
+  EmptyState,
+  EventCard,
+  MetricTiles,
+  ShareEveningCard,
+  StandingsRow,
+  TabBar,
+  statusTone,
+} from "@lcc/ui";
 import {
   acceptOffer,
   declineOffer,
   getEvent,
   getEventStandings,
   icsUrl,
+  coverFromFileId,
   listEvents,
   registerEvent,
   unregisterEvent,
 } from "./api.js";
+import { getCatalogMember, fileUrl } from "../catalog/api.js";
+import { fetchMe } from "../card/api.js";
+import { fetchMyProfile } from "../profile/api.js";
+import { formatRatingDelta } from "../rating/format.js";
+import { formatColorScore } from "./evening-stats.js";
+import {
+  appendRatingDelta,
+  findOwnStanding,
+  renderShareEveningPng,
+  shareEveningResult,
+  shouldShowShareEvening,
+} from "./share-evening.js";
+
+function spotsLabel(ev: { capacity: number | null; registeredCount: number }): string {
+  if (ev.capacity == null) return t("events.capacityUnlimited");
+  return t("plurals.seats", {
+    count: Math.max(ev.capacity - ev.registeredCount, 0),
+  });
+}
+
+function previewAvatars(
+  preview: Array<{ displayName: string; avatarUrl: string | null }>,
+) {
+  return preview.map((p) => ({
+    name: p.displayName,
+    src: fileUrl(p.avatarUrl) ?? undefined,
+  }));
+}
+
+function eventStatusLabel(
+  status: EventDetail["status"] | EventListItem["status"],
+): string {
+  switch (status) {
+    case "draft":
+      return t("status.event.draft");
+    case "published":
+      return t("status.event.published");
+    case "registration_closed":
+      return t("status.event.registration_closed");
+    case "completed":
+      return t("status.event.completed");
+    case "cancelled":
+      return t("status.event.cancelled");
+    default:
+      return status;
+  }
+}
+
+function organizerLine(detail: EventDetail): string | undefined {
+  const name = detail.organizers[0]?.displayName;
+  return name ? t("events.organizerLabel", { name }) : undefined;
+}
 
 type Tab = "upcoming" | "past";
 type Filter = "" | "club_night" | "rapid" | "blitz" | "lecture";
@@ -26,11 +91,15 @@ export function EventsScreen({
   onHome,
   onProfile,
   onRating,
+  onBell,
+  unreadCount = 0,
   initialEventId,
 }: {
   onHome: () => void;
   onProfile?: () => void;
   onRating?: () => void;
+  onBell?: () => void;
+  unreadCount?: number;
   initialEventId?: string;
 }) {
   const [tab, setTab] = useState<Tab>("upcoming");
@@ -41,6 +110,11 @@ export function EventsScreen({
   const [items, setItems] = useState<EventListItem[]>([]);
   const [detail, setDetail] = useState<EventDetail | null>(null);
   const [standings, setStandings] = useState<TournamentStandingsResponse | null>(null);
+  const [me, setMe] = useState<MeResponse | null>(null);
+  const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
+  const [ratingDelta, setRatingDelta] = useState<number | null>(null);
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
+  const [nextUpcoming, setNextUpcoming] = useState<EventListItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -61,11 +135,18 @@ export function EventsScreen({
 
   useEffect(() => {
     if (view.kind !== "detail") return;
+    let ignore = false;
     void (async () => {
       setLoading(true);
       setError(null);
       setStandings(null);
+      setMe(null);
+      setAvatarUrl(undefined);
+      setRatingDelta(null);
+      setShareNotice(null);
+      setNextUpcoming(null);
       const res = await getEvent(view.id);
+      if (ignore) return;
       setLoading(false);
       if (!res.ok) {
         setError(res.network ? t("states.offlineBody") : t("events.loadError"));
@@ -73,133 +154,243 @@ export function EventsScreen({
         return;
       }
       setDetail(res.data);
-      if (res.data.tournament) {
-        const st = await getEventStandings(view.id);
-        if (st.ok) setStandings(st.data);
+      const needsShare =
+        res.data.status === "completed" && Boolean(res.data.tournament);
+      const [st, meRes, upcomingRes] = await Promise.all([
+        res.data.tournament ? getEventStandings(view.id) : Promise.resolve(null),
+        needsShare ? fetchMe() : Promise.resolve(null),
+        res.data.status === "completed"
+          ? listEvents("upcoming")
+          : Promise.resolve(null),
+      ]);
+      if (ignore) return;
+      const nextStandings = st && st.ok ? st.data : null;
+      if (nextStandings) setStandings(nextStandings);
+      const nextMe = meRes && meRes.ok ? meRes.data : null;
+      if (nextMe) setMe(nextMe);
+      if (upcomingRes && upcomingRes.ok) {
+        const other = upcomingRes.data.items.find((ev) => ev.id !== view.id);
+        setNextUpcoming(other ?? null);
+      }
+      if (!shouldShowShareEvening(res.data, nextStandings, nextMe) || !nextMe?.userId) {
+        return;
+      }
+      const [profile, catalog] = await Promise.all([
+        fetchMyProfile(),
+        getCatalogMember(nextMe.userId),
+      ]);
+      if (ignore) return;
+      if (profile.ok) {
+        setAvatarUrl(fileUrl(profile.data.avatarUrl) ?? undefined);
+      }
+      if (catalog.ok) {
+        const hist = catalog.data.tournamentHistory.find(
+          (item) => item.eventId === view.id,
+        );
+        setRatingDelta(hist?.ratingDelta ?? null);
+        if (!profile.ok) {
+          setAvatarUrl(fileUrl(catalog.data.avatarUrl) ?? undefined);
+        }
       }
     })();
+    return () => {
+      ignore = true;
+    };
   }, [view]);
 
   if (view.kind === "detail") {
+    const hasStandings = Boolean(standings && standings.standings.length > 0);
     return (
       <div className="app-shell">
-        <header className="app-header">
-          <div>
-            <button
-              type="button"
-              className="icon-btn"
-              onClick={() => setView({ kind: "list" })}
-            >
-              {t("actions.back")}
-            </button>
-            <h1>{detail?.title ?? t("events.detailTitle")}</h1>
-          </div>
-        </header>
+        <AppHeader
+          title={
+            detail?.tournament ? t("events.typeTournament") : t("events.detailTitle")
+          }
+          onBack={() => setView({ kind: "list" })}
+          onBell={onBell}
+          unreadCount={unreadCount}
+        />
         {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
         {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
         {detail ? (
           <article className="event-detail">
-            <p className="muted">{detail.regulation}</p>
-            <p>
-              {new Date(detail.startAt).toLocaleString("ru-RU", {
-                timeZone: "Europe/Moscow",
-              })}
-            </p>
-            {detail.venue ? (
+            <EventCard
+              title={detail.title}
+              placeLine={
+                detail.venue
+                  ? `${detail.venue.name} · ${detail.venue.address}`
+                  : (detail.venueName ?? "—")
+              }
+              dateLine={`${formatDateTime(detail.startAt)} · ${detail.regulation}`}
+              coverUrl={coverFromFileId(
+                detail.coverFileId ?? detail.venue?.coverFileId,
+              )}
+              hostName={organizerLine(detail)}
+              spotsLabel={
+                detail.status === "published" || detail.status === "registration_closed"
+                  ? spotsLabel(detail)
+                  : undefined
+              }
+              avatars={previewAvatars(detail.participantsPreview)}
+              past={detail.status === "completed" || detail.status === "cancelled"}
+              statusSlot={
+                <Badge tone={statusTone("event", detail.status)}>
+                  {eventStatusLabel(detail.status)}
+                </Badge>
+              }
+            />
+            {detail.venue?.mapUrl ? (
               <p>
-                {detail.venue.name}
-                <br />
-                <span className="muted">{detail.venue.address}</span>
-                {detail.venue.mapUrl ? (
-                  <>
-                    <br />
-                    <a href={detail.venue.mapUrl} target="_blank" rel="noreferrer">
-                      {t("events.mapLink")}
-                    </a>
-                  </>
-                ) : null}
+                <a href={detail.venue.mapUrl} target="_blank" rel="noreferrer">
+                  {t("events.mapLink")}
+                </a>
               </p>
             ) : null}
-            <p>
-              {detail.capacity == null
-                ? t("events.capacityUnlimited")
-                : t("plurals.seats", {
-                    count: Math.max(detail.capacity - detail.registeredCount, 0),
-                  })}
-              {" · "}
-              {detail.registeredCount}/{detail.capacity ?? "∞"}
-            </p>
             {detail.description ? <p>{detail.description}</p> : null}
-            <p className="muted">{t("events.participantsSoon")}</p>
-            {standings && standings.standings.length > 0 ? (
-              <section>
-                <h2>{t("events.standingsTitle")}</h2>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>{t("events.standingsPlace")}</th>
-                      <th>{t("events.standingsPlayer")}</th>
-                      <th>{t("events.standingsPoints")}</th>
-                      <th>{t("events.standingsRecord")}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {standings.standings.map((row) => (
-                      <tr key={row.memberId}>
-                        <td>{row.place}</td>
-                        <td>
-                          {row.displayName ??
-                            row.membershipNumber ??
-                            row.memberId.slice(0, 8)}
-                        </td>
-                        <td>{row.points}</td>
-                        <td>
-                          +{row.wins} ={row.draws} −{row.losses}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
+            {hasStandings ? (
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  document
+                    .getElementById("event-standings")
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                {t("events.standingsCta")}
+              </Button>
+            ) : null}
+            {detail.completionSummary ? (
+              <section className="home-card">
+                <p className="home-section-label">{t("events.completionTitle")}</p>
+                <p>
+                  {t("events.completionSummary", {
+                    attended: String(detail.completionSummary.attendedCount),
+                    noShows: String(detail.completionSummary.noShowCount),
+                  })}
+                </p>
+              </section>
+            ) : null}
+            {standings?.eveningStats ? (
+              <section className="home-card">
+                <p className="home-section-label">{t("events.eveningStatsTitle")}</p>
+                <MetricTiles
+                  items={[
+                    {
+                      value: String(standings.eveningStats.played),
+                      label: t("events.eveningPlayed"),
+                    },
+                    {
+                      value: String(standings.eveningStats.firstTimers),
+                      label: t("events.eveningFirstTimers"),
+                    },
+                    {
+                      value: String(standings.eveningStats.games),
+                      label: t("events.eveningGames"),
+                    },
+                    {
+                      value: formatColorScore(
+                        standings.eveningStats.whitePoints,
+                        standings.eveningStats.blackPoints,
+                      ),
+                      label: t("events.eveningColors"),
+                    },
+                  ]}
+                />
+              </section>
+            ) : null}
+            {hasStandings && standings ? (
+              <section id="event-standings" className="home-card">
+                <p className="home-section-label">{t("events.standingsTitle")}</p>
+                <ul className="home-standings">
+                  {standings.standings.map((row) => (
+                    <li key={row.memberId}>
+                      <StandingsRow
+                        rank={row.place}
+                        name={
+                          row.displayName ??
+                          row.membershipNumber ??
+                          row.memberId.slice(0, 8)
+                        }
+                        wdlLabel={`+${row.wins} =${row.draws} −${row.losses}`}
+                        pointsLabel={String(row.points)}
+                        medal={row.place <= 3}
+                      />
+                    </li>
+                  ))}
+                </ul>
               </section>
             ) : detail.tournament ? (
               <p className="muted">{t("events.standingsEmpty")}</p>
+            ) : null}
+            {shouldShowShareEvening(detail, standings, me) && standings && me ? (
+              <ShareEveningSection
+                detail={detail}
+                standings={standings}
+                me={me}
+                avatarUrl={avatarUrl}
+                ratingDelta={ratingDelta}
+                notice={shareNotice}
+                onNotice={setShareNotice}
+              />
+            ) : null}
+            {detail.noShows.length > 0 ? (
+              <section className="home-card">
+                <p className="home-section-label">{t("events.noShowsTitle")}</p>
+                <ul className="event-list">
+                  {detail.noShows.map((row, i) => (
+                    <li key={`${row.displayName}-${i}`}>{row.displayName}</li>
+                  ))}
+                </ul>
+              </section>
             ) : null}
             <RegistrationActions
               detail={detail}
               onError={setError}
               onRefresh={setDetail}
             />
-            <p>
-              <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
-            </p>
+            {detail.status === "published" ||
+            detail.status === "registration_closed" ? (
+              <p>
+                <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
+              </p>
+            ) : null}
+            {nextUpcoming && detail.status === "completed" ? (
+              <section>
+                <p className="home-section-label">{t("events.nextUpcomingTitle")}</p>
+                <EventCard
+                  title={nextUpcoming.title}
+                  placeLine={nextUpcoming.venueName ?? ""}
+                  dateLine={`${formatDateTime(nextUpcoming.startAt)} · ${nextUpcoming.regulation}`}
+                  coverUrl={coverFromFileId(nextUpcoming.coverFileId)}
+                  spotsLabel={spotsLabel(nextUpcoming)}
+                  avatars={previewAvatars(nextUpcoming.participantsPreview)}
+                  ctaLabel={t("events.nextUpcomingCta")}
+                  onCta={() => setView({ kind: "detail", id: nextUpcoming.id })}
+                />
+              </section>
+            ) : null}
           </article>
         ) : null}
-        <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-          <button type="button" onClick={onHome}>
-            {t("nav.home")}
-          </button>
-          <button type="button" aria-current="page">
-            {t("nav.events")}
-          </button>
-          <button type="button" onClick={onRating ?? onHome}>
-            {t("nav.rating")}
-          </button>
-          <button type="button" onClick={onProfile ?? onHome}>
-            {t("nav.profile")}
-          </button>
-        </nav>
+        <TabBar
+          active="events"
+          onChange={(id) => {
+            if (id === "events") {
+              setView({ kind: "list" });
+              return;
+            }
+            if (id === "home") onHome();
+            else if (id === "rating") (onRating ?? onHome)();
+            else if (id === "profile") (onProfile ?? onHome)();
+          }}
+        />
       </div>
     );
   }
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <p className="eyebrow">{t("brand.name")}</p>
-          <h1>{t("events.calendarTitle")}</h1>
-        </div>
-      </header>
+      <AppHeader title={t("events.calendarTitle")} />
 
       <div className="tabs">
         <button
@@ -247,36 +438,152 @@ export function EventsScreen({
         <ul className="event-list">
           {items.map((ev) => (
             <li key={ev.id}>
-              <button
-                type="button"
-                onClick={() => setView({ kind: "detail", id: ev.id })}
-              >
-                <strong>{ev.title}</strong>
-                <span className="muted">{formatDateTime(ev.startAt)}</span>
-                <span className="muted">
-                  {ev.venueName ?? "—"} · {ev.regulation}
-                </span>
-              </button>
+              <EventCard
+                title={ev.title}
+                placeLine={ev.venueName ?? "—"}
+                dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
+                spotsLabel={tab === "upcoming" ? spotsLabel(ev) : undefined}
+                coverUrl={coverFromFileId(ev.coverFileId)}
+                avatars={previewAvatars(ev.participantsPreview)}
+                ctaLabel={
+                  tab === "upcoming" && ev.status === "published"
+                    ? t("actions.register")
+                    : t("events.openDetail")
+                }
+                past={tab === "past"}
+                statusSlot={
+                  tab === "past" ? (
+                    <Badge tone={statusTone("event", ev.status)}>
+                      {eventStatusLabel(ev.status)}
+                    </Badge>
+                  ) : undefined
+                }
+                onCta={() => setView({ kind: "detail", id: ev.id })}
+              />
             </li>
           ))}
         </ul>
       )}
 
-      <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-        <button type="button" onClick={onHome}>
-          {t("nav.home")}
-        </button>
-        <button type="button" aria-current="page">
-          {t("nav.events")}
-        </button>
-        <button type="button" onClick={onRating ?? onHome}>
-          {t("nav.rating")}
-        </button>
-        <button type="button" onClick={onProfile ?? onHome}>
-          {t("nav.profile")}
-        </button>
-      </nav>
+      <TabBar
+        active="events"
+        onChange={(id) => {
+          if (id === "home") onHome();
+          else if (id === "rating") (onRating ?? onHome)();
+          else if (id === "profile") (onProfile ?? onHome)();
+        }}
+      />
     </div>
+  );
+}
+
+function ShareEveningSection({
+  detail,
+  standings,
+  me,
+  avatarUrl,
+  ratingDelta,
+  notice,
+  onNotice,
+}: {
+  detail: EventDetail;
+  standings: TournamentStandingsResponse;
+  me: MeResponse;
+  avatarUrl?: string;
+  ratingDelta: number | null;
+  notice: string | null;
+  onNotice: (msg: string | null) => void;
+}) {
+  const [sharing, setSharing] = useState(false);
+  const own = findOwnStanding(standings.standings, me.membershipNumber);
+  if (!own) return null;
+
+  const displayName =
+    me.displayName?.trim() ||
+    own.displayName ||
+    me.membershipNumber ||
+    t("events.shareEveningLabel");
+  const venueLine = detail.venue
+    ? `${detail.venue.name} · ${detail.venue.address}`
+    : (detail.venueName ?? "—");
+  const dateLine = `${formatDateTime(detail.startAt)} · ${detail.regulation}`;
+  const placeLabel = t("events.sharePlaceOf", {
+    n: String(standings.standings.length),
+  });
+  const pointsLabel = new Intl.NumberFormat("ru-RU").format(own.points);
+  const pointsUnit = t("events.sharePointsUnit");
+  const siteLabel = t("events.shareSite");
+  const deltaLabel = ratingDelta != null ? formatRatingDelta(ratingDelta) : undefined;
+  const ratingSub = deltaLabel ? t("events.shareRatingSub") : undefined;
+
+  const onShare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    const payload = {
+      brand: t("brand.name"),
+      evening: t("events.shareEveningLabel"),
+      title: detail.title,
+      name: displayName,
+      place: own.place,
+      field: standings.standings.length,
+      placeLabel,
+      points: own.points,
+      pointsLabel,
+      pointsUnit,
+      venue: venueLine,
+      date: dateLine,
+      siteLabel,
+      ratingDelta: deltaLabel,
+      ratingSub,
+    };
+    const text = appendRatingDelta(
+      t("events.shareText", {
+        brand: payload.brand,
+        evening: payload.evening,
+        title: payload.title,
+        name: payload.name,
+        place: String(payload.place),
+        field: String(payload.field),
+        points: payload.pointsLabel,
+        pointsUnit: payload.pointsUnit,
+        venue: payload.venue,
+        date: payload.date,
+      }),
+      payload.ratingDelta,
+    );
+    const png = await renderShareEveningPng(payload);
+    const result = await shareEveningResult(text, png);
+    setSharing(false);
+    if (result === "copied") onNotice(t("events.shareCopied"));
+    else if (result === "failed") onNotice(t("events.shareFailed"));
+    else onNotice(null);
+  };
+
+  return (
+    <section>
+      <h2>{t("events.shareEveningTitle")}</h2>
+      <ShareEveningCard
+        displayName={displayName}
+        avatarSrc={avatarUrl}
+        place={own.place}
+        placeLabel={placeLabel}
+        pointsLabel={pointsLabel}
+        pointsSubLabel={pointsUnit}
+        ratingDeltaLabel={deltaLabel}
+        ratingSubLabel={ratingSub}
+        venueLine={venueLine}
+        dateLine={dateLine}
+        siteLabel={siteLabel}
+        eveningLabel={t("events.shareEveningLabel")}
+        brandLabel={t("brand.name")}
+      />
+      <p>
+        <Button type="button" disabled={sharing} onClick={() => void onShare()}>
+          {t("events.shareAction")}
+        </Button>
+      </p>
+      {notice ? <p className="muted">{notice}</p> : null}
+    </section>
   );
 }
 

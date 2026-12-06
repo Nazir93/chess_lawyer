@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { RatingLeaderboardRow } from "@lcc/contracts";
-import { Button, EmptyState, RatingRow } from "@lcc/ui";
+import { AppHeader, Button, EmptyState, RatingRow, TabBar } from "@lcc/ui";
 import { CatalogScreen } from "../catalog/CatalogScreen.js";
-import { formatRatingDelta } from "./format.js";
-import { listRatings } from "./api.js";
+import { formatRatingDelta, ratingDeltaTone } from "./format.js";
+import { fileUrl, listRatings } from "./api.js";
 
 export function RatingScreen({
   onHome,
@@ -49,23 +49,28 @@ export function RatingScreen({
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <p className="eyebrow">{t("brand.name")}</p>
-          <h1>{t("clubRating.title")}</h1>
-          <p className="muted">{t("clubRating.disclaimer")}</p>
-        </div>
-      </header>
+      <AppHeader title={t("clubRating.title")} />
+      <p className="muted club-rating-disclaimer">{t("clubRating.disclaimer")}</p>
+
+      {items.length > 0 ? (
+        <p className="home-section-label">
+          {nextCursor
+            ? t("clubRating.countLabelMore", { count: items.length })
+            : t("clubRating.countLabel", { count: items.length })}
+        </p>
+      ) : null}
 
       {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
-      {loading && items.length === 0 ? <p>{t("auth.splashLoading")}</p> : null}
+      {loading && items.length === 0 ? (
+        <p className="muted">{t("a11y.loading")}</p>
+      ) : null}
       {!loading && !error && items.length === 0 ? (
         <EmptyState
           title={t("clubRating.emptyTitle")}
           body={t("clubRating.emptyBody")}
         />
       ) : (
-        <ul className="event-list">
+        <ul className="rating-list">
           {items.map((row) => {
             const meta = t("clubRating.meta", {
               tournaments: row.tournamentsCount,
@@ -80,17 +85,23 @@ export function RatingScreen({
                 name={row.displayName}
                 rating={row.rating}
                 deltaLabel={formatRatingDelta(row.delta)}
+                deltaTone={ratingDeltaTone(row.delta)}
+                avatarSrc={fileUrl(row.avatarUrl) ?? undefined}
                 meta={`${meta}${provisional}`}
               />
             );
             return (
               <li key={row.membershipId}>
                 {row.catalogVisible ? (
-                  <button type="button" onClick={() => setCatalogUserId(row.userId)}>
+                  <button
+                    type="button"
+                    className="rating-list__btn"
+                    onClick={() => setCatalogUserId(row.userId)}
+                  >
                     {content}
                   </button>
                 ) : (
-                  <div>{content}</div>
+                  content
                 )}
               </li>
             );
@@ -101,6 +112,7 @@ export function RatingScreen({
       {nextCursor ? (
         <Button
           type="button"
+          variant="secondary"
           disabled={loading}
           onClick={() => void load(nextCursor, true)}
         >
@@ -108,20 +120,14 @@ export function RatingScreen({
         </Button>
       ) : null}
 
-      <nav className="bottom-nav" aria-label={t("a11y.mainNav")}>
-        <button type="button" onClick={onHome}>
-          {t("nav.home")}
-        </button>
-        <button type="button" onClick={onEvents}>
-          {t("nav.events")}
-        </button>
-        <button type="button" aria-current="page">
-          {t("nav.rating")}
-        </button>
-        <button type="button" onClick={onProfile}>
-          {t("nav.profile")}
-        </button>
-      </nav>
+      <TabBar
+        active="rating"
+        onChange={(id) => {
+          if (id === "home") onHome();
+          else if (id === "events") onEvents();
+          else if (id === "profile") onProfile();
+        }}
+      />
     </div>
   );
 }

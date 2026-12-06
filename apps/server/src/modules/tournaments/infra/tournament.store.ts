@@ -1,5 +1,5 @@
 import { Inject, Injectable } from "@nestjs/common";
-import { and, asc, eq, inArray, lte, ne, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { DB, type AppDatabase } from "../../../db/db.module.js";
 import { events, registrations } from "../../../db/schema/events.js";
 import { outboxMessages } from "../../../db/schema/infra.js";
@@ -127,6 +127,50 @@ export class TournamentStore {
         g.result !== "forfeit_black" &&
         g.result !== "bye",
     );
+  }
+
+  /**
+   * Distinct other published|corrected tournaments (excluding `exceptTournamentId`)
+   * with ≥1 current non-bye game per member. Filtered in SQL by member ids.
+   */
+  async countOtherPublishedTournamentsForMembers(
+    memberIds: string[],
+    exceptTournamentId: string,
+  ): Promise<Map<string, number>> {
+    const out = new Map<string, number>();
+    for (const id of memberIds) out.set(id, 0);
+    if (memberIds.length === 0) return out;
+    const rows = await this.db
+      .select({
+        tournamentId: gamesResults.tournamentId,
+        whiteMemberId: gamesResults.whiteMemberId,
+        blackMemberId: gamesResults.blackMemberId,
+        result: gamesResults.result,
+      })
+      .from(gamesResults)
+      .innerJoin(tournaments, eq(tournaments.id, gamesResults.tournamentId))
+      .where(
+        and(
+          eq(gamesResults.isCurrent, true),
+          inArray(tournaments.status, ["published", "corrected"]),
+          ne(tournaments.id, exceptTournamentId),
+          ne(gamesResults.result, "bye"),
+          or(
+            inArray(gamesResults.whiteMemberId, memberIds),
+            inArray(gamesResults.blackMemberId, memberIds),
+          ),
+        ),
+      );
+    const seen = new Map<string, Set<string>>();
+    for (const id of memberIds) seen.set(id, new Set());
+    for (const g of rows) {
+      for (const mid of [g.whiteMemberId, g.blackMemberId]) {
+        if (!mid || !seen.has(mid)) continue;
+        seen.get(mid)!.add(g.tournamentId);
+      }
+    }
+    for (const [mid, set] of seen) out.set(mid, set.size);
+    return out;
   }
 
   /** Distinct rated published tournaments with ≥1 rated non-forfeit game per member. */

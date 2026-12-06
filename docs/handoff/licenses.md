@@ -10,7 +10,7 @@ pnpm licenses:report
 
 ## Шрифты (OFL)
 
-- **Source Sans 3** (UI) — SIL Open Font License 1.1, файлы в `packages/ui/fonts/`
+- **Montserrat** (UI) — SIL Open Font License 1.1, файлы в `packages/ui/fonts/`
 - **Source Serif 4** (display) — SIL Open Font License 1.1, файлы в `packages/ui/fonts/`
 - Источник решения: `docs/design/design.md` (Q18)
 
@@ -159,7 +159,7 @@ pnpm licenses:report
 | `@fastify/deepmerge`                                                            | 3.2.4                               | MIT                              |
 | `@fastify/forwarded`                                                            | 3.1.2                               | MIT                              |
 | `@fastify/proxy-addr`                                                           | 5.1.3                               | MIT                              |
-| `@fontsource-variable/source-sans-3`                                            | 5.3.1                               | OFL-1.1                          |
+| `@fontsource-variable/montserrat`                                               | 5.3.0                               | OFL-1.1                          |
 | `@fontsource-variable/source-serif-4`                                           | 5.3.1                               | OFL-1.1                          |
 | `@humanfs/core`                                                                 | 0.19.2                              | Apache-2.0                       |
 | `@humanfs/node`                                                                 | 0.16.8                              | Apache-2.0                       |
@@ -1052,4 +1052,4 @@ pnpm licenses:report
 | `zod-to-ts`                                                                     | 1.2.0                               | MIT                              |
 | `zwitch`                                                                        | 2.0.4                               | MIT                              |
 
-_Generated 2026-11-28. Via `pnpm licenses list --json`._
+_Generated 2026-11-29. Via `pnpm licenses list --json`._

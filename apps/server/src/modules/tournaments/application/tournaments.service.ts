@@ -14,6 +14,7 @@ import {
   type DraftGame,
   type GameResultCode,
 } from "../domain/result-validation.js";
+import { computeEveningStats } from "../domain/evening-stats.js";
 import { computeStandings } from "../domain/standings.js";
 import { TournamentStore } from "../infra/tournament.store.js";
 import { parseResultsCsv } from "../domain/csv-import.js";
@@ -304,7 +305,7 @@ export class TournamentsService {
   }
 
   async getStandings(eventId: string) {
-    const bundle = await this.loadBundle(eventId, false);
+    const bundle = await this.loadBundle(eventId, true);
     if (
       bundle.tournament.status !== "published" &&
       bundle.tournament.status !== "corrected"
@@ -314,12 +315,26 @@ export class TournamentsService {
         message: "Standings available after publish",
       });
     }
+    const memberIds = bundle.standings.map((row) => row.memberId);
+    const prior = await this.store.countOtherPublishedTournamentsForMembers(
+      memberIds,
+      bundle.tournament.id,
+    );
+    const firstTimers = memberIds.filter((id) => (prior.get(id) ?? 0) === 0).length;
+    const eveningStats = computeEveningStats({
+      played: bundle.standings.length,
+      firstTimers,
+      games: (bundle.games ?? []).map((g) => ({
+        result: g.result as GameResultCode,
+      })),
+    });
     return {
       eventId,
       tournamentId: bundle.tournament.id,
       system: bundle.tournament.system,
       status: bundle.tournament.status,
       standings: bundle.standings,
+      eveningStats,
     };
   }
 

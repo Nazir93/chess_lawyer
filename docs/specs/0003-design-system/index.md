@@ -19,7 +19,7 @@
 
 - **AC-1**: `docs/design/design.md` описывает направление Modern Heritage, brand tokens (Emerald `#142B25`, Champagne `#C6A66D`, Ivory `#F4F0E8`, Graphite `#252A2B`), primary/on-primary/on-accent, semantic + subtle, border-strong, шкалу отступов (default и compact), радиусов, типографику rem, правила тем, safe area formula, TabBar icons, badge status map; documents AA pairs checked by Vitest.
 - **AC-2**: `packages/ui/src/theme.css` holds CSS variables, `@font-face`, Tailwind v4 `@theme`, `@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));` and documents the 3-line app import (`theme.css` + `@source` for ui). Light default Ivory; dark Emerald/Graphite + Champagne accent (not black/yellow).
-- **AC-3**: Source Sans 3 and Source Serif 4 variable woff2 (Latin + Cyrillic) committed under `packages/ui/fonts/` with OFL licence files; `font-display: swap`; rem type scale; fallbacks only as CSS `font-family` stack, fonts themselves are required in repo.
+- **AC-3**: Montserrat and Source Serif 4 variable woff2 (Latin + Cyrillic) committed under `packages/ui/fonts/` with OFL licence files; `font-display: swap`; rem type scale; fallbacks only as CSS `font-family` stack, fonts themselves are required in repo.
 - **AC-4**: Theme bridge sets `data-theme` and `data-density` only on `document.documentElement` (`<html>`). Mini App: Telegram `colorScheme` + `themeChanged`; also `setHeaderColor` / `setBackgroundColor` / bottom bar to resolved `--lcc-bg` (ignore `themeParams` for brand surfaces). PWA/admin: `prefers-color-scheme`. CSS FOUC: `:root:not([data-theme])` follows `@media (prefers-color-scheme: dark)`, else light. Runtime change without reload.
 - **AC-5**: `@lcc/ui` exports Radix-based primitives and screen-map components listed below as presentational view-model props (typed shells; apps map API later), plus BrandMark from `packages/ui/src/brand/crown.svg`.
 - **AC-6**: Skeleton family mandatory; shimmer on theme tokens; `prefers-reduced-motion: reduce` disables animation (static placeholder). Asserted via CSS text or browser test, not jsdom computed style alone.
@@ -30,7 +30,7 @@
 
 ## Decision
 
-**Chosen option**: Один пакет `@lcc/ui` (токены + Radix примитивы + клубные typed shells) плюс `docs/design/design.md`; `data-theme` на `<html>`; источники: ТЗ §10 + screen-map + бренд карта + референсы только для композиции; шрифты Source Sans 3 / Source Serif 4 локально; скелетоны first class; DEV `/__gallery` без Storybook; админка `data-density="compact"`.
+**Chosen option**: Один пакет `@lcc/ui` (токены + Radix примитивы + клубные typed shells) плюс `docs/design/design.md`; `data-theme` на `<html>`; источники: ТЗ §10 + screen-map + бренд карта + референсы только для композиции; шрифты Montserrat / Source Serif 4 локально; скелетоны first class; DEV `/__gallery` без Storybook; админка `data-density="compact"`.
 
 **Implementation skills**: `telegram-miniapps` (`.agents/skills/telegram-miniapps/`) · `tdd` (`.agents/skills/tdd/`)
 
@@ -89,7 +89,7 @@ Same pattern for right/bottom/left.
 
 | Role       | Family                           | Files                               | Use                       |
 | ---------- | -------------------------------- | ----------------------------------- | ------------------------- |
-| UI         | Source Sans 3 variable           | `fonts/source-sans-3*.woff2` + OFL  | Body, labels, nav, tables |
+| UI         | Montserrat variable              | `fonts/montserrat*.woff2` + OFL     | Body, labels, nav, tables |
 | Display    | Source Serif 4 variable          | `fonts/source-serif-4*.woff2` + OFL | Titles, brand blocks      |
 | Brand mark | `brand/crown.svg` + UI font meta | redrawn from brand card             | Splash / about            |
 

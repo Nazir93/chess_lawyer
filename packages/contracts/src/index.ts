@@ -505,6 +505,12 @@ export const ApplicationDecisionBodySchema = z.object({
 });
 export type ApplicationDecisionBody = z.infer<typeof ApplicationDecisionBodySchema>;
 
+export const EventParticipantPreviewSchema = z.object({
+  displayName: z.string(),
+  avatarUrl: z.string().nullable(),
+});
+export type EventParticipantPreview = z.infer<typeof EventParticipantPreviewSchema>;
+
 export const HomeNextEventSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
@@ -512,6 +518,8 @@ export const HomeNextEventSchema = z.object({
   startAt: z.string().datetime(),
   venueName: z.string().nullable(),
   regulation: z.string(),
+  coverFileId: z.string().uuid().nullable(),
+  participantsPreview: z.array(EventParticipantPreviewSchema),
 });
 export type HomeNextEvent = z.infer<typeof HomeNextEventSchema>;
 
@@ -904,6 +912,8 @@ export const EventListItemSchema = z.object({
   venueName: z.string().nullable(),
   regulation: z.string(),
   cancelReason: z.string().nullable(),
+  coverFileId: z.string().uuid().nullable(),
+  participantsPreview: z.array(EventParticipantPreviewSchema),
 });
 export type EventListItem = z.infer<typeof EventListItemSchema>;
 
@@ -931,12 +941,31 @@ export const MyRegistrationSchema = z.object({
 });
 export type MyRegistration = z.infer<typeof MyRegistrationSchema>;
 
+export const EventOrganizerPublicSchema = z.object({
+  displayName: z.string(),
+});
+export type EventOrganizerPublic = z.infer<typeof EventOrganizerPublicSchema>;
+
+export const EventNoShowSchema = z.object({
+  displayName: z.string(),
+});
+export type EventNoShow = z.infer<typeof EventNoShowSchema>;
+
+export const EventCompletionSummarySchema = z.object({
+  attendedCount: z.number().int().nonnegative(),
+  noShowCount: z.number().int().nonnegative(),
+});
+export type EventCompletionSummary = z.infer<typeof EventCompletionSummarySchema>;
+
 export const EventDetailSchema = EventListItemSchema.extend({
   description: z.string().nullable(),
   venue: EventVenueSummarySchema.nullable(),
   tournament: EventTournamentDetailSchema.nullable(),
   myRegistration: MyRegistrationSchema.nullable(),
-  participantsPreview: z.array(z.never()),
+  participantsPreview: z.array(EventParticipantPreviewSchema),
+  organizers: z.array(EventOrganizerPublicSchema),
+  noShows: z.array(EventNoShowSchema),
+  completionSummary: EventCompletionSummarySchema.nullable(),
   createdAt: z.string().datetime(),
 });
 export type EventDetail = z.infer<typeof EventDetailSchema>;
@@ -1036,12 +1065,22 @@ export const TournamentAdminDetailSchema = z.object({
 });
 export type TournamentAdminDetail = z.infer<typeof TournamentAdminDetailSchema>;
 
+export const EveningStatsSchema = z.object({
+  played: z.number().int().nonnegative(),
+  firstTimers: z.number().int().nonnegative(),
+  games: z.number().int().nonnegative(),
+  whitePoints: z.number().nonnegative(),
+  blackPoints: z.number().nonnegative(),
+});
+export type EveningStats = z.infer<typeof EveningStatsSchema>;
+
 export const TournamentStandingsResponseSchema = z.object({
   eventId: z.string().uuid(),
   tournamentId: z.string().uuid(),
   system: TournamentSystemSchema,
   status: TournamentStatusSchema,
   standings: z.array(TournamentStandingRowSchema),
+  eveningStats: EveningStatsSchema,
 });
 export type TournamentStandingsResponse = z.infer<
   typeof TournamentStandingsResponseSchema

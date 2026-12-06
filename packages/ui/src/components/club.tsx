@@ -64,29 +64,39 @@ export function EventCard({
 }) {
   return (
     <article className="lcc-event-card">
-      {coverUrl ? (
-        <img className="lcc-event-card__cover" src={coverUrl} alt="" />
-      ) : (
-        <div className="lcc-event-card__cover" />
-      )}
-      {statusSlot}
-      <h2 className="lcc-event-card__title">{title}</h2>
-      <p className="lcc-event-card__meta">
-        {placeLine} · {dateLine}
-        {hostName ? ` · ${hostName}` : ""}
-        {spotsLabel ? ` · ${spotsLabel}` : ""}
-      </p>
-      {avatars.length ? (
-        <AvatarStack
-          people={avatars.slice(0, 5)}
-          overflowLabel={avatars.length > 5 ? `+${avatars.length - 5}` : undefined}
-        />
-      ) : null}
-      {!past && ctaLabel ? (
-        <Button variant="primary" onClick={onCta}>
-          {ctaLabel}
-        </Button>
-      ) : null}
+      <div className="lcc-event-card__media">
+        {coverUrl ? (
+          <img className="lcc-event-card__cover" src={coverUrl} alt="" />
+        ) : (
+          <div className="lcc-event-card__cover" />
+        )}
+        {statusSlot ? <div className="lcc-event-card__status">{statusSlot}</div> : null}
+      </div>
+      <div className="lcc-event-card__body">
+        <h2 className="lcc-event-card__title">{title}</h2>
+        {hostName ? <p className="lcc-event-card__host">{hostName}</p> : null}
+        <p className="lcc-event-card__meta">
+          {placeLine}
+          {placeLine && dateLine ? " · " : ""}
+          {dateLine}
+          {spotsLabel ? ` · ${spotsLabel}` : ""}
+        </p>
+        <div className="lcc-event-card__footer">
+          {avatars.length ? (
+            <AvatarStack
+              people={avatars.slice(0, 5)}
+              overflowLabel={avatars.length > 5 ? `+${avatars.length - 5}` : undefined}
+            />
+          ) : (
+            <span />
+          )}
+          {!past && ctaLabel ? (
+            <Button variant="primary" onClick={onCta}>
+              {ctaLabel}
+            </Button>
+          ) : null}
+        </div>
+      </div>
     </article>
   );
 }
@@ -100,26 +110,115 @@ export function RatingRow({
   name,
   rating,
   deltaLabel,
+  deltaTone,
   meta,
+  avatarSrc,
 }: {
   rank: number;
   name: string;
   rating: number;
   deltaLabel?: string;
+  /** positive | negative | zero — colors the delta label */
+  deltaTone?: "positive" | "negative" | "zero";
   meta?: string;
+  avatarSrc?: string;
 }) {
   return (
-    <div className="lcc-row">
+    <div className="lcc-row lcc-row--with-avatar">
       <strong>{rank}</strong>
+      <Avatar name={name} src={avatarSrc} />
       <div>
         <div>{name}</div>
         {meta ? <div className="lcc-event-card__meta">{meta}</div> : null}
       </div>
-      <div>
-        {rating}
-        {deltaLabel ? ` ${deltaLabel}` : ""}
+      <div className="lcc-row__rating">
+        <span>{rating}</span>
+        {deltaLabel ? (
+          <span
+            className={cn(
+              "lcc-delta",
+              deltaTone === "positive" && "lcc-delta--pos",
+              deltaTone === "negative" && "lcc-delta--neg",
+            )}
+          >
+            {deltaLabel}
+          </span>
+        ) : null}
       </div>
     </div>
+  );
+}
+
+export function ShareEveningCard({
+  displayName,
+  avatarSrc,
+  place,
+  placeLabel,
+  pointsLabel,
+  pointsSubLabel,
+  ratingDeltaLabel,
+  ratingSubLabel,
+  venueLine,
+  dateLine,
+  siteLabel,
+  brandLabel = t("brand.name"),
+  eveningLabel,
+}: {
+  displayName: string;
+  avatarSrc?: string;
+  place: number;
+  placeLabel: string;
+  pointsLabel: string;
+  pointsSubLabel: string;
+  ratingDeltaLabel?: string;
+  ratingSubLabel?: string;
+  venueLine: string;
+  dateLine: string;
+  siteLabel?: string;
+  brandLabel?: string;
+  eveningLabel: string;
+}) {
+  return (
+    <article className="lcc-share-card" data-testid="share-evening-card">
+      <header className="lcc-share-card__head">
+        <span>{brandLabel}</span>
+        <span>{eveningLabel}</span>
+      </header>
+      <div className="lcc-share-card__person">
+        <Avatar name={displayName} src={avatarSrc} />
+        <strong>{displayName}</strong>
+      </div>
+      <p className="lcc-share-card__place">
+        <span className="lcc-share-card__place-num">{place}</span>
+        <span>{placeLabel}</span>
+      </p>
+      <div className="lcc-share-card__stats">
+        <div className="lcc-share-card__stat">
+          <strong>{pointsLabel}</strong>
+          <span>{pointsSubLabel}</span>
+        </div>
+        {ratingDeltaLabel ? (
+          <div className="lcc-share-card__stat">
+            <strong
+              className={cn(
+                ratingDeltaLabel.startsWith("+") && "lcc-delta--pos",
+                ratingDeltaLabel.startsWith("−") || ratingDeltaLabel.startsWith("-")
+                  ? "lcc-delta--neg"
+                  : false,
+              )}
+            >
+              {ratingDeltaLabel}
+            </strong>
+            {ratingSubLabel ? <span>{ratingSubLabel}</span> : null}
+          </div>
+        ) : null}
+      </div>
+      <footer className="lcc-share-card__foot">
+        <p>{venueLine}</p>
+        <p>{dateLine}</p>
+        {siteLabel ? <p className="lcc-share-card__site">{siteLabel}</p> : null}
+      </footer>
+    </article>
   );
 }
 
@@ -128,20 +227,30 @@ export function StandingsRow({
   name,
   rating,
   wdlLabel,
+  pointsLabel,
+  medal,
 }: {
   rank: number;
   name: string;
-  rating: number;
-  wdlLabel: string;
+  rating?: number;
+  wdlLabel?: string;
+  pointsLabel?: string;
+  /** Highlight places 1–3 */
+  medal?: boolean;
 }) {
   return (
-    <div className="lcc-row">
-      <strong>{rank}</strong>
+    <div className={cn("lcc-row", medal && "lcc-row--medal")}>
+      <strong className={medal ? "lcc-medal" : undefined} aria-label={String(rank)}>
+        {medal && rank <= 3 ? ["🥇", "🥈", "🥉"][rank - 1] : rank}
+      </strong>
       <div>
         <div>{name}</div>
-        <div className="lcc-event-card__meta">{rating}</div>
+        {rating != null ? <div className="lcc-event-card__meta">{rating}</div> : null}
       </div>
-      <div>{wdlLabel}</div>
+      <div className="lcc-row__rating">
+        {pointsLabel ? <span>{pointsLabel}</span> : null}
+        {wdlLabel ? <span className="lcc-event-card__meta">{wdlLabel}</span> : null}
+      </div>
     </div>
   );
 }
@@ -167,25 +276,67 @@ export function WdlBar({
   wins,
   draws,
   losses,
+  gamesLabel,
+  winRateLabel,
 }: {
   wins: number;
   draws: number;
   losses: number;
+  /** Optional header left, e.g. "34 партии" */
+  gamesLabel?: string;
+  /** Optional header right, e.g. "91% побед" */
+  winRateLabel?: string;
 }) {
+  const total = wins + draws + losses;
+  const wPct = total > 0 ? (wins / total) * 100 : 0;
+  const dPct = total > 0 ? (draws / total) * 100 : 0;
+  const lPct = total > 0 ? (losses / total) * 100 : 0;
   return (
     <div
       className="lcc-wdl"
       aria-label={`${t("wdl.w")} ${wins}, ${t("wdl.d")} ${draws}, ${t("wdl.l")} ${losses}`}
     >
-      <span className="lcc-wdl__w">
-        +{wins} {t("wdl.w")}
-      </span>
-      <span className="lcc-wdl__d">
-        ={draws} {t("wdl.d")}
-      </span>
-      <span className="lcc-wdl__l">
-        −{losses} {t("wdl.l")}
-      </span>
+      {gamesLabel || winRateLabel ? (
+        <div className="lcc-wdl__head">
+          <span>{gamesLabel}</span>
+          <span>{winRateLabel}</span>
+        </div>
+      ) : null}
+      <div className="lcc-wdl__track" aria-hidden>
+        {wPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--w"
+            style={{ width: `${wPct}%` }}
+          />
+        ) : null}
+        {dPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--d"
+            style={{ width: `${dPct}%` }}
+          />
+        ) : null}
+        {lPct > 0 ? (
+          <span
+            className="lcc-wdl__seg lcc-wdl__seg--l"
+            style={{ width: `${lPct}%` }}
+          />
+        ) : null}
+        {total === 0 ? <span className="lcc-wdl__seg lcc-wdl__seg--empty" /> : null}
+      </div>
+      <div className="lcc-wdl__legend">
+        <span className="lcc-wdl__w">
+          <i className="lcc-wdl__dot lcc-wdl__dot--w" aria-hidden />
+          {wins} {t("wdl.w")}
+        </span>
+        <span className="lcc-wdl__d">
+          <i className="lcc-wdl__dot lcc-wdl__dot--d" aria-hidden />
+          {draws} {t("wdl.d")}
+        </span>
+        <span className="lcc-wdl__l">
+          <i className="lcc-wdl__dot lcc-wdl__dot--l" aria-hidden />
+          {losses} {t("wdl.l")}
+        </span>
+      </div>
     </div>
   );
 }
@@ -323,10 +474,12 @@ export function AppHeader({
   title,
   onBack,
   onBell,
+  unreadCount = 0,
 }: {
   title: string;
   onBack?: () => void;
   onBell?: () => void;
+  unreadCount?: number;
 }) {
   return (
     <header className="lcc-header">
@@ -346,11 +499,16 @@ export function AppHeader({
       {onBell ? (
         <button
           type="button"
-          className="lcc-icon-btn"
+          className="lcc-icon-btn lcc-icon-btn--bell"
           aria-label={t("a11y.notifications")}
           onClick={onBell}
         >
           <Bell size={20} strokeWidth={1.5} aria-hidden />
+          {unreadCount > 0 ? (
+            <span className="lcc-bell-badge" aria-hidden>
+              {unreadCount > 99 ? "99+" : unreadCount}
+            </span>
+          ) : null}
         </button>
       ) : (
         <span style={{ width: 44 }} />

@@ -4,7 +4,7 @@ const map: Record<string, BadgeTone> = {
   "event.draft": "neutral",
   "event.published": "success",
   "event.registration_closed": "warning",
-  "event.completed": "neutral",
+  "event.completed": "success",
   "event.cancelled": "danger",
   "registration.registered": "success",
   "registration.waitlisted": "warning",

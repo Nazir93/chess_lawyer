@@ -22,7 +22,7 @@ pnpm licenses:report
 
 ## Шрифты (OFL)
 
-- **Source Sans 3** (UI) — SIL Open Font License 1.1, файлы в \`packages/ui/fonts/\`
+- **Montserrat** (UI) — SIL Open Font License 1.1, файлы в \`packages/ui/fonts/\`
 - **Source Serif 4** (display) — SIL Open Font License 1.1, файлы в \`packages/ui/fonts/\`
 - Источник решения: \`docs/design/design.md\` (Q18)
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { CatalogMemberDetail, CatalogMemberListItem } from "@lcc/contracts";
-import { Button, EmptyState } from "@lcc/ui";
+import { AppHeader, Avatar, Button, EmptyState, TextField } from "@lcc/ui";
 import { MemberRatingBlock } from "../rating/MemberRatingBlock.js";
 import { fileUrl, getCatalogMember, listCatalogMembers } from "./api.js";
 
@@ -57,36 +57,21 @@ export function CatalogScreen({
   }
 
   if (detail) {
-    const avatar = fileUrl(detail.avatarUrl);
+    const avatar = fileUrl(detail.avatarUrl) ?? undefined;
+    const meta = [detail.profession, detail.specialization].filter(Boolean).join(" · ");
     return (
       <div className="app-shell">
-        <header className="app-header">
-          <div>
-            <button type="button" className="icon-btn" onClick={() => setDetail(null)}>
-              {t("actions.back")}
-            </button>
-            <h1>{detail.displayName}</h1>
-          </div>
+        <AppHeader title={t("catalog.memberTitle")} onBack={() => setDetail(null)} />
+        <header className="profile-hero">
+          <Avatar name={detail.displayName} src={avatar} size="lg" />
+          <h1 className="profile-hero__name">{detail.displayName}</h1>
+          {meta ? <p className="profile-hero__meta">{meta}</p> : null}
+          {detail.telegramUsername ? (
+            <p className="profile-hero__meta">@{detail.telegramUsername}</p>
+          ) : null}
         </header>
-        {avatar ? (
-          <img
-            src={avatar}
-            alt=""
-            width={96}
-            height={96}
-            style={{ borderRadius: "50%", objectFit: "cover" }}
-          />
-        ) : null}
-        {detail.about ? <p>{detail.about}</p> : null}
-        {detail.profession ? (
-          <p className="muted">
-            {detail.profession}
-            {detail.specialization ? ` · ${detail.specialization}` : ""}
-          </p>
-        ) : null}
-        {detail.telegramUsername ? (
-          <p className="muted">@{detail.telegramUsername}</p>
-        ) : null}
+
+        {detail.about ? <p className="catalog-about">{detail.about}</p> : null}
         {detail.externalRating ? (
           <p className="muted">
             {t("catalog.externalRating")}: {detail.externalRating}
@@ -100,6 +85,7 @@ export function CatalogScreen({
             ) : null}
           </p>
         ) : null}
+
         <MemberRatingBlock
           rating={detail.rating}
           tournamentHistory={detail.tournamentHistory}
@@ -111,58 +97,67 @@ export function CatalogScreen({
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <button type="button" className="icon-btn" onClick={onBack}>
-            {t("actions.back")}
-          </button>
-          <h1>{t("catalog.title")}</h1>
-        </div>
-      </header>
+      <AppHeader title={t("catalog.title")} onBack={onBack} />
 
       <form
+        className="catalog-filters home-card"
         onSubmit={(e) => {
           e.preventDefault();
           void load(null, false);
         }}
       >
-        <label>
-          {t("catalog.search")}
-          <input value={q} onChange={(e) => setQ(e.target.value)} />
-        </label>
-        <label>
-          {t("catalog.specialization")}
-          <input
-            value={specialization}
-            onChange={(e) => setSpecialization(e.target.value)}
-          />
-        </label>
+        <TextField
+          label={t("catalog.search")}
+          name="catalog-q"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+        />
+        <TextField
+          label={t("catalog.specialization")}
+          name="catalog-spec"
+          value={specialization}
+          onChange={(e) => setSpecialization(e.target.value)}
+        />
         <Button type="submit">{t("catalog.apply")}</Button>
       </form>
 
       {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
-      {loading && items.length === 0 ? <p>{t("auth.splashLoading")}</p> : null}
+      {loading && items.length === 0 ? (
+        <p className="muted">{t("auth.splashLoading")}</p>
+      ) : null}
       {!loading && !error && items.length === 0 ? (
         <EmptyState title={t("catalog.emptyTitle")} body={t("catalog.emptyBody")} />
       ) : (
-        <ul className="event-list">
-          {items.map((m) => (
-            <li key={m.userId}>
-              <button type="button" onClick={() => void openMember(m.userId)}>
-                <strong>{m.displayName}</strong>
-                {m.profession || m.specialization ? (
-                  <span className="muted">
-                    {[m.profession, m.specialization].filter(Boolean).join(" · ")}
-                  </span>
-                ) : null}
-              </button>
-            </li>
-          ))}
+        <ul className="catalog-list">
+          {items.map((m) => {
+            const rowMeta = [m.profession, m.specialization]
+              .filter(Boolean)
+              .join(" · ");
+            return (
+              <li key={m.userId}>
+                <button
+                  type="button"
+                  className="catalog-list__btn"
+                  onClick={() => void openMember(m.userId)}
+                >
+                  <Avatar
+                    name={m.displayName}
+                    src={fileUrl(m.avatarUrl) ?? undefined}
+                  />
+                  <div>
+                    <strong>{m.displayName}</strong>
+                    {rowMeta ? <span className="muted">{rowMeta}</span> : null}
+                  </div>
+                </button>
+              </li>
+            );
+          })}
         </ul>
       )}
       {nextCursor ? (
         <Button
           type="button"
+          variant="secondary"
           disabled={loading}
           onClick={() => void load(nextCursor, true)}
         >

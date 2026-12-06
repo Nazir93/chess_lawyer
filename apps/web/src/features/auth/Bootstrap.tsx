@@ -258,6 +258,10 @@ export function AuthBootstrap() {
     return <ApplicationFlow onGoHome={() => window.location.reload()} />;
   }
 
+  if (screen.kind === "member") {
+    return <HomeScreen selfUserId={screen.userId} />;
+  }
+
   return <HomeScreen />;
 }
 

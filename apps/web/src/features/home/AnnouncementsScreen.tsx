@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
 import { t, formatDateTime } from "@lcc/i18n";
-import { Button, EmptyState } from "@lcc/ui";
+import { AppHeader, EmptyState } from "@lcc/ui";
 import { getAnnouncement, listAnnouncements } from "./announcements-api.js";
 
 type Props = {
   announcementId?: string;
   onBack: () => void;
+  onBell?: () => void;
+  unreadCount?: number;
 };
 
-export function AnnouncementsScreen({ announcementId, onBack }: Props) {
+export function AnnouncementsScreen({
+  announcementId,
+  onBack,
+  onBell,
+  unreadCount = 0,
+}: Props) {
   const [error, setError] = useState<string | null>(null);
   const [items, setItems] = useState<
     Array<{
@@ -50,13 +57,13 @@ export function AnnouncementsScreen({ announcementId, onBack }: Props) {
   }, [announcementId]);
 
   return (
-    <main className="screen">
-      <header className="screen-header">
-        <Button type="button" variant="ghost" onClick={onBack}>
-          {t("actions.back")}
-        </Button>
-        <h1>{detail ? detail.title : t("home.announcementsTitle")}</h1>
-      </header>
+    <div className="app-shell">
+      <AppHeader
+        title={detail ? detail.title : t("home.announcementsTitle")}
+        onBack={onBack}
+        onBell={onBell}
+        unreadCount={unreadCount}
+      />
       {error ? <p className="error">{error}</p> : null}
       {gone ? (
         <EmptyState
@@ -102,6 +109,6 @@ export function AnnouncementsScreen({ announcementId, onBack }: Props) {
           </ul>
         )
       ) : null}
-    </main>
+    </div>
   );
 }

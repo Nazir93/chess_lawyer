@@ -84,6 +84,13 @@ export function completeEvent(id: string) {
   });
 }
 
+export function announceEvent(id: string, idempotencyKey: string) {
+  return jsonFetch<EventDetail>(`/v1/admin/events/${id}/announce`, {
+    method: "POST",
+    headers: { "Idempotency-Key": idempotencyKey },
+  });
+}
+
 export function listParticipants(id: string) {
   return jsonFetch<EventParticipantsResponse>(`/v1/admin/events/${id}/participants`);
 }

@@ -6,12 +6,12 @@
 
 ## Что передаётся
 
-| Артефакт                  | Путь                                                                      |
-| ------------------------- | ------------------------------------------------------------------------- |
-| Токены, типографика, темы | [docs/design/design.md](../design/design.md)                              |
-| Карта экранов             | [docs/design/screen-map.md](../design/screen-map.md)                      |
-| UI kit (код)              | `packages/ui` (OFL: Source Sans 3, Source Serif 4 в `packages/ui/fonts/`) |
-| Референсы VibeChess       | [docs/design/references/](../design/references/)                          |
+| Артефакт                  | Путь                                                                   |
+| ------------------------- | ---------------------------------------------------------------------- |
+| Токены, типографика, темы | [docs/design/design.md](../design/design.md)                           |
+| Карта экранов             | [docs/design/screen-map.md](../design/screen-map.md)                   |
+| UI kit (код)              | `packages/ui` (OFL: Montserrat, Source Serif 4 в `packages/ui/fonts/`) |
+| Референсы VibeChess       | [docs/design/references/](../design/references/)                       |
 
 ## Референсы (третья сторона)
 

@@ -1,0 +1,142 @@
+# Stage 2: после акта MVP
+
+После пилота и акта. Референсы 39–42 и Deferred из `docs/scope/index.md`. GA, Tracer Bullet.
+
+### 35. Live «Сейчас» и face-to-face часы · done
+
+Empty «Сейчас» на Home + face-to-face часы (клиент только, без API партии). Тренажёры out of slice. Spec: [0034](../specs/0034-live-now-clocks/index.md).
+**Done when:** член открывает часы с Home и ведёт партию face-to-face на одном телефоне; empty «Сейчас» объясняет placeholder; 4 вкладки MVP целы; AC-1…AC-7 спеки 0034 зелёные.
+
+- [x] Design it (spec): `/architect Live Сейчас и face-to-face часы`
+- [x] Build it: `/develop Live Сейчас и face-to-face часы` · code: `apps/web/src/features/clock/`
+  - [x] Domain clockMachine + Vitest (AC-5, AC-7)
+  - [x] ClockScreen + Home session ownership + platform hooks (AC-2…AC-5)
+  - [x] Home Now section + CTAs (AC-1)
+  - [x] OpponentPicker + presets confirm (AC-4, AC-6)
+  - [x] sessionStorage + a11y + typecheck/depcruise (AC-7)
+- [x] Verify it: `/check verify Live Сейчас и face-to-face часы`
+- [x] Test it: `/test Live Сейчас и face-to-face часы`
+- [x] Review it (fresh model): `/check review Live Сейчас и face-to-face часы` · [findings](../reviews/2026-11-29-feat-live-now-clocks.md) majors fixed
+- [x] Document it: `/document Live Сейчас и face-to-face часы` · CHANGELOG
+
+### 42. Статистика вечера на S09 (реф 08) · done
+
+Сетка метрик 2×2 после публикации результатов. Spec: [0040](../specs/0040-evening-stats-s09/index.md).
+**Done when:** на S09 видны сыграли / впервые / партий / белые:чёрные; без гистограммы и scatter.
+
+- [x] Design it (spec): `/architect статистика вечера S09`
+- [x] Build it: `/develop статистика вечера S09` · code: `tournaments/domain/evening-stats` + S09 MetricTiles
+  - [x] Domain computeEveningStats + tests (AC-2)
+  - [x] Contracts + getStandings + firstTimers (AC-1, AC-2)
+  - [x] Web MetricTiles + i18n (AC-3)
+  - [x] typecheck/depcruise (AC-3)
+- [x] Verify it: `/check verify статистика вечера S09` · unit + typecheck
+- [x] Test it: `/test статистика вечера S09` · evening-stats tests
+- [x] Review it (fresh model): `/check review статистика вечера S09` · [findings](../reviews/2026-11-30-feat-evening-stats-s09.md) majors fixed
+- [x] Document it: `/document статистика вечера S09` · CHANGELOG
+
+### 41. Share cards «мой вечер» · done
+
+Персональная карточка итогов после completed турнира (реф 07). Без VPS. Follow-up спеки 0038.
+Spec: [0039](../specs/0039-share-evening-card/index.md).
+**Done when:** участник на S09 видит свою карточку (место, очки, событие) и может поделиться текстом или картинкой; чужие итоги не подставляются.
+
+- [x] Design it (spec): `/architect share cards мой вечер`
+- [x] Build it: `/develop share cards мой вечер` · code: `packages/ui` + `apps/web/src/features/events/share-evening.ts`
+  - [x] ShareEveningCard in `@lcc/ui` (AC-1, AC-4)
+  - [x] Web S09 + i18n + me match (AC-1, AC-3)
+  - [x] Share helper text/PNG + test (AC-2)
+  - [x] typecheck/depcruise (AC-4)
+- [x] Verify it: `/check verify share cards мой вечер` · unit match + typecheck
+- [x] Test it: `/test share cards мой вечер` · share-evening.test.ts
+- [x] Review it (fresh model): `/check review share cards мой вечер` · [findings](../reviews/2026-11-30-feat-share-evening-card.md) majors fixed
+- [x] Document it: `/document share cards мой вечер` · CHANGELOG
+
+### 43. UI parity: оболочка и главная по рефам · done
+
+Тёмная тема Emerald по умолчанию, TabBar/AppHeader, главная как лента карточек (рефы 04 / 05 / 12). Follow-up: S08/S09, S12/S15, catalog, inbox. Spec: [0041](../specs/0041-ui-parity-shell-home/index.md).
+**Done when:** member app dark default; 4 вкладки TabBar; Home с EventCard «Записаться», «Недавно сыграли» с медалями, «Сейчас» карточкой; prefs/push не на Home; AC-1…AC-6.
+
+- [x] Design it (spec): `/architect UI parity оболочка и главная`
+- [x] Build it: `/develop UI parity оболочка и главная` · code: `apps/web` + `packages/ui`
+  - [x] Dark default + TabBar/AppHeader (AC-1…3)
+  - [x] Home feed rebuild (AC-4, AC-5)
+  - [x] Wire root tabs + i18n + typecheck (AC-2, AC-6)
+  - [x] Follow-up: S08/S09, S12/S15, catalog S13–S14, inbox S16
+- [x] Verify it: `/check verify UI parity оболочка и главная` · [verify](../specs/0041-ui-parity-shell-home/verify.md)
+- [x] Test it: `/test UI parity оболочка и главная` · theme + WdlBar CSS + i18n keys
+- [x] Review it (fresh model): `/check review UI parity оболочка и главная` · [findings](../reviews/2026-11-30-feat-ui-parity-shell-home.md) majors fixed
+- [x] Document it: `/document UI parity оболочка и главная` · CHANGELOG
+
+### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
+
+Нужен контент задач / движок. Без серверов заказчика и без банка позиций не начинаем полный срез. Не блокирует остальной Stage 2.
+**Done when:** спека и продукт решат формат и источник задач.
+
+- [ ] Design it (spec): `/architect тренажёры спринт` _(когда будет контент)_
+
+### 38. Обложки и аватарки в карточках мероприятий · done
+
+Follow-up спеки 0035: `coverUrl` / preview участников на Home nextEvent и S08 list (и заполнить `participantsPreview` на S09), чтобы EventCard не был с пустой обложкой. Работает на local Docker; staging/VPS не нужен.
+Spec: [0036](../specs/0036-event-card-media/index.md).
+**Done when:** у опубликованных мероприятий с площадкой и записавшимися карточке видны обложка (если cover есть) и AvatarStack до N человек по правилам видимости каталога; без утечки скрытых профилей.
+
+- [x] Design it (spec): `/architect обложки и аватарки мероприятий`
+- [x] Build it: `/develop обложки и аватарки` · contracts + events + web
+  - [x] Contracts Zod (AC-1, AC-2)
+  - [x] Server cover + masked preview + test (AC-3, AC-5)
+  - [x] Web Home / S08 / S09 EventCard (AC-4)
+  - [x] typecheck / openapi / depcruise (AC-5)
+- [x] Verify it: `/check verify обложки и аватарки` · [verify](../specs/0036-event-card-media/verify.md)
+- [x] Test it: `/test обложки и аватарки` · events.service mask + web api helpers
+- [x] Review it (fresh model): `/check review обложки и аватарки` · [findings](../reviews/2026-11-30-feat-event-card-media.md) majors fixed
+- [x] Document it: `/document обложки и аватарки` · CHANGELOG
+
+### 40. S09 после завершения: организатор, неявки, итоги · done
+
+Закрыть пробел ТЗ S09 / Q28 на local API. Spec: [0038](../specs/0038-s09-post-event/index.md).
+**Done when:** на completed карточке видны организатор, итоги attended/noShow и неявки по Q28; EventCard hostName = организатор.
+
+- [x] Design it (spec): `/architect S09 post-event`
+- [x] Build it: `/develop S09 post-event`
+  - [x] Contracts (AC-1…3)
+  - [x] Server getMember + tests (AC-1…3)
+  - [x] Web S09 + i18n (AC-4)
+  - [x] typecheck/depcruise (AC-4)
+- [x] Verify it: `/check verify S09 post-event` · unit Q28 + typecheck
+- [x] Test it: `/test S09 post-event` · getMember organizers/noShows
+- [x] Review it (fresh model): `/check review S09 post-event` · [findings](../reviews/2026-11-30-feat-s09-post-event.md) majors fixed
+- [x] Document it: `/document S09 post-event` · CHANGELOG
+
+### 39. Разослать анонс мероприятия с A06 · done
+
+Follow-up 0029: кнопка на A06 шлёт `event.announce` всем active членам. Отмена уже нотифицирует записавшихся. Spec: [0037](../specs/0037-event-announce-a06/index.md).
+**Done when:** админ на published событии жмёт «Разослать анонс», члены получают шаблонный бот/in-app/push; повтор Idempotency-Key идемпотентен; `event.announce` wired.
+
+- [x] Design it (spec): `/architect анонс мероприятия A06`
+- [x] Build it: `/develop анонс мероприятия A06`
+  - [x] Contracts + audit + template wired (AC-1, AC-3)
+  - [x] Server announce + consumer + tests (AC-2…AC-4)
+  - [x] Admin A06 button + i18n (AC-5)
+  - [x] typecheck/depcruise (AC-5)
+- [x] Verify it: `/check verify анонс мероприятия A06` · [verify](../specs/0037-event-announce-a06/verify.md)
+- [x] Test it: `/test анонс мероприятия A06` · announce + wired template
+- [x] Review it (fresh model): `/check review анонс мероприятия A06` · [findings](../reviews/2026-11-30-feat-event-announce-a06.md) majors fixed
+- [x] Document it: `/document анонс мероприятия A06` · CHANGELOG
+
+### 37. MVP UI polish по рефам (S06 / S08–S09 / S12 / S13) · done
+
+Визуальное выравнивание с рефами 04–06, 10, 12, 31–38 через `@lcc/ui`. Spec: [0035](../specs/0035-mvp-ui-polish/index.md).
+**Done when:** Home / Events / Rating / профиль используют EventCard / StandingsRow / RatingRow+avatar / GameRow; без новых API; AC-1…AC-6.
+
+- [x] Design it (spec): `/architect MVP UI polish рефы S06 S09 S12 S13`
+- [x] Build it: `/develop MVP UI polish` · code: `apps/web` + `packages/ui`
+  - [x] RatingRow avatar + delta tone (AC-4, AC-6)
+  - [x] Home EventCard (AC-1)
+  - [x] Events list + standings (AC-2, AC-3)
+  - [x] Rating + GameRow (AC-4, AC-5)
+  - [x] typecheck/depcruise (AC-6)
+- [x] Verify it: `/check verify MVP UI polish` _(Home EventCard; Events cards; S09 medals)_
+- [x] Test it: `/test MVP UI polish` · ratingDeltaTone + gameScoreLabel
+- [x] Review it (fresh model): `/check review MVP UI polish` · [findings](../reviews/2026-11-29-feat-mvp-ui-polish.md) majors fixed
+- [x] Document it: `/document MVP UI polish` · CHANGELOG

@@ -6,6 +6,12 @@ import type {
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
 
+/** Absolute content URL for a stored file id (venue cover, etc.). */
+export function coverFromFileId(id: string | null | undefined): string | undefined {
+  if (!id) return undefined;
+  return `${API_BASE}/v1/files/${id}/content`;
+}
+
 type Fail = {
   ok: false;
   status: number;

@@ -469,6 +469,42 @@ export class EventStore {
     return rows[0] ?? null;
   }
 
+  /** Earliest registered/attended active members per event (AvatarStack, cap in SQL). */
+  async listRegistrationPreview(
+    eventIds: string[],
+    perEvent: number,
+  ): Promise<Map<string, Array<{ memberId: string; userId: string }>>> {
+    const map = new Map<string, Array<{ memberId: string; userId: string }>>();
+    if (eventIds.length === 0 || perEvent <= 0) return map;
+    for (const id of eventIds) map.set(id, []);
+    // One bounded LIMIT query per event (member lists are small; avoids full-table scan + JS cap).
+    await Promise.all(
+      eventIds.map(async (eventId) => {
+        const rows = await this.db
+          .select({
+            memberId: registrations.memberId,
+            userId: memberships.userId,
+          })
+          .from(registrations)
+          .innerJoin(memberships, eq(memberships.id, registrations.memberId))
+          .where(
+            and(
+              eq(registrations.eventId, eventId),
+              inArray(registrations.status, ["registered", "attended"]),
+              eq(memberships.status, "active"),
+            ),
+          )
+          .orderBy(asc(registrations.createdAt), asc(registrations.id))
+          .limit(perEvent);
+        map.set(
+          eventId,
+          rows.map((r) => ({ memberId: r.memberId, userId: r.userId })),
+        );
+      }),
+    );
+    return map;
+  }
+
   async findPendingOffer(registrationId: string): Promise<SeatOfferRecord | null> {
     const rows = await this.db
       .select()
@@ -1058,6 +1094,66 @@ export class EventStore {
       id: newId(),
       topic,
       payload,
+    });
+  }
+
+  /**
+   * Claim idempotency for club-wide event announce; insert outbox only on first claim.
+   * Returns whether a new outbox row was created.
+   */
+  async claimEventAnnounce(input: {
+    eventId: string;
+    actorId: string;
+    idempotencyKey: string;
+    payload: Record<string, unknown>;
+    afterWrite?: (tx: Pick<AppDatabase, "insert">) => Promise<void>;
+  }): Promise<{ created: boolean; outboxId: string }> {
+    const outboxId = newId();
+    return this.db.transaction(async (tx) => {
+      const claimed = await tx
+        .insert(idempotencyKeys)
+        .values({
+          id: newId(),
+          key: input.idempotencyKey,
+          userId: input.actorId,
+          operation: "event_announce",
+          response: { outboxId, eventId: input.eventId },
+        })
+        .onConflictDoNothing({
+          target: [
+            idempotencyKeys.userId,
+            idempotencyKeys.operation,
+            idempotencyKeys.key,
+          ],
+        })
+        .returning({ id: idempotencyKeys.id });
+
+      if (claimed.length === 0) {
+        const existing = await tx
+          .select({ response: idempotencyKeys.response })
+          .from(idempotencyKeys)
+          .where(
+            and(
+              eq(idempotencyKeys.userId, input.actorId),
+              eq(idempotencyKeys.operation, "event_announce"),
+              eq(idempotencyKeys.key, input.idempotencyKey),
+            ),
+          )
+          .limit(1);
+        const prev = existing[0]?.response as { outboxId?: string } | undefined;
+        return { created: false, outboxId: prev?.outboxId ?? outboxId };
+      }
+
+      await tx.insert(outboxMessages).values({
+        id: outboxId,
+        topic: "event.announce",
+        payload: {
+          ...input.payload,
+          idempotencyKey: `event.announce:${outboxId}`,
+        },
+      });
+      if (input.afterWrite) await input.afterWrite(tx);
+      return { created: true, outboxId };
     });
   }
 

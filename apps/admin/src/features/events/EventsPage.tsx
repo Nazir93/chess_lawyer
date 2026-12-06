@@ -8,6 +8,7 @@ import type {
   VenueDetail,
 } from "@lcc/contracts";
 import {
+  announceEvent,
   assignOrganizer,
   cancelEvent,
   checkInByNumber,
@@ -41,6 +42,8 @@ export function EventsPage({
   const [rounds, setRounds] = useState("5");
   const [ratingPolicy, setRatingPolicy] = useState<"rated" | "unrated">("rated");
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [announcingId, setAnnouncingId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [checkinEventId, setCheckinEventId] = useState<string | null>(
     focusEventId ?? null,
@@ -118,6 +121,21 @@ export function EventsPage({
       return;
     }
     void load();
+  }
+
+  async function onAnnounce(id: string) {
+    if (announcingId) return;
+    if (!window.confirm(t("admin.eventsAnnounceConfirm"))) return;
+    setAnnouncingId(id);
+    setError(null);
+    setNotice(null);
+    const res = await announceEvent(id, crypto.randomUUID());
+    setAnnouncingId(null);
+    if (!res.ok) {
+      setError(t("admin.eventsActionError"));
+      return;
+    }
+    setNotice(t("admin.eventsAnnounceOk"));
   }
 
   async function onCancel(id: string) {
@@ -324,6 +342,7 @@ export function EventsPage({
 
       {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
       {error ? <p className="error">{error}</p> : null}
+      {notice ? <p className="muted">{notice}</p> : null}
       {items.length === 0 && !loading ? (
         <p className="muted">{t("admin.eventsEmpty")}</p>
       ) : (
@@ -349,9 +368,18 @@ export function EventsPage({
                   </button>
                 ) : null}
                 {ev.status === "published" || ev.status === "registration_closed" ? (
-                  <button type="button" onClick={() => void onComplete(ev.id)}>
-                    {t("admin.eventsComplete")}
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      disabled={announcingId === ev.id}
+                      onClick={() => void onAnnounce(ev.id)}
+                    >
+                      {t("admin.eventsAnnounce")}
+                    </button>{" "}
+                    <button type="button" onClick={() => void onComplete(ev.id)}>
+                      {t("admin.eventsComplete")}
+                    </button>
+                  </>
                 ) : null}
                 <button type="button" onClick={() => void openCheckin(ev.id)}>
                   {t("admin.eventsCheckinOpen")}

@@ -1,10 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { ThemeMode } from "@lcc/ui";
-import { readSystemColorScheme, subscribeSystemColorScheme } from "./pwa/theme.js";
 import {
   applyTelegramChrome,
   isTelegramMiniApp,
-  readTelegramColorScheme,
   subscribeTelegramTheme,
 } from "./telegram/theme.js";
 
@@ -12,29 +10,23 @@ function readResolvedBg(): string {
   return getComputedStyle(document.documentElement).getPropertyValue("--lcc-bg").trim();
 }
 
-/** Single theme source for App: Telegram Mini App vs system/PWA. */
+/**
+ * Member app theme (spec 0041 / Q25): dark Emerald by default.
+ * Light tokens remain; profile toggle is a follow-up (then wire setter +
+ * platform/pwa theme helpers again). Still sync Telegram chrome colors.
+ */
 export function usePlatformTheme(): ThemeMode {
-  const [theme, setTheme] = useState<ThemeMode>(() =>
-    isTelegramMiniApp() ? readTelegramColorScheme() : readSystemColorScheme(),
-  );
-
-  useEffect(() => {
-    if (isTelegramMiniApp()) {
-      setTheme(readTelegramColorScheme());
-      const bg = readResolvedBg();
-      if (bg) applyTelegramChrome(bg);
-      return subscribeTelegramTheme((next) => {
-        setTheme(next);
-      });
-    }
-    return subscribeSystemColorScheme(setTheme);
-  }, []);
+  const theme: ThemeMode = "dark";
 
   useEffect(() => {
     if (!isTelegramMiniApp()) return;
     const bg = readResolvedBg();
     if (bg) applyTelegramChrome(bg);
-  }, [theme]);
+    return subscribeTelegramTheme(() => {
+      const nextBg = readResolvedBg();
+      if (nextBg) applyTelegramChrome(nextBg);
+    });
+  }, []);
 
   return theme;
 }
