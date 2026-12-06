@@ -2,7 +2,7 @@
 
 **Load this when** a bot sells anything.
 
-*Read from `core.telegram.org/bots/payments-stars` on 2026-08-25, Bot API 10.3.*
+_Read from `core.telegram.org/bots/payments-stars` on 2026-08-25, Bot API 10.3._
 
 ## Digital goods are Stars, and only Stars
 
@@ -23,11 +23,11 @@ pre_checkout_query ──► answerPreCheckoutQuery(ok=True|False)   ≤ 10 seco
 successful_payment ──► grant the thing, keyed on the charge id
 ```
 
-| Step | Handler | Rule |
-|---|---|---|
-| `pre_checkout_query` | fast, local | validate against **your own** state only. No provider calls, no slow lookups |
-| `successful_payment` | idempotent | this is the money. Grant here, exactly once |
-| `refundStarPayment` | your admin path | claw back what you granted |
+| Step                 | Handler         | Rule                                                                         |
+| -------------------- | --------------- | ---------------------------------------------------------------------------- |
+| `pre_checkout_query` | fast, local     | validate against **your own** state only. No provider calls, no slow lookups |
+| `successful_payment` | idempotent      | this is the money. Grant here, exactly once                                  |
+| `refundStarPayment`  | your admin path | claw back what you granted                                                   |
 
 - **Ten seconds is the whole budget** for the pre-checkout answer, and missing it
   cancels the transaction. Anything that could block belongs after the payment.
@@ -67,8 +67,8 @@ Recurring means `successful_payment` arrives again on each renewal, with the sam
 
 ## Gift trades: the native offer, not an accept button
 
-*Read from `telegram.org/blog/passkeys-and-gift-offers` (2025-12-12) and the
-Bot API changelog on 2026-10-19.*
+_Read from `telegram.org/blog/passkeys-and-gift-offers` (2025-12-12) and the
+Bot API changelog on 2026-10-19._
 
 Telegram has a native purchase offer for collectible gifts: the buyer offers
 Stars or TON with a price and a time limit, **the payment is reserved for the

@@ -1,0 +1,130 @@
+name: lcc-local
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: lcc
+      POSTGRES_PASSWORD: lcc
+      POSTGRES_DB: lcc
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lcc -d lcc"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  valkey:
+    image: valkey/valkey:8
+    command:
+      ["valkey-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    environment:
+      APP_ENV: local
+      NODE_ENV: production
+      PORT: 3000
+      ROLE: api
+      DATABASE_URL: postgresql://lcc:lcc@postgres:5432/lcc
+      DATABASE_POOL_MAX: 10
+      VALKEY_URL: redis://valkey:6379
+      LOG_LEVEL: log
+      DEV_SESSION_ISSUER: ${DEV_SESSION_ISSUER:-1}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-0}
+      LEADS_PUBLIC_ENABLED: ${LEADS_PUBLIC_ENABLED:-1}
+      SUPERADMIN_TELEGRAM_IDS: ${SUPERADMIN_TELEGRAM_IDS:-9000000001}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_BOT_USERNAME: ${TELEGRAM_BOT_USERNAME:-}
+      CARD_QR_SECRET: ${CARD_QR_SECRET:-local-card-qr-secret-change-me}
+      INVITE_CODE_PEPPER: ${INVITE_CODE_PEPPER:-local-invite-pepper-change-me}
+      APP_ORIGIN: ${APP_ORIGIN:-http://127.0.0.1:5173}
+      ADMIN_ORIGIN: ${ADMIN_ORIGIN:-http://127.0.0.1:5174}
+      PUBLIC_SITE_ORIGIN: ${PUBLIC_SITE_ORIGIN:-http://127.0.0.1:4321}
+      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:ops@lawyerchess.local}
+    ports:
+      - "127.0.0.1:3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  worker:
+    build:
+      context: ../..
+      dockerfile: apps/server/Dockerfile
+    command: ["node", "dist/main.worker.js"]
+    restart: unless-stopped
+    environment:
+      APP_ENV: local
+      NODE_ENV: production
+      ROLE: worker
+      DATABASE_URL: postgresql://lcc:lcc@postgres:5432/lcc
+      DATABASE_POOL_MAX: 5
+      VALKEY_URL: redis://valkey:6379
+      LOG_LEVEL: log
+    depends_on:
+      postgres:
+        condition: service_healthy
+      valkey:
+        condition: service_healthy
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  admin:
+    build:
+      context: ../..
+      dockerfile: apps/admin/Dockerfile
+    ports:
+      - "127.0.0.1:5174:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  site:
+    build:
+      context: ../..
+      dockerfile: apps/site/Dockerfile
+    ports:
+      - "127.0.0.1:4321:80"
+
+volumes:
+  postgres_data:
+  valkey_data:

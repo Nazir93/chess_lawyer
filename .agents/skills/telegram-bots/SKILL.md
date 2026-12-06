@@ -20,7 +20,7 @@ after a crash, the member event that never arrives because of a default nobody
 read, the payment confirmed from the wrong signal, the broadcast that trips 429
 at user 31 and silently stops.
 
-*Read against the Bot API on 2026-08-25 at version 10.3; pinned to **10.4**
+_Read against the Bot API on 2026-08-25 at version 10.3; pinned to **10.4**
 (released 2026-11-09), the latest as of 2026-11-11 (checked 2026-11-11). New
 in 10.4 and relevant here: HTML widgets (`sendWidget`, `answerWidgetQuery`) and
 two update types, `widget_query` and `shared_widget_query`, which a bot that
@@ -29,17 +29,17 @@ names its `allowed_updates` (as below) must add. Re-check
 roughly monthly. For a machine to read, Telegram serves the docs as Markdown at the
 same path plus `.md`: `core.telegram.org/bots/api.md`, one file per method
 (`/bots/api/methods/getupdates.md`) and a types index (`/bots/api/types.md`).
-That is official and parseable, but it is Markdown, not a JSON schema.*
+That is official and parseable, but it is Markdown, not a JSON schema._
 
 Deep material, loaded on demand:
 
-| Read | When |
-|---|---|
-| [`references/updates-and-delivery.md`](references/updates-and-delivery.md) | wiring polling or a webhook — the delivery contract, ordering, dedup, and the migration between them |
-| [`references/payments-stars.md`](references/payments-stars.md) | taking money — Stars, invoices, the pre-checkout window, refunds, subscriptions |
-| [`references/limits-and-files.md`](references/limits-and-files.md) | sending at volume, or moving files — every published limit and what to do at each |
-| [`references/frameworks.md`](references/frameworks.md) | choosing or auditing a library — aiogram, grammY, Telegraf, python-telegram-bot, and what each hides |
-| [`references/high-load.md`](references/high-load.md) | the bot has real traffic, or it stops answering everyone when Telegram is slow — a queue per chat, a ceiling, payments outside it, shutdown, alarms |
+| Read                                                                       | When                                                                                                                                                |
+| -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`references/updates-and-delivery.md`](references/updates-and-delivery.md) | wiring polling or a webhook — the delivery contract, ordering, dedup, and the migration between them                                                |
+| [`references/payments-stars.md`](references/payments-stars.md)             | taking money — Stars, invoices, the pre-checkout window, refunds, subscriptions                                                                     |
+| [`references/limits-and-files.md`](references/limits-and-files.md)         | sending at volume, or moving files — every published limit and what to do at each                                                                   |
+| [`references/frameworks.md`](references/frameworks.md)                     | choosing or auditing a library — aiogram, grammY, Telegraf, python-telegram-bot, and what each hides                                                |
+| [`references/high-load.md`](references/high-load.md)                       | the bot has real traffic, or it stops answering everyone when Telegram is slow — a queue per chat, a ceiling, payments outside it, shutdown, alarms |
 
 **Runnable, and shipped beside this file:**
 [`fixtures/update_delivery.py`](fixtures/update_delivery.py) — nine invariants a
@@ -60,11 +60,11 @@ each removed in turn by `--self-test` and watched failing.
 
 ## Which API you are on, decided once
 
-| You need | Use | Why |
-|---|---|---|
-| A bot users add, in chats it is in | **Bot API** — this skill | HTTP, a token, no phone number, no ban risk |
-| To read history a bot cannot see, or act as a person | **MTProto** — `telegram-userbots` | a user account, with everything that costs |
-| A web interface inside Telegram | **Mini App** — `telegram-miniapps` | a page plus `initData` you must verify |
+| You need                                             | Use                                | Why                                         |
+| ---------------------------------------------------- | ---------------------------------- | ------------------------------------------- |
+| A bot users add, in chats it is in                   | **Bot API** — this skill           | HTTP, a token, no phone number, no ban risk |
+| To read history a bot cannot see, or act as a person | **MTProto** — `telegram-userbots`  | a user account, with everything that costs  |
+| A web interface inside Telegram                      | **Mini App** — `telegram-miniapps` | a page plus `initData` you must verify      |
 
 **A bot cannot** read messages in a group without privacy mode off or a mention,
 see a chat it was never added to, read history from before it joined, act on
@@ -119,8 +119,8 @@ await bot.set_webhook(
 ```
 
 The default — an empty list, and the value you get by not passing the parameter —
-means *"all update types **except** `chat_member`, `message_reaction` and
-`message_reaction_count`"*. So a bot that tracks joins and leaves receives
+means _"all update types **except** `chat_member`, `message_reaction` and
+`message_reaction_count`"_. So a bot that tracks joins and leaves receives
 nothing, the request returns `ok: true`, and the logs are clean. **Name every
 type you handle, explicitly**, and re-run `setWebhook` when you add one:
 `allowed_updates` is set at subscription time, not at handler time.
@@ -147,12 +147,12 @@ consumer.
 
 ## Limits are a design constraint, not an error path
 
-| Limit | Value | What it means for the design |
-|---|---|---|
-| One chat | ~**1 message/second** | bursts are tolerated, then refused |
-| One group | **20 messages/minute** | a chatty group bot needs a queue |
+| Limit           | Value                   | What it means for the design                       |
+| --------------- | ----------------------- | -------------------------------------------------- |
+| One chat        | ~**1 message/second**   | bursts are tolerated, then refused                 |
+| One group       | **20 messages/minute**  | a chatty group bot needs a queue                   |
 | Bulk, all users | ~**30 messages/second** | a broadcast to 100k users is **hours**, not a loop |
-| Paid broadcasts | up to **1000/second** | 0.1 Stars per message past the free 30/s |
+| Paid broadcasts | up to **1000/second**   | 0.1 Stars per message past the free 30/s           |
 
 On 429 the response carries `parameters.retry_after` in seconds. **Sleep exactly
 that long and retry the same call** — a fixed backoff either wastes the window or
@@ -196,13 +196,13 @@ Full flow, subscriptions and the transaction ledger:
 
 ## What belongs in your database
 
-| Fact | Where it lives | Why |
-|---|---|---|
-| `update_id` seen | yours, unique | the only idempotency key |
-| `chat_id`, `user_id` | yours | Telegram will not list your users for you |
-| the message you sent | yours, with `message_id` | editing later needs both ids |
-| entitlement bought with Stars | yours, keyed on the charge id | a refund must find it |
-| `file_id` | yours, as a cache | cheap resend, not an archive |
+| Fact                          | Where it lives                | Why                                       |
+| ----------------------------- | ----------------------------- | ----------------------------------------- |
+| `update_id` seen              | yours, unique                 | the only idempotency key                  |
+| `chat_id`, `user_id`          | yours                         | Telegram will not list your users for you |
+| the message you sent          | yours, with `message_id`      | editing later needs both ids              |
+| entitlement bought with Stars | yours, keyed on the charge id | a refund must find it                     |
+| `file_id`                     | yours, as a cache             | cheap resend, not an archive              |
 
 Telegram is not a database and offers no way to enumerate the people who have
 started your bot. If you did not write it down when it happened, it is gone.
@@ -216,14 +216,14 @@ outside Telegram. A block then costs a channel, not the user list.
 
 ## Before you ship
 
-1. **Every handler is idempotent on `update_id`** (§ *The update is the event*).
+1. **Every handler is idempotent on `update_id`** (§ _The update is the event_).
 2. **The webhook verifies the secret header** and answers 401 without detail
-   (§ *Webhook or polling*).
+   (§ _Webhook or polling_).
 3. **`allowed_updates` names every type you handle** — the default is not "all"
-   (§ *`allowed_updates` drops three types*).
-4. **429 sleeps for `retry_after`**, and a broadcast can resume (§ *Limits*).
+   (§ _`allowed_updates` drops three types_).
+4. **429 sleeps for `retry_after`**, and a broadcast can resume (§ _Limits_).
 5. **Goods are delivered on `successful_payment`**, not on pre-checkout
-   (§ *Money*).
+   (§ _Money_).
 6. **The poll does not wait for handlers**: a queue per chat, a ceiling across
    chats, payments outside it ([`references/high-load.md`](references/high-load.md)).
 

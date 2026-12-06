@@ -1,0 +1,82 @@
+# Staging edge (spec 0031 AC-6). Domains are placeholders until Q21.
+{
+	email ops@lawyerchess.club
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}
+
+(api_upstream) {
+	reverse_proxy api:3000 {
+		health_uri /ready
+		health_interval 2s
+		health_fails 2
+		health_status 2xx
+		header_up X-Request-Id {header.X-Request-Id}
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+staging.app.lawyerchess.club {
+	import security_headers
+	header -X-Frame-Options
+	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://telegram.org; connect-src 'self'; frame-ancestors https://web.telegram.org https://webk.telegram.org https://webz.telegram.org; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'"
+	header X-Robots-Tag "noindex, nofollow"
+
+	handle /api/healthz {
+		rewrite * /healthz
+		reverse_proxy api:3000
+	}
+
+	# DEV_SESSION is local-only (env refuses staging); deny at edge too.
+	handle /v1/dev/* {
+		respond 404
+	}
+
+	handle /v1/* {
+		import api_upstream
+	}
+
+	handle {
+		reverse_proxy web:80
+	}
+}
+
+staging.admin.lawyerchess.club {
+	import security_headers
+	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+	header X-Robots-Tag "noindex, nofollow"
+
+	handle /v1/dev/* {
+		respond 404
+	}
+
+	handle /v1/* {
+		import api_upstream
+	}
+
+	handle {
+		reverse_proxy admin:80
+	}
+}
+
+staging.lawyerchess.club {
+	import security_headers
+	handle {
+		reverse_proxy site:80
+	}
+}
+
+# Uptime Kuma UI (staging VPS only; protect with Kuma auth)
+uptime.staging.lawyerchess.club {
+	import security_headers
+	reverse_proxy uptime-kuma:3001
+}

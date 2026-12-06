@@ -1,0 +1,18 @@
+# Allowlist for documented fixtures and empty env templates.
+# Real secrets must stay out of git; CI still scans the rest of the tree.
+title = "Lawyer Chess Club"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Env templates, local backup-smoke fixtures, and known doc false positives"
+paths = [
+  '''(^|/)\.env\.example$''',
+  '''(^|/)infra/compose/compose\.backup-smoke\.yml$''',
+  '''(^|/)infra/scripts/backup-smoke\.sh$''',
+]
+regexes = [
+  # Historical wording in docs/specs/0032 (generic-api-key false positive)
+  '''S3-compatible''',
+]

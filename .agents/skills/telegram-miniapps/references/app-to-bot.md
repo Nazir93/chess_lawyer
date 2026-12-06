@@ -3,7 +3,7 @@
 **Load this when** the app has to return a result, open an inline result, or take
 money.
 
-*Read against Bot API 10.3 on 2026-08-25.*
+_Read against Bot API 10.3 on 2026-08-25._
 
 ## The launch surface decides the way back — and there are more than two
 
@@ -12,13 +12,13 @@ two but several. `query_id` is present in the verified `initData` for exactly
 the surfaces that can `answerWebAppQuery`; where it is absent, that call is not
 an option and the app talks to its own backend.
 
-| Opened from | `query_id`? | Return with | Notes |
-|---|---|---|---|
-| **Keyboard** button (`web_app` in `ReplyKeyboardMarkup`) | no | `WebApp.sendData(data)` | closes the app, delivers `message.web_app_data`; `sendData` is unavailable from any inline context |
-| **Inline keyboard** button (`web_app` in `InlineKeyboardMarkup`) | yes | `answerWebAppQuery(query_id, result)` | the bot posts the result on the user's behalf |
-| **Inline mode** result (the app opened from an inline QUERY) | yes | `answerWebAppQuery(query_id, result)` | distinct from an inline BUTTON — same call, different entry, and it is NOT the same as a keyboard `web_app` |
-| **Menu** button | yes | `answerWebAppQuery(query_id, result)` | the menu button carries inline-button semantics and CAN answer a query — it is not "neither" |
-| **Direct/main/attachment** link | no | talk to your own backend | genuinely no query to answer — this is the only "neither" row |
+| Opened from                                                      | `query_id`? | Return with                           | Notes                                                                                                       |
+| ---------------------------------------------------------------- | ----------- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **Keyboard** button (`web_app` in `ReplyKeyboardMarkup`)         | no          | `WebApp.sendData(data)`               | closes the app, delivers `message.web_app_data`; `sendData` is unavailable from any inline context          |
+| **Inline keyboard** button (`web_app` in `InlineKeyboardMarkup`) | yes         | `answerWebAppQuery(query_id, result)` | the bot posts the result on the user's behalf                                                               |
+| **Inline mode** result (the app opened from an inline QUERY)     | yes         | `answerWebAppQuery(query_id, result)` | distinct from an inline BUTTON — same call, different entry, and it is NOT the same as a keyboard `web_app` |
+| **Menu** button                                                  | yes         | `answerWebAppQuery(query_id, result)` | the menu button carries inline-button semantics and CAN answer a query — it is not "neither"                |
+| **Direct/main/attachment** link                                  | no          | talk to your own backend              | genuinely no query to answer — this is the only "neither" row                                               |
 
 Choosing the wrong one is not a style question: `sendData` is unavailable from an
 inline context, and `query_id` is absent from `initData` for the no-query

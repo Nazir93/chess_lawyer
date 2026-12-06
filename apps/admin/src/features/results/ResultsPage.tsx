@@ -1,0 +1,400 @@
+import { useEffect, useMemo, useState } from "react";
+import { t } from "@lcc/i18n";
+import type {
+  EventListItem,
+  EventParticipant,
+  GameResult,
+  TournamentAdminDetail,
+} from "@lcc/contracts";
+import { listAdminEvents, listParticipants } from "../events/api.js";
+import {
+  getTournament,
+  importTournamentCsv,
+  publishTournament,
+  putTournamentGames,
+  submitTournament,
+  validateTournament,
+} from "./api.js";
+
+type DraftRow = {
+  roundNo: string;
+  boardNo: string;
+  whiteMemberId: string;
+  blackMemberId: string;
+  result: GameResult;
+};
+
+const RESULTS: GameResult[] = [
+  "white_win",
+  "black_win",
+  "draw",
+  "forfeit_white",
+  "forfeit_black",
+  "bye",
+];
+
+function emptyRow(): DraftRow {
+  return {
+    roundNo: "1",
+    boardNo: "1",
+    whiteMemberId: "",
+    blackMemberId: "",
+    result: "white_win",
+  };
+}
+
+export function ResultsPage({
+  initialEventId,
+}: {
+  initialEventId?: string;
+} = {}) {
+  const [events, setEvents] = useState<EventListItem[]>([]);
+  const [eventId, setEventId] = useState(initialEventId ?? "");
+  const [detail, setDetail] = useState<TournamentAdminDetail | null>(null);
+  const [participants, setParticipants] = useState<EventParticipant[]>([]);
+  const [rows, setRows] = useState<DraftRow[]>([emptyRow()]);
+  const [csv, setCsv] = useState(
+    "round,board,white_membership_number,black_membership_number,result\n",
+  );
+  const [error, setError] = useState<string | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const tournamentEvents = useMemo(
+    () => events.filter((e) => e.type === "tournament"),
+    [events],
+  );
+
+  useEffect(() => {
+    void (async () => {
+      const res = await listAdminEvents();
+      if (!res.ok) {
+        setError(t("admin.eventsLoadError"));
+        return;
+      }
+      setEvents(res.data.items);
+      if (initialEventId) {
+        void openEvent(initialEventId);
+      }
+    })();
+  }, [initialEventId]);
+
+  async function openEvent(id: string) {
+    setEventId(id);
+    setError(null);
+    setToast(null);
+    setLoading(true);
+    const [tournamentRes, parts] = await Promise.all([
+      getTournament(id),
+      listParticipants(id),
+    ]);
+    setLoading(false);
+    if (!tournamentRes.ok) {
+      setDetail(null);
+      setError(t("admin.resultsLoadError"));
+      return;
+    }
+    setDetail(tournamentRes.data);
+    if (parts.ok) setParticipants(parts.data.items);
+    if (tournamentRes.data.games && tournamentRes.data.games.length > 0) {
+      setRows(
+        tournamentRes.data.games.map((g) => ({
+          roundNo: g.roundNo == null ? "" : String(g.roundNo),
+          boardNo: g.boardNo == null ? "" : String(g.boardNo),
+          whiteMemberId: g.whiteMemberId ?? "",
+          blackMemberId: g.blackMemberId ?? "",
+          result: g.result,
+        })),
+      );
+    } else {
+      setRows([emptyRow()]);
+    }
+  }
+
+  function labelFor(memberId: string) {
+    const p = participants.find((x) => x.memberId === memberId);
+    return p ? `${p.membershipNumber} · ${p.displayName}` : memberId.slice(0, 8);
+  }
+
+  async function onSaveGames() {
+    if (!eventId) return;
+    setError(null);
+    const games = rows.map((r) => ({
+      roundNo: r.roundNo.trim() === "" ? null : Number(r.roundNo),
+      boardNo: r.boardNo.trim() === "" ? null : Number(r.boardNo),
+      whiteMemberId: r.whiteMemberId || null,
+      blackMemberId: r.result === "bye" ? null : r.blackMemberId || null,
+      result: r.result,
+    }));
+    const res = await putTournamentGames(eventId, { games });
+    if (!res.ok) {
+      setError(t("admin.resultsActionError"));
+      return;
+    }
+    setDetail(res.data);
+    setToast(t("admin.resultsSaved"));
+  }
+
+  async function onImport() {
+    if (!eventId) return;
+    setError(null);
+    const res = await importTournamentCsv(eventId, csv);
+    if (!res.ok) {
+      setError(t("admin.resultsCsvError"));
+      return;
+    }
+    setDetail(res.data);
+    if (res.data.games) {
+      setRows(
+        res.data.games.map((g) => ({
+          roundNo: g.roundNo == null ? "" : String(g.roundNo),
+          boardNo: g.boardNo == null ? "" : String(g.boardNo),
+          whiteMemberId: g.whiteMemberId ?? "",
+          blackMemberId: g.blackMemberId ?? "",
+          result: g.result,
+        })),
+      );
+    }
+    setToast(t("admin.resultsImported"));
+  }
+
+  async function onValidate() {
+    if (!eventId) return;
+    const res = await validateTournament(eventId);
+    if (!res.ok) {
+      setError(t("admin.resultsActionError"));
+      return;
+    }
+    if (!res.data.ok) {
+      setError(
+        res.data.issues.map((i) => i.message).join("; ") ||
+          t("admin.resultsValidationFailed"),
+      );
+      return;
+    }
+    setToast(t("admin.resultsValidationOk"));
+  }
+
+  async function onSubmit() {
+    if (!eventId) return;
+    const res = await submitTournament(eventId);
+    if (!res.ok) {
+      setError(t("admin.resultsActionError"));
+      return;
+    }
+    setDetail(res.data);
+    setToast(t("admin.resultsSubmitted"));
+  }
+
+  async function onPublish() {
+    if (!eventId) return;
+    const res = await publishTournament(eventId);
+    if (!res.ok) {
+      setError(t("admin.resultsActionError"));
+      return;
+    }
+    setDetail(res.data);
+    setToast(t("admin.resultsPublished"));
+  }
+
+  return (
+    <div className="stack">
+      <h2>{t("admin.resultsTitle")}</h2>
+      <p className="muted">{t("admin.resultsHint")}</p>
+      {error ? <p className="muted">{error}</p> : null}
+      {toast ? <p className="muted">{toast}</p> : null}
+
+      <label>
+        {t("admin.resultsPickEvent")}
+        <select
+          value={eventId}
+          onChange={(e) => {
+            const id = e.target.value;
+            if (id) void openEvent(id);
+            else {
+              setEventId("");
+              setDetail(null);
+            }
+          }}
+        >
+          <option value="">{t("admin.resultsPickPlaceholder")}</option>
+          {tournamentEvents.map((ev) => (
+            <option key={ev.id} value={ev.id}>
+              {ev.title} · {ev.status}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
+
+      {detail ? (
+        <>
+          <p>
+            {t("admin.resultsStatus")}:{" "}
+            {t(`status.tournament.${detail.tournament.status}`)} ·{" "}
+            {detail.tournament.system} · {detail.tournament.timeControl} ·{" "}
+            {detail.tournament.rounds} {t("admin.eventsRounds").toLowerCase()}
+          </p>
+
+          <section className="stack">
+            <h3>{t("admin.resultsGames")}</h3>
+            {rows.map((row, idx) => (
+              <div key={idx} className="stack" style={{ gap: "0.35rem" }}>
+                <div
+                  className="row"
+                  style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
+                >
+                  <label>
+                    {t("admin.resultsRound")}
+                    <input
+                      value={row.roundNo}
+                      onChange={(e) => {
+                        const next = [...rows];
+                        next[idx] = { ...row, roundNo: e.target.value };
+                        setRows(next);
+                      }}
+                    />
+                  </label>
+                  <label>
+                    {t("admin.resultsBoard")}
+                    <input
+                      value={row.boardNo}
+                      onChange={(e) => {
+                        const next = [...rows];
+                        next[idx] = { ...row, boardNo: e.target.value };
+                        setRows(next);
+                      }}
+                    />
+                  </label>
+                  <label>
+                    {t("admin.resultsWhite")}
+                    <select
+                      value={row.whiteMemberId}
+                      onChange={(e) => {
+                        const next = [...rows];
+                        next[idx] = { ...row, whiteMemberId: e.target.value };
+                        setRows(next);
+                      }}
+                    >
+                      <option value="">—</option>
+                      {participants.map((p) => (
+                        <option key={p.memberId} value={p.memberId}>
+                          {p.membershipNumber} · {p.displayName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("admin.resultsBlack")}
+                    <select
+                      value={row.blackMemberId}
+                      disabled={row.result === "bye"}
+                      onChange={(e) => {
+                        const next = [...rows];
+                        next[idx] = { ...row, blackMemberId: e.target.value };
+                        setRows(next);
+                      }}
+                    >
+                      <option value="">—</option>
+                      {participants.map((p) => (
+                        <option key={p.memberId} value={p.memberId}>
+                          {p.membershipNumber} · {p.displayName}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {t("admin.resultsResult")}
+                    <select
+                      value={row.result}
+                      onChange={(e) => {
+                        const next = [...rows];
+                        next[idx] = {
+                          ...row,
+                          result: e.target.value as GameResult,
+                        };
+                        setRows(next);
+                      }}
+                    >
+                      {RESULTS.map((r) => (
+                        <option key={r} value={r}>
+                          {t(`admin.resultsResult_${r}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setRows(rows.filter((_, i) => i !== idx))}
+                  >
+                    {t("actions.remove")}
+                  </button>
+                </div>
+              </div>
+            ))}
+            <button type="button" onClick={() => setRows([...rows, emptyRow()])}>
+              {t("admin.resultsAddGame")}
+            </button>
+            <button type="button" onClick={() => void onSaveGames()}>
+              {t("admin.resultsSaveGames")}
+            </button>
+          </section>
+
+          <section className="stack">
+            <h3>{t("admin.resultsCsv")}</h3>
+            <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
+            <button type="button" onClick={() => void onImport()}>
+              {t("admin.resultsImport")}
+            </button>
+          </section>
+
+          <section className="stack">
+            <h3>{t("admin.resultsActions")}</h3>
+            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
+              <button type="button" onClick={() => void onValidate()}>
+                {t("admin.resultsValidate")}
+              </button>
+              <button type="button" onClick={() => void onSubmit()}>
+                {t("admin.resultsSubmit")}
+              </button>
+              <button type="button" onClick={() => void onPublish()}>
+                {t("admin.resultsPublish")}
+              </button>
+            </div>
+          </section>
+
+          <section>
+            <h3>{t("admin.resultsStandings")}</h3>
+            {detail.standings.length === 0 ? (
+              <p className="muted">{t("admin.resultsStandingsEmpty")}</p>
+            ) : (
+              <table>
+                <thead>
+                  <tr>
+                    <th>{t("admin.resultsPlace")}</th>
+                    <th>{t("admin.resultsPlayer")}</th>
+                    <th>{t("admin.resultsPoints")}</th>
+                    <th>+W =D −L</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {detail.standings.map((s) => (
+                    <tr key={s.memberId}>
+                      <td>{s.place}</td>
+                      <td>{labelFor(s.memberId)}</td>
+                      <td>{s.points}</td>
+                      <td>
+                        +{s.wins} ={s.draws} −{s.losses}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+          </section>
+        </>
+      ) : null}
+    </div>
+  );
+}
