@@ -196,19 +196,81 @@ spec [0049](../specs/0049-offered-cta-list-card/index.md) · code in `packages/c
 - [x] Review it (fresh model): `/check review offered CTA на карточке` · [review](../reviews/2026-12-02-feat-offered-cta-list-card.md) (major fixed)
 - [x] Document it: `/document offered CTA на карточке` · CHANGELOG + PR
 
-### 52. Past list: EventCardPast / топ-3 сниппет · planned · from spec 0045
+### 52. Past list: EventCardPast / топ-3 сниппет · done · from spec 0045
 
 Вкладка «Прошедшие» ближе к рефу: past-карточка и короткий сниппет итогов, где DTO позволяет.
 **Done when:** past tab визуально и по copy отличается от upcoming; без утечки чужих ПДн.
+spec [0050](../specs/0050-past-eventcard-snippet/index.md) · code: `packages/contracts`, `apps/server` tournaments+events, `packages/ui`, `apps/web` EventsScreen
 
-- [ ] Design it (spec): `/architect past EventCard сниппет`
+- [x] Design it (spec): `/architect past EventCard сниппет`
+- [x] Build it: `/develop past EventCard сниппет`
+  - [x] Contracts `resultsTop` + OpenAPI
+  - [x] Tournaments batch top3 + events past enrichment
+  - [x] EventCardPast podium + S08 past wire
+- [x] Verify it: `/check verify past EventCard сниппет` · [verify](../specs/0050-past-eventcard-snippet/verify.md)
+- [x] Test it: `/test past EventCard сниппет` · contracts + past-results-top + service/top3
+- [x] Review it (fresh model): `/check review past EventCard сниппет` · [review](../reviews/2026-12-05-feat-past-eventcard-snippet.md) (majors fixed)
+- [x] Document it: `/document past EventCard сниппет` · CHANGELOG
 
-### 53. Standings row: рейтинг (+ аватар) · planned · from spec 0045
+### 53. Standings row: рейтинг (+ аватар) · done · from spec 0045
 
 В таблице результатов на S09 показывать LCC Rating (и опционально аватар), когда DTO это уже несёт или добавляется узко.
 **Done when:** standings row с рейтингом по правилам видимости каталога; без N+1 и лишних ПДн.
+spec [0051](../specs/0051-standings-row-rating/index.md) · code: `packages/contracts`, `apps/server` tournaments+home port, `packages/ui`, `apps/web` S09
 
-- [ ] Design it (spec): `/architect standings row рейтинг`
+- [x] Design it (spec): `/architect standings row рейтинг`
+- [x] Build it: `/develop standings row рейтинг`
+  - [x] Contracts rating/avatarUrl + OpenAPI
+  - [x] STANDINGS_RATING_PORT + getStandings enrich
+  - [x] StandingsRow avatar + S09 wire
+- [x] Verify it: `/check verify standings row рейтинг` · [verify](../specs/0051-standings-row-rating/verify.md)
+- [x] Test it: `/test standings row рейтинг` · standings-enrichment + contracts
+- [x] Review it (fresh model): `/check review standings row рейтинг` · [review](../reviews/2026-12-06-feat-standings-row-rating.md) (major fixed: RatingReadService)
+- [x] Document it: `/document standings row рейтинг` · CHANGELOG
+
+### 54. Bot handoff login (Mini App без initData) · done
+
+Когда Telegram не отдаёт initData (staging / in app browser), `/start` даёт «Войти по ссылке»: короткий HMAC токен → та же session cookie.
+**Done when:** handoff one time, 10m TTL, Bootstrap и `/start` работают; без DEV_SESSION на staging.
+spec [0052](../specs/0052-bot-handoff-login/index.md) · code: `apps/server` auth + notifications, `apps/web` Bootstrap
+
+- [x] Design it (spec): `/architect bot handoff login`
+- [x] Build it: `/develop bot handoff login`
+  - [x] Domain HMAC + controller + Bootstrap + /start keyboard
+  - [x] One time Valkey consume
+  - [x] Contracts + AGENTS + CHANGELOG
+- [x] Verify it: `/check verify bot handoff login` · [verify](../specs/0052-bot-handoff-login/verify.md)
+- [x] Test it: `/test bot handoff login` · bot-handoff + bot-handoff-auth
+- [x] Review it (fresh model): `/check review bot handoff login` · [review](../reviews/2026-12-06-feat-bot-handoff-login.md) (blockers fixed: canonical token + private /start)
+- [x] Document it: `/document bot handoff login` · CHANGELOG
+
+### 55. Standings row: rating Δ · done · from spec 0051
+
+На S09 под рейтингом в строке таблицы показывать Δ за этот турнир (реф 10), когда протокол рейтинга уже посчитан.
+**Done when:** published/corrected standings rows may carry `ratingDelta`; UI shows tone; no N+1; unrated/missing run → hide Δ.
+spec [0053](../specs/0053-standings-rating-delta/index.md) · code: contracts, rating-read, tournaments getStandings, StandingsRow, S09
+
+- [x] Design it (spec): `/architect standings rating delta`
+- [x] Build it: `/develop standings rating delta`
+  - [x] Contracts ratingDelta + RatingReadService batch
+  - [x] getStandings enrich + StandingsRow / S09
+- [x] Verify it: `/check verify standings rating delta` · [verify](../specs/0053-standings-rating-delta/verify.md)
+- [x] Test it: `/test standings rating delta` · standings-enrichment + rating-read
+- [x] Review it (fresh model): `/check review standings rating delta` · [review](../reviews/2026-12-06-feat-standings-rating-delta.md) (major fixed: rated-only Δ)
+- [x] Document it: `/document standings rating delta` · CHANGELOG
+
+### 56. MyEvents past: EventCardPast / топ-3 · done · from spec 0050
+
+Тот же podium сниппет на вкладке «Мои · прошедшие», что уже есть на S08 past.
+**Done when:** MyEvents past cards show resultsTop when eligible; catalog mask unchanged.
+spec [0054](../specs/0054-myevents-past-podium/index.md) · code: events listMine + MyEventsScreen
+
+- [x] Design it (spec): `/architect MyEvents past podium`
+- [x] Build it: `/develop MyEvents past podium`
+- [x] Verify it: `/check verify MyEvents past podium` · [verify](../specs/0054-myevents-past-podium/verify.md)
+- [x] Test it: `/test MyEvents past podium` · listMine resultsTop
+- [x] Review it (fresh model): skipped thin reuse of 0050 path (same batch + EventCardPast)
+- [x] Document it: `/document MyEvents past podium` · CHANGELOG
 
 ### 36. Тренажёры / спринт (рефы 40–41) · planned · from spec 0034 · parked
 

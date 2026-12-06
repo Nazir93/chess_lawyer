@@ -64,8 +64,11 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 49  | Паритет S12 / S13 / S15 (Milestone C)      | Stage 2    | done        |
 | 50  | Плотная позиция waitlist (compact rank)    | Stage 2    | done        |
 | 51  | CTA оффера места на карточке списка        | Stage 2    | done        |
-| 52  | Past list: EventCardPast / топ-3 сниппет   | Stage 2    | planned     |
-| 53  | Standings row: рейтинг (+ аватар)          | Stage 2    | planned     |
+| 52  | Past list: EventCardPast / топ-3 сниппет   | Stage 2    | done        |
+| 53  | Standings row: рейтинг (+ аватар)          | Stage 2    | done        |
+| 54  | Bot handoff login (Mini App без initData)  | Stage 2    | done        |
+| 55  | Standings row: rating Δ                    | Stage 2    | done        |
+| 56  | MyEvents past: EventCardPast / топ-3       | Stage 2    | done        |
 
 ## Epics
 
@@ -76,7 +79,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 - [chess.md](./chess.md): фичи 21–23, срез 4, турниры и рейтинг (UC04). 3 из 3. Неделя 8.
 - [operations.md](./operations.md): фичи 24–28, срез 5, админка, эксплуатация, приёмка. 5 из 5. Недели 9–12.
 - [pilot.md](./pilot.md): фича 34, пилот и акт. 0 из 1. Parked: акт/staging до данных заказчика; dry-run AC-1 закрыт.
-- [stage2.md](./stage2.md): 35/37–51 done; 52–53 planned; 36 trainers + 34 pilot/VPS parked.
+- [stage2.md](./stage2.md): 35/37–56 done; 36 trainers + 34 pilot/VPS parked.
 
 Номера фич постоянные и порядок сборки не задают: порядок задаёт место в таблице и в файле среза (29 строится сразу после 6, 31 перед 12, 32 после 16, 30 после 20).
 

@@ -97,6 +97,7 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
         onBell={() => setScreen({ kind: "inbox" })}
         unreadCount={unreadCount}
         initialTab={screen.tab}
+        onOpenEvent={(eventId) => setScreen({ kind: "events", eventId })}
       />
     );
   }

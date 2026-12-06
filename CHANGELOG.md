@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- MyEvents past podium (feature 56, spec 0054): `listMine` past fills `event.resultsTop`; EventCardPast + open detail.
+- Standings rating Δ on S09 (feature 55, spec 0053): `ratingDelta` from this tournament's ledger run (rated only); `StandingsRow` tone + aria-label.
+- Bot handoff login (feature 54, spec 0052): `/start` «Войти по ссылке» → `POST /v1/auth/telegram/handoff` (HMAC, one-time Valkey `handoff`, 10m TTL) when Mini App initData is missing; Bootstrap strips `?handoff=`.
+- Standings row rating + avatar on S09 (feature 53, spec 0051): `TournamentStandingRow.rating` / `avatarUrl`; `STANDINGS_RATING_PORT` bound via `RatingReadService` (no Nest cycle); catalog mask on member standings; `StandingsRow` optional avatar; S09 wires rating and `fileUrl` avatar.
+- Past list EventCardPast + top-3 snippet (feature 52, spec 0050): `EventListItem.resultsTop` (batch from tournaments, catalog-masked); S08 «Прошедшие» shows podium and secondary «Открыть»; MyEvents unchanged.
 - Offered seat CTA on Home/list cards (feature 51, spec 0049): slim `myRegistration.offerExpiresAt`; CTA «Принять · N ч M мин» (coarse remaining); card still opens detail for accept/decline.
 - Dense waitlist display rank (feature 50, spec 0048): member detail, Home/list, my-events and register/waitlist DTOs show gap-free place N among current waitlisted peers; DB ticket and FIFO offer order unchanged; peers query skipped when the caller is not waitlisted.
 - S12/S13/S15 Milestone C parity (feature 49, spec 0047): rating skeletons, MemberRatingBlock home-card sections, PhotoUpload + language preference on profile (persist only; UI stays Russian).

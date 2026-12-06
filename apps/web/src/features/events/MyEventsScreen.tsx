@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { t, formatDateTime, type MessageKey } from "@lcc/i18n";
 import type { MyEventItem } from "@lcc/contracts";
-import { AppHeader, Button, EmptyState } from "@lcc/ui";
+import { AppHeader, Button, EmptyState, EventCard, EventCardPast } from "@lcc/ui";
+import { coverFromFileId } from "./api.js";
 import { listMyEvents } from "./my-events-api.js";
+import { toCardResultsTop } from "./past-results-top.js";
 
 type Tab = "upcoming" | "waitlist" | "past";
 
@@ -21,11 +23,13 @@ export function MyEventsScreen({
   onBell,
   unreadCount = 0,
   initialTab = "upcoming",
+  onOpenEvent,
 }: {
   onBack: () => void;
   onBell?: () => void;
   unreadCount?: number;
   initialTab?: Tab;
+  onOpenEvent?: (eventId: string) => void;
 }) {
   const [tab, setTab] = useState<Tab>(initialTab);
   const [items, setItems] = useState<MyEventItem[]>([]);
@@ -79,24 +83,47 @@ export function MyEventsScreen({
 
       {!loading && items.length === 0 ? (
         <EmptyState title={t("myEvents.emptyTitle")} body={t("myEvents.emptyBody")} />
+      ) : tab === "past" ? (
+        <ul className="event-list">
+          {items.map((item) => (
+            <li key={item.registration.id}>
+              <EventCardPast
+                title={item.event.title}
+                placeLine={item.event.venueName ?? ""}
+                dateLine={formatDateTime(item.event.startAt)}
+                coverUrl={coverFromFileId(item.event.coverFileId) ?? undefined}
+                hostName={item.event.hostName ?? undefined}
+                resultsTop={toCardResultsTop(item.event.resultsTop)}
+                ctaLabel={onOpenEvent ? t("events.openDetail") : undefined}
+                onCta={onOpenEvent ? () => onOpenEvent(item.event.id) : undefined}
+              />
+              <p className="muted">
+                {t(STATUS_KEYS[item.registration.status])}
+                {item.registration.checkedInAt ? ` · ${t("myEvents.checkedIn")}` : ""}
+              </p>
+            </li>
+          ))}
+        </ul>
       ) : (
         <ul className="event-list">
           {items.map((item) => (
             <li key={item.registration.id}>
-              <strong>{item.event.title}</strong>
-              <br />
-              <span className="muted">
-                {formatDateTime(item.event.startAt)}
-                {item.event.venueName ? ` · ${item.event.venueName}` : ""}
-              </span>
-              <br />
-              <span className="muted">
+              <EventCard
+                title={item.event.title}
+                placeLine={item.event.venueName ?? ""}
+                dateLine={formatDateTime(item.event.startAt)}
+                coverUrl={coverFromFileId(item.event.coverFileId) ?? undefined}
+                hostName={item.event.hostName ?? undefined}
+                ctaLabel={onOpenEvent ? t("events.openDetail") : undefined}
+                onCta={onOpenEvent ? () => onOpenEvent(item.event.id) : undefined}
+              />
+              <p className="muted">
                 {t(STATUS_KEYS[item.registration.status])}
                 {item.registration.waitlistPosition
                   ? ` · #${item.registration.waitlistPosition}`
                   : ""}
                 {item.registration.checkedInAt ? ` · ${t("myEvents.checkedIn")}` : ""}
-              </span>
+              </p>
             </li>
           ))}
         </ul>
