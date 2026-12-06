@@ -674,6 +674,7 @@ export const ru = {
     menuRating: "Клубный рейтинг",
     menuNotifications: "Уведомления",
     menuPrivacy: "Конфиденциальность",
+    themeLight: "Светлая тема",
     tileRating: "Рейтинг",
     tileMember: "Номер",
     photo: "Фото",

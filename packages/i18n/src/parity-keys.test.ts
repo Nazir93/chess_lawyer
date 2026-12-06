@@ -22,4 +22,8 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("inbox.pushBannerTitle")).toBe("Уведомления на устройстве");
     expect(t("inbox.pushBannerBody")).toMatch(/push/i);
   });
+
+  it("exposes profile light theme label (spec 0042)", () => {
+    expect(t("profile.themeLight")).toBe("Светлая тема");
+  });
 });

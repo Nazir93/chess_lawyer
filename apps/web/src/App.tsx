@@ -9,7 +9,7 @@ const GalleryPage = import.meta.env.DEV
   : null;
 
 export function App() {
-  const theme = usePlatformTheme();
+  const { theme, setTheme } = usePlatformTheme();
   const isGallery =
     import.meta.env.DEV && window.location.pathname.startsWith("/__gallery");
 
@@ -24,7 +24,7 @@ export function App() {
   return (
     <ThemeRoot theme={theme}>
       <UpdateBanner />
-      <AuthBootstrap />
+      <AuthBootstrap theme={theme} setTheme={setTheme} />
     </ThemeRoot>
   );
 }

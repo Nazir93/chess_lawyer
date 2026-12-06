@@ -45,7 +45,20 @@ export function subscribeTelegramTheme(
 export function applyTelegramChrome(bgCssColor: string): void {
   const app = webApp();
   if (!app) return;
-  app.setHeaderColor?.call(app, bgCssColor);
-  app.setBackgroundColor?.call(app, bgCssColor);
-  app.setBottomBarColor?.call(app, bgCssColor);
+  // Best effort per method (spec 0042 AC-4): one throw must not block the rest.
+  try {
+    app.setHeaderColor?.call(app, bgCssColor);
+  } catch {
+    /* ignore */
+  }
+  try {
+    app.setBackgroundColor?.call(app, bgCssColor);
+  } catch {
+    /* ignore */
+  }
+  try {
+    app.setBottomBarColor?.call(app, bgCssColor);
+  } catch {
+    /* ignore */
+  }
 }
