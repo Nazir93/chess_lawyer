@@ -51,9 +51,13 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
     setClockSession(s);
   }, []);
 
+  // Refetch whenever Home is shown so register/unregister from Events updates CTAs.
   useEffect(() => {
+    if (screen.kind !== "home") return;
+    let ignore = false;
     void (async () => {
       const res = await fetchHome();
+      if (ignore) return;
       if (!res.ok) {
         setPhase({
           kind: "error",
@@ -63,9 +67,12 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
       }
       setPhase({ kind: "ready", home: res.data });
       const inbox = await listNotifications();
-      if (inbox.ok) setUnreadCount(inbox.data.unreadCount);
+      if (!ignore && inbox.ok) setUnreadCount(inbox.data.unreadCount);
     })();
-  }, []);
+    return () => {
+      ignore = true;
+    };
+  }, [screen.kind]);
 
   if (screen.kind === "events") {
     return (
