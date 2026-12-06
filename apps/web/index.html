@@ -5,6 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
     <title>Lawyer Chess Club</title>
+    <!-- Spec 0042 AC-3: set data-theme before CSS/JS so OS light cannot flash -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem("lcc.theme");
+          if (t !== "light" && t !== "dark") t = "dark";
+          document.documentElement.dataset.theme = t;
+        } catch (e) {
+          document.documentElement.dataset.theme = "dark";
+        }
+      })();
+    </script>
     <!-- Same-origin SDK: must run before the app module (staging Mini App). -->
     <script src="/telegram-web-app.js"></script>
   </head>

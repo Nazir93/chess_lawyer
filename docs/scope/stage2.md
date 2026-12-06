@@ -70,11 +70,19 @@ Spec: [0039](../specs/0039-share-evening-card/index.md).
 
 ### 44. Переключатель темы в профиле (Q25) · done · from spec 0041
 
-Светлая тема из профиля, `lcc.theme` localStorage. Spec: [0042](../specs/0042-profile-theme-toggle/index.md) · PR #3.
+Светлая Ivory остаётся в токенах; член включает её из профиля. Default по-прежнему dark Emerald.
+**Done when:** в профиле есть переключатель light/dark; выбор переживает перезагрузку; Telegram chrome и `data-theme` синхронизированы; admin/site не затронуты.
+spec [0042](../specs/0042-profile-theme-toggle/index.md) · code in `apps/web/src/platform/theme.ts`, `apps/web/src/features/profile/`
 
 - [x] Design it (spec): `/architect переключатель темы профиль`
-- [x] Build it: `/develop переключатель темы профиль`
-- [x] Verify it / Test it / Review it / Document it
+- [x] Build it: `/develop переключатель темы профиль` · code: `apps/web/src/platform/theme.ts`, `apps/web/src/features/profile/`
+  - [x] Theme hook + sync apply + chrome best effort (AC-1, AC-3, AC-4, AC-6)
+  - [x] Profile switch + App props + i18n (AC-2, AC-6)
+  - [x] Tests + typecheck (AC-5)
+- [x] Verify it: `/check verify переключатель темы профиль` · [verify](../specs/0042-profile-theme-toggle/verify.md)
+- [x] Test it: `/test переключатель темы профиль` · theme.test + telegram chrome throw
+- [x] Review it (fresh model): `/check review переключатель темы профиль` · [findings](../reviews/2026-11-30-feat-profile-theme-toggle.md) approve with nits
+- [x] Document it: `/document переключатель темы профиль` · CHANGELOG
 
 ### 45. Home/list: myRegistration и hostName · done · from spec 0041
 

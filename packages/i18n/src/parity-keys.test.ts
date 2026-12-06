@@ -30,4 +30,8 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("profile.languageHint").length).toBeGreaterThan(10);
     expect(t("profile.tilesSection")).toBe("Сводка");
   });
+
+  it("exposes profile light theme label (spec 0042)", () => {
+    expect(t("profile.themeLight")).toBe("Светлая тема");
+  });
 });

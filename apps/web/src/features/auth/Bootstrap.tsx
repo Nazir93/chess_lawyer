@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "@lcc/i18n";
+import type { ThemeMode } from "@lcc/ui";
 import { BrandMark, Button, EmptyState } from "@lcc/ui";
 import {
   authHandoff,
@@ -57,7 +58,13 @@ type Screen =
   | { kind: "suspended" }
   | { kind: "error"; message: string };
 
-export function AuthBootstrap() {
+export function AuthBootstrap({
+  theme,
+  setTheme,
+}: {
+  theme: ThemeMode;
+  setTheme: (next: ThemeMode) => void;
+}) {
   const [screen, setScreen] = useState<Screen>({ kind: "splash" });
   const loginHost = useRef<HTMLDivElement | null>(null);
   const pendingInvite = useRef<string | null>(null);
@@ -293,10 +300,10 @@ export function AuthBootstrap() {
   }
 
   if (screen.kind === "member") {
-    return <HomeScreen selfUserId={screen.userId} />;
+    return <HomeScreen selfUserId={screen.userId} theme={theme} setTheme={setTheme} />;
   }
 
-  return <HomeScreen />;
+  return <HomeScreen theme={theme} setTheme={setTheme} />;
 }
 
 function afterAuth(

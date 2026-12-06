@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { t, formatDateTime } from "@lcc/i18n";
 import type { HomeResponse } from "@lcc/contracts";
+import type { ThemeMode } from "@lcc/ui";
 import {
   AppHeader,
   BrandMark,
@@ -41,7 +42,15 @@ type Screen =
   | { kind: "announcements"; announcementId?: string }
   | { kind: "clock" };
 
-export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }) {
+export function HomeScreen({
+  selfUserId = null,
+  theme,
+  setTheme,
+}: {
+  selfUserId?: string | null;
+  theme: ThemeMode;
+  setTheme: (next: ThemeMode) => void;
+}) {
   const [phase, setPhase] = useState<Phase>({ kind: "loading" });
   const [toast, setToast] = useState<string | null>(null);
   const [screen, setScreen] = useState<Screen>({ kind: "home" });
@@ -151,6 +160,8 @@ export function HomeScreen({ selfUserId = null }: { selfUserId?: string | null }
   if (screen.kind === "profile") {
     return (
       <ProfileScreen
+        theme={theme}
+        setTheme={setTheme}
         onHome={() => setScreen({ kind: "home" })}
         onEvents={() => setScreen({ kind: "events" })}
         onRating={() => setScreen({ kind: "rating" })}
