@@ -17,6 +17,12 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("clock.title")).toBe("Часы");
   });
 
+  it("exposes trainers sprint keys (spec 0055)", () => {
+    expect(t("now.openSprint")).toBe("Спринт");
+    expect(t("trainers.sprintTitle")).toBe("Спринт");
+    expect(t("trainers.again")).toBe("Ещё раз");
+  });
+
   it("keeps inbox empty and push banner copy", () => {
     expect(t("inbox.emptyTitle")).toBe("Пока пусто");
     expect(t("inbox.pushBannerTitle")).toBe("Уведомления на устройстве");
