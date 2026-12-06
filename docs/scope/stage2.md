@@ -386,15 +386,16 @@ Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
 **Done when:** фазы A–F закрыты для всех member Mini App/PWA экранов (shell, S01–S17, P01–P04, Now/clocks/trainers); verify.md отмечен; без новых API.
 
 - [x] Design it (spec): `/architect visual parity все экраны` · [0057](../specs/0057-visual-parity-all-screens/index.md)
-- [x] Build it: `/develop visual parity` · `packages/ui` + `apps/web` · branch `feat/visual-parity-phase-a`
+- [x] Build it: `/develop visual parity` · `packages/ui` + `apps/web` · branch `feat/visual-parity-phase-d-remainder`
   - [x] Phase A shell + Home (refs 04, 05, 12, 39)
   - [x] Phase B events S08–S11
   - [x] Phase C rating + profiles
   - [x] Phase D auth / card / inbox / PWA
+  - [x] Phase D remainder: S03–S05 Invite/Application + P02 InstallPrompt (refs 15–16, 18)
   - [x] Phase E clock + trainers
   - [x] Phase F cross-screen polish
-- [x] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · local docker web @ 23878ca + DEV_SESSION demo_member 2026-12-06
-- [x] Test it: `/test visual parity` · i18n parity keys + `components-parity.test.ts`
-- [x] Review it (fresh model): `/check review visual parity` · [review](../reviews/2026-12-06-feat-visual-parity-phase-a.md) · Major QR fix landed
-- [x] Document it: `/document visual parity` · CHANGELOG + PR #16
-- [x] Sync it: `/sync visual parity` · `apps/web` + `packages/ui` AGENTS; Phase D remainder noted
+- [ ] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · re-verify Phase D remainder
+- [ ] Test it: `/test visual parity`
+- [ ] Review it (fresh model): `/check review visual parity`
+- [ ] Document it: `/document visual parity`
+- [ ] Sync it: `/sync visual parity`

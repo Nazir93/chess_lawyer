@@ -36,6 +36,16 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("now.openClock")).toBe("Открыть часы");
   });
 
+  it("exposes Phase D invite / application / install copy (spec 0057)", () => {
+    expect(t("invites.eyebrow")).toBe("Вступление");
+    expect(t("application.eyebrow")).toBe("Заявка");
+    expect(t("application.professionHint")).toMatch(/администратор/i);
+    expect(t("auth.installBenefits")).toMatch(/иконка/i);
+    expect(t("auth.openInBrowser")).toMatch(/браузер/i);
+    expect(t("auth.installIosStep5").length).toBeGreaterThan(10);
+    expect(t("auth.installAndroidStep1").length).toBeGreaterThan(10);
+  });
+
   it("keeps inbox empty and push banner copy", () => {
     expect(t("inbox.emptyTitle")).toBe("Пока пусто");
     expect(t("inbox.pushBannerTitle")).toBe("Уведомления на устройстве");

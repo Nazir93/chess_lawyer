@@ -1081,8 +1081,161 @@
 
 .shell--auth {
   gap: var(--lcc-space-4);
+  place-content: start center;
+  max-width: 28rem;
+  margin-inline: auto;
+  width: 100%;
 }
 
 .shell--auth .lcc-brand {
   margin-bottom: var(--lcc-space-2);
+}
+
+.shell--auth > h1 {
+  margin: 0;
+  font-family: var(--lcc-font-display);
+  font-size: var(--lcc-text-2xl);
+  line-height: 1.15;
+}
+
+.auth-panel {
+  width: min(22rem, 100%);
+  margin-inline: auto;
+  padding: var(--lcc-space-4);
+  border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+  border-radius: calc(var(--lcc-radius-xl) + 2px);
+  background: var(--lcc-surface);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--lcc-fg) 5%, transparent);
+  text-align: left;
+}
+
+.auth-panel.invite-form {
+  margin-inline: auto;
+}
+
+.auth-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--lcc-space-3);
+  width: min(22rem, 100%);
+  margin-inline: auto;
+}
+
+.auth-toolbar .eyebrow {
+  margin: 0;
+}
+
+.application-status {
+  display: grid;
+  gap: var(--lcc-space-2);
+}
+
+.application-status__badge {
+  display: inline-flex;
+  align-self: start;
+  margin: 0;
+  padding: 0.2rem 0.7rem;
+  border-radius: 999px;
+  font-size: var(--lcc-text-sm);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--lcc-muted) 18%, transparent);
+  color: var(--lcc-fg);
+}
+
+.application-status__badge--submitted,
+.application-status__badge--needs_info {
+  background: color-mix(in srgb, var(--lcc-accent) 22%, transparent);
+  color: var(--lcc-accent);
+}
+
+.application-status__badge--approved {
+  background: color-mix(in srgb, var(--lcc-success) 22%, transparent);
+  color: var(--lcc-success);
+}
+
+.application-status__badge--rejected,
+.application-status__badge--withdrawn {
+  background: color-mix(in srgb, var(--lcc-danger) 18%, transparent);
+  color: var(--lcc-danger);
+}
+
+.application-messages {
+  width: min(22rem, 100%);
+  margin-inline: auto;
+  text-align: left;
+  display: grid;
+  gap: var(--lcc-space-3);
+}
+
+.application-messages__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lcc-space-3);
+}
+
+.application-messages__item {
+  padding: var(--lcc-space-3) var(--lcc-space-4);
+  border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+  border-radius: calc(var(--lcc-radius-xl) + 2px);
+  background: var(--lcc-surface);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--lcc-fg) 5%, transparent);
+}
+
+.application-messages__item p {
+  margin: 0;
+}
+
+.application-messages__time {
+  margin-top: var(--lcc-space-2);
+  font-size: var(--lcc-text-xs);
+}
+
+.consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--lcc-space-2);
+  font-size: var(--lcc-text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.consent-row input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.install-hint {
+  width: min(22rem, 100%);
+  margin: 0 auto;
+  text-align: left;
+  font-size: var(--lcc-text-sm);
+}
+
+.install-guide {
+  width: min(22rem, 100%);
+  margin-inline: auto;
+  text-align: left;
+  display: grid;
+  gap: var(--lcc-space-3);
+}
+
+.install-steps {
+  margin: 0;
+  padding: var(--lcc-space-4) var(--lcc-space-4) var(--lcc-space-4) 1.75rem;
+  border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+  border-radius: calc(var(--lcc-radius-xl) + 2px);
+  background: var(--lcc-surface);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--lcc-fg) 5%, transparent);
+  display: grid;
+  gap: var(--lcc-space-3);
+  font-size: var(--lcc-text-sm);
+  line-height: 1.45;
+}
+
+.install-steps li::marker {
+  font-weight: 700;
+  color: var(--lcc-accent);
 }
