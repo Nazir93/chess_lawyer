@@ -60,8 +60,8 @@
 
 - [ ] **UC07-AC1** Организатор открывает S17 — pending device
 - [ ] **UC07-AC2** Сканирует QR члена — pending
-- [ ] **UC07-AC3** Сервер проверяет токен — pending
-- [ ] **UC07-AC4** Сервер проверяет членство — pending
+- [x] **UC07-AC3** Сервер выдаёт QR члену — `GET /v1/me/card` 200 + `qrToken` (demo_member_a); verify as non-organizer → 403 (RBAC)
+- [ ] **UC07-AC4** Сервер проверяет членство при verify — pending (needs organizer session)
 - [ ] **UC07-AC5** Сервер проверяет запись — pending
 - [ ] **UC07-AC6** Отметка явки сохраняется — pending
 
