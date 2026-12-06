@@ -20,6 +20,7 @@ describe("EventsService", () => {
     listParticipants: vi.fn(),
     claimEventAnnounce: vi.fn(),
     findRegistration: vi.fn(),
+    findRegistrationsByEvents: vi.fn(),
   };
   const venues = {
     getAdmin: vi.fn(),
@@ -47,6 +48,7 @@ describe("EventsService", () => {
   const roles = {
     assignEventOrganizer: vi.fn(),
     listEventOrganizers: vi.fn(),
+    listOrganizersForEvents: vi.fn(),
   };
   const matrix = {
     allow: vi.fn().mockReturnValue(false),
@@ -66,6 +68,10 @@ describe("EventsService", () => {
       outboxId: "ob1",
     });
     roles.listEventOrganizers.mockResolvedValue({ items: [] });
+    roles.listOrganizersForEvents.mockResolvedValue(new Map());
+    store.findRegistrationsByEvents.mockResolvedValue(new Map());
+    store.findRegistration.mockResolvedValue(null);
+    membership.findActiveByUserId.mockResolvedValue(null);
     profiles.getDisplayNames.mockResolvedValue(new Map());
     profiles.getDisplayName.mockResolvedValue(null);
     profiles.getVisibilityFlags.mockResolvedValue(new Map());
@@ -307,7 +313,7 @@ describe("EventsService", () => {
 
   it("getNextEventSummary returns null when empty", async () => {
     store.findNextPublished.mockResolvedValue(null);
-    expect(await service.getNextEventSummary()).toBeNull();
+    expect(await service.getNextEventSummary("u1")).toBeNull();
   });
 
   it("getNextEventSummary maps published row", async () => {
@@ -332,11 +338,15 @@ describe("EventsService", () => {
       createdAt: new Date(),
       tournament: null,
     });
-    const next = await service.getNextEventSummary();
+    const next = await service.getNextEventSummary("u1");
     expect(next?.id).toBe("e9");
     expect(next?.venueName).toBe("Hall");
     expect(next?.coverFileId).toBeNull();
     expect(next?.participantsPreview).toEqual([]);
+    expect(next?.status).toBe("published");
+    expect(next?.cutoffAt).toBe("2030-12-31T18:00:00.000Z");
+    expect(next?.hostName).toBeNull();
+    expect(next?.myRegistration).toBeNull();
   });
 
   it("masks hidden catalog members in participantsPreview", async () => {
@@ -392,7 +402,10 @@ describe("EventsService", () => {
         ["u-hid", "33333333-3333-3333-3333-333333333333"],
       ]),
     );
-    const { items } = await service.listMember({ tab: "upcoming" });
+    const { items } = await service.listMember({
+      tab: "upcoming",
+      userId: "u1",
+    });
     expect(items[0]?.coverFileId).toBe("11111111-1111-1111-1111-111111111111");
     expect(items[0]?.participantsPreview).toEqual([
       {
@@ -405,7 +418,11 @@ describe("EventsService", () => {
 
   it("maps rapid filter to tournament + timeControl hint", async () => {
     store.listMember.mockResolvedValue([]);
-    await service.listMember({ tab: "upcoming", typeFilter: "rapid" });
+    await service.listMember({
+      tab: "upcoming",
+      typeFilter: "rapid",
+      userId: "u1",
+    });
     expect(store.listMember).toHaveBeenCalledWith(
       expect.objectContaining({
         type: "tournament",
@@ -790,5 +807,150 @@ describe("EventsService", () => {
     await expect(service.announce("e1", "admin1", "key-1")).rejects.toMatchObject({
       response: { code: "event_announce_forbidden" },
     });
+  });
+
+  const publishedListRow = {
+    id: "e1",
+    type: "club_night" as const,
+    title: "Night",
+    status: "published" as const,
+    startAt: new Date("2031-01-01T18:00:00.000Z"),
+    cutoffAt: new Date("2030-12-31T18:00:00.000Z"),
+    capacity: 10,
+    registeredCount: 1,
+    freePlayAfter: false,
+    cancelReason: null,
+    description: null,
+    venueId: "v1",
+    venueName: "Hall",
+    venueAddress: "Addr",
+    venueMapUrl: null,
+    venueCoverFileId: null,
+    createdBy: "a1",
+    createdAt: new Date(),
+    tournament: null,
+  };
+
+  it("listMember attaches myRegistration.status for the caller's membership (AC-3/AC-6)", async () => {
+    store.listMember.mockResolvedValue([publishedListRow]);
+    membership.findActiveByUserId.mockResolvedValue({
+      id: "m-self",
+      userId: "u1",
+      number: "LCC-0001",
+    });
+    store.findRegistrationsByEvents.mockResolvedValue(
+      new Map([
+        [
+          "e1",
+          {
+            id: "reg1",
+            eventId: "e1",
+            memberId: "m-self",
+            status: "registered",
+            waitlistPosition: null,
+            createdAt: new Date(),
+            checkedInAt: null,
+          },
+        ],
+      ]),
+    );
+    const { items } = await service.listMember({
+      tab: "upcoming",
+      userId: "u1",
+    });
+    expect(store.findRegistrationsByEvents).toHaveBeenCalledWith("m-self", ["e1"]);
+    expect(items[0]?.myRegistration).toEqual({ status: "registered" });
+  });
+
+  it("listMember leaves myRegistration null without active membership", async () => {
+    store.listMember.mockResolvedValue([publishedListRow]);
+    membership.findActiveByUserId.mockResolvedValue(null);
+    const { items } = await service.listMember({
+      tab: "upcoming",
+      userId: "u1",
+    });
+    expect(store.findRegistrationsByEvents).not.toHaveBeenCalled();
+    expect(items[0]?.myRegistration).toBeNull();
+  });
+
+  it("listMember hostName picks earliest organizer via batch lookup", async () => {
+    store.listMember.mockResolvedValue([publishedListRow]);
+    roles.listOrganizersForEvents.mockResolvedValue(
+      new Map([
+        [
+          "e1",
+          [
+            {
+              userId: "u-late",
+              roleId: "r-b",
+              grantedAt: "2026-02-01T00:00:00.000Z",
+            },
+            {
+              userId: "u-early",
+              roleId: "r-a",
+              grantedAt: "2026-01-01T00:00:00.000Z",
+            },
+          ],
+        ],
+      ]),
+    );
+    profiles.getDisplayNames.mockResolvedValue(
+      new Map([
+        ["u-late", "Позже"],
+        ["u-early", "Раньше"],
+      ]),
+    );
+    const { items } = await service.listMember({
+      tab: "upcoming",
+      userId: "u1",
+    });
+    expect(roles.listOrganizersForEvents).toHaveBeenCalledWith(["e1"]);
+    expect(roles.listEventOrganizers).not.toHaveBeenCalled();
+    expect(profiles.getDisplayNames).toHaveBeenCalledWith(
+      expect.arrayContaining(["u-late", "u-early"]),
+    );
+    expect(items[0]?.hostName).toBe("Раньше");
+  });
+
+  it("listAdmin always nulls myRegistration (AC-3)", async () => {
+    store.listAdmin.mockResolvedValue([publishedListRow]);
+    membership.findActiveByUserId.mockResolvedValue({
+      id: "m-admin",
+      userId: "admin1",
+      number: "LCC-0009",
+    });
+    const { items } = await service.listAdmin();
+    expect(items[0]?.myRegistration).toBeNull();
+    expect(store.findRegistrationsByEvents).not.toHaveBeenCalled();
+    expect(roles.listOrganizersForEvents).toHaveBeenCalledWith(["e1"]);
+  });
+
+  it("getNextEventSummary attaches myRegistration for active member", async () => {
+    store.findNextPublished.mockResolvedValue(publishedListRow);
+    membership.findActiveByUserId.mockResolvedValue({
+      id: "m-self",
+      userId: "u1",
+      number: "LCC-0001",
+    });
+    store.findRegistration.mockResolvedValue({
+      id: "reg1",
+      eventId: "e1",
+      memberId: "m-self",
+      status: "waitlisted",
+      waitlistPosition: 2,
+      createdAt: new Date(),
+      checkedInAt: null,
+    });
+    const next = await service.getNextEventSummary("u1");
+    expect(store.findRegistration).toHaveBeenCalledWith("e1", "m-self");
+    expect(next?.myRegistration).toEqual({ status: "waitlisted" });
+  });
+
+  it("getNextEventSummary leaves myRegistration null without membership", async () => {
+    store.findNextPublished.mockResolvedValue(publishedListRow);
+    membership.findActiveByUserId.mockResolvedValue(null);
+    const next = await service.getNextEventSummary("u1");
+    expect(store.findRegistration).not.toHaveBeenCalled();
+    expect(next?.myRegistration).toBeNull();
   });
 });

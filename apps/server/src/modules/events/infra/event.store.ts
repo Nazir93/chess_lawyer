@@ -469,6 +469,26 @@ export class EventStore {
     return rows[0] ?? null;
   }
 
+  /** Spec 0043: batch status lookup for one membership across events. */
+  async findRegistrationsByEvents(
+    memberId: string,
+    eventIds: string[],
+  ): Promise<Map<string, RegistrationRecord>> {
+    const map = new Map<string, RegistrationRecord>();
+    if (eventIds.length === 0) return map;
+    const rows = await this.db
+      .select()
+      .from(registrations)
+      .where(
+        and(
+          eq(registrations.memberId, memberId),
+          inArray(registrations.eventId, eventIds),
+        ),
+      );
+    for (const row of rows) map.set(row.eventId, row);
+    return map;
+  }
+
   /** Earliest registered/attended active members per event (AvatarStack, cap in SQL). */
   async listRegistrationPreview(
     eventIds: string[],

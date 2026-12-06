@@ -57,7 +57,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 42  | Статистика вечера на S09 (реф 08)          | Stage 2    | done        |
 | 43  | UI parity: оболочка и главная по рефам     | Stage 2    | done        |
 | 44  | Переключатель темы в профиле (Q25)         | Stage 2    | done        |
-| 45  | Home/list: myRegistration и hostName       | Stage 2    | planned     |
+| 45  | Home/list: myRegistration и hostName       | Stage 2    | done        |
 
 ## Epics
 
@@ -68,7 +68,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 - [chess.md](./chess.md): фичи 21–23, срез 4, турниры и рейтинг (UC04). 3 из 3. Неделя 8.
 - [operations.md](./operations.md): фичи 24–28, срез 5, админка, эксплуатация, приёмка. 5 из 5. Недели 9–12.
 - [pilot.md](./pilot.md): фича 34, пилот и акт. 0 из 1. Parked: акт/staging до данных заказчика; dry-run AC-1 закрыт.
-- [stage2.md](./stage2.md): 35/37–43 done; next 44 theme toggle → 45 home DTO; 36 trainers + 34 pilot/VPS parked.
+- [stage2.md](./stage2.md): 35/37–45 done; 36 trainers + 34 pilot/VPS parked.
 
 Номера фич постоянные и порядок сборки не задают: порядок задаёт место в таблице и в файле среза (29 строится сразу после 6, 31 перед 12, 32 после 16, 30 после 20).
 
