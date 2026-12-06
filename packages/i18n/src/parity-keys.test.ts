@@ -30,6 +30,12 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("trainers.toHub")).toBe("К тренажёрам");
   });
 
+  it("exposes visual parity host and Now copy (spec 0057)", () => {
+    expect(t("events.organizerLabel", { name: "Анна" })).toBe("Анна организует");
+    expect(t("now.emptyBody")).toMatch(/тренажёр/i);
+    expect(t("now.openClock")).toBe("Открыть часы");
+  });
+
   it("keeps inbox empty and push banner copy", () => {
     expect(t("inbox.emptyTitle")).toBe("Пока пусто");
     expect(t("inbox.pushBannerTitle")).toBe("Уведомления на устройстве");

@@ -393,7 +393,7 @@ Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
   - [x] Phase D auth / card / inbox / PWA
   - [x] Phase E clock + trainers
   - [x] Phase F cross-screen polish
-- [ ] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md)
-- [ ] Test it: `/test visual parity`
+- [x] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · local docker web @ 23878ca + DEV_SESSION demo_member 2026-12-06
+- [x] Test it: `/test visual parity` · i18n parity keys + `components-parity.test.ts`
 - [ ] Review it (fresh model): `/check review visual parity`
 - [ ] Document it: `/document visual parity`
