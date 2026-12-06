@@ -1,13 +1,17 @@
 import { Module } from "@nestjs/common";
-import { ConfigModule } from "@nestjs/config";
+import { ConfigModule, ConfigService } from "@nestjs/config";
 import { AuthorizationModule } from "@nestjs/authorization";
-import { ThrottlerGuard, ThrottlerModule } from "@nestjs/throttler";
+import {
+  ThrottlerGuard,
+  ThrottlerModule,
+  type ThrottlerGetTrackerFunction,
+} from "@nestjs/throttler";
 import { APP_FILTER, APP_GUARD } from "@nestjs/core";
 import { DbModule } from "./db/db.module.js";
 import { GlitchtipExceptionFilter } from "./infra/observability/glitchtip.filter.js";
 import { ObservabilityModule } from "./infra/observability/index.js";
 import { ValkeyModule } from "./infra/valkey/valkey.module.js";
-import { validateEnv } from "./env.js";
+import { type AppEnv, validateEnv } from "./env.js";
 import { HealthModule } from "./modules/health/index.js";
 import { AccessModule } from "./modules/access/index.js";
 import { AdminModule } from "./modules/admin/index.js";
@@ -34,17 +38,34 @@ import { VenuesModule } from "./modules/venues/index.js";
       isGlobal: true,
       validate: validateEnv,
     }),
-    ThrottlerModule.forRoot({
-      throttlers: [{ name: "default", ttl: 60_000, limit: 120 }],
-      // One trusted hop (Caddy). Without this every member shares one bucket.
-      getTracker: (req) => {
-        const forwarded = req.headers["x-forwarded-for"];
-        if (typeof forwarded === "string" && forwarded.length > 0) {
-          const parts = forwarded.split(",").map((part) => part.trim());
-          const client = parts[0];
-          if (client) return client;
-        }
-        return req.ip ?? "unknown";
+    ThrottlerModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService<AppEnv, true>) => {
+        const override = config.get("THROTTLE_OVERRIDE_HIGH", { infer: true });
+        const appEnv = config.get("APP_ENV", { infer: true });
+        const high = Boolean(override) && (appEnv === "staging" || appEnv === "local");
+        return {
+          throttlers: [
+            {
+              name: "default",
+              ttl: 60_000,
+              // Default 120/min/IP; staging load windows raise for k6 (DEF-001).
+              limit: high ? 10_000 : 120,
+            },
+          ],
+          // One trusted hop (Caddy). Without this every member shares one bucket.
+          getTracker: ((req) => {
+            const forwarded = (
+              req as { headers?: { [key: string]: string | string[] | undefined } }
+            ).headers?.["x-forwarded-for"];
+            if (typeof forwarded === "string" && forwarded.length > 0) {
+              const parts = forwarded.split(",").map((part) => part.trim());
+              const client = parts[0];
+              if (client) return client;
+            }
+            return (req as { ip?: string }).ip ?? "unknown";
+          }) satisfies ThrottlerGetTrackerFunction,
+        };
       },
     }),
     DbModule,

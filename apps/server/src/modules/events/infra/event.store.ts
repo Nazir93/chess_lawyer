@@ -10,6 +10,7 @@ import {
   lt,
   lte,
   max,
+  ne,
   or,
   sql,
 } from "drizzle-orm";
@@ -344,9 +345,13 @@ export class EventStore {
   > {
     const conditions = [inArray(events.status, [...input.statuses])];
     if (input.tab === "upcoming") {
-      conditions.push(gt(events.startAt, input.now));
+      // Completed never belongs in upcoming even if seed left startAt in the future.
+      conditions.push(gt(events.startAt, input.now), ne(events.status, "completed"));
     } else {
-      conditions.push(lt(events.startAt, input.now));
+      // Past: completed always, or anything already started (align with listMine).
+      conditions.push(
+        or(lt(events.startAt, input.now), eq(events.status, "completed"))!,
+      );
     }
     if (input.type) {
       conditions.push(eq(events.type, input.type));

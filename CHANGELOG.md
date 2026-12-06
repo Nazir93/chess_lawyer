@@ -6,6 +6,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Pilot staging load (DEF-001): `THROTTLE_OVERRIDE_HIGH` read via `ThrottlerModule.forRootAsync` (staging/local only; rejected in production); sslip compose defaults override on.
+- S08 past empty after demo seed (DEF-002): member past list includes `completed` even if `startAt` is still in the future; seed uses past `startAt` and backfills older rows.
+
 ### Added
 
 - MyEvents past podium (feature 56, spec 0054): `listMine` past fills `event.resultsTop`; EventCardPast + open detail.

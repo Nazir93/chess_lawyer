@@ -2,7 +2,7 @@
 
 Run on **staging only**. Scripts: `infra/load/`.
 
-**Status 2026-12-06:** staging sslip live; first mixed-reads evidence recorded. Full NFR02 (100 VU) and register-peak / concurrent-200 **blocked** until `THROTTLE_OVERRIDE_HIGH` is wired in API (global throttler 120 req/min/IP; k6 from one host → 429). See DEF-001.
+**Status 2026-12-06:** staging sslip live; first mixed-reads evidence recorded. `THROTTLE_OVERRIDE_HIGH` now wired in API (staging/local only; sslip compose defaults on). **Re-run** 100 VU mixed-reads + register-peak + concurrent-200 after redeploying `lcc/api:sslip` with the fix; point scripts at demo telegram ids 9000000001–12.
 
 ## Environment
 
