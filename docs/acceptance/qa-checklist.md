@@ -1,6 +1,6 @@
 # Чек лист приёмки (ТЗ §17)
 
-**Staging evidence 2026-12-06 UTC** · `https://app.85-198-87-91.sslip.io` · API image `9c4e32f` / `lcc/api:sslip` · fictional `seed:demo` only.
+**Staging evidence 2026-12-06 UTC (evening re-smoke)** · `https://app.85-198-87-91.sslip.io` · `lcc/api:sslip` + `lcc/web:sslip` (trainers `de26e8d`) · fictional `seed:demo` only.
 
 ## Автотесты (наличие / зелёный CI)
 
@@ -14,12 +14,12 @@
 
 ## Ручная матрица устройств
 
-- [ ] Telegram iOS
-- [ ] Telegram Android
-- [ ] Telegram Desktop
-- [ ] Установленная PWA iOS
-- [ ] Установленная PWA Android
-- [x] Особенности платформ задокументированы → [docs/ops/client-matrix.md](../ops/client-matrix.md) (partial; device cells open)
+- [x] Telegram iOS — ok 2026-12-06 (client-matrix; Nazir LCC-0012)
+- [ ] Telegram Android — no second phone
+- [ ] Telegram Desktop — pending
+- [ ] Установленная PWA iOS — pending (Widget domain invalid on sslip; Mini App / handoff preferred)
+- [ ] Установленная PWA Android — pending
+- [x] Особенности платформ задокументированы → [docs/ops/client-matrix.md](../ops/client-matrix.md) (partial; Android/Desktop/PWA open)
 
 ## Нагрузка
 
@@ -41,5 +41,5 @@
 ## Акт
 
 - [x] Тестовый стенд доступен заказчику — sslip URLs live (app/admin/site 200)
-- [ ] UC чек лист заполнен → [uc-checklist.md](./uc-checklist.md) (partial API smoke)
+- [ ] UC чек лист заполнен → [uc-checklist.md](./uc-checklist.md) (partial; UC02 register/idempotency + UC03 cancel closed via API smoke)
 - [x] Журнал дефектов: нет открытых critical/high → [defects.md](./defects.md) (open: medium only)
