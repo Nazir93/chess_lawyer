@@ -31,7 +31,7 @@ describe("UI parity i18n keys (spec 0041)", () => {
   });
 
   it("exposes visual parity host and Now copy (spec 0057)", () => {
-    expect(t("events.organizerLabel", { name: "Анна" })).toBe("Анна организует");
+    expect(t("events.organizerLabel", { name: "Анна" })).toBe("Анна · организатор");
     expect(t("now.emptyBody")).toMatch(/тренажёр/i);
     expect(t("now.openClock")).toBe("Открыть часы");
   });

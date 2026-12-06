@@ -8,8 +8,8 @@
   - Notes: segmented tabs, denser event list gap, sticky register dock above TabBar, host line «организует», MyEvents without duplicate back. Intentional diffs: no VibeChess filter chips row (FilterSheet kept), no stories.
 - [x] **C** S12 / S13 / S15 vs 13–14, 17–21, 31–32, 34, 36, 38
   - Notes: RatingRow medals + display rating, profile hero serif, catalog detail blocks, settings denser. Intentional: no city/stories, catalog filters stay form not chip sheet.
-- [x] **D** Auth / S07 / S16 / P0x vs 01–02, 15–16, 22
-  - Notes: auth shell class, membership card hero QR panel, checkin uses AppHeader, inbox items as soft cards.
+- [ ] **D** Auth / S07 / S16 / P0x vs 01–02, 15–16, 22 — partial
+  - Notes: auth shell class, membership card hero QR panel, checkin AppHeader, inbox soft cards. Remaining: S03–S05 Invite/Application still plain `shell`; P01–P04 InstallPrompt unchanged.
 - [x] **E** Clock + trainers vs 40–42
   - Notes: trainers mode cards match Home card chrome; board radius/shadow; sprint meta display type. Clock layout kept (functional full-bleed).
 - [x] **F** Cross-screen type/spacing + light theme spot check

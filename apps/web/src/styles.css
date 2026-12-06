@@ -580,8 +580,7 @@
   min-height: 40px;
 }
 
-.tabs button[aria-current="page"],
-.tabs button[aria-pressed="true"] {
+.tabs button[aria-selected="true"] {
   font-weight: 700;
   color: var(--lcc-fg);
   background: var(--lcc-bg);

@@ -475,21 +475,19 @@ export function EventsScreen({
         unreadCount={unreadCount}
       />
 
-      <div className="tabs" role="tablist" aria-label={t("events.calendarTitle")}>
+      <div className="tabs" role="group" aria-label={t("events.calendarTitle")}>
         <button
           type="button"
-          role="tab"
+          aria-pressed={tab === "upcoming"}
           aria-selected={tab === "upcoming"}
-          aria-current={tab === "upcoming" ? "page" : undefined}
           onClick={() => setTab("upcoming")}
         >
           {t("events.tabUpcoming")}
         </button>
         <button
           type="button"
-          role="tab"
+          aria-pressed={tab === "past"}
           aria-selected={tab === "past"}
-          aria-current={tab === "past" ? "page" : undefined}
           onClick={() => setTab("past")}
         >
           {t("events.tabPast")}

@@ -59,7 +59,7 @@ export function MyEventsScreen({
         unreadCount={unreadCount}
       />
 
-      <div className="tabs" role="tablist" aria-label={t("myEvents.title")}>
+      <div className="tabs" role="group" aria-label={t("myEvents.title")}>
         {(
           [
             ["upcoming", "myEvents.tabUpcoming"],
@@ -70,9 +70,8 @@ export function MyEventsScreen({
           <button
             key={key}
             type="button"
-            role="tab"
-            aria-selected={tab === key}
             aria-pressed={tab === key}
+            aria-selected={tab === key}
             onClick={() => setTab(key)}
           >
             {t(label)}

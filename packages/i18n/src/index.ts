@@ -535,7 +535,7 @@ export const ru = {
     standingsRecord: "+W =D −L",
     completionSummary: "Пришли: {{attended}} · Неявки: {{noShows}}",
     completionTitle: "Итоги вечера",
-    organizerLabel: "{{name}} организует",
+    organizerLabel: "{{name}} · организатор",
     noShowsTitle: "Не пришли",
     openDetail: "Открыть",
     nextUpcomingTitle: "Ближайшая встреча",

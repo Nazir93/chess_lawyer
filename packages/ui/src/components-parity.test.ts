@@ -8,22 +8,31 @@ const css = readFileSync(
   "utf8",
 );
 
+function ruleBody(selector: string): string {
+  const re = new RegExp(
+    `${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`,
+  );
+  const match = css.match(re);
+  expect(match?.[1], `missing rule ${selector}`).toBeTruthy();
+  return match![1]!;
+}
+
 describe("visual parity primitives CSS (spec 0057)", () => {
   it("uses pill CTAs and 16/9 event covers", () => {
-    expect(css).toMatch(/\.lcc-btn\s*\{[\s\S]*border-radius:\s*999px/);
-    expect(css).toMatch(
-      /\.lcc-event-card__cover\s*\{[\s\S]*aspect-ratio:\s*16\s*\/\s*9/,
-    );
+    expect(ruleBody(".lcc-btn")).toMatch(/border-radius:\s*999px/);
+    expect(ruleBody(".lcc-event-card__cover")).toMatch(/aspect-ratio:\s*16\s*\/\s*9/);
   });
 
   it("keeps TabBar active glow without pill fill", () => {
-    expect(css).toMatch(
-      /\.lcc-tab--active\s*\{[\s\S]*background:\s*transparent[\s\S]*text-shadow/,
-    );
+    const body = ruleBody(".lcc-tab--active");
+    expect(body).toMatch(/background:\s*transparent/);
+    expect(body).toMatch(/text-shadow/);
   });
 
   it("medals top rating rows", () => {
-    expect(css).toMatch(/\.lcc-row--medal\s*\{/);
-    expect(css).toMatch(/\.lcc-row__rating-value\s*\{[\s\S]*font-display/);
+    expect(ruleBody(".lcc-row--medal")).toMatch(/background:/);
+    expect(ruleBody(".lcc-row__rating-value")).toMatch(
+      /font-family:\s*var\(--lcc-font-display\)/,
+    );
   });
 });

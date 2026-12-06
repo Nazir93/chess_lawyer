@@ -395,5 +395,5 @@ Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
   - [x] Phase F cross-screen polish
 - [x] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · local docker web @ 23878ca + DEV_SESSION demo_member 2026-12-06
 - [x] Test it: `/test visual parity` · i18n parity keys + `components-parity.test.ts`
-- [ ] Review it (fresh model): `/check review visual parity`
+- [x] Review it (fresh model): `/check review visual parity` · [review](../reviews/2026-12-06-feat-visual-parity-phase-a.md) · Major QR fix landed
 - [ ] Document it: `/document visual parity`

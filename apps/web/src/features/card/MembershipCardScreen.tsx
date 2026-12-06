@@ -18,13 +18,6 @@ export function MembershipCardScreen({ onBack }: { onBack: () => void }) {
     }
     setError(null);
     setCard(res.data);
-    if (canvasRef.current) {
-      await QRCode.toCanvas(canvasRef.current, res.data.qrToken, {
-        width: 220,
-        margin: 1,
-        errorCorrectionLevel: "M",
-      });
-    }
   }
 
   useEffect(() => {
@@ -34,6 +27,17 @@ export function MembershipCardScreen({ onBack }: { onBack: () => void }) {
     }, 25_000);
     return () => window.clearInterval(id);
   }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const token = card?.qrToken;
+    if (!canvas || !token) return;
+    void QRCode.toCanvas(canvas, token, {
+      width: 220,
+      margin: 1,
+      errorCorrectionLevel: "M",
+    });
+  }, [card?.qrToken]);
 
   if (error && !card) {
     return (
@@ -63,6 +67,7 @@ export function MembershipCardScreen({ onBack }: { onBack: () => void }) {
           <div className="membership-card__qr">
             <canvas ref={canvasRef} aria-label={t("card.qrLabel")} />
           </div>
+          {error ? <p className="error">{error}</p> : null}
           <p className="muted membership-card__expires">
             {t("card.expires", {
               time: new Date(card.expiresAt).toLocaleTimeString("ru-RU"),
