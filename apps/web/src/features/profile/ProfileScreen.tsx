@@ -534,11 +534,13 @@ export function ProfileScreen({
         />
       </section>
 
-      <SettingsSwitchRow
-        label={t("profile.themeLight")}
-        checked={theme === "light"}
-        onCheckedChange={(light) => setTheme(light ? "light" : "dark")}
-      />
+      <section className="home-card profile-theme">
+        <SettingsSwitchRow
+          label={t("profile.themeLight")}
+          checked={theme === "light"}
+          onCheckedChange={(light) => setTheme(light ? "light" : "dark")}
+        />
+      </section>
 
       <Button
         type="button"

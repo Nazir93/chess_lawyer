@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { t, formatDateTime, type MessageKey } from "@lcc/i18n";
 import type { MyEventItem } from "@lcc/contracts";
-import { AppHeader, Button, EmptyState, EventCard, EventCardPast } from "@lcc/ui";
+import { AppHeader, EmptyState, EventCard, EventCardPast } from "@lcc/ui";
 import { coverFromFileId } from "./api.js";
 import { listMyEvents } from "./my-events-api.js";
 import { toCardResultsTop } from "./past-results-top.js";
@@ -59,7 +59,7 @@ export function MyEventsScreen({
         unreadCount={unreadCount}
       />
 
-      <div className="tabs">
+      <div className="tabs" role="group" aria-label={t("myEvents.title")}>
         {(
           [
             ["upcoming", "myEvents.tabUpcoming"],
@@ -71,6 +71,7 @@ export function MyEventsScreen({
             key={key}
             type="button"
             aria-pressed={tab === key}
+            aria-selected={tab === key}
             onClick={() => setTab(key)}
           >
             {t(label)}
@@ -92,12 +93,16 @@ export function MyEventsScreen({
                 placeLine={item.event.venueName ?? ""}
                 dateLine={formatDateTime(item.event.startAt)}
                 coverUrl={coverFromFileId(item.event.coverFileId) ?? undefined}
-                hostName={item.event.hostName ?? undefined}
+                hostName={
+                  item.event.hostName
+                    ? t("events.organizerLabel", { name: item.event.hostName })
+                    : undefined
+                }
                 resultsTop={toCardResultsTop(item.event.resultsTop)}
                 ctaLabel={onOpenEvent ? t("events.openDetail") : undefined}
                 onCta={onOpenEvent ? () => onOpenEvent(item.event.id) : undefined}
               />
-              <p className="muted">
+              <p className="muted event-list__status">
                 {t(STATUS_KEYS[item.registration.status])}
                 {item.registration.checkedInAt ? ` · ${t("myEvents.checkedIn")}` : ""}
               </p>
@@ -113,11 +118,15 @@ export function MyEventsScreen({
                 placeLine={item.event.venueName ?? ""}
                 dateLine={formatDateTime(item.event.startAt)}
                 coverUrl={coverFromFileId(item.event.coverFileId) ?? undefined}
-                hostName={item.event.hostName ?? undefined}
+                hostName={
+                  item.event.hostName
+                    ? t("events.organizerLabel", { name: item.event.hostName })
+                    : undefined
+                }
                 ctaLabel={onOpenEvent ? t("events.openDetail") : undefined}
                 onCta={onOpenEvent ? () => onOpenEvent(item.event.id) : undefined}
               />
-              <p className="muted">
+              <p className="muted event-list__status">
                 {t(STATUS_KEYS[item.registration.status])}
                 {item.registration.waitlistPosition
                   ? ` · #${item.registration.waitlistPosition}`
@@ -128,12 +137,6 @@ export function MyEventsScreen({
           ))}
         </ul>
       )}
-
-      <p>
-        <Button type="button" onClick={onBack}>
-          {t("actions.back")}
-        </Button>
-      </p>
     </div>
   );
 }

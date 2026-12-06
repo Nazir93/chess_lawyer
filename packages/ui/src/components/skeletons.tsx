@@ -13,10 +13,13 @@ export function Skeleton({
 export function SkeletonEventCard() {
   return (
     <div className="lcc-event-card" aria-hidden>
-      <Skeleton height={140} />
-      <Skeleton height={24} width="70%" />
-      <Skeleton height={16} width="90%" />
-      <Skeleton height={44} width="40%" />
+      <Skeleton height={180} />
+      <div className="lcc-event-card__body">
+        <Skeleton height={24} width="70%" />
+        <Skeleton height={16} width="55%" />
+        <Skeleton height={16} width="90%" />
+        <Skeleton height={44} width="40%" />
+      </div>
     </div>
   );
 }

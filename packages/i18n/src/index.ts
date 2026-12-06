@@ -535,7 +535,7 @@ export const ru = {
     standingsRecord: "+W =D −L",
     completionSummary: "Пришли: {{attended}} · Неявки: {{noShows}}",
     completionTitle: "Итоги вечера",
-    organizerLabel: "Организатор: {{name}}",
+    organizerLabel: "{{name}} · организатор",
     noShowsTitle: "Не пришли",
     openDetail: "Открыть",
     nextUpcomingTitle: "Ближайшая встреча",
@@ -827,7 +827,7 @@ export const ru = {
     title: "Сейчас",
     emptyTitle: "Ничего не идёт",
     emptyBody:
-      "Здесь появятся начатые события: ваш стол, цвет и соперник. Записаться можно во вкладке «События», а пока откройте часы или тренажёры.",
+      "Здесь появятся ваш стол, цвет и соперник. Пока откройте часы или тренажёры.",
     openClock: "Открыть часы",
     openTrainers: "Тренажёры",
     openSprint: "Спринт",

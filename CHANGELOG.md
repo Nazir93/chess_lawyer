@@ -8,8 +8,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Membership card QR blank on first open: draw after the canvas mounts (refresh no longer races `canvasRef`).
 - Pilot staging load (DEF-001): `THROTTLE_OVERRIDE_HIGH` read via `ThrottlerModule.forRootAsync` (staging/local only; rejected in production); sslip compose defaults override on.
 - S08 past empty after demo seed (DEF-002): member past list includes `completed` even if `startAt` is still in the future; seed uses past `startAt` and backfills older rows.
+
+### Changed
+
+- Visual parity for member Mini App/PWA (feature 58, spec 0057 phases A–F): denser Home/shell (display greeting, muted section labels, pill CTAs, TabBar glow), EventCard 16/9 + host «имя · организатор», segmented event tabs + sticky register dock, rating medals, membership card panel, inbox soft cards, trainers mode cards. Modern Heritage tokens only; Phase D Invite/Application/PWA install chrome still partial; admin Phase G follow-up.
 
 ### Added
 

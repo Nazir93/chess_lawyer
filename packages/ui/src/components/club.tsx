@@ -141,15 +141,17 @@ export function RatingRow({
   avatarSrc?: string;
 }) {
   return (
-    <div className="lcc-row lcc-row--with-avatar">
-      <strong>{rank}</strong>
+    <div
+      className={cn("lcc-row", "lcc-row--with-avatar", rank <= 3 && "lcc-row--medal")}
+    >
+      <strong className="lcc-row__rank">{rank}</strong>
       <Avatar name={name} src={avatarSrc} />
       <div>
         <div>{name}</div>
         {meta ? <div className="lcc-event-card__meta">{meta}</div> : null}
       </div>
       <div className="lcc-row__rating">
-        <span>{rating}</span>
+        <span className="lcc-row__rating-value">{rating}</span>
         {deltaLabel ? (
           <span
             className={cn(
@@ -521,18 +523,26 @@ export function TabBar({
   ];
   return (
     <nav className="lcc-tab-bar" aria-label={t("a11y.mainNav")}>
-      {items.map(({ id, label, Icon }) => (
-        <button
-          key={id}
-          type="button"
-          className={cn("lcc-tab", active === id && "lcc-tab--active")}
-          aria-current={active === id ? "page" : undefined}
-          onClick={() => onChange(id)}
-        >
-          <Icon size={20} strokeWidth={1.5} aria-hidden />
-          {label}
-        </button>
-      ))}
+      {items.map(({ id, label, Icon }) => {
+        const isActive = active === id;
+        return (
+          <button
+            key={id}
+            type="button"
+            className={cn("lcc-tab", isActive && "lcc-tab--active")}
+            aria-current={isActive ? "page" : undefined}
+            onClick={() => onChange(id)}
+          >
+            <Icon
+              className="lcc-tab__icon"
+              size={22}
+              strokeWidth={isActive ? 2.25 : 1.5}
+              aria-hidden
+            />
+            {label}
+          </button>
+        );
+      })}
     </nav>
   );
 }

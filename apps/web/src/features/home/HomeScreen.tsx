@@ -233,7 +233,7 @@ export function HomeScreen({
         <h1 className="home-hero__greeting">
           {t("home.greeting", { name: home.displayName })}
         </h1>
-        <p className="muted">
+        <p className="muted home-hero__meta">
           {t("home.numberLabel")}: {home.membershipNumber} · {statusLabel}
         </p>
       </header>
@@ -241,31 +241,33 @@ export function HomeScreen({
       {toast ? <p className="muted">{toast}</p> : null}
 
       <section className="home-sections">
-        <article className="home-card home-now">
+        <section className="home-section">
           <p className="home-section-label">{t("now.title")}</p>
-          <EmptyState title={t("now.emptyTitle")} body={t("now.emptyBody")} />
-          <div className="home-now-actions">
-            <Button type="button" onClick={() => setScreen({ kind: "clock" })}>
-              {t("now.openClock")}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              onClick={() => setScreen({ kind: "trainers" })}
-            >
-              {t("now.openTrainers")}
-            </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() => setScreen({ kind: "events" })}
-            >
-              {t("now.toEvents")}
-            </Button>
-          </div>
-        </article>
+          <article className="home-card home-now">
+            <EmptyState title={t("now.emptyTitle")} body={t("now.emptyBody")} />
+            <div className="home-now-actions">
+              <Button type="button" onClick={() => setScreen({ kind: "clock" })}>
+                {t("now.openClock")}
+              </Button>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setScreen({ kind: "trainers" })}
+              >
+                {t("now.openTrainers")}
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setScreen({ kind: "events" })}
+              >
+                {t("now.toEvents")}
+              </Button>
+            </div>
+          </article>
+        </section>
 
-        <section>
+        <section className="home-section">
           <p className="home-section-label">{t("home.nextEventTitle")}</p>
           {upcoming.length === 0 ? (
             <p className="muted">{t("home.nextEventEmpty")}</p>
@@ -278,7 +280,11 @@ export function HomeScreen({
                   placeLine={ev.venueName ?? ""}
                   dateLine={`${formatDateTime(ev.startAt)} · ${ev.regulation}`}
                   coverUrl={coverFromFileId(ev.coverFileId)}
-                  hostName={ev.hostName ?? undefined}
+                  hostName={
+                    ev.hostName
+                      ? t("events.organizerLabel", { name: ev.hostName })
+                      : undefined
+                  }
                   avatars={ev.participantsPreview.map((p) => ({
                     name: p.displayName,
                     src: fileUrl(p.avatarUrl) ?? undefined,
@@ -293,7 +299,7 @@ export function HomeScreen({
               ))}
             </div>
           )}
-          <p>
+          <p className="home-section-footer">
             <Button
               type="button"
               variant="ghost"
@@ -304,12 +310,12 @@ export function HomeScreen({
           </p>
         </section>
 
-        <section>
+        <section className="home-section">
           <p className="home-section-label">{t("home.ratingTitle")}</p>
           {myRating ? (
             <article className="home-card">
               <p className="home-rating-value">
-                <strong>{myRating.rating}</strong>
+                {myRating.rating}
                 <span className="muted">
                   {" · "}
                   {formatRatingDelta(myRating.delta)}
@@ -340,7 +346,7 @@ export function HomeScreen({
           )}
         </section>
 
-        <section>
+        <section className="home-section">
           <p className="home-section-label">{t("home.resultsTitle")}</p>
           {recent ? (
             <article className="home-card">
@@ -371,7 +377,7 @@ export function HomeScreen({
           )}
         </section>
 
-        <section>
+        <section className="home-section">
           <p className="home-section-label">{t("home.announcementsTitle")}</p>
           {home.sections.announcements.length === 0 ? (
             <p className="muted">{t("home.announcementsEmpty")}</p>

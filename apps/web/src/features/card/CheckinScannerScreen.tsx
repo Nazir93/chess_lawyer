@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { CheckinVerifyResponse } from "@lcc/contracts";
-import { Button, EmptyState } from "@lcc/ui";
+import { AppHeader, Button, EmptyState } from "@lcc/ui";
 import { fetchMe, getEventTitle, verifyCheckin } from "./api.js";
 
 type EventOption = { id: string; title: string };
@@ -123,18 +123,11 @@ export function CheckinScannerScreen({ onBack }: { onBack: () => void }) {
 
   return (
     <div className="app-shell">
-      <header className="app-header">
-        <div>
-          <button type="button" className="icon-btn" onClick={onBack}>
-            {t("actions.back")}
-          </button>
-          <h1>{t("checkin.title")}</h1>
-        </div>
-      </header>
+      <AppHeader title={t("checkin.title")} onBack={onBack} />
 
       {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
 
-      <label>
+      <label className="profile-field checkin-field">
         {t("checkin.event")}
         {events.length > 0 ? (
           <select value={eventId} onChange={(e) => setEventId(e.target.value)}>

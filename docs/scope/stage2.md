@@ -378,3 +378,23 @@ Spec: [0056](../specs/0056-trainers-hub/index.md).
 - [x] Test it: `/test хаб тренажёров` · mate1-variant + trainers suite
 - [x] Review it (fresh model): thin reuse of 0055 board/machine; skipped full re-review
 - [x] Document it: `/document хаб тренажёров` · CHANGELOG
+
+### 58. Visual parity · все экраны члена · in-progress · from spec 0057
+
+Композиция, плотность, кнопки и иерархия текста по референсам (не только палитра). Modern Heritage; без бренда VibeChess. Админка — follow-up (фаза G).
+Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
+**Done when:** фазы A–F закрыты для всех member Mini App/PWA экранов (shell, S01–S17, P01–P04, Now/clocks/trainers); verify.md отмечен; без новых API.
+
+- [x] Design it (spec): `/architect visual parity все экраны` · [0057](../specs/0057-visual-parity-all-screens/index.md)
+- [x] Build it: `/develop visual parity` · `packages/ui` + `apps/web` · branch `feat/visual-parity-phase-a`
+  - [x] Phase A shell + Home (refs 04, 05, 12, 39)
+  - [x] Phase B events S08–S11
+  - [x] Phase C rating + profiles
+  - [x] Phase D auth / card / inbox / PWA
+  - [x] Phase E clock + trainers
+  - [x] Phase F cross-screen polish
+- [x] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · local docker web @ 23878ca + DEV_SESSION demo_member 2026-12-06
+- [x] Test it: `/test visual parity` · i18n parity keys + `components-parity.test.ts`
+- [x] Review it (fresh model): `/check review visual parity` · [review](../reviews/2026-12-06-feat-visual-parity-phase-a.md) · Major QR fix landed
+- [x] Document it: `/document visual parity` · CHANGELOG + PR #16
+- [x] Sync it: `/sync visual parity` · `apps/web` + `packages/ui` AGENTS; Phase D remainder noted
