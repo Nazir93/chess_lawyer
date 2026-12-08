@@ -69,32 +69,42 @@ export function InviteRedeemScreen({
 
   if (phase.kind === "loading") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
-        <p>{t("invites.loading")}</p>
+        <p className="muted">{t("invites.loading")}</p>
       </main>
     );
   }
 
   if (phase.kind === "success") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
-        <EmptyState title={t("invites.successTitle")} body={t("invites.successBody")} />
-        <Button type="button" onClick={onContinueApplication}>
-          {t("invites.applicationCta")}
-        </Button>
-        <Button type="button" variant="secondary" onClick={onBack}>
-          {t("actions.back")}
-        </Button>
+        <div className="auth-panel">
+          <EmptyState
+            title={t("invites.successTitle")}
+            body={t("invites.successBody")}
+          />
+        </div>
+        <div className="stack">
+          <Button type="button" onClick={onContinueApplication}>
+            {t("invites.applicationCta")}
+          </Button>
+          <Button type="button" variant="secondary" onClick={onBack}>
+            {t("actions.back")}
+          </Button>
+        </div>
       </main>
     );
   }
 
   if (phase.kind === "error") {
     return (
-      <main className="shell">
-        <EmptyState title={t("states.errorTitle")} body={phase.message} />
+      <main className="shell shell--auth">
+        <BrandMark />
+        <div className="auth-panel">
+          <EmptyState title={t("states.errorTitle")} body={phase.message} />
+        </div>
         <Button type="button" onClick={onBack}>
           {t("actions.back")}
         </Button>
@@ -103,11 +113,12 @@ export function InviteRedeemScreen({
   }
 
   return (
-    <main className="shell">
+    <main className="shell shell--auth">
       <BrandMark />
+      <p className="eyebrow">{t("invites.eyebrow")}</p>
       <h1>{t("invites.title")}</h1>
-      <p>{t("invites.body")}</p>
-      <form className="invite-form" onSubmit={onSubmit}>
+      <p className="muted">{t("invites.body")}</p>
+      <form className="invite-form auth-panel" onSubmit={onSubmit}>
         <TextField
           label={t("invites.codeLabel")}
           name="code"

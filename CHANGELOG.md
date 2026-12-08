@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Visual parity for member Mini App/PWA (feature 58, spec 0057 phases A–F): denser Home/shell (display greeting, muted section labels, pill CTAs, TabBar glow), EventCard 16/9 + host «имя · организатор», segmented event tabs + sticky register dock, rating medals, membership card panel, inbox soft cards, trainers mode cards. Modern Heritage tokens only; Phase D Invite/Application/PWA install chrome still partial; admin Phase G follow-up.
+- Visual parity for member Mini App/PWA (feature 58, spec 0057 phases A–F): denser Home/shell (display greeting, muted section labels, pill CTAs, TabBar glow), EventCard 16/9 + host «имя · организатор», segmented event tabs + sticky register dock, rating medals, membership card panel, inbox soft cards, trainers mode cards; Phase D remainder closes S03–S05 Invite/Application and P02 InstallPrompt on `shell--auth` (auth panels, numbered install steps, copy-URL primary). Modern Heritage tokens only; admin Phase G follow-up.
 
 ### Added
 

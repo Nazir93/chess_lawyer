@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
-import { Button, EmptyState } from "@lcc/ui";
+import { BrandMark, Button } from "@lcc/ui";
 import {
   dismissInstallPrompt,
   isLikelyTelegramInAppBrowser,
@@ -17,10 +17,13 @@ type Props = {
 
 export function InstallPrompt({ onDone }: Props) {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const inTelegramBrowser = isLikelyTelegramInAppBrowser();
   const ios =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(navigator.userAgent);
 
   useEffect(() => {
     if (isStandalonePwa()) {
@@ -38,9 +41,17 @@ export function InstallPrompt({ onDone }: Props) {
   async function copyUrl() {
     try {
       await navigator.clipboard.writeText(window.location.href);
+      setCopyError(false);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      /* ignore */
+      setCopied(false);
+      setCopyError(true);
     }
+  }
+
+  function openInBrowser() {
+    window.open(window.location.href, "_blank", "noopener,noreferrer");
   }
 
   function skip() {
@@ -53,31 +64,70 @@ export function InstallPrompt({ onDone }: Props) {
       await deferred.prompt();
       dismissInstallPrompt();
       onDone();
-      return;
     }
   }
 
+  const iosSteps = [
+    t("auth.installIosStep1"),
+    t("auth.installIosStep2"),
+    t("auth.installIosStep3"),
+    t("auth.installIosStep4"),
+    t("auth.installIosStep5"),
+  ];
+
+  const androidSteps = [
+    t("auth.installAndroidStep1"),
+    t("auth.installAndroidStep2"),
+    t("auth.installAndroidStep3"),
+  ];
+
+  const guideLabel = ios
+    ? t("auth.installOnIos")
+    : android
+      ? t("auth.installOnAndroid")
+      : t("auth.installOnBrowser");
+
+  const steps = ios ? iosSteps : androidSteps;
+
   return (
-    <main className="shell">
-      <EmptyState title={t("auth.installTitle")} body={t("auth.installBody")} />
-      {inTelegramBrowser ? <p>{t("auth.installTelegramBrowserHint")}</p> : null}
-      {ios ? (
-        <ol>
-          <li>{t("auth.installIosStep1")}</li>
-          <li>{t("auth.installIosStep2")}</li>
-          <li>{t("auth.installIosStep3")}</li>
-        </ol>
+    <main className="shell shell--auth">
+      <BrandMark />
+      <h1>{t("auth.installTitle")}</h1>
+      <p className="eyebrow">{t("auth.installBenefits")}</p>
+      <div className="auth-panel">
+        <p>{t("auth.installBody")}</p>
+      </div>
+      {inTelegramBrowser ? (
+        <p className="muted install-hint">{t("auth.installTelegramBrowserHint")}</p>
       ) : null}
+      <section className="install-guide" aria-label={t("auth.installGuideLabel")}>
+        <p className="eyebrow">{guideLabel}</p>
+        <ol className="install-steps">
+          {steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ol>
+      </section>
       <div className="stack">
         {deferred ? (
           <Button type="button" onClick={() => void install()}>
             {t("auth.installCta")}
           </Button>
         ) : null}
-        <Button type="button" onClick={() => void copyUrl()}>
-          {t("auth.copyUrl")}
+        {inTelegramBrowser && !deferred ? (
+          <Button type="button" variant="secondary" onClick={openInBrowser}>
+            {t("auth.openInBrowser")}
+          </Button>
+        ) : null}
+        <Button
+          type="button"
+          variant={deferred ? "secondary" : "primary"}
+          onClick={() => void copyUrl()}
+        >
+          {copied ? t("auth.copyUrlDone") : t("auth.copyUrl")}
         </Button>
-        <Button type="button" onClick={skip}>
+        {copyError ? <p className="invite-error">{t("auth.copyUrlFailed")}</p> : null}
+        <Button type="button" variant="ghost" onClick={skip}>
           {t("auth.installSkip")}
         </Button>
       </div>

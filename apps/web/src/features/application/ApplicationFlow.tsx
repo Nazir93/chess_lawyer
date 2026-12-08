@@ -67,15 +67,6 @@ export function ApplicationFlow({
   const [versions, setVersions] = useState<Record<string, string>>({});
   const [showInbox, setShowInbox] = useState(false);
 
-  if (showInbox) {
-    return (
-      <NotificationsScreen
-        onBack={() => setShowInbox(false)}
-        onNavigate={() => setShowInbox(false)}
-      />
-    );
-  }
-
   useEffect(() => {
     void bootstrap(Boolean(startWithCreate));
   }, [startWithCreate]);
@@ -219,19 +210,31 @@ export function ApplicationFlow({
     setPhase({ kind: "status", app: res.data });
   }
 
+  if (showInbox) {
+    return (
+      <NotificationsScreen
+        onBack={() => setShowInbox(false)}
+        onNavigate={() => setShowInbox(false)}
+      />
+    );
+  }
+
   if (phase.kind === "loading") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
-        <p>{t("application.loading")}</p>
+        <p className="muted">{t("application.loading")}</p>
       </main>
     );
   }
 
   if (phase.kind === "error") {
     return (
-      <main className="shell">
-        <EmptyState title={t("states.errorTitle")} body={phase.message} />
+      <main className="shell shell--auth">
+        <BrandMark />
+        <div className="auth-panel">
+          <EmptyState title={t("states.errorTitle")} body={phase.message} />
+        </div>
         <Button type="button" onClick={() => void bootstrap(false)}>
           {t("actions.back")}
         </Button>
@@ -241,10 +244,11 @@ export function ApplicationFlow({
 
   if (phase.kind === "empty") {
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
+        <p className="eyebrow">{t("application.eyebrow")}</p>
         <h1>{t("application.formTitle")}</h1>
-        <p>{t("application.formBody")}</p>
+        <p className="muted">{t("application.formBody")}</p>
         <Button type="button" onClick={() => void onCreate()}>
           {t("application.create")}
         </Button>
@@ -255,55 +259,67 @@ export function ApplicationFlow({
   if (phase.kind === "status") {
     const app = phase.app;
     return (
-      <main className="shell">
+      <main className="shell shell--auth">
         <BrandMark />
-        <button type="button" className="icon-btn" onClick={() => setShowInbox(true)}>
-          {t("inbox.title")}
-        </button>
+        <div className="auth-toolbar">
+          <p className="eyebrow">{t("application.eyebrow")}</p>
+          <button type="button" className="icon-btn" onClick={() => setShowInbox(true)}>
+            {t("inbox.title")}
+          </button>
+        </div>
         <h1>{t("application.statusTitle")}</h1>
-        <p>
-          <strong>{statusLabel(app.status)}</strong>
-        </p>
-        {app.decisionReason ? (
-          <p>
-            {t("application.decisionReason")}: {app.decisionReason}
+        <div className="auth-panel application-status">
+          <p
+            className={`application-status__badge application-status__badge--${app.status}`}
+          >
+            {statusLabel(app.status)}
           </p>
-        ) : null}
-        {app.status === "approved" ? (
-          <>
+          {app.decisionReason ? (
+            <p>
+              {t("application.decisionReason")}: {app.decisionReason}
+            </p>
+          ) : null}
+          {app.status === "approved" ? (
             <p className="muted">{t("application.approvedHint")}</p>
-            {onGoHome ? (
-              <Button type="button" onClick={onGoHome}>
-                {t("application.goHome")}
-              </Button>
-            ) : null}
-          </>
-        ) : null}
-        <h2>{t("application.messagesTitle")}</h2>
-        {app.messages.length === 0 ? (
-          <p className="muted">{t("application.messagesEmpty")}</p>
-        ) : (
-          <ul>
-            {app.messages.map((m) => (
-              <li key={m.id}>
-                <p>{m.body}</p>
-                <p className="muted">{m.createdAt}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-        {app.status === "needs_info" || app.status === "draft" ? (
-          <Button type="button" onClick={() => setPhase({ kind: "form", app })}>
-            {t("application.openForm")}
+          ) : null}
+        </div>
+        {app.status === "approved" && onGoHome ? (
+          <Button type="button" onClick={onGoHome}>
+            {t("application.goHome")}
           </Button>
         ) : null}
-        {app.status === "draft" ||
-        app.status === "submitted" ||
-        app.status === "needs_info" ? (
-          <Button type="button" variant="secondary" onClick={() => void onWithdraw()}>
-            {t("application.withdraw")}
-          </Button>
-        ) : null}
+        <section
+          className="application-messages"
+          aria-label={t("application.messagesTitle")}
+        >
+          <p className="eyebrow">{t("application.messagesTitle")}</p>
+          {app.messages.length === 0 ? (
+            <p className="muted">{t("application.messagesEmpty")}</p>
+          ) : (
+            <ul className="application-messages__list">
+              {app.messages.map((m) => (
+                <li key={m.id} className="application-messages__item">
+                  <p>{m.body}</p>
+                  <p className="muted application-messages__time">{m.createdAt}</p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <div className="stack">
+          {app.status === "needs_info" || app.status === "draft" ? (
+            <Button type="button" onClick={() => setPhase({ kind: "form", app })}>
+              {t("application.openForm")}
+            </Button>
+          ) : null}
+          {app.status === "draft" ||
+          app.status === "submitted" ||
+          app.status === "needs_info" ? (
+            <Button type="button" variant="secondary" onClick={() => void onWithdraw()}>
+              {t("application.withdraw")}
+            </Button>
+          ) : null}
+        </div>
       </main>
     );
   }
@@ -314,25 +330,23 @@ export function ApplicationFlow({
       : {};
 
   return (
-    <main className="shell">
+    <main className="shell shell--auth">
       <BrandMark />
+      <p className="eyebrow">{t("application.eyebrow")}</p>
       <h1>{t("application.formTitle")}</h1>
-      <p>{t("application.formBody")}</p>
+      <p className="muted">{t("application.formBody")}</p>
       {phase.app.status === "needs_info" ? (
-        <>
-          <p>
-            <strong>{statusLabel("needs_info")}</strong>
+        <div className="auth-panel">
+          <p className="application-status__badge application-status__badge--needs_info">
+            {statusLabel("needs_info")}
           </p>
           {phase.app.messages.length > 0 ? (
-            <div>
-              <h2>{t("application.messagesTitle")}</h2>
-              <p>{phase.app.messages[phase.app.messages.length - 1]?.body}</p>
-            </div>
+            <p>{phase.app.messages[phase.app.messages.length - 1]?.body}</p>
           ) : null}
-        </>
+        </div>
       ) : null}
       <form
-        className="invite-form"
+        className="invite-form auth-panel"
         onSubmit={(e: FormEvent<HTMLFormElement>) => {
           e.preventDefault();
           void onSave(e.currentTarget, true);
@@ -348,6 +362,7 @@ export function ApplicationFlow({
           label={t("application.professionalCategory")}
           name="professionalCategory"
           defaultValue={data.professionalCategory ?? ""}
+          hint={t("application.professionHint")}
           required
         />
         <TextField
@@ -368,23 +383,27 @@ export function ApplicationFlow({
           defaultValue={data.contact ?? ""}
           required
         />
-        <label>
+        <label className="consent-row">
           <input
             type="checkbox"
             checked={privacyOn}
             onChange={(e) => setPrivacyOn(e.target.checked)}
-          />{" "}
-          {t("application.consentPrivacy")}
-          {versions.privacy_policy ? ` (v${versions.privacy_policy})` : ""}
+          />
+          <span>
+            {t("application.consentPrivacy")}
+            {versions.privacy_policy ? ` (v${versions.privacy_policy})` : ""}
+          </span>
         </label>
-        <label>
+        <label className="consent-row">
           <input
             type="checkbox"
             checked={membershipOn}
             onChange={(e) => setMembershipOn(e.target.checked)}
-          />{" "}
-          {t("application.consentMembership")}
-          {versions.membership_consent ? ` (v${versions.membership_consent})` : ""}
+          />
+          <span>
+            {t("application.consentMembership")}
+            {versions.membership_consent ? ` (v${versions.membership_consent})` : ""}
+          </span>
         </label>
         {phase.error ? <p className="invite-error">{phase.error}</p> : null}
         <Button type="submit">{t("application.submit")}</Button>
