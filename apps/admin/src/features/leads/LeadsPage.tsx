@@ -76,7 +76,7 @@ export function LeadsPage() {
 
   if (detail) {
     return (
-      <div>
+      <div className="admin-panel">
         <button type="button" onClick={() => setDetail(null)}>
           {t("admin.leadsBack")}
         </button>
@@ -124,9 +124,9 @@ export function LeadsPage() {
   }
 
   return (
-    <div>
+    <div className="admin-panel">
       <h2>{t("admin.leadsTitle")}</h2>
-      <div className="row">
+      <div className="admin-filters">
         {(
           [
             ["", "admin.leadsFilterAll"],

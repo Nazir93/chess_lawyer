@@ -224,11 +224,6 @@ code {
   gap: var(--lcc-space-3);
 }
 
-.dashboard-kpi {
-  padding: var(--lcc-space-3) 0;
-  border-top: 1px solid var(--lcc-border);
-}
-
 .dashboard-kpi-value {
   margin: 0.15rem 0 0;
   font-family: var(--lcc-font-display);
@@ -277,6 +272,30 @@ code {
 .admin-panel {
   display: grid;
   gap: var(--lcc-space-4);
+  box-sizing: border-box;
+  padding: var(--lcc-space-4);
+  border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+  border-radius: calc(var(--lcc-radius-xl) + 2px);
+  background: var(--lcc-surface);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--lcc-fg) 5%, transparent);
+}
+
+.admin-actions {
+  display: grid;
+  gap: var(--lcc-space-3);
+}
+
+.admin-actions label {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  font-size: var(--lcc-text-sm);
+}
+
+.invite-error {
+  margin: 0;
+  color: var(--lcc-danger);
+  font-size: var(--lcc-text-sm);
 }
 
 .admin-filters {
@@ -285,9 +304,129 @@ code {
   gap: var(--lcc-space-2);
 }
 
+.admin-filters button,
+.admin-actions button,
+.admin-list button,
+.admin-form-row button,
+.row button,
+.stack > button,
+.stack button[type="submit"],
+.stack button[type="button"] {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  min-height: 2.75rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--lcc-accent) 45%, var(--lcc-border));
+  background: var(--lcc-primary);
+  color: var(--lcc-on-primary);
+  cursor: pointer;
+}
+
+.admin-filters button[aria-pressed="true"],
+.admin-filters button[aria-current="true"] {
+  background: color-mix(in srgb, var(--lcc-accent) 18%, transparent);
+  color: var(--lcc-fg);
+  border-color: color-mix(in srgb, var(--lcc-accent) 50%, var(--lcc-border));
+}
+
+.admin-filters button:not([aria-pressed="true"]):not([aria-current="true"]) {
+  background: transparent;
+  color: var(--lcc-fg);
+}
+
+.admin-table,
+.invites-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--lcc-text-sm);
+}
+
+.admin-table th,
+.admin-table td {
+  text-align: left;
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid var(--lcc-border);
+  vertical-align: top;
+}
+
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--lcc-space-3);
+}
+
+.admin-list > li {
+  display: grid;
+  gap: var(--lcc-space-2);
+  padding: var(--lcc-space-3) var(--lcc-space-4);
+  border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+  border-radius: var(--lcc-radius-lg);
+  background: var(--lcc-surface);
+}
+
+.admin-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lcc-space-3);
+  align-items: end;
+}
+
+.admin-form-row label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: var(--lcc-text-sm);
+}
+
+.admin-form-row input,
+.admin-form-row select,
+.admin-form-row textarea,
+.stack input,
+.stack select,
+.stack textarea,
+.admin-panel input,
+.admin-panel select,
+.admin-panel textarea {
+  font: inherit;
+  padding: 0.55rem 0.65rem;
+  border: none;
+  border-bottom: 1px solid var(--lcc-border);
+  border-radius: 0;
+  background: transparent;
+  color: var(--lcc-fg);
+}
+
+.admin-form-row input:focus,
+.admin-form-row select:focus,
+.admin-form-row textarea:focus,
+.stack input:focus,
+.stack select:focus,
+.stack textarea:focus,
+.admin-panel input:focus,
+.admin-panel select:focus,
+.admin-panel textarea:focus {
+  outline: none;
+  border-bottom-color: var(--lcc-fg);
+}
+
 .stack {
   display: grid;
   gap: var(--lcc-space-3);
+}
+
+.dashboard-kpi {
+  box-sizing: border-box;
+  padding: var(--lcc-space-3) var(--lcc-space-4);
+  border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+  border-radius: var(--lcc-radius-lg);
+  background: var(--lcc-surface);
+}
+
+.toast,
+.ok {
+  color: var(--lcc-success);
+  font-size: var(--lcc-text-sm);
 }
 
 @media (max-width: 720px) {

@@ -409,7 +409,7 @@ Spec: [0058](../specs/0058-admin-visual-parity/index.md).
 - [x] Design it (spec): `/architect admin visual parity` · [0058](../specs/0058-admin-visual-parity/index.md)
 - [ ] Build it: `/develop admin visual parity` · `apps/admin` (+ `@lcc/ui` / i18n as needed) · branch `feat/admin-visual-parity`
   - [x] G1 auth + shell + fonts/tokens
-  - [ ] G2 dashboard + list pages
+  - [x] G2 dashboard + list pages
   - [ ] G3 A06 create + A07 check-in
   - [ ] G4 results/rating + mobile polish
 - [ ] Verify it: `/check verify admin visual parity`

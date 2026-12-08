@@ -4,7 +4,8 @@
 
 - [x] **G1** Auth + shell + fonts/tokens — AC-2, AC-3
   - Notes: `theme.css` + `components.css`; ThemeRoot compact; Montserrat/Source Serif tokens; AdminGate BrandMark + Button/TextField; shell BrandMark + secondary sign-out; removed Cormorant/Segoe and ad hoc hex from admin CSS.
-- [ ] **G2** Dashboard + list pages — AC-1 partial, AC-2
+- [x] **G2** Dashboard + list pages — AC-1 partial, AC-2
+  - Notes: shared `admin-panel` / filters / table / list chrome; dashboard KPIs as soft cards; applications/leads/members/invites/venues/content/audit wrapped; pill filter buttons; underline form fields.
 - [ ] **G3** A06 create + A07 check-in vs refs 23–30 / 11 — AC-4
 - [ ] **G4** Results / rating / mobile stack — AC-1, AC-5
 - [ ] Commands: `pnpm --filter @lcc/admin typecheck` + depcruise — AC-5
