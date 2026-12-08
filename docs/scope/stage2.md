@@ -399,3 +399,21 @@ Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
 - [x] Review it (fresh model): `/check review visual parity` · [review](../reviews/2026-12-08-feat-visual-parity-phase-d-remainder.md) · blocker box-sizing fixed
 - [x] Document it: `/document visual parity` · CHANGELOG + PR
 - [x] Sync it: `/sync visual parity` · `apps/web` AGENTS; feature 58 done; Phase G follow-up
+
+### 59. Visual parity · админка (Phase G) · in-progress · from spec 0058
+
+Композиция админки (A01–A11) в Modern Heritage: та же семья, что member app после 0057; без бренда VibeChess. Референсы в основном для A06 (23–30); остальные экраны — ритм из `design.md` + паттерны `@lcc/ui`.
+Spec: [0058](../specs/0058-admin-visual-parity/index.md).
+**Done when:** shell, auth/2FA, dashboard, lists (applications/members/invites/venues/events/results/rating/content/leads/audit) и форма A06 визуально согласованы с токенами и плотностью member parity; verify.md отмечен; без новых API; A03/A07 usable на телефоне.
+
+- [x] Design it (spec): `/architect admin visual parity` · [0058](../specs/0058-admin-visual-parity/index.md)
+- [ ] Build it: `/develop admin visual parity` · `apps/admin` (+ `@lcc/ui` / i18n as needed) · branch `feat/admin-visual-parity`
+  - [x] G1 auth + shell + fonts/tokens
+  - [ ] G2 dashboard + list pages
+  - [ ] G3 A06 create + A07 check-in
+  - [ ] G4 results/rating + mobile polish
+- [ ] Verify it: `/check verify admin visual parity`
+- [ ] Test it: `/test admin visual parity`
+- [ ] Review it (fresh model): `/check review admin visual parity`
+- [ ] Document it: `/document admin visual parity`
+- [ ] Sync it: `/sync admin visual parity`

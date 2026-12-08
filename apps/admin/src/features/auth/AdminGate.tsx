@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { t } from "@lcc/i18n";
 import type { AdminSessionResponse, TelegramLoginBody } from "@lcc/contracts";
+import { BrandMark, Button, TextField } from "@lcc/ui";
 import {
   adminMfaSetupConfirm,
   adminMfaSetupStart,
@@ -124,7 +125,8 @@ export function AdminGate({
   if (phase.kind === "boot") {
     return (
       <main className="admin-auth">
-        <p>{t("auth.splashLoading")}</p>
+        <BrandMark />
+        <p className="muted">{t("auth.splashLoading")}</p>
       </main>
     );
   }
@@ -136,25 +138,28 @@ export function AdminGate({
   if (phase.kind === "enroll") {
     return (
       <main className="admin-auth">
+        <BrandMark />
         <h1>{t("admin.mfaEnrollTitle")}</h1>
-        <p>{t("admin.mfaEnrollBody")}</p>
-        {phase.otpauthUrl ? <p className="mono break">{phase.otpauthUrl}</p> : null}
-        {phase.secret ? (
-          <p>
-            {t("admin.mfaSecretLabel")}: <code>{phase.secret}</code>
-          </p>
-        ) : null}
-        <form onSubmit={onEnrollConfirm} className="admin-form">
-          <input
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            placeholder={t("admin.codePlaceholder")}
-            required
-          />
-          <button type="submit">{t("admin.mfaConfirm")}</button>
-        </form>
-        {phase.error ? <p className="error">{phase.error}</p> : null}
+        <p className="muted">{t("admin.mfaEnrollBody")}</p>
+        <div className="admin-auth__panel">
+          {phase.otpauthUrl ? <p className="mono break">{phase.otpauthUrl}</p> : null}
+          {phase.secret ? (
+            <p>
+              {t("admin.mfaSecretLabel")}: <code>{phase.secret}</code>
+            </p>
+          ) : null}
+          <form onSubmit={onEnrollConfirm} className="admin-form">
+            <TextField
+              label={t("admin.codePlaceholder")}
+              name="code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              required
+            />
+            <Button type="submit">{t("admin.mfaConfirm")}</Button>
+          </form>
+          {phase.error ? <p className="error">{phase.error}</p> : null}
+        </div>
       </main>
     );
   }
@@ -162,21 +167,22 @@ export function AdminGate({
   if (phase.kind === "backup") {
     return (
       <main className="admin-auth">
+        <BrandMark />
         <h1>{t("admin.mfaBackupTitle")}</h1>
-        <p>{t("admin.mfaBackupBody")}</p>
-        <ul className="backup-codes">
+        <p className="muted">{t("admin.mfaBackupBody")}</p>
+        <ul className="backup-codes admin-auth__panel">
           {phase.codes.map((c) => (
             <li key={c}>
               <code>{c}</code>
             </li>
           ))}
         </ul>
-        <button
+        <Button
           type="button"
           onClick={() => setPhase({ kind: "challenge", mfaToken: phase.mfaToken })}
         >
           {t("admin.mfaContinue")}
-        </button>
+        </Button>
       </main>
     );
   }
@@ -184,16 +190,17 @@ export function AdminGate({
   if (phase.kind === "challenge") {
     return (
       <main className="admin-auth">
+        <BrandMark />
         <h1>{t("admin.mfaChallengeTitle")}</h1>
-        <p>{t("admin.mfaChallengeBody")}</p>
-        <form onSubmit={onChallenge} className="admin-form">
-          <input
+        <p className="muted">{t("admin.mfaChallengeBody")}</p>
+        <form onSubmit={onChallenge} className="admin-form admin-auth__panel">
+          <TextField
+            label={t("admin.codePlaceholder")}
             name="code"
             autoComplete="one-time-code"
-            placeholder={t("admin.codePlaceholder")}
             required
           />
-          <button type="submit">{t("admin.mfaSubmit")}</button>
+          <Button type="submit">{t("admin.mfaSubmit")}</Button>
         </form>
         {phase.error ? <p className="error">{phase.error}</p> : null}
       </main>
@@ -202,9 +209,10 @@ export function AdminGate({
 
   return (
     <main className="admin-auth">
+      <BrandMark />
       <p className="eyebrow">{t("admin.title")}</p>
       <h1>{t("admin.loginTitle")}</h1>
-      <p>{t("admin.loginBody")}</p>
+      <p className="muted">{t("admin.loginBody")}</p>
       <div ref={widgetHost} className="tg-widget" />
       {phase.error ? <p className="error">{phase.error}</p> : null}
     </main>

@@ -1,0 +1,15 @@
+# Verify: 0058 admin visual parity
+
+## Phase gates
+
+- [x] **G1** Auth + shell + fonts/tokens — AC-2, AC-3
+  - Notes: `theme.css` + `components.css`; ThemeRoot compact; Montserrat/Source Serif tokens; AdminGate BrandMark + Button/TextField; shell BrandMark + secondary sign-out; removed Cormorant/Segoe and ad hoc hex from admin CSS.
+- [ ] **G2** Dashboard + list pages — AC-1 partial, AC-2
+- [ ] **G3** A06 create + A07 check-in vs refs 23–30 / 11 — AC-4
+- [ ] **G4** Results / rating / mobile stack — AC-1, AC-5
+- [ ] Commands: `pnpm --filter @lcc/admin typecheck` + depcruise — AC-5
+- [ ] No VibeChess brand/faces; no ad hoc hex in admin features — AC-2, AC-6
+
+## Out of Done when
+
+- [ ] Q33 real logo in admin header

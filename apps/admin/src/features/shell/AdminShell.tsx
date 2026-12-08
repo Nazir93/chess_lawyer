@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { t, type MessageKey } from "@lcc/i18n";
 import type { AdminSessionResponse } from "@lcc/contracts";
+import { BrandMark, Button } from "@lcc/ui";
 import { ApplicationsPage } from "../applications/ApplicationsPage.js";
 import {
   DashboardPage,
@@ -102,13 +103,16 @@ export function AdminShell({
   return (
     <div className="admin-shell">
       <header className="admin-header">
-        <div>
-          <p className="eyebrow">{t("brand.name")}</p>
-          <h1>{t("admin.shellTitle")}</h1>
+        <div className="admin-header__brand">
+          <BrandMark showWordmark={false} />
+          <div>
+            <p className="eyebrow">{t("brand.name")}</p>
+            <h1>{t("admin.shellTitle")}</h1>
+          </div>
         </div>
-        <button type="button" onClick={onSignOut}>
+        <Button type="button" variant="secondary" onClick={onSignOut}>
           {t("actions.signOut")}
-        </button>
+        </Button>
       </header>
       <div className="admin-layout">
         <nav aria-label={t("admin.title")} className="admin-nav">

@@ -92,7 +92,7 @@ Bring Mini App / PWA screens to compositional parity with the club reference scr
 
 ## Follow-up
 
-- [ ] Phase G admin visual parity (own scope row or extend 58)
+- [x] Phase G admin visual parity → feature **59** / spec [0058](../0058-admin-visual-parity/index.md)
 - [ ] Q33 real logo/photos once customer delivers
 - [ ] Optional motion pass (2–3 intentional motions on Home/events)
 
