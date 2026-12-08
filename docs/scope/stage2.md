@@ -379,7 +379,7 @@ Spec: [0056](../specs/0056-trainers-hub/index.md).
 - [x] Review it (fresh model): thin reuse of 0055 board/machine; skipped full re-review
 - [x] Document it: `/document хаб тренажёров` · CHANGELOG
 
-### 58. Visual parity · все экраны члена · in-progress · from spec 0057
+### 58. Visual parity · все экраны члена · done · from spec 0057
 
 Композиция, плотность, кнопки и иерархия текста по референсам (не только палитра). Modern Heritage; без бренда VibeChess. Админка — follow-up (фаза G).
 Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
@@ -397,5 +397,5 @@ Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
 - [x] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · Phase D remainder + `web:sslip` 2026-12-08
 - [x] Test it: `/test visual parity` · i18n Phase D keys + `styles-parity.test.ts` (auth-panel / install-steps)
 - [x] Review it (fresh model): `/check review visual parity` · [review](../reviews/2026-12-08-feat-visual-parity-phase-d-remainder.md) · blocker box-sizing fixed
-- [ ] Document it: `/document visual parity`
-- [ ] Sync it: `/sync visual parity`
+- [x] Document it: `/document visual parity` · CHANGELOG + PR
+- [x] Sync it: `/sync visual parity` · `apps/web` AGENTS; feature 58 done; Phase G follow-up
