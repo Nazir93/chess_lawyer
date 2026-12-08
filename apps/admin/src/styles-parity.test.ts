@@ -30,6 +30,16 @@ describe("admin visual parity CSS (spec 0058)", () => {
     expect(ruleBody(".results-game-row")).toMatch(/display:\s*flex/);
   });
 
+  it("keeps @lcc/ui Button and Switch out of raw button chrome", () => {
+    expect(css).toMatch(
+      /:where\(button\):not\(\.lcc-btn\):not\(\.lcc-switch\):not\(\.lcc-icon-btn\)/,
+    );
+    expect(css).toMatch(/\.lcc-btn:disabled/);
+    expect(css).not.toMatch(
+      /\.stack button\[type="button"\]\s*\{[^}]*background:\s*var\(--lcc-primary\)/,
+    );
+  });
+
   it("avoids ad hoc hex and foreign display fonts", () => {
     expect(css).not.toMatch(/#9b1c1c|#b45309|#fff\b/i);
     expect(css).not.toMatch(/Cormorant|Segoe UI/i);

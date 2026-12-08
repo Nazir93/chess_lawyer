@@ -304,14 +304,8 @@ code {
   gap: var(--lcc-space-2);
 }
 
-.admin-filters button,
-.admin-actions button,
-.admin-list button,
-.admin-form-row button,
-.row button,
-.stack > button,
-.stack button[type="submit"],
-.stack button[type="button"] {
+/* Raw buttons only; never override @lcc/ui Button / Switch */
+:where(button):not(.lcc-btn):not(.lcc-switch):not(.lcc-icon-btn) {
   font: inherit;
   padding: 0.5rem 1rem;
   min-height: 2.75rem;
@@ -322,14 +316,24 @@ code {
   cursor: pointer;
 }
 
+:where(button):disabled,
+.lcc-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
 .admin-filters button[aria-pressed="true"],
-.admin-filters button[aria-current="true"] {
+.admin-filters button[aria-current="true"],
+.admin-filters button[aria-current="page"] {
   background: color-mix(in srgb, var(--lcc-accent) 18%, transparent);
   color: var(--lcc-fg);
   border-color: color-mix(in srgb, var(--lcc-accent) 50%, var(--lcc-border));
 }
 
-.admin-filters button:not([aria-pressed="true"]):not([aria-current="true"]) {
+.admin-filters
+  button:not(.lcc-btn):not(.lcc-switch):not([aria-pressed="true"]):not(
+    [aria-current="true"]
+  ):not([aria-current="page"]) {
   background: transparent;
   color: var(--lcc-fg);
 }
@@ -379,15 +383,18 @@ code {
   font-size: var(--lcc-text-sm);
 }
 
-.admin-form-row input,
-.admin-form-row select,
-.admin-form-row textarea,
-.stack input,
-.stack select,
-.stack textarea,
-.admin-panel input,
-.admin-panel select,
-.admin-panel textarea {
+.admin-form-row
+  input:not(.lcc-input):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+.admin-form-row select:not(.lcc-select),
+.admin-form-row textarea:not(.lcc-textarea),
+.stack
+  input:not(.lcc-input):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+.stack select:not(.lcc-select),
+.stack textarea:not(.lcc-textarea),
+.admin-panel
+  input:not(.lcc-input):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+.admin-panel select:not(.lcc-select),
+.admin-panel textarea:not(.lcc-textarea) {
   font: inherit;
   padding: 0.55rem 0.65rem;
   border: none;
@@ -397,15 +404,15 @@ code {
   color: var(--lcc-fg);
 }
 
-.admin-form-row input:focus,
-.admin-form-row select:focus,
-.admin-form-row textarea:focus,
-.stack input:focus,
-.stack select:focus,
-.stack textarea:focus,
-.admin-panel input:focus,
-.admin-panel select:focus,
-.admin-panel textarea:focus {
+.admin-form-row input:not(.lcc-input):focus,
+.admin-form-row select:not(.lcc-select):focus,
+.admin-form-row textarea:not(.lcc-textarea):focus,
+.stack input:not(.lcc-input):focus,
+.stack select:not(.lcc-select):focus,
+.stack textarea:not(.lcc-textarea):focus,
+.admin-panel input:not(.lcc-input):focus,
+.admin-panel select:not(.lcc-select):focus,
+.admin-panel textarea:not(.lcc-textarea):focus {
   outline: none;
   border-bottom-color: var(--lcc-fg);
 }
@@ -511,14 +518,7 @@ code {
     padding: var(--lcc-space-3);
   }
 
-  .admin-filters button,
-  .admin-actions button,
-  .admin-list button,
-  .admin-form-row button,
-  .row button,
-  .stack > button,
-  .stack button[type="submit"],
-  .stack button[type="button"],
+  :where(button):not(.lcc-switch):not(.lcc-icon-btn),
   .lcc-btn {
     min-height: 2.75rem;
     min-width: 2.75rem;

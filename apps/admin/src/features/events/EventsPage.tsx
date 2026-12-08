@@ -406,7 +406,7 @@ export function EventsPage({
       )}
 
       {checkinEventId ? (
-        <section className="stack admin-panel events-checkin">
+        <section className="stack events-checkin">
           <h3>{t("admin.eventsCheckinTitle")}</h3>
           <form onSubmit={(e) => void onCheckin(e)} className="stack">
             <label className="admin-field">

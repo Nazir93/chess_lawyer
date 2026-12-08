@@ -412,8 +412,8 @@ Spec: [0058](../specs/0058-admin-visual-parity/index.md).
   - [x] G2 dashboard + list pages
   - [x] G3 A06 create + A07 check-in
   - [x] G4 results/rating + mobile polish
-- [ ] Verify it: `/check verify admin visual parity`
-- [ ] Test it: `/test admin visual parity`
+- [ ] Verify it: `/check verify admin visual parity` · commands + login BrandMark on staging; A06/A07/results authenticated UI still need Telegram session
+- [x] Test it: `/test admin visual parity` · styles-parity + i18n A06 keys
 - [ ] Review it (fresh model): `/check review admin visual parity`
 - [ ] Document it: `/document admin visual parity`
 - [ ] Sync it: `/sync admin visual parity`
