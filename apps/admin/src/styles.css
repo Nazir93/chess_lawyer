@@ -423,6 +423,70 @@ code {
   background: var(--lcc-surface);
 }
 
+.admin-field {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  font-size: var(--lcc-text-sm);
+}
+
+.admin-toggle-card {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--lcc-space-3);
+  padding: var(--lcc-space-3) var(--lcc-space-4);
+  border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+  border-radius: var(--lcc-radius-lg);
+  background: color-mix(in srgb, var(--lcc-surface) 92%, var(--lcc-bg));
+}
+
+.admin-toggle-card strong {
+  display: block;
+  font-size: var(--lcc-text-sm);
+}
+
+.admin-toggle-card .muted {
+  margin: 0.25rem 0 0;
+  font-size: var(--lcc-text-xs, 0.8rem);
+}
+
+.admin-toggle-card .lcc-switch {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+}
+
+.events-create,
+.events-checkin,
+.results-page,
+.rating-page {
+  margin-top: var(--lcc-space-2);
+}
+
+.events-consent {
+  margin: 0;
+  font-size: var(--lcc-text-xs, 0.8rem);
+}
+
+.row-actions {
+  justify-content: flex-start;
+}
+
+.results-game-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--lcc-space-2);
+  align-items: end;
+}
+
+.results-game-row label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: var(--lcc-text-sm);
+  min-width: 6rem;
+  flex: 1 1 7rem;
+}
+
 .toast,
 .ok {
   color: var(--lcc-success);
@@ -441,5 +505,34 @@ code {
 
   .admin-nav button {
     width: auto;
+  }
+
+  .admin-panel {
+    padding: var(--lcc-space-3);
+  }
+
+  .admin-filters button,
+  .admin-actions button,
+  .admin-list button,
+  .admin-form-row button,
+  .row button,
+  .stack > button,
+  .stack button[type="submit"],
+  .stack button[type="button"],
+  .lcc-btn {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+  }
+
+  .admin-form-row,
+  .results-game-row {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .admin-table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
   }
 }

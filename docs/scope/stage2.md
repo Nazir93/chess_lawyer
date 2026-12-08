@@ -407,11 +407,11 @@ Spec: [0058](../specs/0058-admin-visual-parity/index.md).
 **Done when:** shell, auth/2FA, dashboard, lists (applications/members/invites/venues/events/results/rating/content/leads/audit) и форма A06 визуально согласованы с токенами и плотностью member parity; verify.md отмечен; без новых API; A03/A07 usable на телефоне.
 
 - [x] Design it (spec): `/architect admin visual parity` · [0058](../specs/0058-admin-visual-parity/index.md)
-- [ ] Build it: `/develop admin visual parity` · `apps/admin` (+ `@lcc/ui` / i18n as needed) · branch `feat/admin-visual-parity`
+- [x] Build it: `/develop admin visual parity` · `apps/admin` (+ `@lcc/ui` / i18n as needed) · branch `feat/admin-visual-parity`
   - [x] G1 auth + shell + fonts/tokens
   - [x] G2 dashboard + list pages
-  - [ ] G3 A06 create + A07 check-in
-  - [ ] G4 results/rating + mobile polish
+  - [x] G3 A06 create + A07 check-in
+  - [x] G4 results/rating + mobile polish
 - [ ] Verify it: `/check verify admin visual parity`
 - [ ] Test it: `/test admin visual parity`
 - [ ] Review it (fresh model): `/check review admin visual parity`

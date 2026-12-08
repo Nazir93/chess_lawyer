@@ -6,6 +6,7 @@ import type {
   GameResult,
   TournamentAdminDetail,
 } from "@lcc/contracts";
+import { Button } from "@lcc/ui";
 import { listAdminEvents, listParticipants } from "../events/api.js";
 import {
   getTournament,
@@ -198,13 +199,13 @@ export function ResultsPage({
   }
 
   return (
-    <div className="stack">
+    <div className="stack admin-panel results-page">
       <h2>{t("admin.resultsTitle")}</h2>
       <p className="muted">{t("admin.resultsHint")}</p>
-      {error ? <p className="muted">{error}</p> : null}
-      {toast ? <p className="muted">{toast}</p> : null}
+      {error ? <p className="error">{error}</p> : null}
+      {toast ? <p className="toast">{toast}</p> : null}
 
-      <label>
+      <label className="admin-field">
         {t("admin.resultsPickEvent")}
         <select
           value={eventId}
@@ -230,7 +231,7 @@ export function ResultsPage({
 
       {detail ? (
         <>
-          <p>
+          <p className="muted">
             {t("admin.resultsStatus")}:{" "}
             {t(`status.tournament.${detail.tournament.status}`)} ·{" "}
             {detail.tournament.system} · {detail.tournament.timeControl} ·{" "}
@@ -240,136 +241,144 @@ export function ResultsPage({
           <section className="stack">
             <h3>{t("admin.resultsGames")}</h3>
             {rows.map((row, idx) => (
-              <div key={idx} className="stack" style={{ gap: "0.35rem" }}>
-                <div
-                  className="row"
-                  style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}
-                >
-                  <label>
-                    {t("admin.resultsRound")}
-                    <input
-                      value={row.roundNo}
-                      onChange={(e) => {
-                        const next = [...rows];
-                        next[idx] = { ...row, roundNo: e.target.value };
-                        setRows(next);
-                      }}
-                    />
-                  </label>
-                  <label>
-                    {t("admin.resultsBoard")}
-                    <input
-                      value={row.boardNo}
-                      onChange={(e) => {
-                        const next = [...rows];
-                        next[idx] = { ...row, boardNo: e.target.value };
-                        setRows(next);
-                      }}
-                    />
-                  </label>
-                  <label>
-                    {t("admin.resultsWhite")}
-                    <select
-                      value={row.whiteMemberId}
-                      onChange={(e) => {
-                        const next = [...rows];
-                        next[idx] = { ...row, whiteMemberId: e.target.value };
-                        setRows(next);
-                      }}
-                    >
-                      <option value="">—</option>
-                      {participants.map((p) => (
-                        <option key={p.memberId} value={p.memberId}>
-                          {p.membershipNumber} · {p.displayName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("admin.resultsBlack")}
-                    <select
-                      value={row.blackMemberId}
-                      disabled={row.result === "bye"}
-                      onChange={(e) => {
-                        const next = [...rows];
-                        next[idx] = { ...row, blackMemberId: e.target.value };
-                        setRows(next);
-                      }}
-                    >
-                      <option value="">—</option>
-                      {participants.map((p) => (
-                        <option key={p.memberId} value={p.memberId}>
-                          {p.membershipNumber} · {p.displayName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {t("admin.resultsResult")}
-                    <select
-                      value={row.result}
-                      onChange={(e) => {
-                        const next = [...rows];
-                        next[idx] = {
-                          ...row,
-                          result: e.target.value as GameResult,
-                        };
-                        setRows(next);
-                      }}
-                    >
-                      {RESULTS.map((r) => (
-                        <option key={r} value={r}>
-                          {t(`admin.resultsResult_${r}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setRows(rows.filter((_, i) => i !== idx))}
+              <div key={idx} className="results-game-row">
+                <label>
+                  {t("admin.resultsRound")}
+                  <input
+                    value={row.roundNo}
+                    onChange={(e) => {
+                      const next = [...rows];
+                      next[idx] = { ...row, roundNo: e.target.value };
+                      setRows(next);
+                    }}
+                  />
+                </label>
+                <label>
+                  {t("admin.resultsBoard")}
+                  <input
+                    value={row.boardNo}
+                    onChange={(e) => {
+                      const next = [...rows];
+                      next[idx] = { ...row, boardNo: e.target.value };
+                      setRows(next);
+                    }}
+                  />
+                </label>
+                <label>
+                  {t("admin.resultsWhite")}
+                  <select
+                    value={row.whiteMemberId}
+                    onChange={(e) => {
+                      const next = [...rows];
+                      next[idx] = { ...row, whiteMemberId: e.target.value };
+                      setRows(next);
+                    }}
                   >
-                    {t("actions.remove")}
-                  </button>
-                </div>
+                    <option value="">—</option>
+                    {participants.map((p) => (
+                      <option key={p.memberId} value={p.memberId}>
+                        {p.membershipNumber} · {p.displayName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t("admin.resultsBlack")}
+                  <select
+                    value={row.blackMemberId}
+                    disabled={row.result === "bye"}
+                    onChange={(e) => {
+                      const next = [...rows];
+                      next[idx] = { ...row, blackMemberId: e.target.value };
+                      setRows(next);
+                    }}
+                  >
+                    <option value="">—</option>
+                    {participants.map((p) => (
+                      <option key={p.memberId} value={p.memberId}>
+                        {p.membershipNumber} · {p.displayName}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  {t("admin.resultsResult")}
+                  <select
+                    value={row.result}
+                    onChange={(e) => {
+                      const next = [...rows];
+                      next[idx] = {
+                        ...row,
+                        result: e.target.value as GameResult,
+                      };
+                      setRows(next);
+                    }}
+                  >
+                    {RESULTS.map((r) => (
+                      <option key={r} value={r}>
+                        {t(`admin.resultsResult_${r}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => setRows(rows.filter((_, i) => i !== idx))}
+                >
+                  {t("actions.remove")}
+                </Button>
               </div>
             ))}
-            <button type="button" onClick={() => setRows([...rows, emptyRow()])}>
-              {t("admin.resultsAddGame")}
-            </button>
-            <button type="button" onClick={() => void onSaveGames()}>
-              {t("admin.resultsSaveGames")}
-            </button>
+            <div className="admin-filters">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => setRows([...rows, emptyRow()])}
+              >
+                {t("admin.resultsAddGame")}
+              </Button>
+              <Button type="button" onClick={() => void onSaveGames()}>
+                {t("admin.resultsSaveGames")}
+              </Button>
+            </div>
           </section>
 
           <section className="stack">
             <h3>{t("admin.resultsCsv")}</h3>
-            <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
-            <button type="button" onClick={() => void onImport()}>
+            <label className="admin-field">
+              <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
+            </label>
+            <Button type="button" variant="secondary" onClick={() => void onImport()}>
               {t("admin.resultsImport")}
-            </button>
+            </Button>
           </section>
 
           <section className="stack">
             <h3>{t("admin.resultsActions")}</h3>
-            <div style={{ display: "flex", gap: "0.5rem", flexWrap: "wrap" }}>
-              <button type="button" onClick={() => void onValidate()}>
+            <div className="admin-filters">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => void onValidate()}
+              >
                 {t("admin.resultsValidate")}
-              </button>
-              <button type="button" onClick={() => void onSubmit()}>
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => void onSubmit()}>
                 {t("admin.resultsSubmit")}
-              </button>
-              <button type="button" onClick={() => void onPublish()}>
+              </Button>
+              <Button type="button" onClick={() => void onPublish()}>
                 {t("admin.resultsPublish")}
-              </button>
+              </Button>
             </div>
           </section>
 
-          <section>
+          <section className="stack">
             <h3>{t("admin.resultsStandings")}</h3>
             {detail.standings.length === 0 ? (
               <p className="muted">{t("admin.resultsStandingsEmpty")}</p>
             ) : (
-              <table>
+              <table className="admin-table">
                 <thead>
                   <tr>
                     <th>{t("admin.resultsPlace")}</th>
