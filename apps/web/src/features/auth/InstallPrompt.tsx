@@ -18,10 +18,12 @@ type Props = {
 export function InstallPrompt({ onDone }: Props) {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState(false);
   const inTelegramBrowser = isLikelyTelegramInAppBrowser();
   const ios =
     /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const android = /Android/i.test(navigator.userAgent);
 
   useEffect(() => {
     if (isStandalonePwa()) {
@@ -39,9 +41,12 @@ export function InstallPrompt({ onDone }: Props) {
   async function copyUrl() {
     try {
       await navigator.clipboard.writeText(window.location.href);
+      setCopyError(false);
       setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
     } catch {
-      /* ignore */
+      setCopied(false);
+      setCopyError(true);
     }
   }
 
@@ -76,6 +81,14 @@ export function InstallPrompt({ onDone }: Props) {
     t("auth.installAndroidStep3"),
   ];
 
+  const guideLabel = ios
+    ? t("auth.installOnIos")
+    : android
+      ? t("auth.installOnAndroid")
+      : t("auth.installOnBrowser");
+
+  const steps = ios ? iosSteps : androidSteps;
+
   return (
     <main className="shell shell--auth">
       <BrandMark />
@@ -88,11 +101,9 @@ export function InstallPrompt({ onDone }: Props) {
         <p className="muted install-hint">{t("auth.installTelegramBrowserHint")}</p>
       ) : null}
       <section className="install-guide" aria-label={t("auth.installGuideLabel")}>
-        <p className="eyebrow">
-          {ios ? t("auth.installOnIos") : t("auth.installOnAndroid")}
-        </p>
+        <p className="eyebrow">{guideLabel}</p>
         <ol className="install-steps">
-          {(ios ? iosSteps : androidSteps).map((step) => (
+          {steps.map((step) => (
             <li key={step}>{step}</li>
           ))}
         </ol>
@@ -102,14 +113,20 @@ export function InstallPrompt({ onDone }: Props) {
           <Button type="button" onClick={() => void install()}>
             {t("auth.installCta")}
           </Button>
-        ) : (
-          <Button type="button" onClick={openInBrowser}>
+        ) : null}
+        {inTelegramBrowser && !deferred ? (
+          <Button type="button" variant="secondary" onClick={openInBrowser}>
             {t("auth.openInBrowser")}
           </Button>
-        )}
-        <Button type="button" variant="secondary" onClick={() => void copyUrl()}>
+        ) : null}
+        <Button
+          type="button"
+          variant={deferred ? "secondary" : "primary"}
+          onClick={() => void copyUrl()}
+        >
           {copied ? t("auth.copyUrlDone") : t("auth.copyUrl")}
         </Button>
+        {copyError ? <p className="invite-error">{t("auth.copyUrlFailed")}</p> : null}
         <Button type="button" variant="ghost" onClick={skip}>
           {t("auth.installSkip")}
         </Button>

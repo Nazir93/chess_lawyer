@@ -394,8 +394,8 @@ Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
   - [x] Phase D remainder: S03–S05 Invite/Application + P02 InstallPrompt (refs 15–16, 18)
   - [x] Phase E clock + trainers
   - [x] Phase F cross-screen polish
-- [ ] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · re-verify Phase D remainder
-- [ ] Test it: `/test visual parity`
-- [ ] Review it (fresh model): `/check review visual parity`
+- [x] Verify it: `/check verify visual parity` · [verify](../specs/0057-visual-parity-all-screens/verify.md) · Phase D remainder + `web:sslip` 2026-12-08
+- [x] Test it: `/test visual parity` · i18n Phase D keys + `styles-parity.test.ts` (auth-panel / install-steps)
+- [x] Review it (fresh model): `/check review visual parity` · [review](../reviews/2026-12-08-feat-visual-parity-phase-d-remainder.md) · blocker box-sizing fixed
 - [ ] Document it: `/document visual parity`
 - [ ] Sync it: `/sync visual parity`

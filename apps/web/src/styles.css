@@ -1080,6 +1080,7 @@
 }
 
 .shell--auth {
+  box-sizing: border-box;
   gap: var(--lcc-space-4);
   place-content: start center;
   max-width: 28rem;
@@ -1099,6 +1100,7 @@
 }
 
 .auth-panel {
+  box-sizing: border-box;
   width: min(22rem, 100%);
   margin-inline: auto;
   padding: var(--lcc-space-4);
@@ -1223,6 +1225,7 @@
 }
 
 .install-steps {
+  box-sizing: border-box;
   margin: 0;
   padding: var(--lcc-space-4) var(--lcc-space-4) var(--lcc-space-4) 1.75rem;
   border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);

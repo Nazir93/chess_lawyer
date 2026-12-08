@@ -42,6 +42,8 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("application.professionHint")).toMatch(/администратор/i);
     expect(t("auth.installBenefits")).toMatch(/иконка/i);
     expect(t("auth.openInBrowser")).toMatch(/браузер/i);
+    expect(t("auth.installOnBrowser")).toBe("В браузере");
+    expect(t("auth.copyUrlFailed").length).toBeGreaterThan(10);
     expect(t("auth.installIosStep5").length).toBeGreaterThan(10);
     expect(t("auth.installAndroidStep1").length).toBeGreaterThan(10);
   });
