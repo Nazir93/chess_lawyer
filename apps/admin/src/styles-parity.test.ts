@@ -1,0 +1,37 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const css = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "styles.css"),
+  "utf8",
+);
+
+function ruleBody(selector: string): string {
+  const re = new RegExp(
+    `${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*\\{([^}]*)\\}`,
+  );
+  const match = css.match(re);
+  expect(match?.[1], `missing rule ${selector}`).toBeTruthy();
+  return match![1]!;
+}
+
+describe("admin visual parity CSS (spec 0058)", () => {
+  it("styles panel list filters and A06 toggle cards", () => {
+    expect(ruleBody(".admin-panel")).toMatch(/box-sizing:\s*border-box/);
+    expect(ruleBody(".admin-panel")).toMatch(/background:\s*var\(--lcc-surface\)/);
+    expect(ruleBody(".admin-list")).toMatch(/list-style:\s*none/);
+    expect(ruleBody(".admin-toggle-card")).toMatch(/display:\s*flex/);
+    expect(ruleBody(".admin-toggle-card")).toMatch(
+      /border-radius:\s*var\(--lcc-radius-lg\)/,
+    );
+    expect(ruleBody(".admin-field")).toMatch(/display:\s*grid/);
+    expect(ruleBody(".results-game-row")).toMatch(/display:\s*flex/);
+  });
+
+  it("avoids ad hoc hex and foreign display fonts", () => {
+    expect(css).not.toMatch(/#9b1c1c|#b45309|#fff\b/i);
+    expect(css).not.toMatch(/Cormorant|Segoe UI/i);
+  });
+});

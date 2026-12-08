@@ -10,8 +10,10 @@
   - Notes: Events create uses admin-panel, toggle cards + Switch for free-play/unrated, section eyebrows, Button CTA; list soft cards; A07 check-in panel with Button/admin-list; i18n hints.
 - [x] **G4** Results / rating / mobile stack — AC-1, AC-5
   - Notes: Results/Rating wrapped in admin-panel; Button actions; results-game-row; mobile <720px stacks form rows, 44px targets, table scroll.
-- [ ] Commands: `pnpm --filter @lcc/admin typecheck` + depcruise — AC-5
-- [ ] No VibeChess brand/faces; no ad hoc hex in admin features — AC-2, AC-6
+- [x] Commands: `pnpm --filter @lcc/admin typecheck` + depcruise — AC-5
+  - Notes: typecheck exit 0; depcruise 589 modules no violations; `styles-parity` + i18n A06 keys green.
+- [x] No VibeChess brand/faces; no ad hoc hex in admin features — AC-2, AC-6
+  - Notes: admin CSS has no `#9b1c1c`/`#b45309`/`Cormorant`; login BrandMark on `:5174` (Bot domain invalid expected locally).
 
 ## Out of Done when
 
