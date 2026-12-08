@@ -400,7 +400,7 @@ Spec: [0057](../specs/0057-visual-parity-all-screens/index.md).
 - [x] Document it: `/document visual parity` · CHANGELOG + PR
 - [x] Sync it: `/sync visual parity` · `apps/web` AGENTS; feature 58 done; Phase G follow-up
 
-### 59. Visual parity · админка (Phase G) · in-progress · from spec 0058
+### 59. Visual parity · админка (Phase G) · done · from spec 0058
 
 Композиция админки (A01–A11) в Modern Heritage: та же семья, что member app после 0057; без бренда VibeChess. Референсы в основном для A06 (23–30); остальные экраны — ритм из `design.md` + паттерны `@lcc/ui`.
 Spec: [0058](../specs/0058-admin-visual-parity/index.md).
@@ -414,6 +414,6 @@ Spec: [0058](../specs/0058-admin-visual-parity/index.md).
   - [x] G4 results/rating + mobile polish
 - [ ] Verify it: `/check verify admin visual parity` · commands + login BrandMark on staging; A06/A07/results authenticated UI still need Telegram session
 - [x] Test it: `/test admin visual parity` · styles-parity + i18n A06 keys
-- [ ] Review it (fresh model): `/check review admin visual parity`
-- [ ] Document it: `/document admin visual parity`
-- [ ] Sync it: `/sync admin visual parity`
+- [x] Review it (fresh model): `/check review admin visual parity` · [findings](../reviews/2026-12-08-feat-admin-visual-parity.md); cascade majors fixed
+- [x] Document it: `/document admin visual parity` · CHANGELOG
+- [x] Sync it: `/sync admin visual parity` · `apps/admin` AGENTS
