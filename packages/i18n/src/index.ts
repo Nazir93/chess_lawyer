@@ -414,6 +414,15 @@ export const ru = {
     eventsCapacityUnlimited: "без ограничения",
     eventsDescription: "Описание",
     eventsFreePlay: "Свободная игра после",
+    eventsFreePlayHint:
+      "После завершения начнётся свободная игра между участниками мероприятия.",
+    eventsUnratedHint:
+      "Партии видны в истории с пометкой «без рейтинга», рейтинг игроков не меняется.",
+    eventsCreateSectionBasics: "Основное",
+    eventsCreateSectionToggles: "Параметры",
+    eventsCreateSectionTournament: "Турнир",
+    eventsConsentNote:
+      "Создавая мероприятие, вы соглашаетесь с политикой обработки персональных данных клуба.",
     eventsSystem: "Система",
     eventsTimeControl: "Контроль времени",
     eventsRounds: "Туры",

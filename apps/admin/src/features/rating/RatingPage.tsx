@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { RatingLedgerEntry } from "@lcc/contracts";
+import { Button } from "@lcc/ui";
 import { listRatingLedger, recalculateRating } from "./api.js";
 
 export function RatingPage() {
@@ -51,12 +52,12 @@ export function RatingPage() {
   }
 
   return (
-    <div>
+    <div className="admin-panel rating-page stack">
       <h2>{t("admin.ratingTitle")}</h2>
       <p className="muted">{t("admin.ratingHint")}</p>
 
       <div className="admin-form-row">
-        <label>
+        <label className="admin-field">
           {t("admin.ratingFilterMember")}
           <input
             value={memberId}
@@ -64,7 +65,7 @@ export function RatingPage() {
             placeholder="uuid"
           />
         </label>
-        <label>
+        <label className="admin-field">
           {t("admin.ratingFilterLimit")}
           <input
             value={limit}
@@ -72,13 +73,18 @@ export function RatingPage() {
             inputMode="numeric"
           />
         </label>
-        <button type="button" onClick={() => void load()} disabled={loading}>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => void load()}
+          disabled={loading}
+        >
           {t("admin.ratingReload")}
-        </button>
+        </Button>
       </div>
 
       <div className="admin-form-row">
-        <label>
+        <label className="admin-field">
           {t("admin.ratingTournamentId")}
           <input
             value={tournamentId}
@@ -86,13 +92,13 @@ export function RatingPage() {
             placeholder="uuid"
           />
         </label>
-        <button
+        <Button
           type="button"
           onClick={() => void onRecalculate()}
           disabled={busy || !tournamentId.trim()}
         >
           {t("admin.ratingRecalculate")}
-        </button>
+        </Button>
       </div>
 
       {error ? <p className="error">{error}</p> : null}

@@ -48,6 +48,15 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("auth.installAndroidStep1").length).toBeGreaterThan(10);
   });
 
+  it("exposes admin A06 create toggle copy (spec 0058)", () => {
+    expect(t("admin.eventsCreateSectionBasics")).toBe("Основное");
+    expect(t("admin.eventsCreateSectionToggles")).toBe("Параметры");
+    expect(t("admin.eventsCreateSectionTournament")).toBe("Турнир");
+    expect(t("admin.eventsFreePlayHint")).toMatch(/свободная игра/i);
+    expect(t("admin.eventsUnratedHint")).toMatch(/без рейтинга/i);
+    expect(t("admin.eventsConsentNote")).toMatch(/персональных данных/i);
+  });
+
   it("keeps inbox empty and push banner copy", () => {
     expect(t("inbox.emptyTitle")).toBe("Пока пусто");
     expect(t("inbox.pushBannerTitle")).toBe("Уведомления на устройстве");

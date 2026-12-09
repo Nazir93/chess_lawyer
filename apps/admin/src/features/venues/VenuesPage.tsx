@@ -80,7 +80,7 @@ export function VenuesPage() {
   }
 
   return (
-    <div>
+    <div className="admin-panel">
       <h2>{t("admin.venuesTitle")}</h2>
       <label>
         <input

@@ -52,7 +52,7 @@ export function DashboardPage({
   }
 
   return (
-    <div className="dashboard-page">
+    <div className="dashboard-page admin-panel">
       <h2>{t("admin.dashboardTitle")}</h2>
       {loading ? <p className="muted">…</p> : null}
       {error ? <p className="error">{error}</p> : null}

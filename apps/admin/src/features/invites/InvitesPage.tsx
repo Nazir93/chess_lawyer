@@ -72,7 +72,7 @@ export function InvitesPage() {
   }
 
   return (
-    <div className="invites-page">
+    <div className="invites-page admin-panel">
       <h2>{t("admin.invitesTitle")}</h2>
 
       <section className="invites-panel">

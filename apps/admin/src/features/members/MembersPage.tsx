@@ -94,7 +94,7 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
 
   if (view.kind === "detail") {
     return (
-      <div>
+      <div className="admin-panel">
         <button type="button" onClick={() => setView({ kind: "list" })}>
           {t("admin.membersBack")}
         </button>
@@ -171,7 +171,7 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
   }
 
   return (
-    <div>
+    <div className="admin-panel">
       <h2>{t("admin.membersTitle")}</h2>
       {superadmin ? (
         <p>

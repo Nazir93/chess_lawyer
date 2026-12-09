@@ -109,10 +109,10 @@ export function AuditSettingsPage() {
   }, [tab]);
 
   return (
-    <div>
+    <div className="admin-panel">
       <h2>{t("admin.auditTitle")}</h2>
       {error ? <p className="error">{error}</p> : null}
-      <div className="admin-tabs">
+      <div className="admin-filters admin-tabs">
         {(
           [
             ["journal", "admin.auditTabJournal"],

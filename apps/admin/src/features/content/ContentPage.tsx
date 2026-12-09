@@ -175,9 +175,9 @@ export function ContentPage() {
   }
 
   return (
-    <div>
+    <div className="admin-panel">
       <h2>{t("admin.contentTitle")}</h2>
-      <div className="admin-tabs">
+      <div className="admin-filters admin-tabs">
         {(
           [
             ["announcements", "admin.contentTabAnnouncements"],

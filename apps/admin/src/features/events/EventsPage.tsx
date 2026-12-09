@@ -7,6 +7,7 @@ import type {
   EventType,
   VenueDetail,
 } from "@lcc/contracts";
+import { Button, Switch } from "@lcc/ui";
 import {
   announceEvent,
   assignOrganizer,
@@ -214,9 +215,9 @@ export function EventsPage({
   }
 
   return (
-    <div>
+    <div className="admin-panel events-page">
       <h2>{t("admin.eventsTitle")}</h2>
-      <label>
+      <label className="admin-field">
         {t("admin.eventsFilterStatus")}
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
           <option value="">{t("admin.eventsFilterAll")}</option>
@@ -230,9 +231,10 @@ export function EventsPage({
         </select>
       </label>
 
-      <form onSubmit={(e) => void onCreate(e)} className="stack">
+      <form onSubmit={(e) => void onCreate(e)} className="stack events-create">
         <h3>{t("admin.eventsCreate")}</h3>
-        <label>
+        <p className="eyebrow">{t("admin.eventsCreateSectionBasics")}</p>
+        <label className="admin-field">
           {t("admin.eventsType")}
           <select value={type} onChange={(e) => setType(e.target.value as EventType)}>
             <option value="club_night">{t("events.typeClubNight")}</option>
@@ -241,7 +243,7 @@ export function EventsPage({
             <option value="other">{t("events.typeOther")}</option>
           </select>
         </label>
-        <label>
+        <label className="admin-field">
           {t("admin.eventsVenue")}
           <select value={venueId} onChange={(e) => setVenueId(e.target.value)} required>
             {venues.map((v) => (
@@ -251,7 +253,7 @@ export function EventsPage({
             ))}
           </select>
         </label>
-        <label>
+        <label className="admin-field">
           {t("admin.eventsTitleField")}
           <input
             value={title}
@@ -259,7 +261,7 @@ export function EventsPage({
             placeholder={t("admin.eventsTitleHint")}
           />
         </label>
-        <label>
+        <label className="admin-field">
           {t("admin.eventsStartAt")}
           <input
             type="datetime-local"
@@ -268,7 +270,7 @@ export function EventsPage({
             required
           />
         </label>
-        <label>
+        <label className="admin-field">
           {t("admin.eventsCapacity")}
           <input
             type="number"
@@ -278,24 +280,42 @@ export function EventsPage({
             placeholder={t("admin.eventsCapacityUnlimited")}
           />
         </label>
-        <label>
+        <label className="admin-field">
           {t("admin.eventsDescription")}
           <textarea
             value={description}
             onChange={(e) => setDescription(e.target.value)}
+            rows={3}
           />
         </label>
-        <label>
-          <input
-            type="checkbox"
+
+        <p className="eyebrow">{t("admin.eventsCreateSectionToggles")}</p>
+        <div className="admin-toggle-card">
+          <div>
+            <strong>{t("admin.eventsFreePlay")}</strong>
+            <p className="muted">{t("admin.eventsFreePlayHint")}</p>
+          </div>
+          <Switch
             checked={freePlayAfter}
-            onChange={(e) => setFreePlayAfter(e.target.checked)}
-          />{" "}
-          {t("admin.eventsFreePlay")}
-        </label>
+            onCheckedChange={setFreePlayAfter}
+            aria-label={t("admin.eventsFreePlay")}
+          />
+        </div>
         {type === "tournament" ? (
           <>
-            <label>
+            <p className="eyebrow">{t("admin.eventsCreateSectionTournament")}</p>
+            <div className="admin-toggle-card">
+              <div>
+                <strong>{t("admin.eventsUnrated")}</strong>
+                <p className="muted">{t("admin.eventsUnratedHint")}</p>
+              </div>
+              <Switch
+                checked={ratingPolicy === "unrated"}
+                onCheckedChange={(on) => setRatingPolicy(on ? "unrated" : "rated")}
+                aria-label={t("admin.eventsUnrated")}
+              />
+            </div>
+            <label className="admin-field">
               {t("admin.eventsSystem")}
               <select
                 value={system}
@@ -306,7 +326,7 @@ export function EventsPage({
                 <option value="free_play">free_play</option>
               </select>
             </label>
-            <label>
+            <label className="admin-field">
               {t("admin.eventsTimeControl")}
               <input
                 value={timeControl}
@@ -314,7 +334,7 @@ export function EventsPage({
                 required
               />
             </label>
-            <label>
+            <label className="admin-field">
               {t("admin.eventsRounds")}
               <input
                 type="number"
@@ -323,21 +343,12 @@ export function EventsPage({
                 onChange={(e) => setRounds(e.target.value)}
               />
             </label>
-            <label>
-              {t("admin.eventsRatingPolicy")}
-              <select
-                value={ratingPolicy}
-                onChange={(e) => setRatingPolicy(e.target.value as typeof ratingPolicy)}
-              >
-                <option value="rated">{t("admin.eventsRated")}</option>
-                <option value="unrated">{t("admin.eventsUnrated")}</option>
-              </select>
-            </label>
           </>
         ) : null}
-        <button type="submit" disabled={venues.length === 0}>
+        <Button type="submit" disabled={venues.length === 0}>
           {t("admin.eventsSave")}
-        </button>
+        </Button>
+        <p className="muted events-consent">{t("admin.eventsConsentNote")}</p>
       </form>
 
       {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
@@ -346,15 +357,19 @@ export function EventsPage({
       {items.length === 0 && !loading ? (
         <p className="muted">{t("admin.eventsEmpty")}</p>
       ) : (
-        <ul>
+        <ul className="admin-list">
           {items.map((ev) => (
             <li key={ev.id}>
-              <strong>{ev.title}</strong> · {ev.status} · {ev.startAt}
-              <br />
-              <span className="muted">
-                {ev.venueName ?? "—"} · {ev.regulation}
-              </span>
               <div>
+                <strong>{ev.title}</strong>
+                <p className="muted">
+                  {ev.status} · {ev.startAt}
+                </p>
+                <p className="muted">
+                  {ev.venueName ?? "—"} · {ev.regulation}
+                </p>
+              </div>
+              <div className="admin-filters row-actions">
                 {ev.status === "draft" ? (
                   <button type="button" onClick={() => void onPublish(ev.id)}>
                     {t("admin.eventsPublish")}
@@ -375,7 +390,7 @@ export function EventsPage({
                       onClick={() => void onAnnounce(ev.id)}
                     >
                       {t("admin.eventsAnnounce")}
-                    </button>{" "}
+                    </button>
                     <button type="button" onClick={() => void onComplete(ev.id)}>
                       {t("admin.eventsComplete")}
                     </button>
@@ -391,28 +406,28 @@ export function EventsPage({
       )}
 
       {checkinEventId ? (
-        <section className="stack">
+        <section className="stack events-checkin">
           <h3>{t("admin.eventsCheckinTitle")}</h3>
           <form onSubmit={(e) => void onCheckin(e)} className="stack">
-            <label>
+            <label className="admin-field">
               {t("admin.eventsCheckinNumber")}
               <input
                 value={membershipNumber}
                 onChange={(e) => setMembershipNumber(e.target.value)}
               />
             </label>
-            <div>
-              <button type="submit">{t("admin.eventsCheckinSubmit")}</button>{" "}
-              <button type="button" onClick={() => void onOnsite()}>
+            <div className="admin-filters">
+              <Button type="submit">{t("admin.eventsCheckinSubmit")}</Button>
+              <Button type="button" variant="secondary" onClick={() => void onOnsite()}>
                 {t("admin.eventsOnsiteSubmit")}
-              </button>
+              </Button>
             </div>
           </form>
           {checkinMsg ? <p className="muted">{checkinMsg}</p> : null}
           {participants.length === 0 ? (
             <p className="muted">{t("admin.eventsParticipantsEmpty")}</p>
           ) : (
-            <ul>
+            <ul className="admin-list">
               {participants.map((p) => (
                 <li key={p.registrationId}>
                   {p.displayName} · {p.membershipNumber} · {p.status}
@@ -422,7 +437,7 @@ export function EventsPage({
             </ul>
           )}
           <h4>{t("admin.eventsOrganizersTitle")}</h4>
-          <ul>
+          <ul className="admin-list">
             {organizers.map((o) => (
               <li key={o.roleId}>
                 {o.userId} · {o.grantedAt}
@@ -430,14 +445,14 @@ export function EventsPage({
             ))}
           </ul>
           <form onSubmit={(e) => void onAssignOrganizer(e)} className="stack">
-            <label>
+            <label className="admin-field">
               {t("admin.eventsOrganizerUserId")}
               <input
                 value={organizerUserId}
                 onChange={(e) => setOrganizerUserId(e.target.value)}
               />
             </label>
-            <button type="submit">{t("admin.eventsOrganizerAssign")}</button>
+            <Button type="submit">{t("admin.eventsOrganizerAssign")}</Button>
           </form>
         </section>
       ) : null}

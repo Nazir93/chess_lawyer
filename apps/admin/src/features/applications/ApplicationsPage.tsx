@@ -193,7 +193,7 @@ export function ApplicationsPage() {
       {items.length === 0 ? (
         <p className="muted">{t("admin.applicationsEmpty")}</p>
       ) : (
-        <table>
+        <table className="admin-table">
           <thead>
             <tr>
               <th>{t("application.fullName")}</th>
