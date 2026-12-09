@@ -433,3 +433,19 @@ Spec: [0059](../specs/0059-trainers-mate-n/index.md).
 - [x] Review it (fresh model): `/check review мат в N` · [findings](../reviews/2026-12-09-feat-trainers-mate-n.md); illegal bank fixed
 - [x] Document it: `/document мат в N` · CHANGELOG
 - [x] Sync it: `/sync мат в N` · `apps/web` AGENTS
+
+### 61. Тренажёры · эрудиция · done · from spec 0060
+
+Режим «Эрудиция» в хабе: Assumed викторина с вариантами ответа. Client-only; без доски и API.
+Spec: [0060](../specs/0060-trainers-quiz/index.md).
+**Done when:** хаб открывает эрудицию; верный/неверный/skip; finish counts; ≥5 вопросов; тесты редьюсера.
+
+- [x] Design it (spec): `/architect эрудиция` · [0060](../specs/0060-trainers-quiz/index.md)
+- [x] Build it: `/develop эрудиция` · `apps/web/src/features/trainers/` · branch `feat/trainers-quiz`
+  - [x] Quiz machine + Assumed bank
+  - [x] Hub + screen + i18n
+- [x] Verify it: `/check verify эрудиция` · commands; UI hub spot-check after login
+- [x] Test it: `/test эрудиция` · quiz-machine + bank shape
+- [ ] Review it (fresh model): `/check review эрудиция`
+- [x] Document it: `/document эрудиция` · CHANGELOG
+- [x] Sync it: `/sync эрудиция` · `apps/web` AGENTS
