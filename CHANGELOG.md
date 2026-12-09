@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Trainers mate in N (feature 60, spec 0059): hub mode with multi-step Assumed mate-in-2 bank (legal main lines); opponent reply baked into next FEN; `chess.js` bank tests; no API / rating.
 - Trainers hub + mate in 1 (feature 57, spec 0056): Home «Тренажёры» opens mode hub; Sprint + untimed Mate in 1 reuse fictional bank/board; Back to hub.
 - Trainers sprint (feature 36, spec 0055): Home «Сейчас» CTA «Спринт»; client-only timed series from fictional in-repo FEN bank; board UCI match; no API / LCC Rating / logos (Assumed bank until club content).
 - MyEvents past podium (feature 56, spec 0054): `listMine` past fills `event.resultsTop`; EventCardPast + open detail.

@@ -1,7 +1,7 @@
 # 0059. Trainers · мат в N
 
 **Date**: 2026-12-09
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
