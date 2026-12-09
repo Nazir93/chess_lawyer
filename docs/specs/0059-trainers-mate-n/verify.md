@@ -9,8 +9,8 @@
 
 ## Commands
 
-- [ ] `pnpm --filter @lcc/web test -- mate-n` (or trainers) → AC-6
-- [ ] `pnpm --filter @lcc/web typecheck` + `pnpm run depcruise` → AC-5
+- [x] `pnpm --filter @lcc/web test -- mate-n` (or trainers) → AC-6
+- [x] `pnpm --filter @lcc/web typecheck` + `pnpm run depcruise` → AC-5
 
 ## Acceptance-criteria coverage
 
