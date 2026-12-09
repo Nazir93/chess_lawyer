@@ -33,7 +33,7 @@ describe("UI parity i18n keys (spec 0041)", () => {
   it("exposes trainers mate in N keys (spec 0059)", () => {
     expect(t("trainers.mateNTitle")).toBe("Мат в N");
     expect(t("trainers.mateNBlurb")).toMatch(/ходов/i);
-    expect(t("trainers.mateNProgress", { mateIn: 2, ply: 1, plies: 2 })).toMatch(
+    expect(t("trainers.mateNProgress", { mateIn: 2, move: 1, moves: 2 })).toMatch(
       /Мат в 2/,
     );
     expect(t("trainers.mateNDoneTitle")).toMatch(/Мат в N/);

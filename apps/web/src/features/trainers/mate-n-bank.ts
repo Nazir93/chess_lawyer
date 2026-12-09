@@ -3,8 +3,8 @@ import type { MateNPuzzle } from "./mate-n-types.js";
 /**
  * Assumed fictional mate-in-2 bank (spec 0059).
  * Each step is the board before the player's move; the next step's FEN
- * already includes that move plus the Assumed opponent reply.
- * Replace with club-approved lines later.
+ * already includes that move plus the Assumed opponent reply (main line).
+ * Checked with chess.js in mate-n-bank.test.ts. Replace with club content later.
  */
 export const MATE_N_BANK: readonly MateNPuzzle[] = [
   {
@@ -12,15 +12,15 @@ export const MATE_N_BANK: readonly MateNPuzzle[] = [
     mateIn: 2,
     steps: [
       {
-        fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
+        fen: "8/8/8/8/8/k7/2K5/7R w - - 0 1",
         sideToMove: "w",
-        solutionUci: "e1e8",
+        solutionUci: "h1h4",
       },
       {
-        // After Re8+ and Assumed …Kh7
-        fen: "4R2k/5ppp/8/8/8/8/5PPP/6K1 w - - 2 2",
+        // After Rh4 and Assumed …Ka2
+        fen: "8/8/8/8/7R/8/k1K5/8 w - - 2 2",
         sideToMove: "w",
-        solutionUci: "e8h8",
+        solutionUci: "h4a4",
       },
     ],
   },
@@ -29,15 +29,15 @@ export const MATE_N_BANK: readonly MateNPuzzle[] = [
     mateIn: 2,
     steps: [
       {
-        fen: "7k/6pp/8/8/8/8/6PP/1R4K1 w - - 0 1",
+        fen: "8/8/8/8/k7/2K5/8/7R w - - 0 1",
         sideToMove: "w",
-        solutionUci: "b1b8",
+        solutionUci: "h1h5",
       },
       {
-        // After Rb8+ and Assumed …Kg7
-        fen: "1R6/6kp/6p1/8/8/8/6PP/6K1 w - - 2 2",
+        // After Rh5 and Assumed …Ka3
+        fen: "8/8/8/7R/8/k1K5/8/8 w - - 2 2",
         sideToMove: "w",
-        solutionUci: "b8g8",
+        solutionUci: "h5a5",
       },
     ],
   },
@@ -46,15 +46,15 @@ export const MATE_N_BANK: readonly MateNPuzzle[] = [
     mateIn: 2,
     steps: [
       {
-        fen: "6k1/5ppp/8/8/8/8/5PPP/3Q2K1 w - - 0 1",
+        fen: "4k3/8/3K4/8/8/8/8/7Q w - - 0 1",
         sideToMove: "w",
-        solutionUci: "d1d8",
+        solutionUci: "h1f3",
       },
       {
-        // After Qd8+ and Assumed …Kh7
-        fen: "3Q3k/5ppp/8/8/8/8/5PPP/6K1 w - - 2 2",
+        // After Qf3 and Assumed …Kd8
+        fen: "3k4/8/3K4/8/8/5Q2/8/8 w - - 2 2",
         sideToMove: "w",
-        solutionUci: "d8h4",
+        solutionUci: "f3a8",
       },
     ],
   },

@@ -30,7 +30,7 @@ Active members open «Мат в N» from the trainers hub and solve multi move m
 
 **Implementation skills**: `tdd` · `telegram-miniapps`
 
-**Assumed**: Fictional mate in 2 bank until club content; quiz / эрудиция out of slice; N is fixed by each puzzle (`mateIn`), not a hub selector in MVP of this slice.
+**Assumed**: Fictional mate in 2 bank until club content; each puzzle uses one Assumed main-line opponent reply (forced or chosen); quiz / эрудиция out of slice; N is fixed by each puzzle (`mateIn`), not a hub selector in MVP of this slice. Bank positions must be legal chess (no mate in 1 on step 1; final ply mates), checked in tests with `chess.js`.
 
 ## Feature design
 

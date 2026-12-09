@@ -1,41 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { MATE_N_BANK } from "./mate-n-bank.js";
 import type { MateNPuzzle } from "./mate-n-types.js";
 import { createIdleMateN, currentStep, reduceMateN } from "./mate-n-machine.js";
 
-const bank: MateNPuzzle[] = [
-  {
-    id: "a",
-    mateIn: 2,
-    steps: [
-      {
-        fen: "6k1/5ppp/8/8/8/8/5PPP/4R1K1 w - - 0 1",
-        sideToMove: "w",
-        solutionUci: "e1e8",
-      },
-      {
-        fen: "4R2k/5ppp/8/8/8/8/5PPP/6K1 w - - 2 2",
-        sideToMove: "w",
-        solutionUci: "e8h8",
-      },
-    ],
-  },
-  {
-    id: "b",
-    mateIn: 2,
-    steps: [
-      {
-        fen: "7k/6pp/8/8/8/8/6PP/1R4K1 w - - 0 1",
-        sideToMove: "w",
-        solutionUci: "b1b8",
-      },
-      {
-        fen: "1R6/6kp/6p1/8/8/8/6PP/6K1 w - - 2 2",
-        sideToMove: "w",
-        solutionUci: "b8g8",
-      },
-    ],
-  },
-];
+const bank: MateNPuzzle[] = MATE_N_BANK.slice(0, 2);
 
 describe("mate-n machine (spec 0059)", () => {
   it("advances step on correct then solves on final ply", () => {
@@ -44,14 +12,44 @@ describe("mate-n machine (spec 0059)", () => {
       puzzles: bank,
       atMs: 0,
     });
-    expect(currentStep(state)?.solutionUci).toBe("e1e8");
-    state = reduceMateN(state, { type: "attempt", uci: "e1e8", atMs: 1 });
+    const first = bank[0]!;
+    expect(currentStep(state)?.solutionUci).toBe(first.steps[0]!.solutionUci);
+    state = reduceMateN(state, {
+      type: "attempt",
+      uci: first.steps[0]!.solutionUci,
+      atMs: 1,
+    });
     expect(state.stepIndex).toBe(1);
-    expect(currentStep(state)?.fen).toContain("4R2k");
-    state = reduceMateN(state, { type: "attempt", uci: "e8h8", atMs: 2 });
-    expect(state.solvedIds).toEqual(["a"]);
+    expect(currentStep(state)?.fen).toBe(first.steps[1]!.fen);
+    state = reduceMateN(state, {
+      type: "attempt",
+      uci: first.steps[1]!.solutionUci,
+      atMs: 2,
+    });
+    expect(state.solvedIds).toEqual([first.id]);
     expect(state.puzzleIndex).toBe(1);
     expect(state.stepIndex).toBe(0);
+  });
+
+  it("finishes when the last puzzle is solved", () => {
+    const one = [bank[0]!];
+    let state = reduceMateN(createIdleMateN(), {
+      type: "start",
+      puzzles: one,
+      atMs: 0,
+    });
+    state = reduceMateN(state, {
+      type: "attempt",
+      uci: one[0]!.steps[0]!.solutionUci,
+      atMs: 1,
+    });
+    state = reduceMateN(state, {
+      type: "attempt",
+      uci: one[0]!.steps[1]!.solutionUci,
+      atMs: 2,
+    });
+    expect(state.status).toBe("finished");
+    expect(state.solvedIds).toEqual([one[0]!.id]);
   });
 
   it("keeps position on wrong and records flash time", () => {
@@ -66,16 +64,31 @@ describe("mate-n machine (spec 0059)", () => {
     expect(state.puzzleIndex).toBe(0);
   });
 
-  it("skip finishes when last puzzle skipped", () => {
+  it("skip finishes when last puzzle skipped; quit and restart work", () => {
     let state = reduceMateN(createIdleMateN(), {
       type: "start",
       puzzles: bank,
       atMs: 0,
     });
     state = reduceMateN(state, { type: "skip", atMs: 1 });
-    expect(state.skippedIds).toEqual(["a"]);
+    expect(state.skippedIds).toEqual([bank[0]!.id]);
     state = reduceMateN(state, { type: "skip", atMs: 2 });
     expect(state.status).toBe("finished");
-    expect(state.skippedIds).toEqual(["a", "b"]);
+    expect(state.skippedIds).toEqual([bank[0]!.id, bank[1]!.id]);
+
+    state = reduceMateN(state, { type: "restart", atMs: 3 });
+    expect(state.status).toBe("running");
+    expect(state.puzzleIndex).toBe(0);
+    state = reduceMateN(state, { type: "quit", atMs: 4 });
+    expect(state.status).toBe("finished");
+  });
+
+  it("start with empty bank finishes immediately", () => {
+    const state = reduceMateN(createIdleMateN(), {
+      type: "start",
+      puzzles: [],
+      atMs: 0,
+    });
+    expect(state.status).toBe("finished");
   });
 });

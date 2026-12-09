@@ -871,7 +871,7 @@ export const ru = {
     mate1DoneBody: "Решено: {{solved}}. Пропущено: {{skipped}}.",
     mateNTitle: "Мат в N",
     mateNBlurb: "Несколько ходов до мата, без таймера",
-    mateNProgress: "Мат в {{mateIn}} · ход {{ply}} из {{plies}}",
+    mateNProgress: "Мат в {{mateIn}} · ход {{move}} из {{moves}}",
     mateNDoneTitle: "Мат в N завершён",
     mateNDoneBody: "Решено: {{solved}}. Пропущено: {{skipped}}.",
     boardLabel: "Шахматная доска",

@@ -124,8 +124,8 @@ export function MateNScreen({ onBack, onBell, unreadCount = 0 }: Props) {
           <p className="sprint-timer muted">
             {t("trainers.mateNProgress", {
               mateIn: puzzle.mateIn,
-              ply: state.stepIndex + 1,
-              plies: puzzle.steps.length,
+              move: state.stepIndex + 1,
+              moves: puzzle.steps.length,
             })}
           </p>
         </div>
