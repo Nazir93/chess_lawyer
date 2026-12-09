@@ -75,7 +75,8 @@ Active members open a trainers hub from Home «Сейчас» (реф 40 style, 
 
 ## Follow-up
 
-- [ ] Mate in N / quiz modes
+- [x] Mate in N → feature **60** / spec [0059](../0059-trainers-mate-n/index.md)
+- [ ] Quiz / эрудиция modes
 - [ ] Club puzzle bank
 - [ ] Trainer ranks / leaderboard
 
