@@ -417,3 +417,19 @@ Spec: [0058](../specs/0058-admin-visual-parity/index.md).
 - [x] Review it (fresh model): `/check review admin visual parity` · [findings](../reviews/2026-12-08-feat-admin-visual-parity.md); cascade majors fixed
 - [x] Document it: `/document admin visual parity` · CHANGELOG
 - [x] Sync it: `/sync admin visual parity` · `apps/admin` AGENTS
+
+### 60. Тренажёры · мат в N · done · from spec 0059
+
+Режим «Мат в N» в хабе тренажёров: многоходовые маты, ответ соперника из линии решения. Client-only; эрудиция — follow-up.
+Spec: [0059](../specs/0059-trainers-mate-n/index.md).
+**Done when:** хаб открывает мат в N; верный ход → автоответ → мат; skip/wrong как у мат в 1; Assumed банк; тесты редьюсера; без API/рейтинга.
+
+- [x] Design it (spec): `/architect мат в N` · [0059](../specs/0059-trainers-mate-n/index.md)
+- [x] Build it: `/develop мат в N` · `apps/web/src/features/trainers/` · branch `feat/trainers-mate-n`
+  - [x] Mate-n machine + Assumed bank
+  - [x] Hub + screen + i18n
+- [x] Verify it: `/check verify мат в N` · commands + bank chess.js; UI hub after login still spot-check
+- [x] Test it: `/test мат в N` · mate-n machine + bank
+- [x] Review it (fresh model): `/check review мат в N` · [findings](../reviews/2026-12-09-feat-trainers-mate-n.md); illegal bank fixed
+- [x] Document it: `/document мат в N` · CHANGELOG
+- [x] Sync it: `/sync мат в N` · `apps/web` AGENTS

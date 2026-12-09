@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { bindClockChrome } from "../../platform/telegram/game-chrome.js";
+import { MateNScreen } from "./MateNScreen.js";
 import { SprintScreen } from "./SprintScreen.js";
 import { TrainersHub, type TrainerMode } from "./TrainersHub.js";
 
@@ -24,6 +25,16 @@ export function TrainersFlow({ onBack, onBell, unreadCount = 0 }: Props) {
       <TrainersHub
         onPick={(mode) => setFlow({ kind: "mode", mode })}
         onBack={onBack}
+        onBell={onBell}
+        unreadCount={unreadCount}
+      />
+    );
+  }
+
+  if (flow.mode === "mateN") {
+    return (
+      <MateNScreen
+        onBack={() => setFlow({ kind: "hub" })}
         onBell={onBell}
         unreadCount={unreadCount}
       />

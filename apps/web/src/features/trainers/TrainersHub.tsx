@@ -1,7 +1,7 @@
 import { t } from "@lcc/i18n";
 import { AppHeader, Button } from "@lcc/ui";
 
-export type TrainerMode = "sprint" | "mate1";
+export type TrainerMode = "sprint" | "mate1" | "mateN";
 
 type Props = {
   onPick: (mode: TrainerMode) => void;
@@ -47,6 +47,20 @@ export function TrainersHub({ onPick, onBack, onBell, unreadCount = 0 }: Props) 
               </span>
               <span className="muted trainers-mode-card__body">
                 {t("trainers.mate1Blurb")}
+              </span>
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="trainers-mode-card"
+              onClick={() => onPick("mateN")}
+            >
+              <span className="trainers-mode-card__title">
+                {t("trainers.mateNTitle")}
+              </span>
+              <span className="muted trainers-mode-card__body">
+                {t("trainers.mateNBlurb")}
               </span>
             </button>
           </li>
