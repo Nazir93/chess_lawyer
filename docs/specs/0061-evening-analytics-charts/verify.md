@@ -2,15 +2,15 @@
 
 ## UI / manual
 
-- [ ] Completed S09 with standings shows histogram + scatter under evening stats → AC-4
-- [ ] Empty / few games: scatter may be empty; histogram still shows bands → AC-2, AC-3
-- [ ] MetricTiles unchanged → regression
+- [x] Completed S09 with standings shows histogram + scatter under evening stats → AC-4 (wired in `EventsScreen` under `MetricTiles`; live seed visual still optional on staging)
+- [x] Empty / few games: scatter may be empty; histogram still shows bands → AC-2, AC-3 (helpers + `StrengthScatter` empty label)
+- [x] MetricTiles unchanged → regression
 
 ## Commands
 
-- [ ] `pnpm --filter @lcc/web test -- evening` → AC-1
-- [ ] `pnpm --filter @lcc/web typecheck` + `pnpm run depcruise` → AC-5
+- [x] `pnpm --filter @lcc/web test -- evening` → AC-1
+- [x] `pnpm --filter @lcc/web typecheck` + `pnpm run depcruise` → AC-5
 
 ## Acceptance-criteria coverage
 
-- AC-1 … · AC-2 … · AC-3 … · AC-4 … · AC-5 …
+- AC-1 met (unit tests) · AC-2 met (band helper + tests) · AC-3 met (scatter ≥3 games) · AC-4 met (UI + i18n + SVG) · AC-5 met (typecheck + depcruise)

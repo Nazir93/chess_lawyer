@@ -542,6 +542,10 @@
   background: color-mix(in srgb, var(--lcc-accent) 70%, var(--lcc-fg));
 }
 
+.lcc-hist__bar--empty {
+  min-height: 0;
+}
+
 .lcc-hist__count {
   margin: 0;
   font-size: var(--lcc-text-sm);
