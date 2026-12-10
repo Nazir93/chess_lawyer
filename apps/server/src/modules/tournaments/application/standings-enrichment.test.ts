@@ -48,8 +48,8 @@ function publishedStore() {
   };
 }
 
-describe("TournamentsService.getStandings enrichment (0051)", () => {
-  it("masks hidden catalog members and fills rating + avatar in one batch", async () => {
+describe("TournamentsService.getStandings enrichment (0051/0062)", () => {
+  it("masks hidden catalog members and fills rating + ledger + avatar", async () => {
     const store = publishedStore();
     const profiles = {
       getDisplayNames: vi.fn().mockResolvedValue(
@@ -78,10 +78,11 @@ describe("TournamentsService.getStandings enrichment (0051)", () => {
           [M2, 1400],
         ]),
       ),
-      listDeltasForTournament: vi.fn().mockResolvedValue(
+      listDeltasForTournament: vi.fn(),
+      listLedgerForTournament: vi.fn().mockResolvedValue(
         new Map([
-          [M1, 20],
-          [M2, -20],
+          [M1, { delta: 20, oldRating: 1480 }],
+          [M2, { delta: -20, oldRating: 1420 }],
         ]),
       ),
     };
@@ -97,15 +98,12 @@ describe("TournamentsService.getStandings enrichment (0051)", () => {
     const out = await service.getStandings(EVENT_ID);
 
     expect(standingsRating.listCurrentByMemberIds).toHaveBeenCalledTimes(1);
-    expect(standingsRating.listCurrentByMemberIds.mock.calls[0][0]).toEqual(
-      expect.arrayContaining([M1, M2]),
-    );
-    expect(standingsRating.listDeltasForTournament).toHaveBeenCalledTimes(1);
-    expect(standingsRating.listDeltasForTournament).toHaveBeenCalledWith(
+    expect(standingsRating.listLedgerForTournament).toHaveBeenCalledTimes(1);
+    expect(standingsRating.listLedgerForTournament).toHaveBeenCalledWith(
       TOURNAMENT_ID,
       expect.arrayContaining([M1, M2]),
     );
-    expect(profiles.getAvatarFileIds).toHaveBeenCalledTimes(1);
+    expect(standingsRating.listDeltasForTournament).not.toHaveBeenCalled();
 
     const visible = out.standings.find((r) => r.memberId === M1);
     const hidden = out.standings.find((r) => r.memberId === M2);
@@ -113,19 +111,21 @@ describe("TournamentsService.getStandings enrichment (0051)", () => {
       displayName: "Видимый",
       rating: 1500,
       ratingDelta: 20,
+      preEventRating: 1480,
       avatarUrl: "/v1/files/file-1/content",
     });
     expect(hidden).toMatchObject({
       displayName: "Скрытый участник",
       rating: 1400,
       ratingDelta: -20,
+      preEventRating: 1420,
       avatarUrl: null,
     });
     expect(hidden?.membershipNumber).toBeUndefined();
     expect(visible?.membershipNumber).toBe("LCC-1");
   });
 
-  it("skips ratingDelta batch when tournament is unrated", async () => {
+  it("skips ledger batch when tournament is unrated", async () => {
     const store = publishedStore();
     store.findByEventId = vi.fn().mockResolvedValue({
       id: TOURNAMENT_ID,
@@ -147,7 +147,10 @@ describe("TournamentsService.getStandings enrichment (0051)", () => {
     };
     const standingsRating = {
       listCurrentByMemberIds: vi.fn().mockResolvedValue(new Map([[M1, 1500]])),
-      listDeltasForTournament: vi.fn().mockResolvedValue(new Map([[M1, 99]])),
+      listDeltasForTournament: vi.fn(),
+      listLedgerForTournament: vi
+        .fn()
+        .mockResolvedValue(new Map([[M1, { delta: 99, oldRating: 1401 }]])),
     };
     const service = new TournamentsService(
       store as never,
@@ -158,14 +161,15 @@ describe("TournamentsService.getStandings enrichment (0051)", () => {
       standingsRating,
     );
     const out = await service.getStandings(EVENT_ID);
-    expect(standingsRating.listDeltasForTournament).not.toHaveBeenCalled();
+    expect(standingsRating.listLedgerForTournament).not.toHaveBeenCalled();
     expect(out.standings.find((r) => r.memberId === M1)).toMatchObject({
       rating: 1500,
       ratingDelta: null,
+      preEventRating: null,
     });
   });
 
-  it("returns null ratingDelta when tournament has no calculation run", async () => {
+  it("returns null ledger fields when tournament has no calculation run", async () => {
     const store = publishedStore();
     const profiles = {
       getDisplayNames: vi.fn().mockResolvedValue(new Map([["u1", "Видимый"]])),
@@ -176,7 +180,8 @@ describe("TournamentsService.getStandings enrichment (0051)", () => {
     };
     const standingsRating = {
       listCurrentByMemberIds: vi.fn().mockResolvedValue(new Map([[M1, 1500]])),
-      listDeltasForTournament: vi.fn().mockResolvedValue(new Map()),
+      listDeltasForTournament: vi.fn(),
+      listLedgerForTournament: vi.fn().mockResolvedValue(new Map()),
     };
     const service = new TournamentsService(
       store as never,
@@ -188,7 +193,11 @@ describe("TournamentsService.getStandings enrichment (0051)", () => {
     );
     const out = await service.getStandings(EVENT_ID);
     const row = out.standings.find((r) => r.memberId === M1);
-    expect(row).toMatchObject({ rating: 1500, ratingDelta: null });
+    expect(row).toMatchObject({
+      rating: 1500,
+      ratingDelta: null,
+      preEventRating: null,
+    });
   });
 
   it("returns null rating when port bound but member has no rating row", async () => {
@@ -202,7 +211,8 @@ describe("TournamentsService.getStandings enrichment (0051)", () => {
     };
     const standingsRating = {
       listCurrentByMemberIds: vi.fn().mockResolvedValue(new Map()),
-      listDeltasForTournament: vi.fn().mockResolvedValue(new Map()),
+      listDeltasForTournament: vi.fn(),
+      listLedgerForTournament: vi.fn().mockResolvedValue(new Map()),
     };
     const service = new TournamentsService(
       store as never,

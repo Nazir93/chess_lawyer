@@ -465,3 +465,19 @@ Spec: [0061](../specs/0061-evening-analytics-charts/index.md).
 - [x] Review it (fresh model): `/check review evening charts` · Approve with nits
 - [x] Document it: `/document evening charts` · CHANGELOG
 - [x] Sync it: `/sync evening charts` · `apps/web` AGENTS
+
+### 63. S09 · pre-event рейтинг для графиков · done · from spec 0062
+
+Гистограмма и scatter на S09 берут ledger `oldRating` как `preEventRating` на standings; fallback на current.
+Spec: [0062](../specs/0062-pre-event-rating-charts/index.md).
+**Done when:** helpers используют pre-event; enrichment + contracts; fallback; тесты.
+
+- [x] Design it (spec): `/architect pre-event rating charts` · [0062](../specs/0062-pre-event-rating-charts/index.md)
+- [x] Build it: `/develop pre-event rating charts` · `apps/web` + server · branch `feat/pre-event-rating-charts`
+  - [x] `preEventRating` + histogram/scatter
+  - [x] Ledger enrichment + tests
+- [x] Verify it: `/check verify pre-event rating charts`
+- [x] Test it: `/test pre-event rating charts` · evening + standings-enrichment + rating-read
+- [x] Review it (fresh model): `/check review` · major fixed (ledger oldRating, not current−delta)
+- [x] Document it: `/document pre-event rating charts` · CHANGELOG
+- [x] Sync it: `/sync pre-event rating charts` · `apps/web` AGENTS

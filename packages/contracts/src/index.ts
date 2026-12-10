@@ -1075,6 +1075,8 @@ export const TournamentStandingRowSchema = z.object({
   avatarUrl: z.string().nullable().optional(),
   /** Delta from this tournament's latest rating run (spec 0053). */
   ratingDelta: z.number().int().optional().nullable(),
+  /** Rating before this tournament's latest run (ledger oldRating; spec 0062). */
+  preEventRating: z.number().int().optional().nullable(),
 });
 export type TournamentStandingRow = z.infer<typeof TournamentStandingRowSchema>;
 

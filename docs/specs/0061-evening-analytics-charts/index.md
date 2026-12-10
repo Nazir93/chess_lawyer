@@ -63,7 +63,7 @@ On a completed tournament S09, after MetricTiles, members see a rating compositi
 
 ## Follow-up
 
-- [ ] Pre event rating snapshot on publish
+- [x] Pre event rating snapshot on publish → feature **63** / [0062](../0062-pre-event-rating-charts/index.md) (derive from delta)
 - [ ] Clock move / flag summary
 - [ ] Live pairing on «Сейчас»
 

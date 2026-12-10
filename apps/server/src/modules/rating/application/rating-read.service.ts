@@ -24,9 +24,22 @@ export class RatingReadService {
     tournamentId: string,
     memberIds: string[],
   ): Promise<Map<string, number>> {
+    const ledger = await this.listLedgerForTournament(tournamentId, memberIds);
+    const out = new Map<string, number>();
+    for (const [memberId, row] of ledger) {
+      out.set(memberId, row.delta);
+    }
+    return out;
+  }
+
+  /** oldRating + delta from the latest calculation run (spec 0062). */
+  async listLedgerForTournament(
+    tournamentId: string,
+    memberIds: string[],
+  ): Promise<Map<string, { delta: number; oldRating: number }>> {
     if (memberIds.length === 0) return new Map();
     const runId = await this.store.latestRunForTournament(tournamentId);
     if (!runId) return new Map();
-    return this.store.deltasInRun(memberIds, runId);
+    return this.store.ledgerInRun(memberIds, runId);
   }
 }
