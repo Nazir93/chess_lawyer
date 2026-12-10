@@ -481,3 +481,19 @@ Spec: [0062](../specs/0062-pre-event-rating-charts/index.md).
 - [x] Review it (fresh model): `/check review` · major fixed (ledger oldRating, not current−delta)
 - [x] Document it: `/document pre-event rating charts` · CHANGELOG
 - [x] Sync it: `/sync pre-event rating charts` · `apps/web` AGENTS
+
+### 64. Часы · свой контроль времени · done · from spec 0063
+
+Кастомный Fischer контроль (минуты + инкремент) в face-to-face часах. Client-only.
+Spec: [0063](../specs/0063-clock-custom-control/index.md).
+**Done when:** custom apply + clamps; persist; i18n; тесты; без API.
+
+- [x] Design it (spec): `/architect custom clock` · [0063](../specs/0063-clock-custom-control/index.md)
+- [x] Build it: `/develop custom clock` · `apps/web` · branch `feat/clock-custom-control`
+  - [x] Machine + clamps + storage
+  - [x] Settings UI + i18n
+- [x] Verify it: `/check verify custom clock`
+- [x] Test it: `/test custom clock` · clock suite 25
+- [x] Review it (fresh model): `/check review custom clock`
+- [x] Document it: `/document custom clock` · CHANGELOG
+- [x] Sync it: `/sync custom clock` · `apps/web` AGENTS

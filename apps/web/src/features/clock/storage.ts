@@ -1,6 +1,10 @@
 import type { ClockState } from "./clock-machine.js";
-import { createInitialClockState } from "./clock-machine.js";
-import { presetById, type ClockPresetId } from "./presets.js";
+import { createCustomClockState, createInitialClockState } from "./clock-machine.js";
+import {
+  DEFAULT_PRESET_ID,
+  type ClockPresetId,
+  type NamedClockPresetId,
+} from "./presets.js";
 
 const KEY = "lcc.clock.v1";
 
@@ -13,6 +17,12 @@ type Stored = {
   flaggedSide: ClockState["flaggedSide"];
   opponent: ClockState["opponent"];
 };
+
+function isNamedPreset(id: string): id is NamedClockPresetId {
+  return (
+    id === "1+0" || id === "3+2" || id === "5+3" || id === "10+0" || id === "15+10"
+  );
+}
 
 export function persistClock(state: ClockState): void {
   try {
@@ -44,8 +54,12 @@ export function loadClock(): ClockState | null {
       sessionStorage.removeItem(KEY);
       return null;
     }
-    const preset = presetById(parsed.presetId);
-    const base = createInitialClockState(preset.id);
+    const base =
+      parsed.presetId === "custom" && parsed.control
+        ? createCustomClockState(parsed.control)
+        : createInitialClockState(
+            isNamedPreset(parsed.presetId) ? parsed.presetId : DEFAULT_PRESET_ID,
+          );
     return {
       ...base,
       control: parsed.control ?? base.control,

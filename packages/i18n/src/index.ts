@@ -919,6 +919,10 @@ export const ru = {
     flaggedBottom: "Ваше время истекло",
     activeTop: "Ход соперника",
     activeBottom: "Ваш ход",
+    customTitle: "Свой контроль",
+    customBase: "Минуты",
+    customIncrement: "Инкремент, сек",
+    customApply: "Применить",
   },
   application: {
     eyebrow: "Заявка",

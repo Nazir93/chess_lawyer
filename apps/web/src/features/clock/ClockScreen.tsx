@@ -17,7 +17,12 @@ import {
 } from "./clock-machine.js";
 import { formatClockMs } from "./format-time.js";
 import { OpponentPicker } from "./OpponentPicker.js";
-import { CLOCK_PRESETS, type ClockPresetId } from "./presets.js";
+import {
+  CLOCK_PRESETS,
+  controlFromCustom,
+  formatControlLabel,
+  type NamedClockPresetId,
+} from "./presets.js";
 import { loadClock, persistClock } from "./storage.js";
 
 type Props = {
@@ -30,6 +35,10 @@ type Props = {
 };
 
 type Sheet = "none" | "settings" | "opponent" | "resetConfirm" | "presetConfirm";
+
+type PendingControl =
+  | { kind: "preset"; presetId: NamedClockPresetId }
+  | { kind: "custom"; baseMinutes: number; incrementSeconds: number };
 
 export function ClockScreen({
   selfUserId,
@@ -44,7 +53,9 @@ export function ClockScreen({
   );
   const [now, setNow] = useState(() => performance.now());
   const [sheet, setSheet] = useState<Sheet>("none");
-  const [pendingPreset, setPendingPreset] = useState<ClockPresetId | null>(null);
+  const [pendingControl, setPendingControl] = useState<PendingControl | null>(null);
+  const [customBase, setCustomBase] = useState("5");
+  const [customInc, setCustomInc] = useState("3");
   const liveRef = useRef(state);
   liveRef.current = state;
   const announceRef = useRef<HTMLParagraphElement | null>(null);
@@ -140,7 +151,9 @@ export function ClockScreen({
 
   const remaining = liveRemaining(state, now);
   const presetLabel =
-    CLOCK_PRESETS.find((p) => p.id === state.presetId)?.label ?? state.presetId;
+    state.presetId === "custom"
+      ? formatControlLabel(state.control)
+      : (CLOCK_PRESETS.find((p) => p.id === state.presetId)?.label ?? state.presetId);
 
   function onSidePointer(side: ClockSide) {
     const n = performance.now();
@@ -172,13 +185,26 @@ export function ClockScreen({
     onBack();
   }
 
-  function applyPreset(id: ClockPresetId) {
+  function applyPreset(id: NamedClockPresetId) {
     if (state.status === "running" || state.status === "paused") {
-      setPendingPreset(id);
+      setPendingControl({ kind: "preset", presetId: id });
       setSheet("presetConfirm");
       return;
     }
     apply({ type: "setPreset", presetId: id });
+    setSheet("none");
+  }
+
+  function applyCustom() {
+    const baseMinutes = Number(customBase);
+    const incrementSeconds = Number(customInc);
+    if (!controlFromCustom(baseMinutes, incrementSeconds)) return;
+    if (state.status === "running" || state.status === "paused") {
+      setPendingControl({ kind: "custom", baseMinutes, incrementSeconds });
+      setSheet("presetConfirm");
+      return;
+    }
+    apply({ type: "setCustomControl", baseMinutes, incrementSeconds });
     setSheet("none");
   }
 
@@ -326,6 +352,34 @@ export function ClockScreen({
               </li>
             ))}
           </ul>
+          <div className="clock-custom">
+            <p className="clock-custom__title">{t("clock.customTitle")}</p>
+            <label className="clock-custom__field">
+              <span>{t("clock.customBase")}</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={1}
+                max={180}
+                value={customBase}
+                onChange={(e) => setCustomBase(e.target.value)}
+              />
+            </label>
+            <label className="clock-custom__field">
+              <span>{t("clock.customIncrement")}</span>
+              <input
+                type="number"
+                inputMode="numeric"
+                min={0}
+                max={60}
+                value={customInc}
+                onChange={(e) => setCustomInc(e.target.value)}
+              />
+            </label>
+            <Button type="button" onClick={applyCustom}>
+              {t("clock.customApply")}
+            </Button>
+          </div>
         </div>
       ) : null}
 
@@ -342,17 +396,28 @@ export function ClockScreen({
                 const n = performance.now();
                 setState((prev) => {
                   let next = reduceClock(prev, { type: "reset" }, n);
-                  if (sheet === "presetConfirm" && pendingPreset) {
-                    next = reduceClock(
-                      next,
-                      { type: "setPreset", presetId: pendingPreset },
-                      n,
-                    );
+                  if (sheet === "presetConfirm" && pendingControl) {
+                    next =
+                      pendingControl.kind === "preset"
+                        ? reduceClock(
+                            next,
+                            { type: "setPreset", presetId: pendingControl.presetId },
+                            n,
+                          )
+                        : reduceClock(
+                            next,
+                            {
+                              type: "setCustomControl",
+                              baseMinutes: pendingControl.baseMinutes,
+                              incrementSeconds: pendingControl.incrementSeconds,
+                            },
+                            n,
+                          );
                   }
                   liveRef.current = next;
                   return next;
                 });
-                setPendingPreset(null);
+                setPendingControl(null);
                 setSheet("none");
                 setNow(n);
               }}

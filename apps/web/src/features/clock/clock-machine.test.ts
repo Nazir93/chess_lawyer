@@ -142,4 +142,42 @@ describe("clockMachine", () => {
     s = reduceClock(s, { type: "tap", side: "bottom" }, 100);
     expect(liveRemaining(s, 100 + 1_500).bottom).toBe(5 * 60_000 - 1_500);
   });
+
+  // covers: 0063 custom control
+  it("setCustomControl applies clamped Fischer control", () => {
+    let s = createInitialClockState("5+3");
+    s = reduceClock(
+      s,
+      { type: "setCustomControl", baseMinutes: 7, incrementSeconds: 2 },
+      0,
+    );
+    expect(s.presetId).toBe("custom");
+    expect(s.control).toEqual({ baseMs: 7 * 60_000, incrementMs: 2_000 });
+    expect(s.remainingMs.top).toBe(7 * 60_000);
+  });
+
+  it("setCustomControl rejects out of range and keeps state", () => {
+    const s = createInitialClockState("5+3");
+    const next = reduceClock(
+      s,
+      { type: "setCustomControl", baseMinutes: 0, incrementSeconds: 2 },
+      0,
+    );
+    expect(next).toEqual(s);
+  });
+
+  it("reset keeps custom control values", () => {
+    let s = createInitialClockState("5+3");
+    s = reduceClock(
+      s,
+      { type: "setCustomControl", baseMinutes: 12, incrementSeconds: 5 },
+      0,
+    );
+    s = reduceClock(s, { type: "tap", side: "bottom" }, 0);
+    s = reduceClock(s, { type: "pause" }, 1_000);
+    s = reduceClock(s, { type: "reset" }, 2_000);
+    expect(s.presetId).toBe("custom");
+    expect(s.remainingMs.bottom).toBe(12 * 60_000);
+    expect(s.control.incrementMs).toBe(5_000);
+  });
 });

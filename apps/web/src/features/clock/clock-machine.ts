@@ -1,4 +1,11 @@
-import { DEFAULT_PRESET_ID, presetById, type ClockPresetId } from "./presets.js";
+import {
+  DEFAULT_PRESET_ID,
+  controlFromCustom,
+  presetById,
+  type ClockControl,
+  type ClockPresetId,
+  type NamedClockPresetId,
+} from "./presets.js";
 
 export type ClockSide = "top" | "bottom";
 
@@ -12,7 +19,7 @@ export type ClockStatus = "idle" | "running" | "paused" | "finished";
 
 export type ClockState = {
   presetId: ClockPresetId;
-  control: { baseMs: number; incrementMs: number };
+  control: ClockControl;
   status: ClockStatus;
   activeSide: ClockSide | null;
   remainingMs: { top: number; bottom: number };
@@ -28,26 +35,42 @@ export type ClockEvent =
   | { type: "resume" }
   | { type: "reset" }
   | { type: "tick" }
-  | { type: "setPreset"; presetId: ClockPresetId }
+  | { type: "setPreset"; presetId: NamedClockPresetId }
+  | {
+      type: "setCustomControl";
+      baseMinutes: number;
+      incrementSeconds: number;
+    }
   | { type: "setOpponent"; opponent: ClockOpponent | null };
 
 export const TAP_DEBOUNCE_MS = 150;
 
-export function createInitialClockState(
-  presetId: ClockPresetId = DEFAULT_PRESET_ID,
-): ClockState {
-  const preset = presetById(presetId);
+function stateFromControl(presetId: ClockPresetId, control: ClockControl): ClockState {
   return {
-    presetId: preset.id,
-    control: { baseMs: preset.baseMs, incrementMs: preset.incrementMs },
+    presetId,
+    control,
     status: "idle",
     activeSide: null,
-    remainingMs: { top: preset.baseMs, bottom: preset.baseMs },
+    remainingMs: { top: control.baseMs, bottom: control.baseMs },
     flaggedSide: null,
     opponent: null,
     startedAtPerf: null,
     lastTapAt: null,
   };
+}
+
+export function createInitialClockState(
+  presetId: NamedClockPresetId = DEFAULT_PRESET_ID,
+): ClockState {
+  const preset = presetById(presetId);
+  return stateFromControl(preset.id, {
+    baseMs: preset.baseMs,
+    incrementMs: preset.incrementMs,
+  });
+}
+
+export function createCustomClockState(control: ClockControl): ClockState {
+  return stateFromControl("custom", control);
 }
 
 export function liveRemaining(
@@ -94,6 +117,10 @@ function maybeFlag(state: ClockState): ClockState {
   };
 }
 
+function idleBlocked(state: ClockState): boolean {
+  return state.status === "running" || state.status === "paused";
+}
+
 export function reduceClock(
   state: ClockState,
   event: ClockEvent,
@@ -128,19 +155,25 @@ export function reduceClock(
       };
     }
     case "reset": {
-      const preset = presetById(state.presetId);
+      const next =
+        state.presetId === "custom"
+          ? createCustomClockState(state.control)
+          : createInitialClockState(state.presetId);
+      return { ...next, opponent: state.opponent };
+    }
+    case "setPreset": {
+      if (idleBlocked(state)) return state;
       return {
-        ...createInitialClockState(preset.id),
+        ...createInitialClockState(event.presetId),
         opponent: state.opponent,
       };
     }
-    case "setPreset": {
-      if (state.status === "running" || state.status === "paused") {
-        return state;
-      }
-      const preset = presetById(event.presetId);
+    case "setCustomControl": {
+      if (idleBlocked(state)) return state;
+      const control = controlFromCustom(event.baseMinutes, event.incrementSeconds);
+      if (!control) return state;
       return {
-        ...createInitialClockState(preset.id),
+        ...createCustomClockState(control),
         opponent: state.opponent,
       };
     }

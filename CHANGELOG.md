@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Face-to-face clocks custom Fischer control (feature 64, spec 0063): minutes + increment with Assumed clamps; session persist.
 - Evening charts use ledger pre-event rating (feature 63, spec 0062): standings `preEventRating` (oldRating) for histogram/scatter; fallback to current rating.
 - Evening S09 histogram + strength scatter (feature 62, spec 0061): rating bands and score-rate scatter from standings under MetricTiles; `@lcc/ui` SVG; no new API.
 - Trainers quiz / эрудиция (feature 61, spec 0060): hub mode with Assumed MCQ bank (≥6); correct/wrong/skip reducer; no board/API/rating.
