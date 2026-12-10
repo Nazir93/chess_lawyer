@@ -644,6 +644,10 @@
   margin-bottom: var(--lcc-space-2);
 }
 
+.event-charts-label {
+  margin-top: var(--lcc-space-4);
+}
+
 .event-actions-dock {
   position: sticky;
   bottom: calc(4.75rem + var(--lcc-safe-bottom));

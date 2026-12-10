@@ -23,6 +23,8 @@ export {
   ShareEveningCard,
   StandingsRow,
   MetricTiles,
+  RatingHistogram,
+  StrengthScatter,
   WdlBar,
   GameRow,
   SettingsRow,

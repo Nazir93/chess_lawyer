@@ -449,3 +449,19 @@ Spec: [0060](../specs/0060-trainers-quiz/index.md).
 - [ ] Review it (fresh model): `/check review эрудиция`
 - [x] Document it: `/document эрудиция` · CHANGELOG
 - [x] Sync it: `/sync эрудиция` · `apps/web` AGENTS
+
+### 62. S09 · гистограмма и scatter вечера · in-progress · from spec 0061
+
+Гистограмма состава по рейтингу и scatter «сила vs рейтинг» на S09 после MetricTiles. Client-only из standings.
+Spec: [0061](../specs/0061-evening-analytics-charts/index.md).
+**Done when:** helpers + SVG на S09; bands Assumed; scatter при ≥3 партиях; без нового API.
+
+- [x] Design it (spec): `/architect evening charts` · [0061](../specs/0061-evening-analytics-charts/index.md)
+- [x] Build it: `/develop evening charts` · `apps/web` (+ `@lcc/ui` SVG) · branch `feat/evening-analytics-charts`
+  - [ ] Helpers + tests
+  - [ ] S09 UI + i18n
+- [ ] Verify it: `/check verify evening charts`
+- [ ] Test it: `/test evening charts`
+- [ ] Review it (fresh model): `/check review evening charts`
+- [ ] Document it: `/document evening charts`
+- [ ] Sync it: `/sync evening charts`

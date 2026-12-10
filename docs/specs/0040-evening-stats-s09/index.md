@@ -60,8 +60,8 @@
 
 ## Follow-up
 
-- [ ] Гистограмма состава по рейтингу
-- [ ] Scatter «сила vs рейтинг»
+- [x] Гистограмма состава по рейтингу → feature **62** / spec [0061](../0061-evening-analytics-charts/index.md)
+- [x] Scatter «сила vs рейтинг» → feature **62** / spec [0061](../0061-evening-analytics-charts/index.md)
 - [ ] Сводка ходов/флагов после интеграции часов
 
 ## Rationale
