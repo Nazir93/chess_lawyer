@@ -39,6 +39,13 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("trainers.mateNDoneTitle")).toMatch(/Мат в N/);
   });
 
+  it("exposes trainers quiz keys (spec 0060)", () => {
+    expect(t("trainers.quizTitle")).toBe("Эрудиция");
+    expect(t("trainers.quizBlurb")).toMatch(/вопрос/i);
+    expect(t("trainers.quizWrong")).toMatch(/Неверный/i);
+    expect(t("trainers.quizDoneTitle")).toMatch(/Эрудиция/);
+  });
+
   it("exposes visual parity host and Now copy (spec 0057)", () => {
     expect(t("events.organizerLabel", { name: "Анна" })).toBe("Анна · организатор");
     expect(t("now.emptyBody")).toMatch(/тренажёр/i);

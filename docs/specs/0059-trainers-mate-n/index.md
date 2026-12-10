@@ -75,7 +75,7 @@ Active members open «Мат в N» from the trainers hub and solve multi move m
 
 ## Follow-up
 
-- [ ] Quiz / эрудиция mode
+- [x] Quiz / эрудиция mode → feature **61** / spec [0060](../0060-trainers-quiz/index.md)
 - [ ] Hub selector for N (2 / 3)
 - [ ] Club puzzle bank
 - [ ] Evening analytics histogram / scatter (0040)
