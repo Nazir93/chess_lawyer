@@ -152,7 +152,7 @@ Draft contacts/Telegram from env `TELEGRAM_BOT_USERNAME`. No member photos until
 
 ## Follow-up
 
-- [ ] Q01 answer → set operator texts, enable `LEADS_PUBLIC_ENABLED` on staging/prod.
+- [x] Q01 answer → set operator texts (Асланов Назир Имамудинович, 2026-12-10); enable `LEADS_PUBLIC_ENABLED` on staging/prod when ops flips the flag.
 - [ ] Q33 content/assets → replace drafts, set `SITE_INDEXING=true`, submit Search Console / Webmaster.
 - [ ] Feature 8 polish if invite deep links from A12 need UX tweaks.
 - [ ] Optional CI Lighthouse budget job.

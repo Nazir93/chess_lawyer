@@ -24,7 +24,7 @@ export async function seedPrivacyDocuments(
       id: newId(),
       document,
       version: "1",
-      bodyMd: `# ${document}\n\nОператор: ${operatorPlaceholder}\n\nТекст политики будет уточнён после ответа на Q01.`,
+      bodyMd: `# ${document}\n\nОператор: ${operatorPlaceholder}\n\nЧерновой текст до акта; публичная индексация сайта ждёт Q33.`,
     });
     inserted += 1;
   }

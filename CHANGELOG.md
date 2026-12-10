@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Q01 operator FIO recorded: Асланов Назир Имамудинович (privacy/consent defaults, handoff, open-questions); act still waits on Q33 and production domain/S3.
 - Face-to-face clocks custom Fischer control (feature 64, spec 0063): minutes + increment with Assumed clamps; session persist.
 - Evening charts use ledger pre-event rating (feature 63, spec 0062): standings `preEventRating` (oldRating) for histogram/scatter; fallback to current rating.
 - Evening S09 histogram + strength scatter (feature 62, spec 0061): rating bands and score-rate scatter from standings under MetricTiles; `@lcc/ui` SVG; no new API.

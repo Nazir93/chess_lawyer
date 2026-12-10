@@ -3,7 +3,7 @@ import { ru } from "@lcc/i18n";
 import BaseLayout from "../layouts/BaseLayout.astro";
 const s = ru.site;
 const operator =
-  import.meta.env.PUBLIC_PRIVACY_OPERATOR ?? "Физическое лицо (ФИО уточняется)";
+  import.meta.env.PUBLIC_PRIVACY_OPERATOR ?? "Асланов Назир Имамудинович";
 ---
 
 <BaseLayout title={s.privacyTitle} description={s.privacyTitle} canonicalPath="/privacy/">
@@ -12,8 +12,9 @@ const operator =
     <p class="draft muted">{s.draftNotice}</p>
     <p>Оператор: {operator}</p>
     <p>
-      Документ будет утверждён после ответа на Q01. До этого текст носит черновой характер и
-      не является основанием для боевого сбора данных.
+      Оператор персональных данных и владелец ПО — физическое лицо {operator}. Полный юридический
+      текст политики может уточняться до акта; до включения публичной формы и индексации сайт
+      остаётся на черновиках (Q33).
     </p>
     <p><a href="/">{ru.actions.back}</a></p>
   </main>

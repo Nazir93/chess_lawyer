@@ -42,7 +42,7 @@ async function main() {
     }
 
     const operator =
-      process.env.PRIVACY_OPERATOR_PLACEHOLDER ?? "Физическое лицо (ФИО уточняется)";
+      process.env.PRIVACY_OPERATOR_PLACEHOLDER ?? "Асланов Назир Имамудинович";
     const privacyInserted = await seedPrivacyDocuments(db, operator);
 
     console.log(
