@@ -5,6 +5,14 @@ export const ru = {
     meta: "Moscow · Est. 2027",
     subtitle: "Private Intellectual Society",
   },
+  /** Telegram Bot API profile (setMyName / descriptions / menu button). Spec 0011. */
+  bot: {
+    profileName: "Lawyer Chess Club",
+    description:
+      "Закрытый шахматный клуб юристов Москвы: анонсы вечеров, запись на турниры, рейтинг. Вступление только по приглашению.",
+    shortDescription: "Закрытый клуб. Вход по приглашению.",
+    openApp: "Открыть приложение",
+  },
   nav: {
     home: "Главная",
     events: "События",

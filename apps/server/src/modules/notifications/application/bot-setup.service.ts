@@ -1,5 +1,6 @@
 import { Injectable, Logger, OnModuleInit } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { t } from "@lcc/i18n";
 import type { AppEnv } from "../../../env.js";
 import { TelegramBotClient } from "../infra/telegram-bot.client.js";
 
@@ -23,11 +24,10 @@ export class BotSetupService implements OnModuleInit {
     }
 
     const appOrigin = this.config.get("APP_ORIGIN", { infer: true });
-    await this.bot.setChatMenuButton(appOrigin);
-    await this.bot.setMyDescription(
-      "Закрытый шахматный клуб юристов Москвы. Вступление только по приглашению администрации.",
-    );
-    await this.bot.setMyShortDescription("Закрытый клуб. Вход по приглашению.");
+    await this.bot.setMyName(t("bot.profileName"));
+    await this.bot.setChatMenuButton(appOrigin, t("bot.openApp"));
+    await this.bot.setMyDescription(t("bot.description"));
+    await this.bot.setMyShortDescription(t("bot.shortDescription"));
 
     const webhookUrl = this.config.get("TELEGRAM_WEBHOOK_URL", { infer: true });
     const secret = this.config.get("TELEGRAM_WEBHOOK_SECRET", { infer: true });
