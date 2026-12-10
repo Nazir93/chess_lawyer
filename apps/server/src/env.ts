@@ -31,9 +31,7 @@ export const envSchema = z
     PUBLIC_SITE_ORIGIN: z.string().default("http://localhost:4321"),
     SMARTCAPTCHA_SERVER_KEY: z.string().default(""),
     CAPTCHA_BYPASS_TOKEN: z.string().default(""),
-    PRIVACY_OPERATOR_PLACEHOLDER: z
-      .string()
-      .default("Физическое лицо (ФИО уточняется)"),
+    PRIVACY_OPERATOR_PLACEHOLDER: z.string().default("Асланов Назир Имамудинович"),
     SUPERADMIN_TELEGRAM_IDS: z.string().default(""),
     SESSION_COOKIE_SECURE: boolFromEnv,
     TELEGRAM_BOT_TOKEN: z.string().default(""),

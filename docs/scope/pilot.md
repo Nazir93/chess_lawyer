@@ -5,7 +5,7 @@
 ### 34. Пилот и приёмка на стенде · in-progress
 
 Закрыть go-live blockers handoff и довести приёмку до акта: ответы Q01/Q33, домены/провайдер Q17/Q21, независимый dry-run, device matrix, k6 на staging, журнал дефектов без critical/high.
-**Done when:** независимый исполнитель поднял систему по `docs/handoff/` (AC-1); `docs/acceptance/*` заполнены на staging; client-matrix и load-results имеют evidence; Q01 ФИО + Q33 ассеты закрыты; VPS/домен сняты с `TODO(customer)`; critical/high дефекты закрыты; акт можно подписывать (вне репозитория). Staging sslip + iOS device pass + k6 NFR02 evidence уже есть (2026-12-06). Parked до данных заказчика: акт (ФИО, Q33 ассеты, боевой домен/S3).
+**Done when:** независимый исполнитель поднял систему по `docs/handoff/` (AC-1); `docs/acceptance/*` заполнены на staging; client-matrix и load-results имеют evidence; Q01 ФИО + Q33 ассеты закрыты; VPS/домен сняты с `TODO(customer)`; critical/high дефекты закрыты; акт можно подписывать (вне репозитория). Staging sslip + iOS device pass + k6 NFR02 evidence уже есть (2026-12-06). Q01 ФИО: Асланов Назир Имамудинович (2026-12-10). Parked до данных заказчика: акт (Q33 ассеты, боевой домен/S3).
 spec [0033](../specs/0033-pilot-acceptance/index.md) · code in `.github/workflows/`, `docs/handoff/`, `docs/acceptance/`, `docs/ops/`
 
 - [x] Design it (spec): `/architect пилот и приёмка`

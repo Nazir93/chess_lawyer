@@ -31,9 +31,9 @@
 
 ## Результат
 
-| Итог       | значение                                                                                     |
-| ---------- | -------------------------------------------------------------------------------------------- |
-| Итог AC-1  | **pass** — human tick Nazir93 2026-11-29                                                     |
-| Supporting | install, OpenAPI, hygiene, health, empty-volume migrate, local compose, DEV_SESSION          |
-| Отложено   | акт / staging / Q33 ассеты / ФИО оператора / VPS / домен — **вернуться**, когда будут данные |
-| Замечания  | Worktree: `C:\Users\admin\Desktop\CHESS_MINI_APP_dryrun`; local demo `:5173`/`:5174`/`:4321` |
+| Итог       | значение                                                                                                 |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| Итог AC-1  | **pass** — human tick Nazir93 2026-11-29                                                                 |
+| Supporting | install, OpenAPI, hygiene, health, empty-volume migrate, local compose, DEV_SESSION                      |
+| Отложено   | акт / Q33 ассеты / боевой VPS/S3 / домен — **вернуться**, когда будут данные (Q01 ФИО закрыт 2026-12-10) |
+| Замечания  | Worktree: `C:\Users\admin\Desktop\CHESS_MINI_APP_dryrun`; local demo `:5173`/`:5174`/`:4321`             |
