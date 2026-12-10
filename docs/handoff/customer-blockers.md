@@ -51,7 +51,7 @@
 
 ## После ответов (чеклист с нашей стороны)
 
-1. Обновить `docs/product/open-questions.md` — Q01 форма decided; Q33 ещё open; Q17/Q21: staging sslip зафиксирован, бой ждёт домен/S3.
+1. Обновить `docs/product/open-questions.md` — Q01 форма + ФИО decided (2026-12-10); Q33 ещё open; Q17/Q21: staging sslip зафиксирован, бой ждёт домен/S3.
 2. Снять `TODO(customer)` в [index.md](./index.md) ownership для staging VPS/бота — **частично**; домен боя / S3 / GlitchTip / release tag остаются.
 3. Независимый человек: [dry-run-log.md](./dry-run-log.md) — **pass** (Nazir93, 2026-11-29).
 4. Staging: device matrix + k6 → `docs/ops/` — **можно на sslip** (вымышленные данные).
