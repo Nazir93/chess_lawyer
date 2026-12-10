@@ -12,7 +12,8 @@ export function startMessage(input: {
   switch (input.base) {
     case "member":
       return {
-        text: "Добро пожаловать в Lawyer Chess Club. Откройте приложение, чтобы увидеть главную и календарь.",
+        // Assumed closed-club voice (ref 02 composition); not Vibe open-city copy.
+        text: "В Lawyer Chess Club мы собираемся, чтобы играть в шахматы и знакомиться. Откройте ближайшее мероприятие в приложении.",
         withAppButton: true,
       };
     case "candidate": {
@@ -45,6 +46,19 @@ export function startMessage(input: {
         withAppButton: true,
       };
   }
+}
+
+/** Caption-style card for nearest upcoming event (ref 02). No fee line (Q06). */
+export function startEventCard(input: {
+  title: string;
+  whenLabel: string;
+  regulation: string | null;
+}): string {
+  const lines = [input.title.trim(), `📅 ${input.whenLabel}`];
+  if (input.regulation?.trim()) {
+    lines.push(`🎯 ${input.regulation.trim()}`);
+  }
+  return lines.join("\n");
 }
 
 export function helpMessage(): string {
