@@ -16,9 +16,9 @@ import { ProfileSeedService } from "../../../modules/profiles/index.js";
 import { RatingService } from "../../../modules/rating/index.js";
 import { TournamentsService } from "../../../modules/tournaments/index.js";
 import { VenuesService } from "../../../modules/venues/index.js";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import { DB, type AppDatabase } from "../../db.module.js";
-import { events as eventsTable } from "../../schema/events.js";
+import { events as eventsTable, registrations } from "../../schema/events.js";
 import { DEMO_PEOPLE, DEMO_VENUES } from "./dataset.js";
 import { assertDemoSeedAllowed } from "./guards.js";
 
@@ -317,6 +317,14 @@ async function main() {
         await rating.onTournamentPublished(published.tournament.id);
       }
 
+      // Check in players before complete so BR11 no-show pass does not wipe the field
+      // (otherwise S09 completionSummary.attendedCount stays 0 while standings exist).
+      for (const mem of [memA, memB]) {
+        await events.checkIn(ratedId, adminUser, {
+          membershipNumber: mem.number,
+        });
+      }
+
       const after = await events.getAdmin(ratedId);
       if (after.status !== "completed") {
         await events.complete(ratedId, actorId);
@@ -333,6 +341,24 @@ async function main() {
             cutoffAt: new Date(now - 3 * 24 * hour),
           })
           .where(eq(eventsTable.id, existingRated.id));
+      }
+      // Older seeds completed without check-in → all no_show while standings exist.
+      const playerA = userIds.get(9000000004)!;
+      const playerB = userIds.get(9000000005)!;
+      const memA = await membership.findActiveByUserId(playerA);
+      const memB = await membership.findActiveByUserId(playerB);
+      const memberIds = [memA?.id, memB?.id].filter(Boolean) as string[];
+      if (memberIds.length > 0) {
+        await db
+          .update(registrations)
+          .set({ status: "attended", checkedInAt: new Date(now - 2 * 24 * hour) })
+          .where(
+            and(
+              eq(registrations.eventId, existingRated.id),
+              inArray(registrations.memberId, memberIds),
+              eq(registrations.status, "no_show"),
+            ),
+          );
       }
     }
 

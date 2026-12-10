@@ -113,4 +113,30 @@
 | UI сортировки таблицы                                               | порядок с API (очки)                      |
 | Чужие лица с референса                                              | не переносим                              |
 
-Следующий скрин: жду от вас (референс + ТЗ + наш дизайн).
+## 09 · Итоговая таблица (`image/photo_2026-11-25_19-11-01 (2).jpg`)
+
+**ТЗ:** S09 итоговая таблица. Спеки **0051** (рейтинг/аватар), **0053** (Δ). Verify (не косметика).
+
+### Verify evidence (local 2026-12-10)
+
+| Check                                                     | Result                                                 |
+| --------------------------------------------------------- | ------------------------------------------------------ |
+| Unit `standings.test.ts` + `standings-enrichment.test.ts` | **7/7 pass**                                           |
+| Unit S09 web (evening/share/cta/spots)                    | **27/27 pass**                                         |
+| Live `GET /v1/events/:id/standings` demo rated            | place, name, points, W/D/L, rating, ratingDelta **ok** |
+| Live detail organizers + completion after seed fix        | attendedCount=2, noShowCount=1 **ok**                  |
+| AC 0051/0053 row chrome on S09                            | wired in `EventsScreen` + `StandingsRow`               |
+
+### Functional fix from this screen
+
+| Bug                                                                                           | Fix                                                                    |
+| --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Demo seed completed without check-in → all `no_show`, `attendedCount=0` while standings exist | `seed/demo/main.ts`: check-in before complete + repair for existing DB |
+
+| Не берём с рефа             | Почему                                |
+| --------------------------- | ------------------------------------- |
+| Сортировка UI               | порядок уже с API (очки + тай-брейки) |
+| Только WDL справа без очков | у нас очки + WDL (ТЗ / swiss)         |
+| Чужие лица                  | не переносим                          |
+
+Следующий скрин: снова **ТЗ + verify/tests**, не только отрисовка.
