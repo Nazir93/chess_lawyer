@@ -6,8 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Staging UC API smoke scripts (pilot 34): `infra/scripts/staging-uc-smoke.mjs` + `staging-uc-smoke-setup.sql` (deadline / capacity waitlist / offer); run inside api container via SSH `id_ed25519_lcc` / Host `lcc-staging`.
+- Reference gap fill (P02 / S13 / S15 / S16 / Sprint): profile PWA install banner, own tournament history on S15, S13 first-place medal count with Russian plurals, S16 inbox install-vs-enable push banner, Sprint start lobby without Vibe score chrome (see `docs/design/reference-gap-log.md`).
+
 ### Fixed
 
+- Demo seed: refresh published «Демо: ближайшая встреча» `startAt` when it has slipped into the past (empty upcoming after re-seed).
+- Own S15 history when hidden from catalog: catalog detail allows the owner to read themselves (`canReadCatalogMember`).
+- S16 install-for-push banner on iOS Safari tabs: show install when `iosLike` even if Push API is absent until Home Screen install.
 - Membership card QR blank on first open: draw after the canvas mounts (refresh no longer races `canvasRef`).
 - Pilot staging load (DEF-001): `THROTTLE_OVERRIDE_HIGH` read via `ThrottlerModule.forRootAsync` (staging/local only; rejected in production); sslip compose defaults override on.
 - S08 past empty after demo seed (DEF-002): member past list includes `completed` even if `startAt` is still in the future; seed uses past `startAt` and backfills older rows.
@@ -15,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Typography: drop Source Serif 4; `--lcc-font-display` is Montserrat like UI (brand card sans).
 - Visual parity for member Mini App/PWA (feature 58, spec 0057 phases A–F): denser Home/shell (display greeting, muted section labels, pill CTAs, TabBar glow), EventCard 16/9 + host «имя · организатор», segmented event tabs + sticky register dock, rating medals, membership card panel, inbox soft cards, trainers mode cards; Phase D remainder closes S03–S05 Invite/Application and P02 InstallPrompt on `shell--auth` (auth panels, numbered install steps, copy-URL primary). Modern Heritage tokens only.
 - Admin visual parity Phase G (feature 59, spec 0058): `apps/admin` on `@lcc/ui` ThemeRoot compact, BrandMark, Button/TextField/Switch; shared `admin-panel` / list / filter chrome; A06 toggle cards for free-play and unrated; results/rating panels; mobile 44px targets. Raw buttons via `:where(button)` so primitives keep their variants.
 

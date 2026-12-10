@@ -103,6 +103,9 @@ export const ru = {
     seats_one: "{{count}} место",
     seats_few: "{{count}} места",
     seats_many: "{{count}} мест",
+    medals_one: "{{count}} медаль",
+    medals_few: "{{count}} медали",
+    medals_many: "{{count}} медалей",
   },
   appName: "Lawyer Chess Club",
   scaffold: "Каркас приложения",
@@ -153,18 +156,20 @@ export const ru = {
     copyUrlDone: "Адрес скопирован",
     copyUrlFailed: "Не удалось скопировать. Выделите адрес в строке браузера вручную.",
     installIosStep1:
-      "Откройте эту страницу в Safari (или другом браузере с «На экран Домой»).",
-    installIosStep2: "Нажмите «Поделиться» (в панели Safari или в меню ⋯).",
-    installIosStep3: "Пролистайте список действий, если нужно.",
-    installIosStep4: "Нажмите «На экран Домой», затем «Добавить».",
-    installIosStep5: "Запустите клуб с новой иконки и войдите через Telegram один раз.",
+      "Откройте эту страницу в Safari — кнопка ниже сделает это за вас. Другие браузеры на iPhone ставить приложения не умеют.",
+    installIosStep2: "В адресной строке внизу нажмите кружок с тремя точками (⋯).",
+    installIosStep3: "В открывшемся меню выберите «Поделиться».",
+    installIosStep4:
+      "Смахните список вверх — он раскроется целиком. Найдите «На экран „Домой“» и нажмите «Добавить».",
+    installIosStep5:
+      "Запустите приложение с новой иконки и войдите через Telegram — один раз.",
+    installTelegramBrowserHint:
+      "Если кнопка открыла страницу внутри Telegram, а не в браузере телефона, скопируйте адрес и вставьте его в браузер сами: установка возможна только оттуда.",
     installAndroidStep1:
       "Откройте эту страницу в Chrome или другом системном браузере.",
     installAndroidStep2:
       "Нажмите «Установить», если браузер предложит, или меню → «Установить приложение».",
     installAndroidStep3: "Запустите клуб с иконки на экране и войдите через Telegram.",
-    installTelegramBrowserHint:
-      "Если страница открылась внутри Telegram, скопируйте адрес и вставьте его в Safari или Chrome: установка возможна только оттуда.",
   },
   invites: {
     eyebrow: "Вступление",
@@ -747,7 +752,7 @@ export const ru = {
     languageRu: "Русский",
     languageEn: "English",
     languageHint:
-      "Сейчас интерфейс на русском. Английский словарь появится позже; выбор сохранится в профиле.",
+      "На нём будут говорить приложение и бот. Поменять можно в любой момент. Пока интерфейс на русском; английский словарь появится позже — выбор уже сохранится в профиле.",
     languageCurrent: "Выбрано: {{label}}",
     themeLight: "Светлая тема",
     tileRating: "Рейтинг",
@@ -758,10 +763,15 @@ export const ru = {
     aboutSection: "О себе",
     displayName: "Имя в клубе",
     about: "О себе",
-    profession: "Профессия",
+    profession: "Профессия / сфера деятельности",
+    professionHint:
+      "По умолчанию видят только администраторы — другим членам не показывается.",
     specialization: "Специализация",
+    specializationHint:
+      "По умолчанию видят только администраторы — другим членам не показывается.",
+    visTelegramHint: "Другие члены смогут написать вам в Telegram",
     externalRating: "Внешний рейтинг (необязательно)",
-    externalRatingUrl: "Ссылка на рейтинг",
+    externalRatingUrl: "Ссылка на внешний профиль или рейтинг",
     ratingTitle: "LCC Rating",
     visibilityTitle: "Видимость в каталоге",
     visCatalog: "Показывать меня в каталоге",
@@ -777,8 +787,10 @@ export const ru = {
     erasureStatus: "Запрос: {{status}}, срок до {{due}}",
     privacyLinkStub: "Политика конфиденциальности — скоро.",
     supportLinkStub: "Поддержка клуба — через бота.",
-    pwaBanner: "Установите приложение на домашний экран для быстрого доступа.",
-    pwaDismiss: "Скрыть подсказку",
+    pwaBannerTitle: "Установить приложение",
+    pwaBanner: "Своя иконка · вход один раз через Telegram · без адресной строки",
+    pwaOpenGuide: "Как установить",
+    pwaDismiss: "Скрыть",
     avatarSaved: "Фото обновлено",
     avatarError: "Не удалось обновить фото",
     avatarTypeError: "Нужен файл JPEG, PNG или WebP",
@@ -793,8 +805,9 @@ export const ru = {
     unread: "Непрочитанных: {{count}}",
     applicationHint: "Откройте статус заявки из меню входа, если вы ещё кандидат.",
     pushBannerTitle: "Уведомления на устройстве",
-    pushBannerBody:
-      "Установите приложение, чтобы получать push на заблокированном экране. Бот по-прежнему основной канал.",
+    pushBannerInstallTitle: "Установите приложение",
+    pushBannerInstallBody: "чтобы получать push уведомления на заблокированном экране",
+    pushBannerBody: "Включите push на этом устройстве. Бот по-прежнему основной канал.",
     pushBannerCta: "Включить push",
     pushBannerNeedInstall: "Сначала установите приложение (добавить на экран «Домой»).",
     pushBannerDone: "Push включены на этом устройстве.",
@@ -880,7 +893,7 @@ export const ru = {
     title: "Сейчас",
     emptyTitle: "Ничего не идёт",
     emptyBody:
-      "Здесь появятся ваш стол, цвет и соперник. Пока откройте часы или тренажёры.",
+      "Здесь появятся начатые события: ваш стол, цвет и соперник. Записаться можно в мероприятиях; пока откройте часы или тренажёры.",
     openClock: "Открыть часы",
     openTrainers: "Тренажёры",
     openSprint: "Спринт",
@@ -890,19 +903,22 @@ export const ru = {
     hubTitle: "Тренажёры",
     hubBody: "Выберите режим. Позиции учебные (демо-банк).",
     sprintTitle: "Спринт",
-    sprintBlurb: "Серия задач на время",
+    sprintBlurb: "Серия задач; таймер считает время серии",
+    sprintIntro:
+      "Решайте задачи одну за другой. Таймер считает время серии. Неверный ход — остаётесь на той же позиции. Спринт заканчивается после всех задач или по «Завершить».",
+    sprintStart: "Начать спринт",
     mate1Title: "Мат в 1",
-    mate1Blurb: "По одной позиции, без таймера",
+    mate1Blurb: "Доведите мат до конца — как в партии",
     mate1NoTimer: "Без таймера",
     mate1DoneTitle: "Мат в 1 завершён",
     mate1DoneBody: "Решено: {{solved}}. Пропущено: {{skipped}}.",
     mateNTitle: "Мат в N",
-    mateNBlurb: "Несколько ходов до мата, без таймера",
+    mateNBlurb: "Несколько ходов до мата — как в партии",
     mateNProgress: "Мат в {{mateIn}} · ход {{move}} из {{moves}}",
     mateNDoneTitle: "Мат в N завершён",
     mateNDoneBody: "Решено: {{solved}}. Пропущено: {{skipped}}.",
     quizTitle: "Эрудиция",
-    quizBlurb: "Вопросы о правилах и клубе",
+    quizBlurb: "Вопросы о правилах и клубе — от простого к трудному",
     quizNoTimer: "Без таймера",
     quizWrong: "Неверный ответ",
     quizDoneTitle: "Эрудиция завершена",
@@ -988,7 +1004,9 @@ type Leaves<T, P extends string = ""> = T extends string
     }[keyof T & string];
 
 export type MessageKey =
-  Exclude<Leaves<RuDictionary>, `plurals.${string}`> | "plurals.seats";
+  | Exclude<Leaves<RuDictionary>, `plurals.${string}`>
+  | "plurals.seats"
+  | "plurals.medals";
 
 type Dict = Record<string, unknown>;
 
@@ -1010,9 +1028,10 @@ function pluralCategory(count: number): "one" | "few" | "many" {
 }
 
 export function t(key: MessageKey, params?: Record<string, string | number>): string {
-  if (key === "plurals.seats") {
+  if (key === "plurals.seats" || key === "plurals.medals") {
     const count = Number(params?.count ?? 0);
-    const pluralKey = `plurals.seats_${pluralCategory(count)}`;
+    const stem = key === "plurals.seats" ? "seats" : "medals";
+    const pluralKey = `plurals.${stem}_${pluralCategory(count)}`;
     const template = getPath(ru as unknown as Dict, pluralKey);
     if (typeof template === "string") {
       return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) =>

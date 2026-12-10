@@ -593,7 +593,7 @@ export function EventsScreen({
       </div>
 
       <div className="events-toolbar">
-        <Button type="button" variant="secondary" onClick={() => setFilterOpen(true)}>
+        <Button type="button" variant="ghost" onClick={() => setFilterOpen(true)}>
           {t("events.filterTrigger", { value: filterLabel(filter) })}
         </Button>
       </div>

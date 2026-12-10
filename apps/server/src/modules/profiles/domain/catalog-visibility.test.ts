@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isListedInCatalog, maskCatalogFields } from "./catalog-visibility.js";
+import {
+  canReadCatalogMember,
+  isListedInCatalog,
+  maskCatalogFields,
+} from "./catalog-visibility.js";
 
 const owner = {
   displayName: "Ann",
@@ -39,5 +43,40 @@ describe("catalog visibility mask", () => {
   it("respects showInCatalog", () => {
     expect(isListedInCatalog({})).toBe(true);
     expect(isListedInCatalog({ showInCatalog: false })).toBe(false);
+  });
+});
+
+describe("canReadCatalogMember (Q03 self history)", () => {
+  it("allows the owner even when hidden from the catalog", () => {
+    expect(
+      canReadCatalogMember({
+        viewerIsAdmin: false,
+        viewerUserId: "u1",
+        targetUserId: "u1",
+        visibilityFlags: { showInCatalog: false },
+      }),
+    ).toBe(true);
+  });
+
+  it("blocks other members when the target is hidden", () => {
+    expect(
+      canReadCatalogMember({
+        viewerIsAdmin: false,
+        viewerUserId: "u2",
+        targetUserId: "u1",
+        visibilityFlags: { showInCatalog: false },
+      }),
+    ).toBe(false);
+  });
+
+  it("allows admins for hidden members", () => {
+    expect(
+      canReadCatalogMember({
+        viewerIsAdmin: true,
+        viewerUserId: "admin",
+        targetUserId: "u1",
+        visibilityFlags: { showInCatalog: false },
+      }),
+    ).toBe(true);
   });
 });

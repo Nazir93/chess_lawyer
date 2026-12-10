@@ -6,6 +6,7 @@ import {
   isLikelyTelegramInAppBrowser,
   isStandalonePwa,
 } from "../../platform/pwa/telegram-login.js";
+import { installPrimaryAction, showOpenInBrowser } from "./install-cta.js";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -88,6 +89,17 @@ export function InstallPrompt({ onDone }: Props) {
       : t("auth.installOnBrowser");
 
   const steps = ios ? iosSteps : androidSteps;
+  const preferOpenBrowser = ios;
+  const primary = installPrimaryAction({
+    hasDeferredPrompt: Boolean(deferred),
+    inTelegramBrowser,
+    preferOpenBrowser,
+  });
+  const openBrowserVisible = showOpenInBrowser({
+    hasDeferredPrompt: Boolean(deferred),
+    inTelegramBrowser,
+    preferOpenBrowser,
+  });
 
   return (
     <main className="shell shell--auth">
@@ -97,9 +109,6 @@ export function InstallPrompt({ onDone }: Props) {
       <div className="auth-panel">
         <p>{t("auth.installBody")}</p>
       </div>
-      {inTelegramBrowser ? (
-        <p className="muted install-hint">{t("auth.installTelegramBrowserHint")}</p>
-      ) : null}
       <section className="install-guide" aria-label={t("auth.installGuideLabel")}>
         <p className="eyebrow">{guideLabel}</p>
         <ol className="install-steps">
@@ -110,23 +119,32 @@ export function InstallPrompt({ onDone }: Props) {
       </section>
       <div className="stack">
         {deferred ? (
-          <Button type="button" onClick={() => void install()}>
+          <Button
+            type="button"
+            variant={primary === "install" ? "primary" : "secondary"}
+            onClick={() => void install()}
+          >
             {t("auth.installCta")}
           </Button>
         ) : null}
-        {inTelegramBrowser && !deferred ? (
-          <Button type="button" variant="secondary" onClick={openInBrowser}>
+        {openBrowserVisible ? (
+          <Button
+            type="button"
+            variant={primary === "open_browser" ? "primary" : "secondary"}
+            onClick={openInBrowser}
+          >
             {t("auth.openInBrowser")}
           </Button>
         ) : null}
         <Button
           type="button"
-          variant={deferred ? "secondary" : "primary"}
+          variant={primary === "copy_url" ? "primary" : "secondary"}
           onClick={() => void copyUrl()}
         >
           {copied ? t("auth.copyUrlDone") : t("auth.copyUrl")}
         </Button>
         {copyError ? <p className="invite-error">{t("auth.copyUrlFailed")}</p> : null}
+        <p className="muted install-hint">{t("auth.installTelegramBrowserHint")}</p>
         <Button type="button" variant="ghost" onClick={skip}>
           {t("auth.installSkip")}
         </Button>

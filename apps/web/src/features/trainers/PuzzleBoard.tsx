@@ -110,7 +110,10 @@ export function PuzzleBoard({
               aria-label={alg}
             >
               {piece ? (
-                <span className="sprint-piece" aria-hidden>
+                <span
+                  className={`sprint-piece sprint-piece--${pieceColor(piece)}`}
+                  aria-hidden
+                >
                   {pieceGlyph(piece)}
                 </span>
               ) : null}

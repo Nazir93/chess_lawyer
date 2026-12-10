@@ -215,6 +215,23 @@ async function main() {
         actorId,
       );
       await events.publish(upcoming.id, actorId);
+    } else {
+      // Re-run seed days later: published demo stayed in the past → empty upcoming tab.
+      const existingUpcoming = listed.items.find((e) => e.title === upcomingTitle);
+      if (
+        existingUpcoming &&
+        existingUpcoming.status === "published" &&
+        new Date(existingUpcoming.startAt).getTime() <= now
+      ) {
+        await events.update(
+          existingUpcoming.id,
+          {
+            startAt: new Date(now + 3 * 24 * hour).toISOString(),
+            cutoffAt: new Date(now + 2 * 24 * hour).toISOString(),
+          },
+          actorId,
+        );
+      }
     }
 
     let ratedEventId: string | null = null;

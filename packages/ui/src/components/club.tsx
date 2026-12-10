@@ -544,16 +544,23 @@ export function SettingsRow({
 
 export function SettingsSwitchRow({
   label,
+  description,
   checked,
   onCheckedChange,
 }: {
   label: string;
+  description?: string;
   checked: boolean;
   onCheckedChange: (next: boolean) => void;
 }) {
   return (
     <div className="lcc-settings-row">
-      <span>{label}</span>
+      <span className="lcc-settings-row__text">
+        <span>{label}</span>
+        {description ? (
+          <span className="lcc-settings-row__description">{description}</span>
+        ) : null}
+      </span>
       <Switch checked={checked} onCheckedChange={onCheckedChange} aria-label={label} />
     </div>
   );
@@ -613,8 +620,17 @@ export function TabBar({
     { id: "rating" as const, label: t("nav.rating"), Icon: Trophy },
     { id: "profile" as const, label: t("nav.profile"), Icon: User },
   ];
+  const activeIndex = Math.max(
+    0,
+    items.findIndex((item) => item.id === active),
+  );
   return (
     <nav className="lcc-tab-bar" aria-label={t("a11y.mainNav")}>
+      <span
+        className="lcc-tab-bar__thumb"
+        aria-hidden
+        style={{ transform: `translateX(${activeIndex * 100}%)` }}
+      />
       {items.map(({ id, label, Icon }) => {
         const isActive = active === id;
         return (

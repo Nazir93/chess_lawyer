@@ -2,6 +2,8 @@
 
 **Staging evidence 2026-12-06 UTC (evening re-smoke)** · `https://app.85-198-87-91.sslip.io` · `lcc/api:sslip` + `lcc/web:sslip` (trainers `de26e8d`) · fictional `seed:demo` only.
 
+**Re-smoke 2026-12-10:** стенд жив; API smoke **20/20** (deadline/capacity/waitlist/offer/expire→next). Незакрыто: bot Telegram observe (demo chat not found), Android/Desktop/PWA devices.
+
 ## Автотесты (наличие / зелёный CI)
 
 - [x] Правила доступа по матрице 3.2 — covered in repo unit/integration; staging smoke: suspended denied home
@@ -9,7 +11,7 @@
 - [x] Бизнес правила **BR01–BR18** — settings seeded; repo tests
 - [x] Расчёт рейтинга на проверочных примерах — repo + staging standings showed rating/Δ after seed
 - [x] Конкурентная запись (UC02) — register-peak 12 VU ran on published demo event after DEF-001 fix (capacity assert still manual)
-- [ ] Лист ожидания (UC03) — pending staging scenario
+- [x] Лист ожидания (UC03) — re-smoke 2026-12-10: waitlisted → offered → expire → next offered
 - [x] Проверка подписи Telegram (Mini App initData и Telegram Login) — Mini App initData verified on staging; Login Widget pending device
 
 ## Ручная матрица устройств
@@ -41,5 +43,5 @@
 ## Акт
 
 - [x] Тестовый стенд доступен заказчику — sslip URLs live (app/admin/site 200)
-- [ ] UC чек лист заполнен → [uc-checklist.md](./uc-checklist.md) (partial; UC02 register/idempotency + UC03 cancel closed via API smoke)
+- [ ] UC чек лист заполнен → [uc-checklist.md](./uc-checklist.md) (partial; UC02–03 API path closed 2026-12-10 except bot observe + UC03-AC4 expire; UC01/04/05/07 admin·device still open)
 - [x] Журнал дефектов: нет открытых critical/high → [defects.md](./defects.md) (open: medium only)

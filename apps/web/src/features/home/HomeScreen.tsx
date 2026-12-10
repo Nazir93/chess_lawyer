@@ -165,6 +165,7 @@ export function HomeScreen({
       <ProfileScreen
         theme={theme}
         setTheme={setTheme}
+        selfUserId={selfUserId}
         onHome={() => setScreen({ kind: "home" })}
         onEvents={() => setScreen({ kind: "events" })}
         onRating={() => setScreen({ kind: "rating" })}
@@ -245,6 +246,9 @@ export function HomeScreen({
         <section className="home-section">
           <p className="home-section-label">{t("now.title")}</p>
           <article className="home-card home-now">
+            <div className="home-now__mark" aria-hidden>
+              <BrandMark showWordmark={false} />
+            </div>
             <EmptyState title={t("now.emptyTitle")} body={t("now.emptyBody")} />
             <div className="home-now-actions">
               <Button type="button" onClick={() => setScreen({ kind: "clock" })}>
@@ -252,7 +256,7 @@ export function HomeScreen({
               </Button>
               <Button
                 type="button"
-                variant="secondary"
+                variant="ghost"
                 onClick={() => setScreen({ kind: "trainers" })}
               >
                 {t("now.openTrainers")}
