@@ -139,4 +139,23 @@
 | Только WDL справа без очков | у нас очки + WDL (ТЗ / swiss)         |
 | Чужие лица                  | не переносим                          |
 
-Следующий скрин: снова **ТЗ + verify/tests**, не только отрисовка.
+## 10 · Неявки + upcoming (`image/photo_2026-11-25_19-11-01.jpg`)
+
+**ТЗ:** S09 список неявок + Q28. Findings: те же поля профиля (аватар, имя, рейтинг).
+
+### Verify evidence
+
+| Check                                      | Result                                      |
+| ------------------------------------------ | ------------------------------------------- |
+| Unit Q28 (org sees all / member only self) | **pass**                                    |
+| Live member attended → `noShows=[]`        | **ok**                                      |
+| Live org → sees no-show names              | **ok**                                      |
+| Enrichment avatar + rating + provisional   | **added** (Assumed beyond 0038 displayName) |
+
+| Не берём                      | Почему         |
+| ----------------------------- | -------------- |
+| «ЭТО ЖЕ» секция Vibe          | нет в ТЗ       |
+| ★ рейтинг кофейни на upcoming | нет в продукте |
+| Чужие лица                    | не переносим   |
+
+Следующий скрин: ТЗ + verify/tests.

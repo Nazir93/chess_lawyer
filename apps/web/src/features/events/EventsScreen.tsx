@@ -456,11 +456,34 @@ export function EventsScreen({
             ) : null}
             {detail.noShows.length > 0 ? (
               <section className="home-card">
-                <p className="home-section-label">{t("events.noShowsTitle")}</p>
-                <ul className="home-standings">
+                <p className="home-section-label">
+                  {t("events.noShowsTitleCount", {
+                    count: String(
+                      detail.completionSummary?.noShowCount ?? detail.noShows.length,
+                    ),
+                  })}
+                </p>
+                <ul className="event-noshows">
                   {detail.noShows.map((row, i) => (
                     <li key={`${row.displayName}-${i}`} className="event-noshow-row">
-                      {row.displayName}
+                      <Avatar
+                        name={row.displayName}
+                        src={fileUrl(row.avatarUrl ?? null) ?? undefined}
+                      />
+                      <div className="event-noshow-row__text">
+                        <span className="event-noshow-row__name">
+                          {row.displayName}
+                        </span>
+                        {row.rating != null ? (
+                          <span className="muted event-noshow-row__rating">
+                            {row.provisional
+                              ? t("events.ratingProvisionalMark", {
+                                  rating: String(row.rating),
+                                })
+                              : String(row.rating)}
+                          </span>
+                        ) : null}
+                      </div>
                     </li>
                   ))}
                 </ul>

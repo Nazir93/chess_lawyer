@@ -569,6 +569,8 @@ export const ru = {
     completionTitle: "Итоги вечера",
     organizerLabel: "{{name}} · организатор",
     noShowsTitle: "Не пришли",
+    noShowsTitleCount: "{{count}} зарегистрировались, но не пришли",
+    ratingProvisionalMark: "{{rating}}?",
     openDetail: "Открыть",
     nextUpcomingTitle: "Ближайшая встреча",
     nextUpcomingCta: "Записаться",
