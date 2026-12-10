@@ -364,6 +364,8 @@ describe("EventsService", () => {
     expect(items[0]?.cutoffAt).toBe("2030-12-31T18:00:00.000Z");
     expect(items[0]?.hostName).toBeNull();
     expect(items[0]?.myRegistration).toBeNull();
+    expect(items[0]?.capacity).toBeNull();
+    expect(items[0]?.registeredCount).toBe(0);
   });
 
   it("masks hidden catalog members in participantsPreview", async () => {

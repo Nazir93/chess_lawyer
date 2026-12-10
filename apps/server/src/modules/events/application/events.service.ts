@@ -1137,6 +1137,8 @@ export class EventsService {
         status: row.status,
         startAt: row.startAt.toISOString(),
         cutoffAt: row.cutoffAt.toISOString(),
+        capacity: row.capacity,
+        registeredCount: row.registeredCount,
         venueName: row.venueName,
         regulation: regulationLine(
           row.type,

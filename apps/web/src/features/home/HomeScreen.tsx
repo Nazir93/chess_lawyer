@@ -25,6 +25,7 @@ import { formatRatingDelta, winRatePct } from "../rating/format.js";
 import { AnnouncementsScreen } from "./AnnouncementsScreen.js";
 import { coverFromFileId } from "../events/api.js";
 import { eventCardCtaLabel } from "../events/event-card-cta-label.js";
+import { spotsLabel } from "../events/spots-label.js";
 import { fileUrl } from "../catalog/api.js";
 import { fetchHome } from "./api.js";
 
@@ -285,10 +286,12 @@ export function HomeScreen({
                       ? t("events.organizerLabel", { name: ev.hostName })
                       : undefined
                   }
+                  spotsLabel={spotsLabel(ev)}
                   avatars={ev.participantsPreview.map((p) => ({
                     name: p.displayName,
                     src: fileUrl(p.avatarUrl) ?? undefined,
                   }))}
+                  peopleTotal={ev.registeredCount}
                   ctaLabel={eventCardCtaLabel({
                     status: ev.status,
                     cutoffAt: ev.cutoffAt,

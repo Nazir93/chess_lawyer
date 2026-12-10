@@ -46,6 +46,7 @@ export function EventCard({
   spotsLabel,
   ctaLabel,
   avatars = [],
+  peopleTotal,
   onCta,
   past,
   statusSlot,
@@ -59,12 +60,18 @@ export function EventCard({
   spotsLabel?: string;
   ctaLabel?: string;
   avatars?: Array<{ name: string; src?: string }>;
+  /** Total registered (or known) people; drives AvatarStack +N beyond preview slice. */
+  peopleTotal?: number;
   onCta?: () => void;
   past?: boolean;
   statusSlot?: ReactNode;
   /** Spec 0050: up to 3 podium rows on past cards. */
   resultsTop?: Array<{ place: number; displayName: string; pointsLabel: string }>;
 }) {
+  const shown = Math.min(avatars.length, 5);
+  const total = peopleTotal ?? avatars.length;
+  const overflow = total > shown ? `+${total - shown}` : undefined;
+
   return (
     <article className="lcc-event-card">
       <div className="lcc-event-card__media">
@@ -100,10 +107,7 @@ export function EventCard({
         ) : null}
         <div className="lcc-event-card__footer">
           {avatars.length ? (
-            <AvatarStack
-              people={avatars.slice(0, 5)}
-              overflowLabel={avatars.length > 5 ? `+${avatars.length - 5}` : undefined}
-            />
+            <AvatarStack people={avatars.slice(0, 5)} overflowLabel={overflow} />
           ) : (
             <span />
           )}

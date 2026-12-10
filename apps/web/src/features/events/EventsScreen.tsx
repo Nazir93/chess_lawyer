@@ -38,6 +38,7 @@ import { showEventRegisterCta } from "./event-card-cta.js";
 import { eventCardCtaLabel } from "./event-card-cta-label.js";
 import { showUpcomingStatusBadge } from "./event-list-chrome.js";
 import { toCardResultsTop } from "./past-results-top.js";
+import { spotsLabel } from "./spots-label.js";
 import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
 import { fetchMyProfile } from "../profile/api.js";
@@ -63,13 +64,6 @@ const HIST_BAND_KEYS: Record<HistogramBandId, MessageKey> = {
   r1600: "events.histBand.r1600",
   r1800: "events.histBand.r1800",
 };
-
-function spotsLabel(ev: { capacity: number | null; registeredCount: number }): string {
-  if (ev.capacity == null) return t("events.capacityUnlimited");
-  return t("plurals.seats", {
-    count: Math.max(ev.capacity - ev.registeredCount, 0),
-  });
-}
 
 function previewAvatars(
   preview: Array<{ displayName: string; avatarUrl: string | null }>,
@@ -273,6 +267,7 @@ export function EventsScreen({
                   : undefined
               }
               avatars={previewAvatars(detail.participantsPreview)}
+              peopleTotal={detail.registeredCount}
               past={detail.status === "completed" || detail.status === "cancelled"}
               statusSlot={
                 <Badge tone={statusTone("event", detail.status)}>
@@ -477,6 +472,7 @@ export function EventsScreen({
                   }
                   spotsLabel={spotsLabel(nextUpcoming)}
                   avatars={previewAvatars(nextUpcoming.participantsPreview)}
+                  peopleTotal={nextUpcoming.registeredCount}
                   ctaLabel={eventCardCtaLabel({
                     status: nextUpcoming.status,
                     cutoffAt: nextUpcoming.cutoffAt,
@@ -593,6 +589,7 @@ export function EventsScreen({
                       : undefined
                   }
                   avatars={previewAvatars(ev.participantsPreview)}
+                  peopleTotal={ev.registeredCount}
                   ctaLabel={eventCardCtaLabel({
                     status: ev.status,
                     cutoffAt: ev.cutoffAt,
