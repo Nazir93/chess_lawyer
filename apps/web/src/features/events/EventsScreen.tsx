@@ -292,8 +292,7 @@ export function EventsScreen({
               </section>
             ) : null}
             {hasStandings ? (
-              <section className="home-card">
-                <p className="home-section-label">{t("events.standingsTitle")}</p>
+              <section className="home-card event-standings-cta">
                 <Button
                   type="button"
                   variant="secondary"
@@ -311,10 +310,16 @@ export function EventsScreen({
               <section className="home-card">
                 <p className="home-section-label">{t("events.completionTitle")}</p>
                 <p>
-                  {t("events.completionSummary", {
-                    attended: String(detail.completionSummary.attendedCount),
-                    noShows: String(detail.completionSummary.noShowCount),
-                  })}
+                  {standings?.eveningStats
+                    ? t("events.completionSummaryWithGames", {
+                        attended: String(detail.completionSummary.attendedCount),
+                        noShows: String(detail.completionSummary.noShowCount),
+                        games: String(standings.eveningStats.games),
+                      })
+                    : t("events.completionSummary", {
+                        attended: String(detail.completionSummary.attendedCount),
+                        noShows: String(detail.completionSummary.noShowCount),
+                      })}
                 </p>
               </section>
             ) : null}

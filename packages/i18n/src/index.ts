@@ -560,6 +560,9 @@ export const ru = {
     standingsPoints: "Очки",
     standingsRecord: "+W =D −L",
     completionSummary: "Пришли: {{attended}} · Неявки: {{noShows}}",
+    /** TZ S09: краткие итоги — участники + партии (games count from eveningStats when published). */
+    completionSummaryWithGames:
+      "Пришли: {{attended}} · Неявки: {{noShows}} · Партий: {{games}}",
     completionTitle: "Итоги вечера",
     organizerLabel: "{{name}} · организатор",
     noShowsTitle: "Не пришли",
