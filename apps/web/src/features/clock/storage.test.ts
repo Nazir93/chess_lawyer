@@ -49,4 +49,18 @@ describe("clock sessionStorage", () => {
     persistClock(s);
     expect(loadClock()?.opponent?.displayName).toBe("Анна");
   });
+
+  it("restores custom control (spec 0063)", () => {
+    let s = createInitialClockState("5+3");
+    s = reduceClock(
+      s,
+      { type: "setCustomControl", baseMinutes: 9, incrementSeconds: 1 },
+      0,
+    );
+    persistClock(s);
+    const loaded = loadClock();
+    expect(loaded?.presetId).toBe("custom");
+    expect(loaded?.control).toEqual({ baseMs: 9 * 60_000, incrementMs: 1_000 });
+    expect(loaded?.remainingMs.top).toBe(9 * 60_000);
+  });
 });

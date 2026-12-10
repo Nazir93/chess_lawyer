@@ -850,6 +850,36 @@
   font-weight: 600;
 }
 
+.clock-custom {
+  display: grid;
+  gap: var(--lcc-space-3);
+  margin-top: var(--lcc-space-4);
+  padding-top: var(--lcc-space-4);
+  border-top: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
+}
+
+.clock-custom__title {
+  margin: 0;
+  font-weight: 600;
+}
+
+.clock-custom__field {
+  display: grid;
+  gap: 0.35rem;
+  font-size: var(--lcc-text-sm);
+  color: var(--lcc-muted);
+}
+
+.clock-custom__field input {
+  min-height: 2.75rem;
+  border-radius: var(--lcc-radius-md);
+  border: 1px solid var(--lcc-border);
+  background: var(--lcc-surface);
+  color: var(--lcc-fg);
+  font: inherit;
+  padding: 0.5rem 0.75rem;
+}
+
 .clock-pick-row {
   display: flex;
   align-items: center;

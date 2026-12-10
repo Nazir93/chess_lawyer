@@ -170,7 +170,7 @@ Tracer Bullet: thin end to end UI + domain first, then thicken presets/picker/pe
 
 - [ ] Live pairing / table / color on «Сейчас» when product defines in venue flow (new feature from spec 0034)
 - [ ] Trainers / sprint (рефы 40–41) as separate Stage 2 feature
-- [ ] Optional custom control editor beyond presets
+- [x] Optional custom control editor beyond presets → feature **64** / [0063](../0063-clock-custom-control/index.md)
 - [ ] Persist finished games as casual free games into tournaments only if product asks (links 0025 free games)
 
 ## Rationale
