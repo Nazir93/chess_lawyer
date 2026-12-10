@@ -70,12 +70,26 @@ export class RatingStore {
     memberIds: string[],
     calculationRunId: string,
   ): Promise<Map<string, number>> {
+    const ledger = await this.ledgerInRun(memberIds, calculationRunId);
     const out = new Map<string, number>();
+    for (const [memberId, row] of ledger) {
+      out.set(memberId, row.delta);
+    }
+    return out;
+  }
+
+  /** Latest-run ledger rows: delta + oldRating (spec 0062). */
+  async ledgerInRun(
+    memberIds: string[],
+    calculationRunId: string,
+  ): Promise<Map<string, { delta: number; oldRating: number }>> {
+    const out = new Map<string, { delta: number; oldRating: number }>();
     if (memberIds.length === 0) return out;
     const rows = await this.db
       .select({
         memberId: ratingLedger.memberId,
         delta: ratingLedger.delta,
+        oldRating: ratingLedger.oldRating,
       })
       .from(ratingLedger)
       .where(
@@ -86,7 +100,7 @@ export class RatingStore {
       );
     for (const r of rows) {
       if (r.memberId == null) continue;
-      out.set(r.memberId, r.delta);
+      out.set(r.memberId, { delta: r.delta, oldRating: r.oldRating });
     }
     return out;
   }

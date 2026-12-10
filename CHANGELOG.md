@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Evening charts use ledger pre-event rating (feature 63, spec 0062): standings `preEventRating` (oldRating) for histogram/scatter; fallback to current rating.
 - Evening S09 histogram + strength scatter (feature 62, spec 0061): rating bands and score-rate scatter from standings under MetricTiles; `@lcc/ui` SVG; no new API.
 - Trainers quiz / эрудиция (feature 61, spec 0060): hub mode with Assumed MCQ bank (≥6); correct/wrong/skip reducer; no board/API/rating.
 - Trainers mate in N (feature 60, spec 0059): hub mode with multi-step Assumed mate-in-2 bank (legal main lines); opponent reply baked into next FEN; `chess.js` bank tests; no API / rating.

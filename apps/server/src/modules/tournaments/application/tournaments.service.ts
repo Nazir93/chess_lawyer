@@ -417,17 +417,20 @@ export class TournamentsService {
     const labels = await this.store.membershipLabels(memberIds);
     const userIds = [...labels.values()].map((v) => v.userId);
     const emptyRatings = Promise.resolve(new Map<string, number>());
-    const includeDeltas = ratingPolicy === "rated" && Boolean(this.standingsRating);
-    const [names, flags, avatars, ratings, deltas] = await Promise.all([
+    const emptyLedger = Promise.resolve(
+      new Map<string, { delta: number; oldRating: number }>(),
+    );
+    const includeLedger = ratingPolicy === "rated" && Boolean(this.standingsRating);
+    const [names, flags, avatars, ratings, ledger] = await Promise.all([
       this.profiles.getDisplayNames(userIds),
       this.profiles.getVisibilityFlags(userIds),
       this.profiles.getAvatarFileIds(userIds),
       this.standingsRating
         ? this.standingsRating.listCurrentByMemberIds(memberIds)
         : emptyRatings,
-      includeDeltas
-        ? this.standingsRating!.listDeltasForTournament(tournamentId, memberIds)
-        : emptyRatings,
+      includeLedger
+        ? this.standingsRating!.listLedgerForTournament(tournamentId, memberIds)
+        : emptyLedger,
     ]);
     return rows.map((row) => {
       const lab = labels.get(row.memberId);
@@ -439,13 +442,14 @@ export class TournamentsService {
         : HIDDEN_STANDINGS_LABEL;
       const avatarFileId = lab ? avatars.get(lab.userId) : undefined;
       const rating = ratings.get(row.memberId);
-      const ratingDelta = deltas.get(row.memberId);
+      const ledgerRow = ledger.get(row.memberId);
       return {
         ...row,
         membershipNumber: visible ? (lab?.number ?? row.membershipNumber) : undefined,
         displayName,
         rating: rating ?? null,
-        ratingDelta: ratingDelta ?? null,
+        ratingDelta: ledgerRow?.delta ?? null,
+        preEventRating: ledgerRow?.oldRating ?? null,
         avatarUrl: visible && avatarFileId ? `/v1/files/${avatarFileId}/content` : null,
       };
     });
