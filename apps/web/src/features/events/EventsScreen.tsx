@@ -8,6 +8,7 @@ import type {
 } from "@lcc/contracts";
 import {
   AppHeader,
+  Avatar,
   Badge,
   Button,
   EmptyState,
@@ -383,9 +384,35 @@ export function EventsScreen({
                 ) : null}
               </section>
             ) : null}
+            {detail.organizers.length > 0 ? (
+              <section className="home-card">
+                <p className="home-section-label">
+                  {detail.organizers.length > 1
+                    ? t("events.organizersTitleMany")
+                    : t("events.organizersTitle")}
+                </p>
+                <ul className="event-organizers">
+                  {detail.organizers.map((org, i) => (
+                    <li key={`${org.displayName}-${i}`} className="event-organizer-row">
+                      <Avatar name={org.displayName} />
+                      <span>{org.displayName}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {hasStandings && standings ? (
               <section id="event-standings" className="home-card">
-                <p className="home-section-label">{t("events.standingsTitle")}</p>
+                <div className="event-standings-head">
+                  <p className="home-section-label">
+                    {t("events.standingsCount", {
+                      count: String(standings.standings.length),
+                    })}
+                  </p>
+                  <p className="home-section-label event-standings-head__points">
+                    {t("events.standingsPoints")}
+                  </p>
+                </div>
                 <ul className="home-standings">
                   {standings.standings.map((row) => (
                     <li key={row.memberId}>
