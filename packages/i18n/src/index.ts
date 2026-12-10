@@ -5,6 +5,15 @@ export const ru = {
     meta: "Moscow · Est. 2027",
     subtitle: "Private Intellectual Society",
   },
+  /** Telegram Bot API profile (setMyName / descriptions / menu button). Spec 0011. */
+  bot: {
+    profileName: "Lawyer Chess Club",
+    // Ref 03 «Что умеет этот бот?»: intro + value bullets + CTA (closed club; ≤512 Telegram).
+    description:
+      "Закрытый шахматный клуб юристов Москвы — живые встречи за доской.\n\n♟️ Анонсы вечеров, запись и жеребьёвка турниров;\n🤝 Знакомства и общение в клубе;\n📷 История партий и внутренний рейтинг LCC;\n🎲 Задачи и тренажёры между встречами.\n\nНажмите «Старт» — откроем статус и вход в приложение 👇",
+    shortDescription: "Закрытый клуб. Вход по приглашению.",
+    openApp: "Открыть приложение",
+  },
   nav: {
     home: "Главная",
     events: "События",

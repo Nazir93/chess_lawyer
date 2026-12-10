@@ -73,14 +73,18 @@ export class TelegramBotClient {
     });
   }
 
-  async setChatMenuButton(appOrigin: string): Promise<TelegramApiResult> {
+  async setChatMenuButton(appOrigin: string, text: string): Promise<TelegramApiResult> {
     return this.call("setChatMenuButton", {
       menu_button: {
         type: "web_app",
-        text: "Открыть приложение",
+        text,
         web_app: { url: appOrigin },
       },
     });
+  }
+
+  async setMyName(name: string): Promise<TelegramApiResult> {
+    return this.call("setMyName", { name });
   }
 
   async setMyDescription(description: string): Promise<TelegramApiResult> {

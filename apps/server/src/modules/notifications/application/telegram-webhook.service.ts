@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
+import { formatDateTime } from "@lcc/i18n";
 import type { AppEnv } from "../../../env.js";
 import { PrincipalLoader } from "../../access/index.js";
 import {
@@ -7,8 +8,10 @@ import {
   TelegramUpdatesStore,
   UsersLookupStore,
 } from "../../auth/index.js";
+import { EventsService } from "../../events/index.js";
 import {
   helpMessage,
+  startEventCard,
   startMessage,
   type ApplicationStatusLabel,
 } from "../domain/bot-copy.js";
@@ -32,6 +35,7 @@ export class TelegramWebhookService {
     private readonly bot: TelegramBotClient,
     private readonly principals: PrincipalLoader,
     private readonly miniAppAuth: MiniAppAuthService,
+    private readonly events: EventsService,
     private readonly config: ConfigService<AppEnv, true>,
   ) {}
 
@@ -90,6 +94,29 @@ export class TelegramWebhookService {
         ? startKeyboard(appOrigin, handoffUrl)
         : undefined,
     });
+
+    // Ref 02: members get a second message with nearest upcoming (text card; no Vibe media/fee).
+    if (principal.base === "member") {
+      await this.replyNextEventCard(chatId, userId);
+    }
+  }
+
+  private async replyNextEventCard(chatId: number, userId: string): Promise<void> {
+    try {
+      const upcoming = await this.events.listUpcomingSummaries(userId);
+      const next = upcoming[0];
+      if (!next) return;
+      await this.bot.sendMessage({
+        chatId,
+        text: startEventCard({
+          title: next.title,
+          whenLabel: formatDateTime(next.startAt),
+          regulation: next.regulation,
+        }),
+      });
+    } catch {
+      // Start reply already sent; skip card on events failure.
+    }
   }
 }
 
