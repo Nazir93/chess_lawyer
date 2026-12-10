@@ -512,6 +512,74 @@
   font-size: var(--lcc-text-sm);
 }
 
+.lcc-hist {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--lcc-space-2);
+  align-items: end;
+  min-height: 8rem;
+}
+
+.lcc-hist__col {
+  display: grid;
+  gap: 0.25rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.lcc-hist__bar-wrap {
+  width: 100%;
+  height: 5.5rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.lcc-hist__bar {
+  width: 70%;
+  min-height: 0.25rem;
+  border-radius: var(--lcc-radius-sm) var(--lcc-radius-sm) 0 0;
+  background: color-mix(in srgb, var(--lcc-accent) 70%, var(--lcc-fg));
+}
+
+.lcc-hist__bar--empty {
+  min-height: 0;
+}
+
+.lcc-hist__count {
+  margin: 0;
+  font-size: var(--lcc-text-sm);
+  font-weight: 600;
+}
+
+.lcc-hist__label {
+  margin: 0;
+  font-size: 0.65rem;
+  color: var(--lcc-muted);
+  line-height: 1.2;
+}
+
+.lcc-scatter {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.lcc-scatter__axis {
+  stroke: var(--lcc-border);
+  stroke-width: 1;
+}
+
+.lcc-scatter__dot {
+  fill: var(--lcc-accent);
+}
+
+.lcc-scatter__empty {
+  margin: 0;
+  color: var(--lcc-muted);
+  font-size: var(--lcc-text-sm);
+}
+
 .lcc-settings-row {
   display: flex;
   align-items: center;

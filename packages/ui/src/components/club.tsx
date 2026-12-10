@@ -341,6 +341,91 @@ export function MetricTiles({
   );
 }
 
+export function RatingHistogram({
+  bands,
+  ariaLabel,
+}: {
+  bands: Array<{ id: string; label: string; count: number }>;
+  ariaLabel: string;
+}) {
+  const max = Math.max(1, ...bands.map((b) => b.count));
+  return (
+    <div className="lcc-hist" role="img" aria-label={ariaLabel}>
+      {bands.map((band) => (
+        <div className="lcc-hist__col" key={band.id}>
+          <div className="lcc-hist__bar-wrap">
+            <div
+              className={
+                band.count === 0
+                  ? "lcc-hist__bar lcc-hist__bar--empty"
+                  : "lcc-hist__bar"
+              }
+              style={{
+                height: band.count === 0 ? 0 : `${(band.count / max) * 100}%`,
+              }}
+              title={`${band.label}: ${band.count}`}
+            />
+          </div>
+          <p className="lcc-hist__count">{band.count}</p>
+          <p className="lcc-hist__label">{band.label}</p>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function StrengthScatter({
+  points,
+  ariaLabel,
+  emptyLabel,
+}: {
+  points: Array<{ rating: number; scoreRate: number }>;
+  ariaLabel: string;
+  emptyLabel: string;
+}) {
+  if (points.length === 0) {
+    return <p className="lcc-scatter__empty">{emptyLabel}</p>;
+  }
+  const minR = Math.min(...points.map((p) => p.rating));
+  const maxR = Math.max(...points.map((p) => p.rating));
+  const span = maxR - minR;
+  const w = 280;
+  const h = 140;
+  const pad = 12;
+  const plotW = w - pad * 2;
+  return (
+    <svg
+      className="lcc-scatter"
+      viewBox={`0 0 ${w} ${h}`}
+      role="img"
+      aria-label={ariaLabel}
+    >
+      <line
+        className="lcc-scatter__axis"
+        x1={pad}
+        y1={h - pad}
+        x2={w - pad}
+        y2={h - pad}
+      />
+      <line className="lcc-scatter__axis" x1={pad} y1={pad} x2={pad} y2={h - pad} />
+      {points.map((p, i) => {
+        const x =
+          span === 0 ? pad + plotW / 2 : pad + ((p.rating - minR) / span) * plotW;
+        const y = h - pad - p.scoreRate * (h - pad * 2);
+        return (
+          <circle
+            key={`${p.rating}-${p.scoreRate}-${i}`}
+            className="lcc-scatter__dot"
+            cx={x}
+            cy={y}
+            r={4}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
 export function WdlBar({
   wins,
   draws,

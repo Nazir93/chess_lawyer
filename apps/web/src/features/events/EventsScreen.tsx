@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { t, formatDateTime, formatDuration } from "@lcc/i18n";
+import { t, formatDateTime, formatDuration, type MessageKey } from "@lcc/i18n";
 import type {
   EventDetail,
   EventListItem,
@@ -15,6 +15,8 @@ import {
   EventCardPast,
   FilterSheet,
   MetricTiles,
+  RatingHistogram,
+  StrengthScatter,
   ShareEveningCard,
   SkeletonEventCard,
   StandingsRow,
@@ -40,6 +42,11 @@ import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
 import { fetchMyProfile } from "../profile/api.js";
 import { formatRatingDelta, ratingDeltaTone } from "../rating/format.js";
+import {
+  buildRatingHistogram,
+  buildStrengthScatter,
+  type HistogramBandId,
+} from "./evening-charts.js";
 import { formatColorScore } from "./evening-stats.js";
 import {
   appendRatingDelta,
@@ -48,6 +55,14 @@ import {
   shareEveningResult,
   shouldShowShareEvening,
 } from "./share-evening.js";
+
+const HIST_BAND_KEYS: Record<HistogramBandId, MessageKey> = {
+  novice: "events.histBand.novice",
+  r1200: "events.histBand.r1200",
+  r1400: "events.histBand.r1400",
+  r1600: "events.histBand.r1600",
+  r1800: "events.histBand.r1800",
+};
 
 function spotsLabel(ev: { capacity: number | null; registeredCount: number }): string {
   if (ev.capacity == null) return t("events.capacityUnlimited");
@@ -334,6 +349,29 @@ export function EventsScreen({
                     },
                   ]}
                 />
+                {standings.standings.length > 0 ? (
+                  <>
+                    <p className="home-section-label event-charts-label">
+                      {t("events.histTitle")}
+                    </p>
+                    <RatingHistogram
+                      ariaLabel={t("events.histAria")}
+                      bands={buildRatingHistogram(standings.standings).map((band) => ({
+                        id: band.id,
+                        count: band.count,
+                        label: t(HIST_BAND_KEYS[band.id]),
+                      }))}
+                    />
+                    <p className="home-section-label event-charts-label">
+                      {t("events.scatterTitle")}
+                    </p>
+                    <StrengthScatter
+                      ariaLabel={t("events.scatterAria")}
+                      emptyLabel={t("events.scatterEmpty")}
+                      points={buildStrengthScatter(standings.standings)}
+                    />
+                  </>
+                ) : null}
               </section>
             ) : null}
             {hasStandings && standings ? (
