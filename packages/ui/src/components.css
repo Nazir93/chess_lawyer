@@ -558,7 +558,11 @@
   width: 70%;
   min-height: 0.25rem;
   border-radius: var(--lcc-radius-sm) var(--lcc-radius-sm) 0 0;
-  background: color-mix(in srgb, var(--lcc-accent) 70%, var(--lcc-fg));
+  background: color-mix(in srgb, var(--lcc-fg) 55%, var(--lcc-surface));
+}
+
+.lcc-hist__bar--novice {
+  background: var(--lcc-accent);
 }
 
 .lcc-hist__bar--empty {
@@ -587,6 +591,12 @@
 .lcc-scatter__axis {
   stroke: var(--lcc-border);
   stroke-width: 1;
+}
+
+.lcc-scatter__mid {
+  stroke: var(--lcc-border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
 }
 
 .lcc-scatter__dot {

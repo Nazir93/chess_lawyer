@@ -357,20 +357,20 @@ export function RatingHistogram({
     <div className="lcc-hist" role="img" aria-label={ariaLabel}>
       {bands.map((band) => (
         <div className="lcc-hist__col" key={band.id}>
+          <p className="lcc-hist__count">{band.count}</p>
           <div className="lcc-hist__bar-wrap">
             <div
-              className={
-                band.count === 0
-                  ? "lcc-hist__bar lcc-hist__bar--empty"
-                  : "lcc-hist__bar"
-              }
+              className={cn(
+                "lcc-hist__bar",
+                band.count === 0 && "lcc-hist__bar--empty",
+                band.id === "novice" && "lcc-hist__bar--novice",
+              )}
               style={{
                 height: band.count === 0 ? 0 : `${(band.count / max) * 100}%`,
               }}
               title={`${band.label}: ${band.count}`}
             />
           </div>
-          <p className="lcc-hist__count">{band.count}</p>
           <p className="lcc-hist__label">{band.label}</p>
         </div>
       ))}
@@ -397,6 +397,8 @@ export function StrengthScatter({
   const h = 140;
   const pad = 12;
   const plotW = w - pad * 2;
+  const plotH = h - pad * 2;
+  const midY = h - pad - 0.5 * plotH;
   return (
     <svg
       className="lcc-scatter"
@@ -412,10 +414,11 @@ export function StrengthScatter({
         y2={h - pad}
       />
       <line className="lcc-scatter__axis" x1={pad} y1={pad} x2={pad} y2={h - pad} />
+      <line className="lcc-scatter__mid" x1={pad} y1={midY} x2={w - pad} y2={midY} />
       {points.map((p, i) => {
         const x =
           span === 0 ? pad + plotW / 2 : pad + ((p.rating - minR) / span) * plotW;
-        const y = h - pad - p.scoreRate * (h - pad * 2);
+        const y = h - pad - p.scoreRate * plotH;
         return (
           <circle
             key={`${p.rating}-${p.scoreRate}-${i}`}

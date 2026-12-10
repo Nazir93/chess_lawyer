@@ -354,6 +354,12 @@ export function EventsScreen({
                     <p className="home-section-label event-charts-label">
                       {t("events.histTitle")}
                     </p>
+                    <p className="event-chart-legend muted">
+                      <span className="event-chart-legend__swatch event-chart-legend__swatch--rated" />
+                      {t("events.histLegendRated")}
+                      <span className="event-chart-legend__swatch event-chart-legend__swatch--novice" />
+                      {t("events.histLegendNovice")}
+                    </p>
                     <RatingHistogram
                       ariaLabel={t("events.histAria")}
                       bands={buildRatingHistogram(standings.standings).map((band) => ({
@@ -364,6 +370,9 @@ export function EventsScreen({
                     />
                     <p className="home-section-label event-charts-label">
                       {t("events.scatterTitle")}
+                    </p>
+                    <p className="muted event-scatter-hint">
+                      {t("events.scatterHint")}
                     </p>
                     <StrengthScatter
                       ariaLabel={t("events.scatterAria")}
