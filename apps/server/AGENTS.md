@@ -66,7 +66,7 @@ Each feature lives under `src/modules/<name>/` with layers `http` → `applicati
 
 ## Profiles (features 17 + 18)
 
-- Module `modules/profiles`: `GET/PATCH /v1/me/profile`, `PATCH /v1/me/settings` (visibility flags Q03, language, notification prefs + PWA banner), `POST/DELETE /v1/me/avatar` via `files` kind=avatar; erasure request + admin fulfill (anonymize, `MEMBERSHIP_ERASURE_PORT.terminateForErasure`, post-commit avatar soft-delete + session revoke with Logger). Catalog: `GET /v1/catalog/members` + `/:userId` with field mask (`domain/catalog-visibility.ts`), active membership + `showInCatalog`. Rating/history attached via `MEMBER_RATING_PORT` (no import of `rating`/`tournaments`). Specs: `0020`, `0021`, `0027`, `0030`.
+- Module `modules/profiles`: `GET/PATCH /v1/me/profile`, `PATCH /v1/me/settings` (visibility flags Q03, language, notification prefs + PWA banner), `POST/DELETE /v1/me/avatar` via `files` kind=avatar; erasure request + admin fulfill (anonymize, `MEMBERSHIP_ERASURE_PORT.terminateForErasure`, post-commit avatar soft-delete + session revoke with Logger). Catalog: `GET /v1/catalog/members` + `/:userId` with field mask (`domain/catalog-visibility.ts`), active membership + `showInCatalog` for listing; detail allows owner or admin via `canReadCatalogMember` (Q03 own history). Rating/history attached via `MEMBER_RATING_PORT` (no import of `rating`/`tournaments`). Specs: `0020`, `0021`, `0027`, `0030`.
 
 ## Venues / files (feature 31)
 
@@ -76,7 +76,7 @@ Each feature lives under `src/modules/<name>/` with layers `http` → `applicati
 ## Observability / ops (feature 27)
 
 - `infra/observability`: `X-Request-Id` middleware, `LOG_REDACT_PATHS` on JSON `ConsoleLogger`, `DrainService.beginDrain()` armed from `main.api.ts` SIGTERM/SIGINT before `app.close()` (so `/ready` is 503 while the pool is still up), optional GlitchTip filter (`GLITCHTIP_DSN`), worker `QueueHealthService` push (`UPTIME_KUMA_PUSH_URL_QUEUE`).
-- Demo seed (spec 0032): `pnpm --filter @lcc/server seed:demo` boots compiled Nest context; writes only via module application services (`DemoUsersService`, `MembershipService.ensureGrantedForDemo`, venues/events/tournaments/rating). Guard: `APP_ENV` must be explicitly `local` or `staging`. Fictional names only (`src/db/seed/demo/dataset.ts`).
+- Demo seed (spec 0032): `pnpm --filter @lcc/server seed:demo` boots compiled Nest context; writes only via module application services (`DemoUsersService`, `MembershipService.ensureGrantedForDemo`, venues/events/tournaments/rating). Guard: `APP_ENV` must be explicitly `local` or `staging`. Fictional names only (`src/db/seed/demo/dataset.ts`). Re-seed refreshes published «Демо: ближайшая встреча» when `startAt` is already past. Staging UC smoke: `infra/scripts/staging-uc-smoke-setup.sql` + `staging-uc-smoke.mjs` (run in api container; Host `lcc-staging`).
 - Health: `/live`, `/ready`, empty `/healthz` (Caddy maps public `/api/healthz`). Spec: `docs/specs/0031-ops-backups-monitoring/index.md`. Compose/Caddy/WAL-G/deploy under `infra/` and `docs/ops/`.
 - `db/migrate.ts` takes `pg_advisory_lock(703100310031)` on the same client as Drizzle migrate (5 min `lock_timeout`); `infra/scripts/migrate.sh` runs it via the API image.
 

@@ -7,8 +7,10 @@ import {
   isPwaStandalone,
   isPushSupported,
 } from "../../platform/pwa/push.js";
+import { InstallPrompt } from "../auth/InstallPrompt.js";
 import { fetchMyProfile } from "../profile/api.js";
 import { listNotifications, markNotificationsRead } from "./api.js";
+import { inboxPushBannerKind } from "./push-banner.js";
 
 export type NotificationNav =
   | { kind: "application" }
@@ -29,6 +31,7 @@ export function NotificationsScreen({
   const [pushOn, setPushOn] = useState(false);
   const [webPushPref, setWebPushPref] = useState(true);
   const [pushToast, setPushToast] = useState<string | null>(null);
+  const [showInstall, setShowInstall] = useState(false);
 
   async function load() {
     setLoading(true);
@@ -93,7 +96,7 @@ export function NotificationsScreen({
 
   async function onEnablePush() {
     if (!isPwaStandalone()) {
-      setPushToast(t("notificationPrefs.webPushNeedInstall"));
+      setShowInstall(true);
       return;
     }
     const res = await enableWebPush();
@@ -107,28 +110,52 @@ export function NotificationsScreen({
       return;
     }
     if (res.reason === "not_standalone") {
-      setPushToast(t("notificationPrefs.webPushNeedInstall"));
+      setShowInstall(true);
       return;
     }
     setPushToast(t("notificationPrefs.webPushError"));
   }
 
-  const showPushBanner = webPushPref && isPushSupported() && !pushOn;
+  const iosLike =
+    typeof navigator !== "undefined" &&
+    (/iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+  const bannerKind = inboxPushBannerKind({
+    webPushPref,
+    pushSupported: isPushSupported(),
+    standalone: isPwaStandalone(),
+    pushSubscribed: pushOn,
+    iosLike,
+  });
+
+  if (showInstall) {
+    return <InstallPrompt rememberSkip={false} onDone={() => setShowInstall(false)} />;
+  }
 
   return (
     <div className="app-shell">
       <AppHeader title={t("inbox.title")} onBack={onBack} />
 
-      {showPushBanner ? (
+      {bannerKind !== "hidden" ? (
         <button
           type="button"
           className="inbox-push-banner"
-          onClick={() => void onEnablePush()}
+          onClick={() =>
+            bannerKind === "install" ? setShowInstall(true) : void onEnablePush()
+          }
         >
           <BrandMark showWordmark={false} />
           <span className="inbox-push-banner__text">
-            <strong>{t("inbox.pushBannerTitle")}</strong>
-            <span className="muted">{t("inbox.pushBannerBody")}</span>
+            <strong>
+              {bannerKind === "install"
+                ? t("inbox.pushBannerInstallTitle")
+                : t("inbox.pushBannerTitle")}
+            </strong>
+            <span className="muted">
+              {bannerKind === "install"
+                ? t("inbox.pushBannerInstallBody")
+                : t("inbox.pushBannerBody")}
+            </span>
           </span>
           <span className="inbox-push-banner__cta" aria-hidden>
             ›

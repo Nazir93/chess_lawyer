@@ -556,6 +556,9 @@ export const HomeNextEventSchema = z.object({
   status: EventStatusSchema,
   startAt: z.string().datetime(),
   cutoffAt: z.string().datetime(),
+  /** Assumed: same as EventListItem so home EventCard can show seats / +N (S06·S08). */
+  capacity: z.number().int().nullable(),
+  registeredCount: z.number().int().nonnegative(),
   venueName: z.string().nullable(),
   regulation: z.string(),
   coverFileId: z.string().uuid().nullable(),
@@ -986,6 +989,12 @@ export type EventOrganizerPublic = z.infer<typeof EventOrganizerPublicSchema>;
 
 export const EventNoShowSchema = z.object({
   displayName: z.string(),
+  /** Catalog-visible avatar; null when hidden or missing. Assumed S09 parity. */
+  avatarUrl: z.string().nullable().optional(),
+  /** LCC rating when known; still shown for catalog-hidden members (like standings). */
+  rating: z.number().int().nullable().optional(),
+  /** Q04 provisional / «новичок» until enough rated games. */
+  provisional: z.boolean().optional(),
 });
 export type EventNoShow = z.infer<typeof EventNoShowSchema>;
 

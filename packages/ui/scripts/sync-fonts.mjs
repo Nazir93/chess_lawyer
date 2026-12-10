@@ -59,17 +59,12 @@ function copyOfl(fromDir, destName) {
 }
 
 const sans = pkgDir("@fontsource-variable/montserrat");
-const serif = pkgDir("@fontsource-variable/source-serif-4");
 const sansFiles = listWoff2(sans);
-const serifFiles = listWoff2(serif);
 
 const jobs = [
   [pickExact(sansFiles, "latin", "wght"), "montserrat-latin.woff2"],
   [pickExact(sansFiles, "latin-ext", "wght"), "montserrat-latin-ext.woff2"],
   [pickExact(sansFiles, "cyrillic", "wght"), "montserrat-cyrillic.woff2"],
-  [pickExact(serifFiles, "latin", "standard"), "source-serif-4-latin.woff2"],
-  [pickExact(serifFiles, "latin-ext", "standard"), "source-serif-4-latin-ext.woff2"],
-  [pickExact(serifFiles, "cyrillic", "standard"), "source-serif-4-cyrillic.woff2"],
 ];
 
 for (const stale of readdirSync(outDir)) {
@@ -90,4 +85,3 @@ for (const [src, dest] of jobs) {
 }
 
 copyOfl(sans, "OFL-montserrat.txt");
-copyOfl(serif, "OFL-source-serif-4.txt");

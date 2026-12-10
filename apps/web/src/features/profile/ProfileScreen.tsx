@@ -1,6 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { t } from "@lcc/i18n";
-import type { MyProfile } from "@lcc/contracts";
+import type {
+  MemberGameHistoryItem,
+  MemberTournamentHistoryItem,
+  MyProfile,
+} from "@lcc/contracts";
 import type { ThemeMode } from "@lcc/ui";
 import {
   AppHeader,
@@ -13,7 +17,9 @@ import {
   SettingsSwitchRow,
   TabBar,
 } from "@lcc/ui";
+import { InstallPrompt } from "../auth/InstallPrompt.js";
 import { CatalogScreen } from "../catalog/CatalogScreen.js";
+import { getCatalogMember } from "../catalog/api.js";
 import { CheckinScannerScreen, MembershipCardScreen } from "../card/index.js";
 import { MemberRatingBlock } from "../rating/MemberRatingBlock.js";
 import { logoutSession } from "../auth/api.js";
@@ -32,8 +38,9 @@ import {
   uploadAvatar,
 } from "./api.js";
 import { normalizedLanguage } from "./language.js";
+import { shouldShowPwaBanner } from "./pwa-banner.js";
 
-type Mode = "home" | "edit" | "notifications" | "privacy" | "language";
+type Mode = "home" | "edit" | "notifications" | "privacy" | "language" | "install";
 
 function languageLabel(code: "ru" | "en"): string {
   return code === "en" ? t("profile.languageEn") : t("profile.languageRu");
@@ -46,6 +53,7 @@ export function ProfileScreen({
   onEvents,
   onRating,
   onMyEvents,
+  selfUserId = null,
 }: {
   theme: ThemeMode;
   setTheme: (next: ThemeMode) => void;
@@ -53,12 +61,17 @@ export function ProfileScreen({
   onEvents: () => void;
   onRating: () => void;
   onMyEvents?: () => void;
+  selfUserId?: string | null;
 }) {
   const [mode, setMode] = useState<Mode>("home");
   const [showCatalog, setShowCatalog] = useState(false);
   const [showCard, setShowCard] = useState(false);
   const [showCheckin, setShowCheckin] = useState(false);
   const [profile, setProfile] = useState<MyProfile | null>(null);
+  const [tournamentHistory, setTournamentHistory] = useState<
+    MemberTournamentHistoryItem[]
+  >([]);
+  const [games, setGames] = useState<MemberGameHistoryItem[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -86,6 +99,13 @@ export function ProfileScreen({
     setSpecialization(res.data.specialization ?? "");
     setExternalRating(res.data.externalRating ?? "");
     setExternalRatingUrl(res.data.externalRatingUrl ?? "");
+    if (selfUserId) {
+      const catalog = await getCatalogMember(selfUserId);
+      if (catalog.ok) {
+        setTournamentHistory(catalog.data.tournamentHistory);
+        setGames(catalog.data.games);
+      }
+    }
     if (isPushSupported()) {
       void navigator.serviceWorker.ready
         .then((reg) => reg.pushManager.getSubscription())
@@ -96,7 +116,7 @@ export function ProfileScreen({
 
   useEffect(() => {
     void load();
-  }, []);
+  }, [selfUserId]);
 
   async function onSaveProfile() {
     setSaving(true);
@@ -330,6 +350,7 @@ export function ProfileScreen({
               onChange={(e) => setProfession(e.target.value)}
               maxLength={120}
             />
+            <span className="muted">{t("profile.professionHint")}</span>
           </label>
           <label className="profile-field">
             {t("profile.specialization")}
@@ -338,6 +359,7 @@ export function ProfileScreen({
               onChange={(e) => setSpecialization(e.target.value)}
               maxLength={120}
             />
+            <span className="muted">{t("profile.specializationHint")}</span>
           </label>
           <label className="profile-field">
             {t("profile.externalRating")}
@@ -353,6 +375,7 @@ export function ProfileScreen({
               value={externalRatingUrl}
               onChange={(e) => setExternalRatingUrl(e.target.value)}
               maxLength={500}
+              placeholder="https://"
             />
           </label>
           <Button type="button" disabled={saving} onClick={() => void onSaveProfile()}>
@@ -435,15 +458,16 @@ export function ProfileScreen({
           <p className="home-section-label">{t("profile.visibilityTitle")}</p>
           {(
             [
-              ["showInCatalog", "profile.visCatalog"],
-              ["telegram", "profile.visTelegram"],
-              ["about", "profile.visAbout"],
-              ["profession", "profile.visProfession"],
+              ["showInCatalog", "profile.visCatalog", undefined],
+              ["telegram", "profile.visTelegram", "profile.visTelegramHint"],
+              ["about", "profile.visAbout", undefined],
+              ["profession", "profile.visProfession", undefined],
             ] as const
-          ).map(([key, label]) => (
+          ).map(([key, label, hint]) => (
             <SettingsSwitchRow
               key={key}
               label={t(label)}
+              description={hint ? t(hint) : undefined}
               checked={profile.visibilityFlags[key]}
               onCheckedChange={(next) => void onToggleVisibility(key, next)}
             />
@@ -467,6 +491,15 @@ export function ProfileScreen({
       </div>
     );
   }
+
+  if (mode === "install") {
+    return <InstallPrompt rememberSkip={false} onDone={() => setMode("home")} />;
+  }
+
+  const showPwaBanner = shouldShowPwaBanner({
+    standalone: isPwaStandalone(),
+    dismissed: Boolean(profile.notificationPrefs.pwaBannerDismissed),
+  });
 
   return (
     <div className="app-shell">
@@ -492,16 +525,27 @@ export function ProfileScreen({
         />
       </section>
 
-      {!profile.notificationPrefs.pwaBannerDismissed ? (
-        <article className="home-card">
-          <p>{t("profile.pwaBanner")}</p>
-          <Button type="button" variant="secondary" onClick={() => void onDismissPwa()}>
-            {t("profile.pwaDismiss")}
-          </Button>
+      {showPwaBanner ? (
+        <article className="home-card profile-pwa-banner">
+          <p className="home-card__title">{t("profile.pwaBannerTitle")}</p>
+          <p className="muted">{t("profile.pwaBanner")}</p>
+          <div className="profile-pwa-banner__actions">
+            <Button type="button" onClick={() => setMode("install")}>
+              {t("profile.pwaOpenGuide")}
+            </Button>
+            <Button type="button" variant="ghost" onClick={() => void onDismissPwa()}>
+              {t("profile.pwaDismiss")}
+            </Button>
+          </div>
         </article>
       ) : null}
 
-      <MemberRatingBlock rating={profile.rating} showMetrics={false} />
+      <MemberRatingBlock
+        rating={profile.rating}
+        showMetrics={false}
+        tournamentHistory={tournamentHistory}
+        games={games}
+      />
 
       <section className="home-card profile-menu">
         <SettingsRow label={t("profile.menuEdit")} onClick={() => setMode("edit")} />

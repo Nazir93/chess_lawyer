@@ -103,6 +103,9 @@ export const ru = {
     seats_one: "{{count}} место",
     seats_few: "{{count}} места",
     seats_many: "{{count}} мест",
+    medals_one: "{{count}} медаль",
+    medals_few: "{{count}} медали",
+    medals_many: "{{count}} медалей",
   },
   appName: "Lawyer Chess Club",
   scaffold: "Каркас приложения",
@@ -153,18 +156,20 @@ export const ru = {
     copyUrlDone: "Адрес скопирован",
     copyUrlFailed: "Не удалось скопировать. Выделите адрес в строке браузера вручную.",
     installIosStep1:
-      "Откройте эту страницу в Safari (или другом браузере с «На экран Домой»).",
-    installIosStep2: "Нажмите «Поделиться» (в панели Safari или в меню ⋯).",
-    installIosStep3: "Пролистайте список действий, если нужно.",
-    installIosStep4: "Нажмите «На экран Домой», затем «Добавить».",
-    installIosStep5: "Запустите клуб с новой иконки и войдите через Telegram один раз.",
+      "Откройте эту страницу в Safari — кнопка ниже сделает это за вас. Другие браузеры на iPhone ставить приложения не умеют.",
+    installIosStep2: "В адресной строке внизу нажмите кружок с тремя точками (⋯).",
+    installIosStep3: "В открывшемся меню выберите «Поделиться».",
+    installIosStep4:
+      "Смахните список вверх — он раскроется целиком. Найдите «На экран „Домой“» и нажмите «Добавить».",
+    installIosStep5:
+      "Запустите приложение с новой иконки и войдите через Telegram — один раз.",
+    installTelegramBrowserHint:
+      "Если кнопка открыла страницу внутри Telegram, а не в браузере телефона, скопируйте адрес и вставьте его в браузер сами: установка возможна только оттуда.",
     installAndroidStep1:
       "Откройте эту страницу в Chrome или другом системном браузере.",
     installAndroidStep2:
       "Нажмите «Установить», если браузер предложит, или меню → «Установить приложение».",
     installAndroidStep3: "Запустите клуб с иконки на экране и войдите через Telegram.",
-    installTelegramBrowserHint:
-      "Если страница открылась внутри Telegram, скопируйте адрес и вставьте его в Safari или Chrome: установка возможна только оттуда.",
   },
   invites: {
     eyebrow: "Вступление",
@@ -534,6 +539,7 @@ export const ru = {
     actionsTitle: "Действия",
     mapLink: "На карте",
     capacityUnlimited: "Мест без ограничения",
+    spotsFilled: "{{registered}}/{{capacity}} мест",
     participantsSoon: "Список участников с аватарами появится позже.",
     registerSoon: "Запись скоро",
     unregister: "Отменить запись",
@@ -559,14 +565,24 @@ export const ru = {
     standingsPlayer: "Игрок",
     standingsPoints: "Очки",
     standingsRecord: "+W =D −L",
+    standingsCount: "{{count}} участников",
+    organizersTitle: "Организатор",
+    organizersTitleMany: "Организаторы",
     completionSummary: "Пришли: {{attended}} · Неявки: {{noShows}}",
+    /** TZ S09: краткие итоги — участники + партии (games count from eveningStats when published). */
+    completionSummaryWithGames:
+      "Пришли: {{attended}} · Неявки: {{noShows}} · Партий: {{games}}",
     completionTitle: "Итоги вечера",
     organizerLabel: "{{name}} · организатор",
     noShowsTitle: "Не пришли",
+    noShowsTitleCount: "{{count}} зарегистрировались, но не пришли",
+    ratingProvisionalMark: "{{rating}}?",
     openDetail: "Открыть",
     nextUpcomingTitle: "Ближайшая встреча",
     nextUpcomingCta: "Записаться",
     shareEveningTitle: "Мой вечер",
+    /** S09 section label (ref 06 composition); card eyebrow stays shareEveningLabel. */
+    shareSectionLabel: "Поделиться итогами",
     shareEveningLabel: "Мой вечер",
     sharePlaceOf: "место из {{n}}",
     sharePointsUnit: "очк.",
@@ -584,8 +600,10 @@ export const ru = {
     eveningColors: "Белые : чёрные",
     histTitle: "Состав по рейтингу до вечера",
     histAria: "Гистограмма участников по рейтингу до расчёта вечера",
+    histLegendRated: "с рейтингом",
+    histLegendNovice: "новички «1200?»",
     histBand: {
-      novice: "до 1200",
+      novice: "1200?",
       r1200: "1200–1399",
       r1400: "1400–1599",
       r1600: "1600–1799",
@@ -594,6 +612,8 @@ export const ru = {
     scatterTitle: "Рейтинг до вечера и результат",
     scatterAria:
       "Точки: рейтинг до расчёта вечера по горизонтали, доля очков по вертикали",
+    scatterHint:
+      "Выше пунктира — сыграл сильнее своего рейтинга. Меньше трёх партий — точки нет.",
     scatterEmpty: "Нужно минимум 3 партии у нескольких участников",
   },
   myEvents: {
@@ -733,7 +753,7 @@ export const ru = {
     languageRu: "Русский",
     languageEn: "English",
     languageHint:
-      "Сейчас интерфейс на русском. Английский словарь появится позже; выбор сохранится в профиле.",
+      "На нём будут говорить приложение и бот. Поменять можно в любой момент. Пока интерфейс на русском; английский словарь появится позже — выбор уже сохранится в профиле.",
     languageCurrent: "Выбрано: {{label}}",
     themeLight: "Светлая тема",
     tileRating: "Рейтинг",
@@ -744,10 +764,15 @@ export const ru = {
     aboutSection: "О себе",
     displayName: "Имя в клубе",
     about: "О себе",
-    profession: "Профессия",
+    profession: "Профессия / сфера деятельности",
+    professionHint:
+      "По умолчанию видят только администраторы — другим членам не показывается.",
     specialization: "Специализация",
+    specializationHint:
+      "По умолчанию видят только администраторы — другим членам не показывается.",
+    visTelegramHint: "Другие члены смогут написать вам в Telegram",
     externalRating: "Внешний рейтинг (необязательно)",
-    externalRatingUrl: "Ссылка на рейтинг",
+    externalRatingUrl: "Ссылка на внешний профиль или рейтинг",
     ratingTitle: "LCC Rating",
     visibilityTitle: "Видимость в каталоге",
     visCatalog: "Показывать меня в каталоге",
@@ -763,8 +788,10 @@ export const ru = {
     erasureStatus: "Запрос: {{status}}, срок до {{due}}",
     privacyLinkStub: "Политика конфиденциальности — скоро.",
     supportLinkStub: "Поддержка клуба — через бота.",
-    pwaBanner: "Установите приложение на домашний экран для быстрого доступа.",
-    pwaDismiss: "Скрыть подсказку",
+    pwaBannerTitle: "Установить приложение",
+    pwaBanner: "Своя иконка · вход один раз через Telegram · без адресной строки",
+    pwaOpenGuide: "Как установить",
+    pwaDismiss: "Скрыть",
     avatarSaved: "Фото обновлено",
     avatarError: "Не удалось обновить фото",
     avatarTypeError: "Нужен файл JPEG, PNG или WebP",
@@ -779,8 +806,9 @@ export const ru = {
     unread: "Непрочитанных: {{count}}",
     applicationHint: "Откройте статус заявки из меню входа, если вы ещё кандидат.",
     pushBannerTitle: "Уведомления на устройстве",
-    pushBannerBody:
-      "Установите приложение, чтобы получать push на заблокированном экране. Бот по-прежнему основной канал.",
+    pushBannerInstallTitle: "Установите приложение",
+    pushBannerInstallBody: "чтобы получать push уведомления на заблокированном экране",
+    pushBannerBody: "Включите push на этом устройстве. Бот по-прежнему основной канал.",
     pushBannerCta: "Включить push",
     pushBannerNeedInstall: "Сначала установите приложение (добавить на экран «Домой»).",
     pushBannerDone: "Push включены на этом устройстве.",
@@ -866,7 +894,7 @@ export const ru = {
     title: "Сейчас",
     emptyTitle: "Ничего не идёт",
     emptyBody:
-      "Здесь появятся ваш стол, цвет и соперник. Пока откройте часы или тренажёры.",
+      "Здесь появятся начатые события: ваш стол, цвет и соперник. Записаться можно в мероприятиях; пока откройте часы или тренажёры.",
     openClock: "Открыть часы",
     openTrainers: "Тренажёры",
     openSprint: "Спринт",
@@ -876,19 +904,22 @@ export const ru = {
     hubTitle: "Тренажёры",
     hubBody: "Выберите режим. Позиции учебные (демо-банк).",
     sprintTitle: "Спринт",
-    sprintBlurb: "Серия задач на время",
+    sprintBlurb: "Серия задач; таймер считает время серии",
+    sprintIntro:
+      "Решайте задачи одну за другой. Таймер считает время серии. Неверный ход — остаётесь на той же позиции. Спринт заканчивается после всех задач или по «Завершить».",
+    sprintStart: "Начать спринт",
     mate1Title: "Мат в 1",
-    mate1Blurb: "По одной позиции, без таймера",
+    mate1Blurb: "Доведите мат до конца — как в партии",
     mate1NoTimer: "Без таймера",
     mate1DoneTitle: "Мат в 1 завершён",
     mate1DoneBody: "Решено: {{solved}}. Пропущено: {{skipped}}.",
     mateNTitle: "Мат в N",
-    mateNBlurb: "Несколько ходов до мата, без таймера",
+    mateNBlurb: "Несколько ходов до мата — как в партии",
     mateNProgress: "Мат в {{mateIn}} · ход {{move}} из {{moves}}",
     mateNDoneTitle: "Мат в N завершён",
     mateNDoneBody: "Решено: {{solved}}. Пропущено: {{skipped}}.",
     quizTitle: "Эрудиция",
-    quizBlurb: "Вопросы о правилах и клубе",
+    quizBlurb: "Вопросы о правилах и клубе — от простого к трудному",
     quizNoTimer: "Без таймера",
     quizWrong: "Неверный ответ",
     quizDoneTitle: "Эрудиция завершена",
@@ -974,7 +1005,9 @@ type Leaves<T, P extends string = ""> = T extends string
     }[keyof T & string];
 
 export type MessageKey =
-  Exclude<Leaves<RuDictionary>, `plurals.${string}`> | "plurals.seats";
+  | Exclude<Leaves<RuDictionary>, `plurals.${string}`>
+  | "plurals.seats"
+  | "plurals.medals";
 
 type Dict = Record<string, unknown>;
 
@@ -996,9 +1029,10 @@ function pluralCategory(count: number): "one" | "few" | "many" {
 }
 
 export function t(key: MessageKey, params?: Record<string, string | number>): string {
-  if (key === "plurals.seats") {
+  if (key === "plurals.seats" || key === "plurals.medals") {
     const count = Number(params?.count ?? 0);
-    const pluralKey = `plurals.seats_${pluralCategory(count)}`;
+    const stem = key === "plurals.seats" ? "seats" : "medals";
+    const pluralKey = `plurals.${stem}_${pluralCategory(count)}`;
     const template = getPath(ru as unknown as Dict, pluralKey);
     if (typeof template === "string") {
       return template.replace(/\{\{(\w+)\}\}/g, (_, name: string) =>

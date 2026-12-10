@@ -1,8 +1,9 @@
-import { Module } from "@nestjs/common";
+import { Module, forwardRef } from "@nestjs/common";
 import { AccessModule } from "../access/index.js";
 import { AuditModule } from "../audit/index.js";
 import { MembershipModule } from "../membership/index.js";
 import { ProfilesModule } from "../profiles/index.js";
+import { RatingModule } from "../rating/index.js";
 import { SettingsModule } from "../settings/index.js";
 import { TournamentsModule } from "../tournaments/index.js";
 import { VenuesModule } from "../venues/index.js";
@@ -23,6 +24,7 @@ import { EventStore } from "./infra/event.store.js";
     MembershipModule,
     ProfilesModule,
     TournamentsModule,
+    forwardRef(() => RatingModule),
   ],
   controllers: [
     AdminEventsController,

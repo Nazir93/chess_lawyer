@@ -11,6 +11,7 @@ import { AuditActions, AuditWriter } from "../../audit/index.js";
 import type { AppEnv } from "../../../env.js";
 import { CardService, MembershipService } from "../../membership/index.js";
 import { isListedInCatalog, ProfileSeedService } from "../../profiles/index.js";
+import { RatingReadService } from "../../rating/index.js";
 import { SettingsService } from "../../settings/index.js";
 import { TournamentsService } from "../../tournaments/index.js";
 import { VenuesService } from "../../venues/index.js";
@@ -56,6 +57,7 @@ export class EventsService {
     private readonly roles: RoleGrantService,
     private readonly matrix: MatrixPolicy,
     private readonly tournaments: TournamentsService,
+    private readonly ratingReads: RatingReadService,
     private readonly config: ConfigService<AppEnv, true>,
   ) {}
 
@@ -864,7 +866,12 @@ export class EventsService {
       })),
     );
 
-    let noShows: Array<{ displayName: string }> = [];
+    let noShows: Array<{
+      displayName: string;
+      avatarUrl: string | null;
+      rating: number | null;
+      provisional: boolean;
+    }> = [];
     let completionSummary: {
       attendedCount: number;
       noShowCount: number;
@@ -882,20 +889,35 @@ export class EventsService {
       const canSeeAllNoShows =
         !!user && this.matrix.allow(user, "checkin.verify", { eventId: id });
       if (canSeeAllNoShows) {
-        const names = await this.profiles.getDisplayNames(
-          noShowRows.map((p) => p.userId),
+        noShows = await this.enrichNoShowRows(
+          noShowRows.map((p) => ({
+            userId: p.userId,
+            membershipNumber: p.membershipNumber,
+            memberId: p.registration.memberId,
+          })),
         );
-        noShows = noShowRows.map((p) => ({
-          displayName: names.get(p.userId)?.trim() || p.membershipNumber,
-        }));
       } else if (myRegistration?.status === "no_show" && userId) {
-        const selfName = await this.profiles.getDisplayName(userId);
-        noShows = [
-          {
-            displayName:
-              selfName?.trim() || membershipNumber || myRegistration.id.slice(0, 8),
-          },
-        ];
+        const selfRow = noShowRows.find((p) => p.userId === userId);
+        if (selfRow) {
+          noShows = await this.enrichNoShowRows([
+            {
+              userId: selfRow.userId,
+              membershipNumber: selfRow.membershipNumber,
+              memberId: selfRow.registration.memberId,
+            },
+          ]);
+        } else {
+          const selfName = await this.profiles.getDisplayName(userId);
+          noShows = [
+            {
+              displayName:
+                selfName?.trim() || membershipNumber || myRegistration.id.slice(0, 8),
+              avatarUrl: null,
+              rating: null,
+              provisional: false,
+            },
+          ];
+        }
       }
     }
 
@@ -1137,6 +1159,8 @@ export class EventsService {
         status: row.status,
         startAt: row.startAt.toISOString(),
         cutoffAt: row.cutoffAt.toISOString(),
+        capacity: row.capacity,
+        registeredCount: row.registeredCount,
         venueName: row.venueName,
         regulation: regulationLine(
           row.type,
@@ -1286,7 +1310,12 @@ export class EventsService {
     preview: ParticipantPreview[] = [],
     extras?: {
       organizers?: Array<{ displayName: string }>;
-      noShows?: Array<{ displayName: string }>;
+      noShows?: Array<{
+        displayName: string;
+        avatarUrl?: string | null;
+        rating?: number | null;
+        provisional?: boolean;
+      }>;
       completionSummary?: {
         attendedCount: number;
         noShowCount: number;
@@ -1362,6 +1391,44 @@ export class EventsService {
       peersByEvent.get(reg.eventId) ?? [],
     );
     return toRegDto(reg, display);
+  }
+
+  private async enrichNoShowRows(
+    rows: Array<{ userId: string; membershipNumber: string; memberId?: string }>,
+  ): Promise<
+    Array<{
+      displayName: string;
+      avatarUrl: string | null;
+      rating: number | null;
+      provisional: boolean;
+    }>
+  > {
+    if (rows.length === 0) return [];
+    const userIds = rows.map((r) => r.userId);
+    const memberIds = rows
+      .map((r) => r.memberId)
+      .filter((id): id is string => Boolean(id));
+    const [names, flags, avatars, chrome] = await Promise.all([
+      this.profiles.getDisplayNames(userIds),
+      this.profiles.getVisibilityFlags(userIds),
+      this.profiles.getAvatarFileIds(userIds),
+      memberIds.length > 0
+        ? this.ratingReads.listCurrentChromeByMemberIds(memberIds)
+        : Promise.resolve(new Map<string, { rating: number; provisional: boolean }>()),
+    ]);
+    return rows.map((p) => {
+      const visible = isListedInCatalog(flags.get(p.userId));
+      const avatarFileId = avatars.get(p.userId) ?? null;
+      const ratingRow = p.memberId ? chrome.get(p.memberId) : undefined;
+      return {
+        displayName: visible
+          ? names.get(p.userId)?.trim() || p.membershipNumber
+          : HIDDEN_PREVIEW_LABEL,
+        avatarUrl: visible && avatarFileId ? `/v1/files/${avatarFileId}/content` : null,
+        rating: ratingRow?.rating ?? null,
+        provisional: ratingRow?.provisional ?? false,
+      };
+    });
   }
 
   private async buildPreviews(

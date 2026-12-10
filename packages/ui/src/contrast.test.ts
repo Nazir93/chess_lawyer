@@ -61,7 +61,7 @@ describe("design tokens", () => {
     expect(existsSync(latin)).toBe(true);
     expect(existsSync(cyr)).toBe(true);
     expect(statSync(cyr).size).toBeGreaterThan(12_000);
-    expect(existsSync(join(root, "fonts/source-serif-4-latin.woff2"))).toBe(true);
+    expect(existsSync(join(root, "fonts/source-serif-4-latin.woff2"))).toBe(false);
     expect(existsSync(join(root, "fonts/OFL-montserrat.txt"))).toBe(true);
   });
 

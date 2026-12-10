@@ -33,10 +33,10 @@
 
 ### Q17 — Хостинг и S3 в РФ
 
-**Staging VPS:** да — `85.198.87.91`, стек `compose.staging.sslip.yml` в `/opt/lcc/`, живые хосты sslip (проверено 2026-12-06: app/site/ready → 200).  
+**Staging VPS:** да — `85.198.87.91`, стек `compose.staging.sslip.yml` в `/opt/lcc/`, живые хосты sslip (проверено 2026-12-06; повтор 2026-12-10 15:27 UTC: `/live` `/ready` `/healthz` app/admin/m → 200, сайт → 200).  
 **Файлы на staging:** локальный volume API (`FILES_LOCAL_DIR`), не отдельный S3.  
 **Production VPS / S3 бакеты для боя:** ещё не зафиксированы (нужны до боевого выката и акта).  
-**Дата обновления:** 2026-12-06
+**Дата обновления:** 2026-12-10
 
 ### Q21 — Домены
 
@@ -47,13 +47,31 @@
 - Сайт: `https://85-198-87-91.sslip.io/`
 
 **Боевой домен клуба:** ещё нет (нужен для production и привязки `app.` в BotFather / Telegram Login).  
-**Дата обновления:** 2026-12-06
+**Дата обновления:** 2026-12-10
+
+## Повторный API smoke (инженер)
+
+SSH: `~/.ssh/id_ed25519_lcc` → Host `lcc-staging` (`root@85.198.87.91`). Токен бота **не** копировать на локальную машину: скрипт гонять в контейнере api.
+
+```bash
+scp infra/scripts/staging-uc-smoke.mjs infra/scripts/staging-uc-smoke-setup.sql root@lcc-staging:/tmp/
+ssh lcc-staging 'docker exec -i lcc-staging-sslip-postgres-1 psql -U lcc -d lcc -v ON_ERROR_STOP=1 < /tmp/staging-uc-smoke-setup.sql'
+# note CAP= and DEADLINE= ids from NOTICE output, then:
+ssh lcc-staging 'docker cp /tmp/staging-uc-smoke.mjs lcc-staging-sslip-api-1:/tmp/ && docker exec -w /app/apps/server \
+  -e STAGING_BASE=https://app.85-198-87-91.sslip.io \
+  -e SMOKE_CAP_EVENT_ID=<CAP> -e SMOKE_DEADLINE_EVENT_ID=<DEADLINE> \
+  lcc-staging-sslip-api-1 node /tmp/staging-uc-smoke.mjs'
+```
+
+`APP_ENV` must be `staging` (set in compose). Primary actor: demo telegram `9000000004` (demo_member_a).
+
+**2026-12-10:** seed:demo + smoke setup SQL → **20/20 pass** (deadline/capacity/waitlist/offer/expire).
 
 ## После ответов (чеклист с нашей стороны)
 
 1. Обновить `docs/product/open-questions.md` — Q01 форма + ФИО decided (2026-12-10); Q33 ещё open; Q17/Q21: staging sslip зафиксирован, бой ждёт домен/S3.
 2. Снять `TODO(customer)` в [index.md](./index.md) ownership для staging VPS/бота — **частично**; домен боя / S3 / GlitchTip / release tag остаются.
 3. Независимый человек: [dry-run-log.md](./dry-run-log.md) — **pass** (Nazir93, 2026-11-29).
-4. Staging: device matrix + k6 → `docs/ops/` — **можно на sslip** (вымышленные данные).
-5. Заполнить `docs/acceptance/*`, закрыть critical/high в defects — local/staging fictional; акт без боевого домена/ФИО/Q33 нельзя.
-6. Акт (вне репозитория); ротация ключей по [deploy.md](./deploy.md) — после ФИО, Q33 ассетов, production evidence.
+4. Staging: device matrix + k6 → `docs/ops/` — **можно на sslip** (вымышленные данные); API re-smoke — после staging bot token.
+5. Заполнить `docs/acceptance/*`, закрыть critical/high в defects — local/staging fictional; акт без боевого домена / Q33 нельзя (Q01 ФИО закрыт).
+6. Акт (вне репозитория); ротация ключей по [deploy.md](./deploy.md) — после Q33 ассетов и production evidence.

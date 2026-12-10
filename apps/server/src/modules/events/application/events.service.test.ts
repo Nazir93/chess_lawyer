@@ -59,6 +59,9 @@ describe("EventsService", () => {
   const tournaments = {
     getPublishedTop3ByEventIds: vi.fn().mockResolvedValue(new Map()),
   };
+  const ratingReads = {
+    listCurrentChromeByMemberIds: vi.fn().mockResolvedValue(new Map()),
+  };
   const config = {
     get: vi.fn((key: string) => (key === "APP_ORIGIN" ? "http://127.0.0.1:5173" : "")),
   };
@@ -86,6 +89,7 @@ describe("EventsService", () => {
     profiles.getAvatarFileIds.mockResolvedValue(new Map());
     matrix.allow.mockReturnValue(false);
     tournaments.getPublishedTop3ByEventIds.mockResolvedValue(new Map());
+    ratingReads.listCurrentChromeByMemberIds.mockResolvedValue(new Map());
     service = new EventsService(
       store as never,
       venues as never,
@@ -97,6 +101,7 @@ describe("EventsService", () => {
       roles as never,
       matrix as never,
       tournaments as never,
+      ratingReads as never,
       config as never,
     );
   });
@@ -364,6 +369,8 @@ describe("EventsService", () => {
     expect(items[0]?.cutoffAt).toBe("2030-12-31T18:00:00.000Z");
     expect(items[0]?.hostName).toBeNull();
     expect(items[0]?.myRegistration).toBeNull();
+    expect(items[0]?.capacity).toBeNull();
+    expect(items[0]?.registeredCount).toBe(0);
   });
 
   it("masks hidden catalog members in participantsPreview", async () => {
@@ -515,6 +522,12 @@ describe("EventsService", () => {
         ["u-noshow", "Никита Неявка"],
       ]),
     );
+    profiles.getVisibilityFlags.mockResolvedValue(
+      new Map([["u-noshow", { showInCatalog: true }]]),
+    );
+    ratingReads.listCurrentChromeByMemberIds.mockResolvedValue(
+      new Map([["m2", { rating: 1291, provisional: false }]]),
+    );
     matrix.allow.mockReturnValue(true);
     const detail = await service.getMember("e1", {
       id: "admin1",
@@ -525,7 +538,14 @@ describe("EventsService", () => {
       attendedCount: 1,
       noShowCount: 1,
     });
-    expect(detail.noShows).toEqual([{ displayName: "Никита Неявка" }]);
+    expect(detail.noShows).toEqual([
+      {
+        displayName: "Никита Неявка",
+        avatarUrl: null,
+        rating: 1291,
+        provisional: false,
+      },
+    ]);
     expect(matrix.allow).toHaveBeenCalledWith(expect.anything(), "checkin.verify", {
       eventId: "e1",
     });
@@ -667,18 +687,29 @@ describe("EventsService", () => {
         ["u-self", "Саша Свой"],
       ]),
     );
+    profiles.getVisibilityFlags.mockResolvedValue(
+      new Map([["u-self", { showInCatalog: true }]]),
+    );
+    ratingReads.listCurrentChromeByMemberIds.mockResolvedValue(
+      new Map([["m-self", { rating: 1200, provisional: true }]]),
+    );
     const detail = await service.getMember("e1", {
       id: "u-self",
       principal: { roles: [] },
     } as never);
-    expect(detail.noShows).toEqual([{ displayName: "Саша Свой" }]);
+    expect(detail.noShows).toEqual([
+      {
+        displayName: "Саша Свой",
+        avatarUrl: null,
+        rating: 1200,
+        provisional: true,
+      },
+    ]);
     expect(detail.completionSummary).toEqual({
       attendedCount: 0,
       noShowCount: 2,
     });
-    expect(profiles.getDisplayNames).not.toHaveBeenCalledWith(
-      expect.arrayContaining(["u-other"]),
-    );
+    expect(ratingReads.listCurrentChromeByMemberIds).toHaveBeenCalledWith(["m-self"]);
   });
 
   it("getMember returns empty no-shows and null summary before completed", async () => {

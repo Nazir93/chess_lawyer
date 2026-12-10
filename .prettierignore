@@ -8,4 +8,5 @@ apps/web/dev-dist
 apps/admin/dev-dist
 **/*.sops.env
 packages/contracts/openapi.json
+.agents
 

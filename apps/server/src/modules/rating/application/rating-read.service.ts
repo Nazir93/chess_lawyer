@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { isProvisional } from "../domain/elo.js";
 import { RatingStore } from "../infra/rating.store.js";
 
 /**
@@ -15,6 +16,21 @@ export class RatingReadService {
     const map = new Map<string, number>();
     for (const row of rows) {
       map.set(row.memberId, row.lccRating);
+    }
+    return map;
+  }
+
+  /** Rating + provisional flag for S09 no-show rows (Q04). */
+  async listCurrentChromeByMemberIds(
+    memberIds: string[],
+  ): Promise<Map<string, { rating: number; provisional: boolean }>> {
+    const rows = await this.store.getMembers(memberIds);
+    const map = new Map<string, { rating: number; provisional: boolean }>();
+    for (const row of rows) {
+      map.set(row.memberId, {
+        rating: row.lccRating,
+        provisional: isProvisional(row.ratedGamesCount),
+      });
     }
     return map;
   }

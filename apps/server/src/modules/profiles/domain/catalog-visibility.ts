@@ -44,3 +44,15 @@ export function maskCatalogFields(
 export function isListedInCatalog(visibilityFlags: unknown): boolean {
   return normalizeVisibilityFlags(visibilityFlags).showInCatalog;
 }
+
+/** Catalog detail: listed members, admins, or the owner reading themselves (Q03 history). */
+export function canReadCatalogMember(opts: {
+  viewerIsAdmin: boolean;
+  viewerUserId: string;
+  targetUserId: string;
+  visibilityFlags: unknown;
+}): boolean {
+  if (opts.viewerIsAdmin) return true;
+  if (opts.viewerUserId === opts.targetUserId) return true;
+  return isListedInCatalog(opts.visibilityFlags);
+}
