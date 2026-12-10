@@ -493,7 +493,7 @@ export function ProfileScreen({
   }
 
   if (mode === "install") {
-    return <InstallPrompt onDone={() => setMode("home")} />;
+    return <InstallPrompt rememberSkip={false} onDone={() => setMode("home")} />;
   }
 
   const showPwaBanner = shouldShowPwaBanner({

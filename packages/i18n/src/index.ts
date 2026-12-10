@@ -539,6 +539,7 @@ export const ru = {
     actionsTitle: "Действия",
     mapLink: "На карте",
     capacityUnlimited: "Мест без ограничения",
+    spotsFilled: "{{registered}}/{{capacity}} мест",
     participantsSoon: "Список участников с аватарами появится позже.",
     registerSoon: "Запись скоро",
     unregister: "Отменить запись",

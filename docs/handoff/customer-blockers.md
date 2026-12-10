@@ -54,11 +54,18 @@
 SSH: `~/.ssh/id_ed25519_lcc` → Host `lcc-staging` (`root@85.198.87.91`). Токен бота **не** копировать на локальную машину: скрипт гонять в контейнере api.
 
 ```bash
-scp infra/scripts/staging-uc-smoke.mjs root@lcc-staging:/tmp/
-ssh lcc-staging 'docker cp /tmp/staging-uc-smoke.mjs lcc-staging-sslip-api-1:/tmp/ && docker exec -e STAGING_BASE=https://app.85-198-87-91.sslip.io lcc-staging-sslip-api-1 node /tmp/staging-uc-smoke.mjs'
+scp infra/scripts/staging-uc-smoke.mjs infra/scripts/staging-uc-smoke-setup.sql root@lcc-staging:/tmp/
+ssh lcc-staging 'docker exec -i lcc-staging-sslip-postgres-1 psql -U lcc -d lcc -v ON_ERROR_STOP=1 < /tmp/staging-uc-smoke-setup.sql'
+# note CAP= and DEADLINE= ids from NOTICE output, then:
+ssh lcc-staging 'docker cp /tmp/staging-uc-smoke.mjs lcc-staging-sslip-api-1:/tmp/ && docker exec -w /app/apps/server \
+  -e STAGING_BASE=https://app.85-198-87-91.sslip.io \
+  -e SMOKE_CAP_EVENT_ID=<CAP> -e SMOKE_DEADLINE_EVENT_ID=<DEADLINE> \
+  lcc-staging-sslip-api-1 node /tmp/staging-uc-smoke.mjs'
 ```
 
-**2026-12-10:** seed:demo + smoke setup SQL (`infra/scripts/staging-uc-smoke-setup.sql`) → smoke **20/20 pass** (deadline/capacity/waitlist/offer).
+`APP_ENV` must be `staging` (set in compose). Primary actor: demo telegram `9000000004` (demo_member_a).
+
+**2026-12-10:** seed:demo + smoke setup SQL → **20/20 pass** (deadline/capacity/waitlist/offer/expire).
 
 ## После ответов (чеклист с нашей стороны)
 

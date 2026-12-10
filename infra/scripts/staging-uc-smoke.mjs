@@ -145,13 +145,23 @@ const env = {
   ...loadDotEnv(path.join(ROOT, ".env")),
   ...process.env,
 };
+const appEnv = env.APP_ENV || "";
+if (appEnv !== "local" && appEnv !== "staging") {
+  console.error(
+    `Refuse: APP_ENV=${appEnv || "(empty)"} — smoke only for local|staging`,
+  );
+  process.exit(2);
+}
 const token = env.STAGING_BOT_TOKEN || env.TELEGRAM_BOT_TOKEN || "";
 if (!token) {
   console.error("No STAGING_BOT_TOKEN / TELEGRAM_BOT_TOKEN in env or .env");
   process.exit(2);
 }
-console.log(`BASE=${BASE}`);
+console.log(`BASE=${BASE} APP_ENV=${appEnv}`);
 console.log(`TOKEN_PRESENT=true LEN=${token.length}`);
+
+/** Primary member for UC happy path — demo_member_a (not demo_admin). */
+const MEMBER_A = 9000000004;
 
 {
   const live = await fetch(`${BASE}/live`);
@@ -159,11 +169,11 @@ console.log(`TOKEN_PRESENT=true LEN=${token.length}`);
   record("health", live.ok && ready.ok, `live=${live.status} ready=${ready.status}`);
 }
 
-const member = await auth(token, 9000000002);
+const member = await auth(token, MEMBER_A);
 record(
   "UC01-AC3",
   member.status === 200 && Boolean(member.cookie),
-  `auth=${member.status} cookie=${Boolean(member.cookie)} ${member.text}`,
+  `auth=${member.status} telegram=${MEMBER_A} cookie=${Boolean(member.cookie)} ${member.text}`,
 );
 if (member.status !== 200 || !member.cookie) {
   console.error("Abort: staging auth failed");
@@ -187,17 +197,13 @@ record(
 
 const capSkip = process.env.SMOKE_CAP_EVENT_ID || "";
 const deadlineSkip = process.env.SMOKE_DEADLINE_EVENT_ID || "";
-const published =
-  upcoming.find(
-    (e) =>
-      e.status === "published" &&
-      e.id !== capSkip &&
-      e.id !== deadlineSkip &&
-      !String(e.title || "").startsWith("Smoke:"),
-  ) ??
-  upcoming.find(
-    (e) => e.status === "published" && e.id !== capSkip && e.id !== deadlineSkip,
-  );
+const published = upcoming.find(
+  (e) =>
+    e.status === "published" &&
+    e.id !== capSkip &&
+    e.id !== deadlineSkip &&
+    !String(e.title || "").startsWith("Smoke:"),
+);
 if (published?.id) {
   // Ensure free seat for demo member (prior smoke may have left a registration).
   await api(jar, "POST", `/v1/events/${published.id}/unregister`);

@@ -39,7 +39,7 @@ import { showEventRegisterCta } from "./event-card-cta.js";
 import { eventCardCtaLabel } from "./event-card-cta-label.js";
 import { showUpcomingStatusBadge } from "./event-list-chrome.js";
 import { toCardResultsTop } from "./past-results-top.js";
-import { spotsLabel } from "./spots-label.js";
+import { spotsLabel, spotsRemainingLabel } from "./spots-label.js";
 import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
 import { fetchMyProfile } from "../profile/api.js";
@@ -264,7 +264,7 @@ export function EventsScreen({
               hostName={organizerLine(detail)}
               spotsLabel={
                 detail.status === "published" || detail.status === "registration_closed"
-                  ? spotsLabel(detail)
+                  ? spotsRemainingLabel(detail)
                   : undefined
               }
               avatars={previewAvatars(detail.participantsPreview)}

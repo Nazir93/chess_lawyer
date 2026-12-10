@@ -14,9 +14,11 @@ type BeforeInstallPromptEvent = Event & {
 
 type Props = {
   onDone: () => void;
+  /** When false, «Позже» only closes this screen (S15/S16) and does not dismiss P02 forever. */
+  rememberSkip?: boolean;
 };
 
-export function InstallPrompt({ onDone }: Props) {
+export function InstallPrompt({ onDone, rememberSkip = true }: Props) {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
@@ -56,7 +58,7 @@ export function InstallPrompt({ onDone }: Props) {
   }
 
   function skip() {
-    dismissInstallPrompt();
+    if (rememberSkip) dismissInstallPrompt();
     onDone();
   }
 

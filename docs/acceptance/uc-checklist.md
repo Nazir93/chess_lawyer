@@ -10,7 +10,7 @@
 
 - [ ] **UC01-AC1** Администратор создаёт приглашение — pending (admin UI / Telegram)
 - [ ] **UC01-AC2** Кандидат открывает его в Mini App или PWA — pending device
-- [x] **UC01-AC3** Вход через Telegram — API: `POST /v1/auth/telegram/miniapp` → 200 + `__Host-lcc_app` (demo_member_a / 9000000002)
+- [x] **UC01-AC3** Вход через Telegram — API: `POST /v1/auth/telegram/miniapp` → 200 + `__Host-lcc_app` (demo_member_a / `9000000004`; earlier pass used 9000000002 admin by mistake)
 - [ ] **UC01-AC4** Заявка заполняется и отправляется — pending
 - [ ] **UC01-AC5** Проверка и одобрение администратором — pending
 - [ ] **UC01-AC6** Выдаётся членский номер — pending (seed already has numbers; live issue flow not run)

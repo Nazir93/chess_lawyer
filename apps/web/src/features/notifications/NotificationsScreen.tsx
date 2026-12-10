@@ -129,7 +129,7 @@ export function NotificationsScreen({
   });
 
   if (showInstall) {
-    return <InstallPrompt onDone={() => setShowInstall(false)} />;
+    return <InstallPrompt rememberSkip={false} onDone={() => setShowInstall(false)} />;
   }
 
   return (

@@ -1,7 +1,19 @@
 import { t } from "@lcc/i18n";
 
-/** Remaining seats line for EventCard meta (S06 / S08). */
+/** S08 / Home list: occupied / total seats (ТЗ «занято / всего»). */
 export function spotsLabel(ev: {
+  capacity: number | null;
+  registeredCount: number;
+}): string {
+  if (ev.capacity == null) return t("events.capacityUnlimited");
+  return t("events.spotsFilled", {
+    registered: String(ev.registeredCount),
+    capacity: String(ev.capacity),
+  });
+}
+
+/** S09 detail: remaining free seats. */
+export function spotsRemainingLabel(ev: {
   capacity: number | null;
   registeredCount: number;
 }): string {
