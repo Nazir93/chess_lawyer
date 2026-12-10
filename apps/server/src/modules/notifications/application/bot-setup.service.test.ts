@@ -28,8 +28,9 @@ describe("BotSetupService (ref 01 / spec 0011)", () => {
       "Открыть приложение",
     );
     expect(bot.setMyDescription).toHaveBeenCalledWith(
-      expect.stringMatching(/приглашени/),
+      expect.stringMatching(/Старт[\s\S]*приложени/),
     );
+    expect(bot.setMyDescription.mock.calls[0][0].length).toBeLessThanOrEqual(512);
     expect(bot.setMyShortDescription).toHaveBeenCalledWith(
       expect.stringMatching(/приглашени/),
     );
