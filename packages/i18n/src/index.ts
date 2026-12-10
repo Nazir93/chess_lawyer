@@ -570,6 +570,8 @@ export const ru = {
     nextUpcomingTitle: "Ближайшая встреча",
     nextUpcomingCta: "Записаться",
     shareEveningTitle: "Мой вечер",
+    /** S09 section label (ref 06 composition); card eyebrow stays shareEveningLabel. */
+    shareSectionLabel: "Поделиться итогами",
     shareEveningLabel: "Мой вечер",
     sharePlaceOf: "место из {{n}}",
     sharePointsUnit: "очк.",

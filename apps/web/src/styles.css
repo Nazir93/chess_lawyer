@@ -649,6 +649,20 @@
   min-height: 44px;
 }
 
+.event-share-evening {
+  gap: var(--lcc-space-4);
+}
+
+.event-share-evening .lcc-share-card {
+  max-width: none;
+  width: 100%;
+}
+
+.event-share-evening > .lcc-btn {
+  width: 100%;
+  min-height: 44px;
+}
+
 .event-charts-label {
   margin-top: var(--lcc-space-4);
 }

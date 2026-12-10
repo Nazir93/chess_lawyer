@@ -711,8 +711,8 @@ function ShareEveningSection({
   };
 
   return (
-    <section>
-      <h2>{t("events.shareEveningTitle")}</h2>
+    <section className="home-card event-share-evening">
+      <p className="home-section-label">{t("events.shareSectionLabel")}</p>
       <ShareEveningCard
         displayName={displayName}
         avatarSrc={avatarUrl}
@@ -728,11 +728,9 @@ function ShareEveningSection({
         eveningLabel={t("events.shareEveningLabel")}
         brandLabel={t("brand.name")}
       />
-      <p>
-        <Button type="button" disabled={sharing} onClick={() => void onShare()}>
-          {t("events.shareAction")}
-        </Button>
-      </p>
+      <Button type="button" disabled={sharing} onClick={() => void onShare()}>
+        {t("events.shareAction")}
+      </Button>
       {notice ? <p className="muted">{notice}</p> : null}
     </section>
   );
