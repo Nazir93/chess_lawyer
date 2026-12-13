@@ -46,8 +46,10 @@ export function verifyInitData(
   }
   const normalizedHash = hash.toLowerCase();
 
+  // Bot-token HMAC: exclude ONLY `hash`. Keep `signature` in the check string —
+  // real Telegram clients (Bot API 7+) include it; dropping it yields
+  // initdata_invalid on every login while self-signed fixtures still pass.
   params.delete("hash");
-  params.delete("signature");
 
   const check = [...params.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
@@ -114,7 +116,7 @@ export function signInitDataForTests(
 ): string {
   const params = new URLSearchParams(fields);
   params.delete("hash");
-  params.delete("signature");
+  // Mirror production HMAC: `signature` stays in the check string when present.
   const check = [...params.entries()]
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
     .map(([k, v]) => `${k}=${v}`)

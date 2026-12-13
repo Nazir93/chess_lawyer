@@ -4,54 +4,21 @@ import type {
   EventListResponse,
   EventOrganizersResponse,
   EventParticipantsResponse,
+  PatchEventBody,
   RegistrationResponse,
   VenueListResponse,
 } from "@lcc/contracts";
+import { adminJsonFetch } from "../../lib/api.js";
 
-const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
-
-type Fail = {
-  ok: false;
-  status: number;
-  code?: string;
-  message: string;
-};
-
-async function jsonFetch<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<{ ok: true; data: T } | Fail> {
-  try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        Origin: window.location.origin,
-        ...(init?.headers ?? {}),
-      },
-      ...init,
-    });
-    if (!res.ok) {
-      let message = res.statusText;
-      let code: string | undefined;
-      try {
-        const body = (await res.json()) as { code?: string; message?: string };
-        code = body.code;
-        message = body.message ?? message;
-      } catch {
-        /* ignore */
-      }
-      return { ok: false, status: res.status, code, message };
-    }
-    return { ok: true, data: (await res.json()) as T };
-  } catch {
-    return { ok: false, status: 0, message: "network" };
-  }
-}
+const jsonFetch = adminJsonFetch;
 
 export function listAdminEvents(status?: string) {
   const q = status ? `?status=${encodeURIComponent(status)}` : "";
   return jsonFetch<EventListResponse>(`/v1/admin/events${q}`);
+}
+
+export function getAdminEvent(id: string) {
+  return jsonFetch<EventDetail>(`/v1/admin/events/${id}`);
 }
 
 export function listVenuesForEvents() {
@@ -61,6 +28,13 @@ export function listVenuesForEvents() {
 export function createEvent(body: CreateEventBody) {
   return jsonFetch<EventDetail>("/v1/admin/events", {
     method: "POST",
+    body: JSON.stringify(body),
+  });
+}
+
+export function patchEvent(id: string, body: PatchEventBody) {
+  return jsonFetch<EventDetail>(`/v1/admin/events/${id}`, {
+    method: "PATCH",
     body: JSON.stringify(body),
   });
 }
@@ -110,6 +84,13 @@ export function checkInByNumber(id: string, membershipNumber: string) {
   return jsonFetch<RegistrationResponse>(`/v1/admin/events/${id}/checkin`, {
     method: "POST",
     body: JSON.stringify({ membershipNumber }),
+  });
+}
+
+export function checkInByRegistration(id: string, registrationId: string) {
+  return jsonFetch<RegistrationResponse>(`/v1/admin/events/${id}/checkin`, {
+    method: "POST",
+    body: JSON.stringify({ registrationId }),
   });
 }
 

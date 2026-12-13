@@ -40,6 +40,19 @@ describe("catalog visibility mask", () => {
     expect(view.telegramUsername).toBeNull();
   });
 
+  it("does not leak telegram to admin when the owner hid it (AC-2)", () => {
+    const view = maskCatalogFields(owner, { isAdmin: true });
+    expect(view.telegramUsername).toBeNull();
+  });
+
+  it("shows telegram when the owner flag is on (AC-2)", () => {
+    const view = maskCatalogFields(
+      { ...owner, visibilityFlags: { ...owner.visibilityFlags, telegram: true } },
+      { isAdmin: true },
+    );
+    expect(view.telegramUsername).toBe("ann");
+  });
+
   it("respects showInCatalog", () => {
     expect(isListedInCatalog({})).toBe(true);
     expect(isListedInCatalog({ showInCatalog: false })).toBe(false);

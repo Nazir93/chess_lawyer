@@ -203,6 +203,105 @@ describe("EventsService", () => {
     );
   });
 
+  it("listParticipants maps waitlist tickets to dense rank (AC-1 / 0048)", async () => {
+    matrix.allow.mockReturnValue(true);
+    store.findById.mockResolvedValue({
+      id: "e1",
+      status: "published",
+      venueId: "v1",
+      type: "club_night",
+      title: "t",
+      description: null,
+      startAt: new Date(),
+      cutoffAt: new Date(),
+      capacity: 10,
+      registeredCount: 1,
+      cancelReason: null,
+      freePlayAfter: false,
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.listParticipants.mockResolvedValue([
+      {
+        registration: {
+          id: "reg-a",
+          eventId: "e1",
+          memberId: "m-a",
+          status: "waitlisted",
+          waitlistPosition: 2,
+          createdAt: new Date("2026-01-01T00:00:00Z"),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0001",
+        userId: "u-a",
+      },
+      {
+        registration: {
+          id: "reg-b",
+          eventId: "e1",
+          memberId: "m-b",
+          status: "waitlisted",
+          waitlistPosition: 5,
+          createdAt: new Date("2026-01-02T00:00:00Z"),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0002",
+        userId: "u-b",
+      },
+      {
+        registration: {
+          id: "reg-c",
+          eventId: "e1",
+          memberId: "m-c",
+          status: "waitlisted",
+          waitlistPosition: 6,
+          createdAt: new Date("2026-01-03T00:00:00Z"),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0003",
+        userId: "u-c",
+      },
+      {
+        registration: {
+          id: "reg-ok",
+          eventId: "e1",
+          memberId: "m-ok",
+          status: "registered",
+          waitlistPosition: null,
+          createdAt: new Date("2026-01-01T00:00:00Z"),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0004",
+        userId: "u-ok",
+      },
+    ]);
+    store.findWaitlistedPeersByEvents.mockResolvedValue(
+      new Map([
+        [
+          "e1",
+          [
+            { id: "reg-a", waitlistPosition: 2, createdAt: new Date("2026-01-01") },
+            { id: "reg-b", waitlistPosition: 5, createdAt: new Date("2026-01-02") },
+            { id: "reg-c", waitlistPosition: 6, createdAt: new Date("2026-01-03") },
+          ],
+        ],
+      ]),
+    );
+    profiles.getDisplayNames.mockResolvedValue(
+      new Map([
+        ["u-a", "A"],
+        ["u-b", "B"],
+        ["u-c", "C"],
+        ["u-ok", "Ok"],
+      ]),
+    );
+    const { items } = await service.listParticipants("e1", {
+      id: "staff",
+    } as never);
+    expect(items.map((i) => i.waitlistPosition)).toEqual([1, 2, 3, null]);
+    expect(items.map((i) => i.userId)).toEqual(["u-a", "u-b", "u-c", "u-ok"]);
+  });
+
   it("checkIn denies without checkin.verify", async () => {
     matrix.allow.mockReturnValue(false);
     await expect(

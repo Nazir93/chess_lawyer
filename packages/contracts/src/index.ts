@@ -342,6 +342,13 @@ export const AdminLoginChallengeSchema = z.discriminatedUnion("status", [
 
 export type AdminLoginChallenge = z.infer<typeof AdminLoginChallengeSchema>;
 
+export const AdminPasswordLoginBodySchema = z.object({
+  login: z.string().min(1).max(120),
+  password: z.string().min(1).max(200),
+});
+
+export type AdminPasswordLoginBody = z.infer<typeof AdminPasswordLoginBodySchema>;
+
 export const AdminMfaSetupStartResponseSchema = z.object({
   otpauthUrl: z.string().min(1),
   secret: z.string().min(1),
@@ -1042,6 +1049,7 @@ export type MyEventsResponse = z.infer<typeof MyEventsResponseSchema>;
 export const EventParticipantSchema = z.object({
   registrationId: z.string().uuid(),
   memberId: z.string().uuid(),
+  userId: z.string().uuid(),
   membershipNumber: z.string(),
   displayName: z.string(),
   status: MyRegistrationSchema.shape.status,

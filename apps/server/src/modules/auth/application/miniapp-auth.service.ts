@@ -61,8 +61,9 @@ export class MiniAppAuthService {
       nowSeconds,
     });
     if (!verified.ok) {
+      const keys = [...new URLSearchParams(initData).keys()].sort().join(",");
       this.log.warn(
-        `miniapp auth rejected code=${verified.code} len=${initData.length} hasUser=${initData.includes("user=")} hasHash=${/(?:^|&)hash=/.test(initData)}`,
+        `miniapp auth rejected code=${verified.code} len=${initData.length} keys=${keys}`,
       );
       throw new UnauthorizedException({
         code: verified.code,

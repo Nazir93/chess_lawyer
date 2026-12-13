@@ -35,6 +35,8 @@ export function listAudit(query?: {
   actorId?: string;
   entityType?: string;
   entityId?: string;
+  from?: string;
+  to?: string;
 }) {
   const q = new URLSearchParams();
   if (query?.limit) q.set("limit", String(query.limit));
@@ -43,6 +45,8 @@ export function listAudit(query?: {
   if (query?.actorId) q.set("actorId", query.actorId);
   if (query?.entityType) q.set("entityType", query.entityType);
   if (query?.entityId) q.set("entityId", query.entityId);
+  if (query?.from) q.set("from", query.from);
+  if (query?.to) q.set("to", query.to);
   const qs = q.toString();
   return req<AuditLogListResponse>(`/v1/admin/audit${qs ? `?${qs}` : ""}`);
 }

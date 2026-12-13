@@ -44,4 +44,16 @@ describe("admin visual parity CSS (spec 0058)", () => {
     expect(css).not.toMatch(/#9b1c1c|#b45309|#fff\b/i);
     expect(css).not.toMatch(/Cormorant|Segoe UI/i);
   });
+
+  it("keeps elevated auth stage and emerald rail", () => {
+    expect(css).toMatch(/\.admin-auth-stage/);
+    expect(css).toMatch(/\.admin-rail/);
+    expect(ruleBody(".admin-auth-card")).toMatch(/backdrop-filter/);
+  });
+
+  it("draws surfaces without outlines", () => {
+    expect(css).not.toMatch(/border:\s*1px solid/);
+    expect(ruleBody(".admin-panel")).toMatch(/border:\s*none/);
+    expect(ruleBody(".admin-auth-card")).toMatch(/border:\s*none/);
+  });
 });

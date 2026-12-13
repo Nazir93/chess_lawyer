@@ -581,14 +581,19 @@ export class EventsService {
     await this.requireEvent(eventId);
     const rows = await this.store.listParticipants(eventId);
     const names = await this.profiles.getDisplayNames(rows.map((r) => r.userId));
+    const waitlisted = rows.some((r) => r.registration.status === "waitlisted");
+    const peers = waitlisted
+      ? ((await this.store.findWaitlistedPeersByEvents([eventId])).get(eventId) ?? [])
+      : [];
     return {
       items: rows.map((r) => ({
         registrationId: r.registration.id,
         memberId: r.registration.memberId,
+        userId: r.userId,
         membershipNumber: r.membershipNumber,
         displayName: names.get(r.userId)?.trim() || r.membershipNumber,
         status: r.registration.status,
-        waitlistPosition: r.registration.waitlistPosition,
+        waitlistPosition: this.displayWaitlistPosition(r.registration, peers),
         checkedInAt: r.registration.checkedInAt?.toISOString() ?? null,
       })),
     };

@@ -114,3 +114,15 @@ export function sendBroadcast(
     body: JSON.stringify(body),
   });
 }
+
+export function sendBroadcastTest(body: {
+  reason: "club_notice" | "event_reminder_extra" | "safety" | "other";
+  note: string;
+  title: string;
+  body: string;
+}) {
+  return jsonFetch<BroadcastSendResponse>("/v1/admin/broadcasts/test", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+}

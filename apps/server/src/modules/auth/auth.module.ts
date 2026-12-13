@@ -12,6 +12,7 @@ import { MiniAppAuthService } from "./application/miniapp-auth.service.js";
 import { AdminAuthController } from "./http/admin-auth.controller.js";
 import { DevSessionController } from "./http/dev-session.controller.js";
 import { MiniAppAuthController } from "./http/miniapp-auth.controller.js";
+import { AdminCredentialsStore } from "./infra/admin-credentials.store.js";
 import { AdminMfaStore } from "./infra/admin-mfa.store.js";
 import { AdminTokenStore } from "./infra/admin-token.store.js";
 import { InitDataReplayStore } from "./infra/initdata-replay.store.js";
@@ -62,6 +63,7 @@ import { UsersLookupStore } from "./infra/users-lookup.store.js";
     DemoUsersService,
     AdminTokenStore,
     AdminMfaStore,
+    AdminCredentialsStore,
     AdminAuthService,
     TelegramUpdatesStore,
     UsersLookupStore,

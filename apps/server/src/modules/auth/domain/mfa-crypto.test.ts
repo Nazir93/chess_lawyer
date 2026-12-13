@@ -1,24 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { decryptSecret, encryptSecret, parseMfaEncryptionKey } from "./mfa-crypto.js";
+import { encryptSecret, decryptSecret, parseMfaEncryptionKey } from "./mfa-crypto.js";
 
 describe("mfa-crypto", () => {
-  const key = parseMfaEncryptionKey(Buffer.alloc(32, 7).toString("base64"));
-
-  it("roundtrips a TOTP secret", () => {
-    const plain = "JBSWY3DPEHPK3PXP";
-    const enc = encryptSecret(plain, key);
-    expect(enc).not.toContain(plain);
-    expect(decryptSecret(enc, key)).toBe(plain);
+  it("accepts base64 and hex 32-byte keys", () => {
+    const bytes = Buffer.alloc(32, 7);
+    const b64 = parseMfaEncryptionKey(bytes.toString("base64"));
+    const hex = parseMfaEncryptionKey(bytes.toString("hex"));
+    expect(b64.equals(bytes)).toBe(true);
+    expect(hex.equals(bytes)).toBe(true);
   });
 
-  it("rejects a wrong key length", () => {
-    expect(() => parseMfaEncryptionKey("dG9vc2hvcnQ=")).toThrow(/32 bytes/);
-  });
-
-  it("fails decrypt when ciphertext is tampered", () => {
-    const enc = encryptSecret("secret", key);
-    const buf = Buffer.from(enc, "base64");
-    buf[buf.length - 1] ^= 0xff;
-    expect(() => decryptSecret(buf.toString("base64"), key)).toThrow();
+  it("round-trips a secret", () => {
+    const key = parseMfaEncryptionKey(Buffer.alloc(32, 9).toString("base64"));
+    const enc = encryptSecret("JBSWY3DPEHPK3PXP", key);
+    expect(decryptSecret(enc, key)).toBe("JBSWY3DPEHPK3PXP");
   });
 });

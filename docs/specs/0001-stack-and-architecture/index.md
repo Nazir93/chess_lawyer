@@ -1,7 +1,8 @@
 # 0001. Стек и архитектура: TypeScript модульный монолит на NestJS, PostgreSQL, Valkey, Docker на VPS
 
 **Date**: 2026-11-25
-**Status**: Accepted
+**Status**: Accepted  
+**Addendum**: Global stage (one club worldwide, 1M, residency, email, EN) is specified in [0065](../0065-global-open-club-architecture/index.md) (Proposed). MVP assumptions below stay for the pilot; do not silently rewrite this file until 0065 is Accepted.
 
 ## Summary
 

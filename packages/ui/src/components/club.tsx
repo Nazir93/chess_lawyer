@@ -7,26 +7,35 @@ import {
   Trophy,
   User,
 } from "lucide-react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { formatDuration, t } from "@lcc/i18n";
+import { SpotlightCard } from "./motion.js";
 import { Avatar, AvatarStack, Button, Switch } from "./primitives.js";
 import { cn } from "../lib/cn.js";
 
+/**
+ * Chess queen + scales — approved artwork (`docs/design/brand/`).
+ * Light: green on white; dark: white on emerald.
+ */
 export function BrandMark({ showWordmark = true }: { showWordmark?: boolean }) {
   return (
     <div className="lcc-brand">
-      <svg className="lcc-brand__mark" viewBox="0 0 48 48" aria-hidden="true">
-        <path
-          d="M8 34h32v4H8v-4Zm2-4 6-14 8 10 8-10 6 14H10Z"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        <circle cx="10" cy="16" r="2.5" fill="currentColor" />
-        <circle cx="24" cy="12" r="2.5" fill="currentColor" />
-        <circle cx="38" cy="16" r="2.5" fill="currentColor" />
-      </svg>
+      <img
+        className="lcc-brand__mark lcc-brand__mark--light"
+        src="/brand-mark-light.png"
+        alt=""
+        width={48}
+        height={48}
+        decoding="async"
+      />
+      <img
+        className="lcc-brand__mark lcc-brand__mark--dark"
+        src="/brand-mark-dark.png"
+        alt=""
+        width={48}
+        height={48}
+        decoding="async"
+      />
       {showWordmark ? (
         <div>
           <p className="lcc-brand__meta">{t("brand.meta")}</p>
@@ -73,7 +82,7 @@ export function EventCard({
   const overflow = total > shown ? `+${total - shown}` : undefined;
 
   return (
-    <article className="lcc-event-card">
+    <SpotlightCard className="lcc-event-card" tilt>
       <div className="lcc-event-card__media">
         {coverUrl ? (
           <img className="lcc-event-card__cover" src={coverUrl} alt="" />
@@ -118,7 +127,7 @@ export function EventCard({
           ) : null}
         </div>
       </div>
-    </article>
+    </SpotlightCard>
   );
 }
 
@@ -607,6 +616,8 @@ export function TimerBar({ expiresAt, now }: { expiresAt: string; now: number })
   );
 }
 
+let lastTabIndex: number | null = null;
+
 export function TabBar({
   active,
   onChange,
@@ -624,13 +635,33 @@ export function TabBar({
     0,
     items.findIndex((item) => item.id === active),
   );
+  // Every screen mounts its own TabBar, so the thumb starts where the previous one stood.
+  const [thumbIndex, setThumbIndex] = useState(lastTabIndex ?? activeIndex);
+  useLayoutEffect(() => {
+    lastTabIndex = activeIndex;
+    if (thumbIndex === activeIndex) return;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => {
+        setThumbIndex(activeIndex);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [activeIndex, thumbIndex]);
   return (
     <nav className="lcc-tab-bar" aria-label={t("a11y.mainNav")}>
+      <span className="lcc-tab-bar__glass" aria-hidden />
+      <span className="lcc-tab-bar__sheen" aria-hidden />
       <span
         className="lcc-tab-bar__thumb"
         aria-hidden
-        style={{ transform: `translateX(${activeIndex * 100}%)` }}
-      />
+        style={{ transform: `translate3d(${thumbIndex * 100}%, 0, 0)` }}
+      >
+        <span className="lcc-tab-bar__thumb-fill" />
+      </span>
       {items.map(({ id, label, Icon }) => {
         const isActive = active === id;
         return (
@@ -641,13 +672,15 @@ export function TabBar({
             aria-current={isActive ? "page" : undefined}
             onClick={() => onChange(id)}
           >
-            <Icon
-              className="lcc-tab__icon"
-              size={22}
-              strokeWidth={isActive ? 2.25 : 1.5}
-              aria-hidden
-            />
-            {label}
+            <span className="lcc-tab__icon-wrap">
+              <Icon
+                className="lcc-tab__icon"
+                size={22}
+                strokeWidth={isActive ? 2.35 : 1.5}
+                aria-hidden
+              />
+            </span>
+            <span className="lcc-tab__label">{label}</span>
           </button>
         );
       })}
@@ -678,7 +711,9 @@ export function AppHeader({
           <ChevronLeft size={20} strokeWidth={1.5} aria-hidden />
         </button>
       ) : (
-        <span style={{ width: 44 }} />
+        <div className="lcc-header__brand">
+          <BrandMark showWordmark={false} />
+        </div>
       )}
       <h1 className="lcc-header__title">{title}</h1>
       {onBell ? (

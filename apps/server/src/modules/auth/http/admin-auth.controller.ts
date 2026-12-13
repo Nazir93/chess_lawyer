@@ -23,6 +23,11 @@ const loginBodySchema = z.object({
   hash: z.string().min(1),
 });
 
+const passwordLoginBodySchema = z.object({
+  login: z.string().min(1).max(120),
+  password: z.string().min(1).max(200),
+});
+
 const enrollmentBodySchema = z.object({
   enrollmentToken: z.string().min(1),
 });
@@ -74,6 +79,24 @@ function appendSetCookie(res: ResWithHeader, cookie: string): void {
 @Controller("v1/auth/admin")
 export class AdminAuthController {
   constructor(private readonly auth: AdminAuthService) {}
+
+  @Public()
+  @Post("password/login")
+  @HttpCode(200)
+  async loginPassword(@Body() raw: unknown, @Req() req: ReqWithIp) {
+    const parsed = passwordLoginBodySchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new UnauthorizedException({
+        code: "login_invalid",
+        message: "Invalid login or password",
+      });
+    }
+    return this.auth.loginPassword(
+      parsed.data.login,
+      parsed.data.password,
+      clientIp(req),
+    );
+  }
 
   @Public()
   @Post("telegram/login")

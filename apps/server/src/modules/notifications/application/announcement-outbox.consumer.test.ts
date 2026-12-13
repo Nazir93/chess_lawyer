@@ -1,10 +1,19 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { AuditActions } from "../../audit/index.js";
 import { AnnouncementOutboxConsumer } from "./announcement-outbox.consumer.js";
 
 describe("AnnouncementOutboxConsumer", () => {
   beforeEach(() => vi.clearAllMocks());
 
-  function makeConsumer(opts?: { published?: boolean }) {
+  function makeConsumer(opts?: {
+    published?: boolean;
+    row?: {
+      id: string;
+      topic: string;
+      payload: Record<string, unknown>;
+      publishedAt: Date | null;
+    };
+  }) {
     const markPublished = vi.fn(async (_id?: string) => undefined);
     const updatePayload = vi.fn(async (_payload?: unknown) => undefined);
     const db = {
@@ -12,7 +21,7 @@ describe("AnnouncementOutboxConsumer", () => {
         from: vi.fn(() => ({
           where: vi.fn(() => ({
             limit: vi.fn(async () => [
-              {
+              opts?.row ?? {
                 id: "outbox-1",
                 topic: "announcement.published",
                 payload: {
@@ -94,6 +103,37 @@ describe("AnnouncementOutboxConsumer", () => {
     expect(content.isPublished).toHaveBeenCalledWith("ann-1");
     expect(dispatch.dispatch).not.toHaveBeenCalled();
     expect(markPublished).toHaveBeenCalled();
+  });
+
+  it("limits a test broadcast to onlyUserIds and never lists the club (AC-6)", async () => {
+    const { consumer, dispatch, membership, audit } = makeConsumer({
+      row: {
+        id: "outbox-test",
+        topic: "broadcast.requested",
+        payload: {
+          reason: "club_news",
+          title: "t",
+          body: "b",
+          actorId: "actor-1",
+          onlyUserIds: ["actor-1"],
+          idempotencyKey: "broadcast.test:outbox-test",
+        },
+        publishedAt: null,
+      },
+    });
+    const n = await consumer.drain();
+    expect(n).toBe(1);
+    expect(membership.listActiveUserIds).not.toHaveBeenCalled();
+    expect(dispatch.dispatch).toHaveBeenCalledTimes(1);
+    expect(dispatch.dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ userId: "actor-1" }),
+    );
+    expect(audit.write).toHaveBeenCalledWith(
+      expect.objectContaining({
+        action: AuditActions.BROADCAST_DELIVERED,
+        actorId: "actor-1",
+      }),
+    );
   });
 
   it("dispatches to active members when published", async () => {

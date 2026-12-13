@@ -2,6 +2,7 @@ import type {
   AdminLoginChallenge,
   AdminMfaSetupConfirmResponse,
   AdminMfaSetupStartResponse,
+  AdminPasswordLoginBody,
   AdminSessionResponse,
   TelegramLoginBody,
 } from "@lcc/contracts";
@@ -24,6 +25,31 @@ type Fail = {
   message: string;
   network?: boolean;
 };
+
+export async function adminPasswordLogin(
+  payload: AdminPasswordLoginBody,
+): Promise<{ ok: true; data: AdminLoginChallenge } | Fail> {
+  try {
+    const res = await fetch(`${API_BASE}/v1/auth/admin/password/login`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) {
+      const err = await parseError(res);
+      return {
+        ok: false,
+        status: res.status,
+        code: err.code,
+        message: err.message,
+      };
+    }
+    return { ok: true, data: (await res.json()) as AdminLoginChallenge };
+  } catch {
+    return { ok: false, status: 0, network: true, message: "network" };
+  }
+}
 
 export async function adminTelegramLogin(
   payload: TelegramLoginBody,

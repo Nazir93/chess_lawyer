@@ -7,33 +7,30 @@ import {
   UnprocessableEntityException,
 } from "@nestjs/common";
 import { Can } from "@nestjs/authorization";
-import { CurrentUser } from "@nestjs/authentication";
-import { and, desc, eq, lt, or } from "drizzle-orm";
+import { and, desc, eq, gte, lt, lte, ne, or } from "drizzle-orm";
 import { DB, type AppDatabase } from "../../../db/db.module.js";
 import { auditLogs } from "../../../db/schema/infra.js";
-import { MatrixPolicy, type AuthUser } from "../../access/index.js";
-import { AuditWriter } from "../application/audit-writer.service.js";
+import { MatrixPolicy } from "../../access/index.js";
 import { AuditActions } from "../domain/actions.js";
 import { decodeAuditCursor, encodeAuditCursor } from "../domain/audit-cursor.js";
+import { excludeDefaultAuditRead } from "../domain/journal-query.js";
 
 @Controller("v1/admin")
 export class AuditController {
-  constructor(
-    @Inject(DB) private readonly db: AppDatabase,
-    private readonly audit: AuditWriter,
-  ) {}
+  constructor(@Inject(DB) private readonly db: AppDatabase) {}
 
   @Get("audit")
   @Header("Cache-Control", "no-store")
   @Can(MatrixPolicy, "auditRead")
   async list(
-    @CurrentUser() user: AuthUser,
     @Query("limit") limitRaw?: string,
     @Query("cursor") cursor?: string,
     @Query("actorId") actorId?: string,
     @Query("action") action?: string,
     @Query("entityType") entityType?: string,
     @Query("entityId") entityId?: string,
+    @Query("from") fromRaw?: string,
+    @Query("to") toRaw?: string,
   ) {
     const parsed = Number(limitRaw ?? 50);
     if (!Number.isFinite(parsed) || parsed < 1 || parsed > 100) {
@@ -44,10 +41,34 @@ export class AuditController {
     }
     const limit = Math.trunc(parsed);
     const filters = [];
+    // Reading the journal must not pollute it (admin daily-ops).
+    if (excludeDefaultAuditRead(action)) {
+      filters.push(ne(auditLogs.action, AuditActions.AUDIT_READ));
+    }
     if (actorId) filters.push(eq(auditLogs.actorId, actorId));
     if (action) filters.push(eq(auditLogs.action, action));
     if (entityType) filters.push(eq(auditLogs.entityType, entityType));
     if (entityId) filters.push(eq(auditLogs.entityId, entityId));
+    if (fromRaw) {
+      const from = new Date(fromRaw);
+      if (Number.isNaN(from.getTime())) {
+        throw new UnprocessableEntityException({
+          code: "audit_from_invalid",
+          message: "from must be an ISO date",
+        });
+      }
+      filters.push(gte(auditLogs.createdAt, from));
+    }
+    if (toRaw) {
+      const to = new Date(toRaw);
+      if (Number.isNaN(to.getTime())) {
+        throw new UnprocessableEntityException({
+          code: "audit_to_invalid",
+          message: "to must be an ISO date",
+        });
+      }
+      filters.push(lte(auditLogs.createdAt, to));
+    }
     if (cursor) {
       const decoded = decodeAuditCursor(cursor);
       if (!decoded) {
@@ -70,14 +91,6 @@ export class AuditController {
       .where(filters.length ? and(...filters) : undefined)
       .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
       .limit(limit);
-
-    await this.audit.write({
-      actorId: user.id,
-      action: AuditActions.AUDIT_READ,
-      entityType: "audit_logs",
-      entityId: "list",
-      metadata: { limit, count: rows.length },
-    });
 
     const nextCursor =
       rows.length === limit

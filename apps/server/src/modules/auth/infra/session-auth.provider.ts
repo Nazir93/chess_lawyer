@@ -55,16 +55,20 @@ export class SessionAuthProvider extends SessionCookieProvider<AuthUser> {
     const referer = headerValue(request.headers, "referer");
     const adminOrigin = this.config.get("ADMIN_ORIGIN", { infer: true });
     const path = request.path ?? request.url ?? request.originalUrl ?? "";
-
-    const preferAdmin =
-      path.startsWith("/v1/admin") ||
-      path.startsWith("/v1/auth/admin") ||
-      isAdminRequestHost(host, adminOrigin) ||
-      isAdminOrigin(origin, referer, adminOrigin);
+    const pathOnly = path.split("?")[0] ?? path;
 
     const secure = Boolean(this.config.get("SESSION_COOKIE_SECURE", { infer: true }));
     const adminToken = readNamedCookie(cookieHeader, adminCookieName(secure));
     const appToken = readNamedCookie(cookieHeader, appCookieName(secure));
+
+    // Admin cookie wins on admin hosts/routes. Also on POST /v1/files when the
+    // admin SPA uploads a cover (path is not under /v1/admin/*).
+    const preferAdmin =
+      pathOnly.startsWith("/v1/admin") ||
+      pathOnly.startsWith("/v1/auth/admin") ||
+      (pathOnly === "/v1/files" && Boolean(adminToken)) ||
+      isAdminRequestHost(host, adminOrigin) ||
+      isAdminOrigin(origin, referer, adminOrigin);
 
     // AC-4: admin routes never accept the app cookie as authority.
     const token = preferAdmin ? adminToken : (appToken ?? undefined);

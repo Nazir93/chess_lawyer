@@ -1,9 +1,27 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
-import type { LeadDetail, LeadListItem } from "@lcc/contracts";
+import type { IssueInviteResponse, LeadDetail, LeadListItem } from "@lcc/contracts";
+import { writeStoredInviteLink } from "../invites/invite-links-storage.js";
 import { getLead, inviteLead, listLeads, patchLead } from "./api.js";
 
 type Filter = "" | "new" | "contacted" | "invited" | "declined" | "spam";
+
+function leadStatusLabel(status: string): string {
+  switch (status) {
+    case "new":
+      return t("admin.leadsFilterNew");
+    case "contacted":
+      return t("admin.leadsFilterContacted");
+    case "invited":
+      return t("admin.leadsFilterInvited");
+    case "declined":
+      return t("admin.leadsFilterDeclined");
+    case "spam":
+      return t("admin.leadsFilterSpam");
+    default:
+      return status;
+  }
+}
 
 export function LeadsPage() {
   const [filter, setFilter] = useState<Filter>("");
@@ -12,7 +30,8 @@ export function LeadsPage() {
   const [detail, setDetail] = useState<LeadDetail | null>(null);
   const [note, setNote] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [inviteInfo, setInviteInfo] = useState<string | null>(null);
+  const [issuedInvite, setIssuedInvite] = useState<IssueInviteResponse | null>(null);
+  const [copied, setCopied] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function load(reset = true) {
@@ -36,7 +55,7 @@ export function LeadsPage() {
   }, [filter]);
 
   async function open(id: string) {
-    setInviteInfo(null);
+    setIssuedInvite(null);
     const res = await getLead(id);
     if (!res.ok) {
       setError(t("admin.leadsLoadError"));
@@ -68,10 +87,23 @@ export function LeadsPage() {
       return;
     }
     setDetail(res.data.lead);
-    setInviteInfo(
-      `${t("admin.leadsInviteIssued")}: ${res.data.invite.code} · ${res.data.invite.appLink}`,
-    );
+    setIssuedInvite(res.data.invite);
+    writeStoredInviteLink(res.data.invite.id, {
+      code: res.data.invite.code,
+      appLink: res.data.invite.appLink,
+      telegramLink: res.data.invite.telegramLink,
+    });
     void load(true);
+  }
+
+  async function copyText(label: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value);
+      setCopied(label);
+      window.setTimeout(() => setCopied(null), 1500);
+    } catch {
+      /* ignore */
+    }
   }
 
   if (detail) {
@@ -85,7 +117,7 @@ export function LeadsPage() {
           {detail.contactKind}: {detail.contactValue}
         </p>
         <p>
-          {t("admin.leadsStatus")}: {detail.status}
+          {t("admin.leadsStatus")}: {leadStatusLabel(detail.status)}
         </p>
         {detail.practiceArea ? <p>{detail.practiceArea}</p> : null}
         {detail.chessLevel ? <p>{detail.chessLevel}</p> : null}
@@ -117,7 +149,44 @@ export function LeadsPage() {
             </>
           ) : null}
         </div>
-        {inviteInfo ? <p className="ok">{inviteInfo}</p> : null}
+        {issuedInvite ? (
+          <section className="invites-panel issued">
+            <h3>{t("admin.leadsInviteIssued")}</h3>
+            <p className="muted">{t("admin.invitesCodeOnceHint")}</p>
+            <p>
+              <strong>{t("admin.invitesCode")}:</strong>{" "}
+              <code className="mono break">{issuedInvite.code}</code>{" "}
+              <button
+                type="button"
+                onClick={() => void copyText("code", issuedInvite.code)}
+              >
+                {copied === "code" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
+              </button>
+            </p>
+            <p>
+              <strong>{t("admin.invitesAppLink")}:</strong>{" "}
+              <code className="mono break">{issuedInvite.appLink}</code>{" "}
+              <button
+                type="button"
+                onClick={() => void copyText("app", issuedInvite.appLink)}
+              >
+                {copied === "app" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
+              </button>
+            </p>
+            {issuedInvite.telegramLink ? (
+              <p>
+                <strong>{t("admin.invitesTelegramLink")}:</strong>{" "}
+                <code className="mono break">{issuedInvite.telegramLink}</code>{" "}
+                <button
+                  type="button"
+                  onClick={() => void copyText("tg", issuedInvite.telegramLink ?? "")}
+                >
+                  {copied === "tg" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
+                </button>
+              </p>
+            ) : null}
+          </section>
+        ) : null}
         {error ? <p className="error">{error}</p> : null}
       </div>
     );
@@ -156,7 +225,7 @@ export function LeadsPage() {
           {items.map((item) => (
             <li key={item.id}>
               <button type="button" onClick={() => void open(item.id)}>
-                {item.name} · {item.status} · {item.contactValue}
+                {item.name} · {leadStatusLabel(item.status)} · {item.contactValue}
               </button>
             </li>
           ))}

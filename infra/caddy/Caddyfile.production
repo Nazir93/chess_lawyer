@@ -1,6 +1,6 @@
 # Production edge (spec 0031 AC-6). Domains are placeholders until Q21.
 {
-	email ops@lawyerchess.club
+	email ops@lawyerchess.com
 }
 
 (security_headers) {
@@ -28,7 +28,7 @@
 	}
 }
 
-app.lawyerchess.club {
+app.lawyerchess.com {
 	import security_headers
 	# Mini App must be frameable by Telegram Web (do not set X-Frame-Options DENY here)
 	header -X-Frame-Options
@@ -56,7 +56,7 @@ app.lawyerchess.club {
 	}
 }
 
-admin.lawyerchess.club {
+admin.lawyerchess.com {
 	import security_headers
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
 	header X-Robots-Tag "noindex, nofollow"
@@ -71,7 +71,7 @@ admin.lawyerchess.club {
 	}
 }
 
-lawyerchess.club, www.lawyerchess.club {
+lawyerchess.com, www.lawyerchess.com {
 	import security_headers
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://smartcaptcha.yandexcloud.net https://mc.yandex.ru; connect-src 'self' https://smartcaptcha.yandexcloud.net https://mc.yandex.ru; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; frame-src https://smartcaptcha.yandexcloud.net"
 	handle {

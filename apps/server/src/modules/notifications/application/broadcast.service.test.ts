@@ -94,6 +94,32 @@ describe("BroadcastService", () => {
     expect(membership.countActive).toHaveBeenCalled();
   });
 
+  it("sendTest outbox onlyUserIds is the actor (AC-6)", async () => {
+    const { service, tx, insertChain, audit } = makeService();
+    const result = await service.sendTest(
+      {
+        reason: "club_notice",
+        note: "n",
+        title: "t",
+        body: "b",
+      },
+      "actor-admin-id",
+    );
+    expect(result.recipientEstimate).toBe(1);
+    const payload = insertChain.values.mock.calls[0]?.[0]?.payload as {
+      onlyUserIds?: string[];
+    };
+    expect(payload.onlyUserIds).toEqual(["actor-admin-id"]);
+    expect(tx.insert).toHaveBeenCalled();
+    expect(audit.write).toHaveBeenCalledWith(
+      expect.objectContaining({
+        actorId: "actor-admin-id",
+        metadata: expect.objectContaining({ test: true, estimate: 1 }),
+      }),
+      tx,
+    );
+  });
+
   it("requires Idempotency-Key", async () => {
     // covers: AC-5
     const { service } = makeService();

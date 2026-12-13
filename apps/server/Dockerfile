@@ -11,6 +11,7 @@ RUN pnpm install --filter @lcc/server... --frozen-lockfile
 COPY packages/contracts/dist packages/contracts/dist
 COPY packages/contracts/package.json packages/contracts/package.json
 COPY apps/server/dist apps/server/dist
+COPY apps/server/drizzle apps/server/drizzle
 WORKDIR /app/apps/server
 ENV NODE_ENV=production
 EXPOSE 3000

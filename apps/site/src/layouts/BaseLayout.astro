@@ -25,12 +25,16 @@ const canonical = `${siteOrigin}${canonicalPath}`;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="icon" href="/brand-mark.png" type="image/png" />
+    <link rel="apple-touch-icon" href="/brand-mark.png" />
     <link rel="canonical" href={canonical} />
     {!indexing && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="theme-color" content="#142b25" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={`${siteOrigin}/brand-mark.png`} />
     <meta property="og:locale" content="ru_RU" />
     {
       jsonLd && (
@@ -61,6 +65,13 @@ const canonical = `${siteOrigin}${canonicalPath}`;
     width: min(720px, calc(100% - 2rem));
     margin-inline: auto;
     padding-block: 2rem 4rem;
+  }
+  .brand-logo {
+    display: block;
+    width: 88px;
+    height: 88px;
+    margin: 0 0 1rem;
+    object-fit: contain;
   }
   .eyebrow {
     letter-spacing: 0.08em;

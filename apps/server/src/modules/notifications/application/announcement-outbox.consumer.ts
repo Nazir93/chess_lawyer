@@ -148,6 +148,7 @@ export class AnnouncementOutboxConsumer {
       actorId?: string;
       idempotencyKey?: string;
       cursorUserId?: string | null;
+      onlyUserIds?: string[];
       sent?: number;
       skipped?: number;
       failed?: number;
@@ -166,10 +167,12 @@ export class AnnouncementOutboxConsumer {
     let skipped = payload.skipped ?? 0;
     let failed = payload.failed ?? 0;
 
-    const userIds = await this.membership.listActiveUserIds({
-      cursorUserId: payload.cursorUserId ?? null,
-      limit: CHUNK,
-    });
+    const userIds = payload.onlyUserIds?.length
+      ? payload.onlyUserIds
+      : await this.membership.listActiveUserIds({
+          cursorUserId: payload.cursorUserId ?? null,
+          limit: CHUNK,
+        });
     if (userIds.length === 0) {
       await this.finishBroadcast(row.id, payload.actorId ?? null, {
         sent,
@@ -201,7 +204,7 @@ export class AnnouncementOutboxConsumer {
         failed += 1;
       }
     }
-    if (userIds.length < CHUNK) {
+    if (payload.onlyUserIds?.length || userIds.length < CHUNK) {
       await this.finishBroadcast(row.id, payload.actorId ?? null, {
         sent,
         skipped,

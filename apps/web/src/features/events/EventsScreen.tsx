@@ -22,6 +22,7 @@ import {
   SkeletonEventCard,
   StandingsRow,
   TabBar,
+  navigateWithTransition,
   statusTone,
 } from "@lcc/ui";
 import {
@@ -29,12 +30,13 @@ import {
   declineOffer,
   getEvent,
   getEventStandings,
-  icsUrl,
+  fetchEventIcs,
   coverFromFileId,
   listEvents,
   registerEvent,
   unregisterEvent,
 } from "./api.js";
+import { deliverCalendarFile } from "./add-to-calendar.js";
 import { showEventRegisterCta } from "./event-card-cta.js";
 import { eventCardCtaLabel } from "./event-card-cta-label.js";
 import { showUpcomingStatusBadge } from "./event-list-chrome.js";
@@ -134,9 +136,16 @@ export function EventsScreen({
 }) {
   const [tab, setTab] = useState<Tab>("upcoming");
   const [filter, setFilter] = useState<Filter>("");
-  const [view, setView] = useState<View>(
+  const [view, setViewState] = useState<View>(
     initialEventId ? { kind: "detail", id: initialEventId } : { kind: "list" },
   );
+  const setView = (next: View) => {
+    navigateWithTransition(
+      () => setViewState(next),
+      next.kind === "detail" ? "forward" : "back",
+      { resetScroll: true },
+    );
+  };
   const [items, setItems] = useState<EventListItem[]>([]);
   const [detail, setDetail] = useState<EventDetail | null>(null);
   const [standings, setStandings] = useState<TournamentStandingsResponse | null>(null);
@@ -144,6 +153,8 @@ export function EventsScreen({
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
   const [ratingDelta, setRatingDelta] = useState<number | null>(null);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
+  const [icsBusy, setIcsBusy] = useState(false);
+  const [icsNotice, setIcsNotice] = useState<string | null>(null);
   const [nextUpcoming, setNextUpcoming] = useState<EventListItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(view.kind === "list");
@@ -180,6 +191,8 @@ export function EventsScreen({
       setAvatarUrl(undefined);
       setRatingDelta(null);
       setShareNotice(null);
+      setIcsBusy(false);
+      setIcsNotice(null);
       setNextUpcoming(null);
       const res = await getEvent(view.id);
       if (ignore) return;
@@ -291,6 +304,17 @@ export function EventsScreen({
                 <p className="home-section-label">{t("events.aboutTitle")}</p>
                 <p>{detail.description}</p>
               </section>
+            ) : null}
+            {detail.status === "published" ||
+            detail.status === "registration_closed" ? (
+              <AddToCalendarCard
+                eventId={detail.id}
+                title={detail.title}
+                busy={icsBusy}
+                notice={icsNotice}
+                onBusy={setIcsBusy}
+                onNotice={setIcsNotice}
+              />
             ) : null}
             {hasStandings ? (
               <section className="home-card event-standings-cta">
@@ -490,9 +514,6 @@ export function EventsScreen({
               </section>
             ) : null}
             {(() => {
-              const showIcs =
-                detail.status === "published" ||
-                detail.status === "registration_closed";
               const mine = detail.myRegistration;
               const showRegActions =
                 mine?.status === "registered" ||
@@ -503,21 +524,14 @@ export function EventsScreen({
                   cutoffAt: detail.cutoffAt,
                   myRegistration: mine,
                 });
-              if (!showIcs && !showRegActions) return null;
+              if (!showRegActions) return null;
               return (
                 <div className="event-actions-dock">
-                  {showRegActions ? (
-                    <RegistrationActions
-                      detail={detail}
-                      onError={setError}
-                      onRefresh={setDetail}
-                    />
-                  ) : null}
-                  {showIcs ? (
-                    <p className="event-actions-dock__ics">
-                      <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
-                    </p>
-                  ) : null}
+                  <RegistrationActions
+                    detail={detail}
+                    onError={setError}
+                    onRefresh={setDetail}
+                  />
                 </div>
               );
             })()}
@@ -789,6 +803,65 @@ function ShareEveningSection({
       />
       <Button type="button" disabled={sharing} onClick={() => void onShare()}>
         {t("events.shareAction")}
+      </Button>
+      {notice ? <p className="muted">{notice}</p> : null}
+    </section>
+  );
+}
+
+function AddToCalendarCard({
+  eventId,
+  title,
+  busy,
+  notice,
+  onBusy,
+  onNotice,
+}: {
+  eventId: string;
+  title: string;
+  busy: boolean;
+  notice: string | null;
+  onBusy: (next: boolean) => void;
+  onNotice: (msg: string | null) => void;
+}) {
+  return (
+    <section className="home-card event-add-calendar">
+      <p className="home-section-label">{t("events.addToCalendar")}</p>
+      <p className="muted">{t("events.addToCalendarBody")}</p>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={busy}
+        onClick={() => {
+          void (async () => {
+            if (busy) return;
+            onBusy(true);
+            onNotice(null);
+            const file = await fetchEventIcs(eventId);
+            if (!file.ok) {
+              onBusy(false);
+              onNotice(t("events.addToCalendarError"));
+              return;
+            }
+            const result = await deliverCalendarFile({
+              blob: file.blob,
+              filename: file.filename,
+              title,
+            });
+            onBusy(false);
+            if (result === "failed") {
+              onNotice(t("events.addToCalendarError"));
+              return;
+            }
+            if (result === "cancelled") {
+              onNotice(null);
+              return;
+            }
+            onNotice(t("events.addToCalendarDone"));
+          })();
+        }}
+      >
+        {busy ? t("events.addToCalendarBusy") : t("events.addToCalendar")}
       </Button>
       {notice ? <p className="muted">{notice}</p> : null}
     </section>

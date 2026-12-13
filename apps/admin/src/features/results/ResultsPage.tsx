@@ -44,6 +44,36 @@ function emptyRow(): DraftRow {
   };
 }
 
+function systemLabel(system: string): string {
+  switch (system) {
+    case "swiss":
+      return t("admin.eventsSystemSwiss");
+    case "round_robin":
+      return t("admin.eventsSystemRoundRobin");
+    case "free_play":
+      return t("admin.eventsSystemFreePlay");
+    default:
+      return system;
+  }
+}
+
+function eventStatusLabel(status: string): string {
+  switch (status) {
+    case "draft":
+      return t("status.event.draft");
+    case "published":
+      return t("status.event.published");
+    case "registration_closed":
+      return t("status.event.registration_closed");
+    case "completed":
+      return t("status.event.completed");
+    case "cancelled":
+      return t("status.event.cancelled");
+    default:
+      return status;
+  }
+}
+
 export function ResultsPage({
   initialEventId,
 }: {
@@ -221,7 +251,7 @@ export function ResultsPage({
           <option value="">{t("admin.resultsPickPlaceholder")}</option>
           {tournamentEvents.map((ev) => (
             <option key={ev.id} value={ev.id}>
-              {ev.title} · {ev.status}
+              {ev.title} · {eventStatusLabel(ev.status)}
             </option>
           ))}
         </select>
@@ -234,8 +264,10 @@ export function ResultsPage({
           <p className="muted">
             {t("admin.resultsStatus")}:{" "}
             {t(`status.tournament.${detail.tournament.status}`)} ·{" "}
-            {detail.tournament.system} · {detail.tournament.timeControl} ·{" "}
-            {detail.tournament.rounds} {t("admin.eventsRounds").toLowerCase()}
+            {systemLabel(detail.tournament.system)} · {detail.tournament.timeControl} ·{" "}
+            {t("admin.resultsRoundsCount", {
+              count: detail.tournament.rounds,
+            })}
           </p>
 
           <section className="stack">
@@ -346,12 +378,44 @@ export function ResultsPage({
 
           <section className="stack">
             <h3>{t("admin.resultsCsv")}</h3>
+            <p className="muted">{t("admin.resultsCsvHint")}</p>
             <label className="admin-field">
               <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
             </label>
-            <Button type="button" variant="secondary" onClick={() => void onImport()}>
-              {t("admin.resultsImport")}
-            </Button>
+            <div className="admin-filters">
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => {
+                  const header =
+                    "round,board,white_membership_number,black_membership_number,result\n";
+                  const sample = participants
+                    .slice(0, 2)
+                    .map((p, i) =>
+                      i === 0
+                        ? `1,1,${p.membershipNumber},${participants[1]?.membershipNumber ?? ""},white_win`
+                        : "",
+                    )
+                    .filter(Boolean)
+                    .join("\n");
+                  const blob = new Blob([header + (sample ? `${sample}\n` : "")], {
+                    type: "text/csv;charset=utf-8",
+                  });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement("a");
+                  a.href = url;
+                  a.download = `tournament-${eventId.slice(0, 8)}-template.csv`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                }}
+              >
+                {t("admin.resultsCsvTemplate")}
+              </Button>
+              <Button type="button" variant="secondary" onClick={() => void onImport()}>
+                {t("admin.resultsImport")}
+              </Button>
+            </div>
+            <p className="muted">{t("admin.resultsPairingDeferred")}</p>
           </section>
 
           <section className="stack">

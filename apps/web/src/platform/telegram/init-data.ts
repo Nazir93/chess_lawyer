@@ -15,15 +15,37 @@ function currentHash(): string {
   }
 }
 
+/**
+ * Drop Telegram shell keys (`tgWebApp*`). Keep every other field, including
+ * future signed keys, so HMAC on the server still matches.
+ */
+export function sanitizeInitData(raw: string): string {
+  if (!raw) return "";
+  const params = new URLSearchParams(raw);
+  const out = new URLSearchParams();
+  for (const key of [...params.keys()].sort()) {
+    if (key.startsWith("tgWebApp")) continue;
+    const value = params.get(key);
+    if (value == null) continue;
+    out.set(key, value);
+  }
+  if (!out.get("user") || !out.get("hash")) return "";
+  return out.toString();
+}
+
 /** Telegram puts the signed payload in the location hash when opening a Mini App. */
 export function initDataFromLocationHash(hash = currentHash()): string {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
   if (!raw) return "";
   const params = new URLSearchParams(raw);
   const fromKey = params.get("tgWebAppData");
-  if (fromKey && fromKey.trim().length > 0) return fromKey;
+  if (fromKey && fromKey.trim().length > 0) {
+    return sanitizeInitData(fromKey);
+  }
   // Some clients pass the query string itself as the hash body.
-  if (raw.includes("user=") && raw.includes("hash=")) return raw;
+  if (raw.includes("user=") && raw.includes("hash=")) {
+    return sanitizeInitData(raw);
+  }
   return "";
 }
 

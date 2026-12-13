@@ -49,7 +49,12 @@
 }
 
 .app-shell {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 28rem;
+  margin-inline: auto;
   min-height: 100vh;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: var(--lcc-space-5);
@@ -122,8 +127,12 @@
   padding: var(--lcc-space-4);
   border-radius: calc(var(--lcc-radius-xl) + 2px);
   background: var(--lcc-surface);
-  border: 1px solid color-mix(in srgb, var(--lcc-border) 65%, transparent);
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--lcc-fg) 6%, transparent);
+  border: none;
+  box-shadow:
+    0 1px 2px color-mix(in srgb, var(--lcc-fg) 5%, transparent),
+    0 10px 30px color-mix(in srgb, var(--lcc-fg) 7%, transparent);
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .home-card__title {
@@ -153,17 +162,6 @@
   padding: 0;
   display: grid;
   gap: var(--lcc-space-2);
-}
-
-.home-now__mark {
-  display: grid;
-  place-items: center;
-  margin-block: var(--lcc-space-2) 0;
-}
-
-.home-now__mark .lcc-brand__mark {
-  width: 4.5rem;
-  height: 4.5rem;
 }
 
 .home-now {
@@ -623,9 +621,11 @@
 .tabs {
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(0, 1fr);
   gap: 2px;
   padding: 3px;
+  width: 100%;
+  min-width: 0;
   border-radius: 999px;
   background: color-mix(in srgb, var(--lcc-surface) 88%, var(--lcc-fg) 6%);
   border: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
@@ -635,13 +635,17 @@
   border: 0;
   background: transparent;
   color: var(--lcc-muted);
-  padding: 0.55rem 0.75rem;
+  padding: 0.55rem 0.5rem;
   font: inherit;
   font-size: var(--lcc-text-sm);
   font-weight: 500;
   border-radius: 999px;
   cursor: pointer;
   min-height: 40px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tabs button[aria-selected="true"] {
@@ -653,13 +657,17 @@
 
 .events-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--lcc-space-3);
+  min-width: 0;
 }
 
 .events-toolbar .lcc-btn {
   min-height: 40px;
+  flex: 0 1 auto;
+  max-width: 100%;
 }
 
 .event-list {
@@ -669,6 +677,8 @@
   display: grid;
   gap: var(--lcc-space-4);
   text-align: left;
+  min-width: 0;
+  width: 100%;
 }
 
 .event-list__status {
@@ -698,6 +708,8 @@
   display: grid;
   gap: var(--lcc-space-5);
   text-align: left;
+  min-width: 0;
+  width: 100%;
 }
 
 .event-detail > .lcc-event-card {
@@ -796,8 +808,11 @@
   z-index: 20;
   display: grid;
   gap: var(--lcc-space-2);
+  width: calc(100% + 2 * var(--lcc-space-4));
+  max-width: none;
   margin: 0 calc(var(--lcc-space-4) * -1);
   padding: var(--lcc-space-3) var(--lcc-space-4);
+  box-sizing: border-box;
   background: color-mix(in srgb, var(--lcc-bg) 88%, transparent);
   border-top: 1px solid color-mix(in srgb, var(--lcc-border) 70%, transparent);
   backdrop-filter: blur(12px);
@@ -807,14 +822,17 @@
   width: 100%;
 }
 
-.event-actions-dock__ics {
-  margin: 0;
-  text-align: center;
-  font-size: var(--lcc-text-sm);
+.event-add-calendar {
+  display: grid;
+  gap: var(--lcc-space-3);
 }
 
-.event-actions-dock__ics a {
-  color: var(--lcc-muted);
+.event-add-calendar .lcc-btn {
+  width: 100%;
+}
+
+.event-add-calendar .muted {
+  margin: 0;
 }
 
 .stack {

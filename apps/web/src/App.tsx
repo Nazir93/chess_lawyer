@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { ThemeRoot } from "@lcc/ui";
+import { AuroraBackdrop, ThemeRoot } from "@lcc/ui";
 import { AuthBootstrap } from "./features/auth/Bootstrap.js";
 import { UpdateBanner } from "./platform/pwa/update-banner.js";
 import { usePlatformTheme } from "./platform/theme.js";
@@ -23,6 +23,7 @@ export function App() {
 
   return (
     <ThemeRoot theme={theme}>
+      <AuroraBackdrop />
       <UpdateBanner />
       <AuthBootstrap theme={theme} setTheme={setTheme} />
     </ThemeRoot>

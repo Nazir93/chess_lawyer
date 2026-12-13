@@ -6,6 +6,7 @@ import type {
   BusinessRuleItem,
   ErasureRequestItem,
 } from "@lcc/contracts";
+import { MemberPicker } from "../members/MemberPicker.js";
 import {
   assignRole,
   listAudit,
@@ -16,6 +17,12 @@ import {
   patchErasureRequest,
   revokeRole,
 } from "./api.js";
+import {
+  BusinessRuleEditor,
+  businessRuleSummary,
+  businessRuleTitle,
+} from "./BusinessRuleEditor.js";
+import { auditActionLabel, erasureStatusLabel } from "./audit-labels.js";
 
 type Tab = "journal" | "roles" | "settings" | "erasure";
 
@@ -29,13 +36,23 @@ const JOURNAL_ACTIONS = [
   "MEMBERSHIP_SUSPEND",
   "MEMBERSHIP_TERMINATE",
   "MEMBERSHIP_RESTORE",
-  "AUDIT_READ",
   "ADMIN_SIGN_IN",
   "ADMIN_SIGN_OUT",
+  "AUDIT_READ",
+  "INVITE_ISSUE",
+  "EVENT_PUBLISH",
+  "BROADCAST_SEND",
+  "CHECKIN",
 ] as const;
 
-export function AuditSettingsPage() {
-  const [tab, setTab] = useState<Tab>("journal");
+export function AuditSettingsPage({
+  initialTab = "journal",
+  onTabChange,
+}: {
+  initialTab?: Tab;
+  onTabChange?: (tab: Tab) => void;
+} = {}) {
+  const [tab, setTab] = useState<Tab>(initialTab);
   const [error, setError] = useState<string | null>(null);
   const [logs, setLogs] = useState<AuditLogItem[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -45,11 +62,22 @@ export function AuditSettingsPage() {
   const [roleUserId, setRoleUserId] = useState("");
   const [roleKind, setRoleKind] = useState<"admin" | "superadmin">("admin");
   const [editCode, setEditCode] = useState<string | null>(null);
-  const [editValue, setEditValue] = useState("");
+  const [editRuleValue, setEditRuleValue] = useState<unknown>(null);
   const [filterAction, setFilterAction] = useState("");
   const [filterActorId, setFilterActorId] = useState("");
   const [filterEntityType, setFilterEntityType] = useState("");
   const [filterEntityId, setFilterEntityId] = useState("");
+  const [filterFrom, setFilterFrom] = useState("");
+  const [filterTo, setFilterTo] = useState("");
+
+  useEffect(() => {
+    setTab(initialTab);
+  }, [initialTab]);
+
+  function selectTab(next: Tab) {
+    setTab(next);
+    onTabChange?.(next);
+  }
 
   async function loadJournal(reset = false) {
     setError(null);
@@ -60,6 +88,8 @@ export function AuditSettingsPage() {
       actorId: filterActorId.trim() || undefined,
       entityType: filterEntityType.trim() || undefined,
       entityId: filterEntityId.trim() || undefined,
+      from: filterFrom ? new Date(`${filterFrom}T00:00:00`).toISOString() : undefined,
+      to: filterTo ? new Date(`${filterTo}T23:59:59`).toISOString() : undefined,
     });
     if (!res.ok) {
       setError(
@@ -125,7 +155,7 @@ export function AuditSettingsPage() {
             key={key}
             type="button"
             aria-current={tab === key ? "page" : undefined}
-            onClick={() => setTab(key)}
+            onClick={() => selectTab(key)}
           >
             {t(label)}
           </button>
@@ -150,10 +180,26 @@ export function AuditSettingsPage() {
               >
                 {JOURNAL_ACTIONS.map((action) => (
                   <option key={action || "all"} value={action}>
-                    {action || t("admin.auditFilterAll")}
+                    {action ? auditActionLabel(action) : t("admin.auditFilterAll")}
                   </option>
                 ))}
               </select>
+            </label>
+            <label>
+              {t("admin.auditFilterFrom")}
+              <input
+                type="date"
+                value={filterFrom}
+                onChange={(e) => setFilterFrom(e.target.value)}
+              />
+            </label>
+            <label>
+              {t("admin.auditFilterTo")}
+              <input
+                type="date"
+                value={filterTo}
+                onChange={(e) => setFilterTo(e.target.value)}
+              />
             </label>
             <label>
               {t("admin.auditFilterActor")}
@@ -178,14 +224,17 @@ export function AuditSettingsPage() {
             </label>
             <button type="submit">{t("admin.auditFilterApply")}</button>
           </form>
+          {logs.length === 0 ? (
+            <p className="muted">{t("admin.auditJournalEmpty")}</p>
+          ) : null}
           <ul className="event-list">
             {logs.map((row) => (
               <li key={row.id}>
-                <strong>{row.action}</strong> · {row.entityType}
-                {row.entityId ? `/${row.entityId}` : ""} ·{" "}
+                <strong>{auditActionLabel(row.action)}</strong> · {row.entityType}
+                {row.entityId ? ` · ${row.entityId.slice(0, 8)}` : ""} ·{" "}
                 {new Date(row.createdAt).toLocaleString("ru-RU")}
                 <p className="muted">
-                  {row.actorId ?? "—"}
+                  {row.actorId ? row.actorId.slice(0, 8) : "—"}
                   {row.reason ? ` · ${row.reason}` : ""}
                 </p>
               </li>
@@ -205,36 +254,43 @@ export function AuditSettingsPage() {
             className="stack"
             onSubmit={(e) => {
               e.preventDefault();
+              if (!roleUserId.trim()) return;
               void assignRole({ userId: roleUserId, role: roleKind }).then((res) => {
                 if (!res.ok) setError(t("admin.auditActionError"));
-                else void loadRoles();
+                else {
+                  setRoleUserId("");
+                  void loadRoles();
+                }
               });
             }}
           >
-            <label>
-              {t("admin.auditRoleUserId")}
-              <input
-                value={roleUserId}
-                onChange={(e) => setRoleUserId(e.target.value)}
-                required
-              />
-            </label>
+            <MemberPicker
+              label={t("admin.auditRoleUserId")}
+              value={roleUserId}
+              onChange={(id) => setRoleUserId(id)}
+              valueKind="userId"
+            />
             <label>
               {t("admin.auditRoleKind")}
               <select
                 value={roleKind}
                 onChange={(e) => setRoleKind(e.target.value as "admin" | "superadmin")}
               >
-                <option value="admin">admin</option>
-                <option value="superadmin">superadmin</option>
+                <option value="admin">{t("admin.auditRoleAdmin")}</option>
+                <option value="superadmin">{t("admin.auditRoleSuperadmin")}</option>
               </select>
             </label>
-            <button type="submit">{t("admin.auditRoleAssign")}</button>
+            <button type="submit" disabled={!roleUserId}>
+              {t("admin.auditRoleAssign")}
+            </button>
           </form>
           <ul className="event-list">
             {roles.map((r) => (
               <li key={r.id}>
-                {r.displayName || r.userId} · {r.role}
+                {r.displayName || r.userId} ·{" "}
+                {r.role === "superadmin"
+                  ? t("admin.auditRoleSuperadmin")
+                  : t("admin.auditRoleAdmin")}
                 <button
                   type="button"
                   onClick={() => {
@@ -255,112 +311,120 @@ export function AuditSettingsPage() {
       {tab === "settings" ? (
         <div className="stack">
           <p className="muted">{t("admin.auditBackupNote")}</p>
-          <ul className="event-list">
-            {rules.map((r) => (
-              <li key={r.code}>
-                <strong>{r.code}</strong>
-                <pre>{JSON.stringify(r.value, null, 2)}</pre>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditCode(r.code);
-                    setEditValue(JSON.stringify(r.value, null, 2));
-                  }}
-                >
-                  {t("admin.auditRuleEdit")}
-                </button>
-              </li>
-            ))}
-          </ul>
           {editCode ? (
-            <form
-              className="stack"
-              onSubmit={(e) => {
-                e.preventDefault();
-                let value: unknown;
-                try {
-                  value = JSON.parse(editValue);
-                } catch {
-                  setError(t("admin.auditRuleJsonError"));
-                  return;
-                }
-                void patchBusinessRule(editCode, value).then((res) => {
-                  if (!res.ok) setError(t("admin.auditActionError"));
-                  else {
-                    setEditCode(null);
-                    void loadRules();
-                  }
-                });
+            <BusinessRuleEditor
+              code={editCode}
+              value={editRuleValue}
+              onCancel={() => {
+                setEditCode(null);
+                setEditRuleValue(null);
               }}
-            >
-              <h3>
-                {t("admin.auditRuleEdit")}: {editCode}
-              </h3>
-              <textarea
-                rows={8}
-                value={editValue}
-                onChange={(e) => setEditValue(e.target.value)}
-              />
-              <button type="submit">{t("admin.auditRuleSave")}</button>
-            </form>
-          ) : null}
+              onSave={async (value) => {
+                const res = await patchBusinessRule(editCode, value);
+                if (!res.ok) {
+                  setError(t("admin.auditActionError"));
+                  throw new Error("patch failed");
+                }
+                setEditCode(null);
+                setEditRuleValue(null);
+                await loadRules();
+              }}
+            />
+          ) : (
+            <ul className="event-list">
+              {rules.map((r) => (
+                <li key={r.code}>
+                  <strong>{businessRuleTitle(r.code)}</strong>
+                  <p className="muted">{businessRuleSummary(r.code, r.value)}</p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditCode(r.code);
+                      setEditRuleValue(r.value);
+                    }}
+                  >
+                    {t("admin.auditRuleEdit")}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       ) : null}
 
       {tab === "erasure" ? (
-        <ul className="event-list">
-          {erasures.map((row) => (
-            <li key={row.id}>
-              {row.displayName || row.userId}
-              {row.membershipNumber ? ` · ${row.membershipNumber}` : ""} · {row.status}{" "}
-              · {t("admin.auditErasureDue")}:{" "}
-              {new Date(row.dueAt).toLocaleDateString("ru-RU")}
-              <div className="row-actions">
-                <button
-                  type="button"
-                  onClick={() => {
-                    void patchErasureRequest(row.id, {
-                      status: "in_progress",
-                    }).then((res) => {
-                      if (!res.ok) setError(t("admin.auditActionError"));
-                      else void loadErasure();
-                    });
-                  }}
-                >
-                  {t("admin.auditErasureStart")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    if (!window.confirm(t("admin.auditErasureDoneConfirm"))) return;
-                    void patchErasureRequest(row.id, { status: "done" }).then((res) => {
-                      if (!res.ok) setError(t("admin.auditActionError"));
-                      else void loadErasure();
-                    });
-                  }}
-                >
-                  {t("admin.auditErasureDone")}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    const reason = window.prompt(t("admin.auditErasureRejectReason"));
-                    if (!reason) return;
-                    void patchErasureRequest(row.id, {
-                      status: "rejected",
-                      rejectReason: reason,
-                    }).then((res) => {
-                      if (!res.ok) setError(t("admin.auditActionError"));
-                      else void loadErasure();
-                    });
-                  }}
-                >
-                  {t("admin.auditErasureReject")}
-                </button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="stack">
+          <p className="muted">{t("admin.auditErasureHint")}</p>
+          {erasures.length === 0 ? (
+            <p className="muted">{t("admin.auditErasureEmpty")}</p>
+          ) : (
+            <ul className="event-list">
+              {erasures.map((row) => (
+                <li key={row.id}>
+                  <strong>{row.displayName || row.userId.slice(0, 8)}</strong>
+                  {row.membershipNumber ? ` · ${row.membershipNumber}` : ""} ·{" "}
+                  {erasureStatusLabel(row.status)} · {t("admin.auditErasureDue")}:{" "}
+                  {new Date(row.dueAt).toLocaleDateString("ru-RU")}
+                  <div className="row-actions">
+                    {row.status === "requested" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          void patchErasureRequest(row.id, {
+                            status: "in_progress",
+                          }).then((res) => {
+                            if (!res.ok) setError(t("admin.auditActionError"));
+                            else void loadErasure();
+                          });
+                        }}
+                      >
+                        {t("admin.auditErasureStart")}
+                      </button>
+                    ) : null}
+                    {row.status === "in_progress" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (!window.confirm(t("admin.auditErasureDoneConfirm"))) {
+                            return;
+                          }
+                          void patchErasureRequest(row.id, { status: "done" }).then(
+                            (res) => {
+                              if (!res.ok) setError(t("admin.auditActionError"));
+                              else void loadErasure();
+                            },
+                          );
+                        }}
+                      >
+                        {t("admin.auditErasureDone")}
+                      </button>
+                    ) : null}
+                    {row.status === "requested" || row.status === "in_progress" ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const reason = window.prompt(
+                            t("admin.auditErasureRejectReason"),
+                          );
+                          if (!reason) return;
+                          void patchErasureRequest(row.id, {
+                            status: "rejected",
+                            rejectReason: reason,
+                          }).then((res) => {
+                            if (!res.ok) setError(t("admin.auditActionError"));
+                            else void loadErasure();
+                          });
+                        }}
+                      >
+                        {t("admin.auditErasureReject")}
+                      </button>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       ) : null}
     </div>
   );

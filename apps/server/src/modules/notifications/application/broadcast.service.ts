@@ -25,6 +25,50 @@ export class BroadcastService {
     return { recipientEstimate };
   }
 
+  /** Sends the composed broadcast only to the acting admin (Telegram/push). */
+  async sendTest(
+    input: {
+      reason: BroadcastReason;
+      note: string;
+      title: string;
+      body: string;
+    },
+    actorId: string,
+  ) {
+    const outboxId = newId();
+    await this.db.transaction(async (tx) => {
+      await tx.insert(outboxMessages).values({
+        id: outboxId,
+        topic: "broadcast.requested",
+        payload: {
+          reason: input.reason,
+          note: input.note,
+          title: input.title,
+          body: input.body,
+          actorId,
+          onlyUserIds: [actorId],
+          idempotencyKey: `broadcast.test:${outboxId}`,
+        },
+      });
+      await this.audit.write(
+        {
+          actorId,
+          action: AuditActions.BROADCAST_SEND,
+          entityType: "broadcasts",
+          entityId: outboxId,
+          metadata: {
+            reason: input.reason,
+            note: input.note,
+            test: true,
+            estimate: 1,
+          },
+        },
+        tx,
+      );
+    });
+    return { id: outboxId, recipientEstimate: 1 as const };
+  }
+
   async send(
     input: {
       reason: BroadcastReason;

@@ -17,11 +17,12 @@
 ## Ручная матрица устройств
 
 - [x] Telegram iOS — ok 2026-12-06 (client-matrix; Nazir LCC-0012)
-- [ ] Telegram Android — no second phone
-- [ ] Telegram Desktop — pending
-- [ ] Установленная PWA iOS — pending (Widget domain invalid on sslip; Mini App / handoff preferred)
-- [ ] Установленная PWA Android — pending
-- [x] Особенности платформ задокументированы → [docs/ops/client-matrix.md](../ops/client-matrix.md) (partial; Android/Desktop/PWA open)
+- [ ] Telegram Android — needs phone
+- [ ] Telegram Desktop Mini App — pending (Telegram Desktop client)
+- [x] Desktop browser / PWA shell — ok 2026-12-12 (handoff; LCC-0013; home + register + rating + profile)
+- [ ] Установленная PWA iOS — pending device
+- [ ] Установленная PWA Android — pending device
+- [x] Особенности платформ задокументированы → [docs/ops/client-matrix.md](../ops/client-matrix.md) (partial; Android / Telegram Desktop / installed PWA still open)
 
 ## Нагрузка
 

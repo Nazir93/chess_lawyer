@@ -14,8 +14,19 @@ import {
   previewBroadcast,
   publishAnnouncement,
   sendBroadcast,
+  sendBroadcastTest,
   unpublishAnnouncement,
 } from "./api.js";
+
+const SAMPLE_PLACEHOLDER_KEYS: Record<string, MessageKey> = {
+  title: "admin.contentSample.title",
+  body: "admin.contentSample.body",
+  name: "admin.contentSample.name",
+  event_title: "admin.contentSample.event_title",
+  eventTitle: "admin.contentSample.eventTitle",
+  date: "admin.contentSample.date",
+  venue: "admin.contentSample.venue",
+};
 
 type Tab = "announcements" | "templates" | "broadcast";
 
@@ -61,6 +72,7 @@ export function ContentPage() {
   const [bBody, setBBody] = useState("");
   const [bKey, setBKey] = useState(newIdemKey);
   const [bPending, setBPending] = useState(false);
+  const [bToast, setBToast] = useState<string | null>(null);
 
   async function loadAnnouncements() {
     setError(null);
@@ -151,6 +163,39 @@ export function ContentPage() {
     void loadTemplates();
   }
 
+  function renderTemplatePreview(body: string, placeholders: string[]): string {
+    let out = body;
+    for (const key of placeholders) {
+      const sampleKey = SAMPLE_PLACEHOLDER_KEYS[key];
+      const sample = sampleKey ? t(sampleKey) : `«${key}»`;
+      out = out.replaceAll(`{{${key}}}`, sample);
+    }
+    return out;
+  }
+
+  async function onBroadcastTest() {
+    if (bPending) return;
+    if (!bTitle.trim() || !bBody.trim() || !bNote.trim()) {
+      setError(t("admin.contentBroadcastNeedFields"));
+      return;
+    }
+    setBPending(true);
+    setError(null);
+    setBToast(null);
+    const res = await sendBroadcastTest({
+      reason: bReason,
+      note: bNote,
+      title: bTitle,
+      body: bBody,
+    });
+    setBPending(false);
+    if (!res.ok) {
+      setError(t("admin.contentActionError"));
+      return;
+    }
+    setBToast(t("admin.contentBroadcastTestSent"));
+  }
+
   async function onBroadcast(e: React.FormEvent) {
     e.preventDefault();
     if (bPending) return;
@@ -158,6 +203,7 @@ export function ContentPage() {
     if (!window.confirm(msg)) return;
     setBPending(true);
     setError(null);
+    setBToast(null);
     const res = await sendBroadcast(
       { reason: bReason, note: bNote, title: bTitle, body: bBody },
       bKey,
@@ -171,7 +217,7 @@ export function ContentPage() {
     setBTitle("");
     setBBody("");
     setBKey(newIdemKey());
-    window.alert(t("admin.contentBroadcastSent"));
+    setBToast(t("admin.contentBroadcastSent"));
   }
 
   return (
@@ -339,6 +385,12 @@ export function ContentPage() {
                 maxLength={4000}
                 required
               />
+              <div className="invites-panel">
+                <h4>{t("admin.contentTemplatePreview")}</h4>
+                <pre className="muted">
+                  {renderTemplatePreview(editTplBody, editPlaceholders)}
+                </pre>
+              </div>
               <button type="button" onClick={() => setEditTplBody(editDefault)}>
                 {t("admin.contentTemplateReset")}
               </button>
@@ -354,7 +406,8 @@ export function ContentPage() {
       {tab === "broadcast" ? (
         <form onSubmit={onBroadcast} className="stack">
           <p className="muted">
-            {t("admin.contentBroadcastEstimate")}: {estimate ?? "…"}
+            {t("admin.contentBroadcastEstimate")}: {estimate ?? "…"} ·{" "}
+            {t("admin.contentBroadcastSegmentHint")}
           </p>
           <label>
             {t("admin.contentBroadcastReason")}
@@ -391,9 +444,26 @@ export function ContentPage() {
             rows={5}
             maxLength={8000}
           />
-          <button type="submit" disabled={bPending}>
-            {t("admin.contentBroadcastSend")}
-          </button>
+          {bTitle || bBody ? (
+            <div className="invites-panel">
+              <h4>{t("admin.contentBroadcastPreview")}</h4>
+              <strong>{bTitle || "—"}</strong>
+              <pre className="muted">{bBody || "—"}</pre>
+            </div>
+          ) : null}
+          {bToast ? <p className="ok">{bToast}</p> : null}
+          <div className="row-actions">
+            <button
+              type="button"
+              disabled={bPending}
+              onClick={() => void onBroadcastTest()}
+            >
+              {t("admin.contentBroadcastTest")}
+            </button>
+            <button type="submit" disabled={bPending}>
+              {t("admin.contentBroadcastSend")}
+            </button>
+          </div>
         </form>
       ) : null}
     </div>

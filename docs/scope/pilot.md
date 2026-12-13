@@ -1,6 +1,6 @@
 # Pilot: приёмка на стенде
 
-Недели 10–12 ТЗ: пилот с реальными (или согласованными) членами, заполненные чек листы, акт. Код MVP закрыт фичами 1–28; здесь только evidence и закрытие customer blockers.
+Недели 10–12 ТЗ: пилот с реальными (или согласованными) членами, заполненные чек листы, акт. Код MVP закрыт фичами 1–28; здесь evidence, закрытие customer blockers и один срез admin desk для вечера клуба.
 
 ### 34. Пилот и приёмка на стенде · in-progress
 
@@ -17,3 +17,21 @@ spec [0033](../specs/0033-pilot-acceptance/index.md) · code in `.github/workflo
 - [x] Test it: `/test пилот и приёмка` · `pilot-acceptance.test.ts` + seed guards + cookie local HTTP
 - [x] Review it (fresh model): `/check review` → [review](../reviews/2026-11-29-feat-pilot-acceptance.md); majors fixed (CARD_QR / SESSION_COOKIE_SECURE / DEV_SESSION local-only / Caddy deny)
 - [x] Document it: `/document changelog` (feature 34 + local auth / CI fixes in Unreleased)
+
+### 73. Admin desk for pilot evenings · done
+
+Один сквозной срез админки под вечер клуба и ежедневку пилота: явка, досье члена, инвайты/лиды, человеческие формы BR и поиск вместо сырых UUID, рейтинг-лист и рассылки, erasure/аудит/URL. Схлопывает долг Assumed спек 0066–0071 в одну GA спеку; без новых микро Assumed файлов.
+**Done when:** администратор ведёт вечер без сырых UUID/JSON; явка с контактами в рамках 152-ФЗ; площадки с превью обложки; приглашения с копированием в сессии и отзывом; досье и поиск членов достаточны для пилота; рейтинг-лист и тест рассылки работают; URL разделов и RU статусы на месте; Assumed 0066–0071 supersede одной спекой; swiss pairing, взносы/заметки schema и сегменты рассылки либо явно в AC этой спеки, либо остаются в Deferred.
+spec [0072](../specs/0072-admin-desk-for-pilot/index.md)
+
+- [x] Design it (spec): `/architect admin desk for pilot evenings`
+- [x] Build it: `/develop admin desk for pilot evenings`
+  - [x] Desk contacts + CSV + waitlist read-only → AC-1, AC-2
+  - [x] Members dossier hash route + compose (no notes/dues) → AC-3
+  - [x] Invites/leads copy map + revoke; human forms → AC-4, AC-5
+  - [x] Rating, broadcast test, duplicate, covers, shell/audit/erasure → AC-6, AC-7
+        code in `apps/admin/src/features/` (desk + `invite-links-storage.ts`, `shell/admin-location.ts`)
+- [x] Verify it: `/check verify admin desk for pilot evenings` → [verify](../specs/0072-admin-desk-for-pilot/verify.md) (**PASS** local UI 2026-12-13; staging MFA still unclicked)
+- [x] Test it: `/test admin desk for pilot evenings` · `invite-links-storage`, `admin-location`, `audit-labels` (incl. AUDIT_READ), catalog-visibility AC-2, broadcast consumer `onlyUserIds` AC-6; `pnpm --filter @lcc/admin test`
+- [x] Review it (fresh model): `/check review` → [r1](../reviews/2026-12-13-feat-admin-daily-ops.md) [r2](../reviews/2026-12-13-feat-admin-daily-ops-r2.md) [r3](../reviews/2026-12-13-feat-admin-daily-ops-r3.md); r3 initData denylist patched, BR schemas still duplicated
+- [x] Document it: `/document changelog` (feature 73 Unreleased)

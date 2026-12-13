@@ -23,6 +23,20 @@ export class AdminBroadcastsController {
     return this.broadcasts.preview();
   }
 
+  @Post("test")
+  @HttpCode(200)
+  @Can(AdminClientPolicy, "adminSurface")
+  async sendTest(@Body() raw: unknown, @CurrentUser() user: AuthUser) {
+    const parsed = BroadcastBodySchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new BadRequestException({
+        code: "broadcast_invalid_body",
+        message: "Invalid broadcast payload",
+      });
+    }
+    return this.broadcasts.sendTest(parsed.data, user.id);
+  }
+
   @Post()
   @HttpCode(200)
   @Can(AdminClientPolicy, "adminSurface")

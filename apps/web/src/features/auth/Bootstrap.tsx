@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { ThemeMode } from "@lcc/ui";
-import { BrandMark, Button, EmptyState } from "@lcc/ui";
+import { BrandMark, Button, EmptyState, navigateWithTransition } from "@lcc/ui";
 import {
   authHandoff,
   authMiniApp,
@@ -66,6 +66,9 @@ export function AuthBootstrap({
   setTheme: (next: ThemeMode) => void;
 }) {
   const [screen, setScreen] = useState<Screen>({ kind: "splash" });
+  const show = useCallback((next: Screen) => {
+    navigateWithTransition(() => setScreen(next), "fade");
+  }, []);
   const loginHost = useRef<HTMLDivElement | null>(null);
   const pendingInvite = useRef<string | null>(null);
 
@@ -84,7 +87,7 @@ export function AuthBootstrap({
       if (fromQuery) stripInviteQueryFromUrl();
 
       if (!navigator.onLine) {
-        if (!cancelled) setScreen({ kind: "offline" });
+        if (!cancelled) show({ kind: "offline" });
         return;
       }
 
@@ -96,22 +99,22 @@ export function AuthBootstrap({
         url.searchParams.delete("handoff");
         window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
         if (!auth.ok) {
-          setScreen(authFailureScreen(auth));
+          show(authFailureScreen(auth));
           return;
         }
         document.getElementById("lcc-build-banner")?.remove();
-        setScreen(afterAuth(auth.data.base, auth.data.userId, pendingInvite.current));
+        show(afterAuth(auth.data.base, auth.data.userId, pendingInvite.current));
         return;
       }
 
       const me = await fetchMe();
       if (cancelled) return;
       if (me.ok) {
-        setScreen(afterAuth(me.data.base, me.data.userId, pendingInvite.current));
+        show(afterAuth(me.data.base, me.data.userId, pendingInvite.current));
         return;
       }
       if ("network" in me && me.network) {
-        setScreen({ kind: "offline" });
+        show({ kind: "offline" });
         return;
       }
 
@@ -124,13 +127,13 @@ export function AuthBootstrap({
         if (!initData) {
           // Never fall through to PWA Login Widget inside Telegram WebView:
           // on sslip the widget is useless and looks like a broken app.
-          setScreen({ kind: "openTelegram" });
+          show({ kind: "openTelegram" });
           return;
         }
         const auth = await authMiniApp(initData);
         if (cancelled) return;
         if (!auth.ok) {
-          setScreen(authFailureScreen(auth));
+          show(authFailureScreen(auth));
           return;
         }
         const banner = document.getElementById("lcc-build-banner");
@@ -139,11 +142,11 @@ export function AuthBootstrap({
           resolveIncomingInviteCode({ startParam: auth.data.startParam }) ??
           pendingInvite.current;
         pendingInvite.current = fromStart;
-        setScreen(afterAuth(auth.data.base, auth.data.userId, fromStart));
+        show(afterAuth(auth.data.base, auth.data.userId, fromStart));
         return;
       }
 
-      setScreen({ kind: "pwaLogin" });
+      show({ kind: "pwaLogin" });
     }
 
     void boot();
@@ -158,17 +161,17 @@ export function AuthBootstrap({
       void (async () => {
         const auth = await authTelegramLogin(user);
         if (!auth.ok) {
-          setScreen(authFailureScreen(auth));
+          show(authFailureScreen(auth));
           return;
         }
-        setScreen(afterAuth(auth.data.base, auth.data.userId, pendingInvite.current));
+        show(afterAuth(auth.data.base, auth.data.userId, pendingInvite.current));
       })();
     });
   }, [screen.kind]);
 
   if (screen.kind === "splash") {
     return (
-      <main className="shell shell--auth">
+      <main className="shell shell--auth lcc-splash-mark">
         <BrandMark />
         <p>{t("auth.splashLoading")}</p>
       </main>
@@ -188,7 +191,7 @@ export function AuthBootstrap({
       <main className="shell shell--auth">
         <EmptyState
           title="Нет данных Telegram (initData)"
-          body="Mini App открылся без подписи Telegram. Закройте окно и откройте клуб снова из бота, либо нажмите «Войти по ссылке» в ответе на /start."
+          body="Закройте окно, напишите боту /start и нажмите «Войти по ссылке». Кнопка «Открыть Mini App» на sslip часто не передаёт подпись."
         />
         <StagingTelegramProbe />
       </main>
@@ -208,7 +211,7 @@ export function AuthBootstrap({
   }
 
   if (screen.kind === "install") {
-    return <InstallPrompt onDone={() => setScreen(screen.next)} />;
+    return <InstallPrompt onDone={() => show(screen.next)} />;
   }
 
   if (screen.kind === "invite") {
@@ -216,9 +219,9 @@ export function AuthBootstrap({
       <InviteRedeemScreen
         initialCode={screen.code}
         autoSubmit={screen.autoSubmit}
-        onBack={() => setScreen(screen.back)}
+        onBack={() => show(screen.back)}
         onContinueApplication={() =>
-          setScreen({ kind: "application", startWithCreate: true })
+          show({ kind: "application", startWithCreate: true })
         }
       />
     );
@@ -265,7 +268,7 @@ export function AuthBootstrap({
         <Button
           type="button"
           onClick={() =>
-            setScreen({
+            show({
               kind: "invite",
               back: { kind: "visitor" },
             })

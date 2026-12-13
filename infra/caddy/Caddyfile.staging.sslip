@@ -1,10 +1,15 @@
-# Temporary free hostnames until Q21 real domain.
-# Swap this file for Caddyfile.staging when DNS is ready.
+# Staging VPS hosts: real domain (Q21 lawyerchess.com) + sslip backup.
+# Full compose.staging.yml later when staging.* DNS + digests exist.
 {
-	email ops@lawyerchess.club
+	email ops@lawyerchess.com
+}
+
+(compress) {
+	encode zstd gzip
 }
 
 (security_headers) {
+	import compress
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
@@ -30,6 +35,7 @@
 	# Do not import security_headers: its X-Frame-Options DENY cannot be
 	# reliably cleared by a later `header -X-Frame-Options`, and Telegram Web
 	# embeds the Mini App in an iframe (frame-ancestors below).
+	import compress
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
@@ -41,6 +47,18 @@
 
 	handle /api/healthz {
 		rewrite * /healthz
+		reverse_proxy api:3000
+	}
+
+	handle /live {
+		reverse_proxy api:3000
+	}
+
+	handle /ready {
+		reverse_proxy api:3000
+	}
+
+	handle /healthz {
 		reverse_proxy api:3000
 	}
 
@@ -76,7 +94,49 @@
 	}
 }
 
-# Fresh Mini App host (no prior Telegram SW). Prefer this in BotFather.
+# Primary (Q21). Prefer app.lawyerchess.com in BotFather / menu button.
+app.lawyerchess.com {
+	import app_miniapp_site
+}
+
+admin.lawyerchess.com {
+	import security_headers
+	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+	header X-Robots-Tag "noindex, nofollow"
+
+	handle /live {
+		reverse_proxy api:3000
+	}
+
+	handle /ready {
+		reverse_proxy api:3000
+	}
+
+	handle /healthz {
+		reverse_proxy api:3000
+	}
+
+	handle /v1/dev/* {
+		respond 404
+	}
+
+	handle /v1/* {
+		import api_upstream
+	}
+
+	handle {
+		reverse_proxy admin:80
+	}
+}
+
+lawyerchess.com, www.lawyerchess.com {
+	import security_headers
+	handle {
+		reverse_proxy site:80
+	}
+}
+
+# sslip backup while Telegram clients / bookmarks catch up.
 m.85-198-87-91.sslip.io {
 	import app_miniapp_site
 }
@@ -89,6 +149,18 @@ admin.85-198-87-91.sslip.io {
 	import security_headers
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
 	header X-Robots-Tag "noindex, nofollow"
+
+	handle /live {
+		reverse_proxy api:3000
+	}
+
+	handle /ready {
+		reverse_proxy api:3000
+	}
+
+	handle /healthz {
+		reverse_proxy api:3000
+	}
 
 	handle /v1/dev/* {
 		respond 404

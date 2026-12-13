@@ -10,7 +10,8 @@
     },
     "./theme.css": "./src/theme.css",
     "./tokens.css": "./src/tokens.css",
-    "./components.css": "./src/components.css"
+    "./components.css": "./src/components.css",
+    "./motion.css": "./src/motion.css"
   },
   "scripts": {
     "build": "tsc -p tsconfig.json",

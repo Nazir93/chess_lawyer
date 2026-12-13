@@ -136,6 +136,44 @@ describe("verifyInitData", () => {
     ).toBe(true);
   });
 
+  it("includes signature in the HMAC check string (Bot API 7+ clients)", () => {
+    const withSig = signInitDataForTests(
+      {
+        user: userField({ id: 11 }),
+        auth_date: String(now - 5),
+        query_id: "AAE",
+        signature: "dGVzdC1zaWduYXR1cmU",
+      },
+      BOT,
+    );
+    expect(withSig).toContain("signature=");
+    expect(
+      verifyInitData(withSig, {
+        botToken: BOT,
+        maxAgeSeconds,
+        nowSeconds: now,
+      }).ok,
+    ).toBe(true);
+
+    // Signing without signature then appending one must fail (old wrong oracle).
+    const noSig = signInitDataForTests(
+      {
+        user: userField({ id: 11 }),
+        auth_date: String(now - 5),
+        query_id: "AAE",
+      },
+      BOT,
+    );
+    const forged = `${noSig}&signature=dGVzdC1zaWduYXR1cmU`;
+    expect(
+      verifyInitData(forged, {
+        botToken: BOT,
+        maxAgeSeconds,
+        nowSeconds: now,
+      }),
+    ).toEqual({ ok: false, code: "initdata_invalid" });
+  });
+
   it("rejects empty or oversized payloads", () => {
     expect(
       verifyInitData("", { botToken: BOT, maxAgeSeconds, nowSeconds: now }),
