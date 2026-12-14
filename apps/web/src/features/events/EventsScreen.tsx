@@ -900,6 +900,9 @@ function RegistrationActions({
   if (mine?.status === "registered") {
     return (
       <div className="stack">
+        <p className="toast" role="status">
+          {t("events.registerConfirmed")}
+        </p>
         <Button
           type="button"
           onClick={() => {
@@ -921,15 +924,31 @@ function RegistrationActions({
 
   if (mine?.status === "waitlisted") {
     return (
-      <p>
-        {t("events.waitlisted", {
-          position: String(mine.waitlistPosition ?? "—"),
-        })}
-      </p>
+      <div className="stack">
+        <p className="toast" role="status">
+          {t("events.waitlistConfirmed", {
+            position: String(mine.waitlistPosition ?? "—"),
+          })}
+        </p>
+        <p>
+          {t("events.waitlisted", {
+            position: String(mine.waitlistPosition ?? "—"),
+          })}
+        </p>
+      </div>
     );
   }
 
   if (mine?.status === "offered" && mine.offerId) {
+    if (remainingMs <= 0 && mine.offerExpiresAt) {
+      return (
+        <div className="stack">
+          <p className="error" role="status">
+            {t("events.offerExpired")}
+          </p>
+        </div>
+      );
+    }
     return (
       <div className="stack">
         <p>
@@ -994,7 +1013,9 @@ function RegistrationActions({
               onError(
                 res.code === "event_full"
                   ? t("events.fullError")
-                  : t("events.registerError"),
+                  : res.code === "offer_expired"
+                    ? t("events.offerExpired")
+                    : t("events.registerError"),
               );
               return;
             }

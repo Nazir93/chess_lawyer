@@ -534,14 +534,18 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
 - [ ] Review it (fresh model): `/check review 75`
 - [ ] Document it: `/document 75`
 
-### 76. S10 запись, waitlist и оффер · planned
+### 76. S10 запись, waitlist и оффер · in-progress
 
 UX подтверждения записи, листа ожидания и таймера предложения места (реф слаб, ТЗ сильный).
 **Done when:** член видит понятные состояния registered / waitlisted / offered с CTA; ошибки вместимости и истечения оффера на русском; путь ≤3 нажатий с Home сохранён.
 **Spec:** [0075](../specs/0075-s10-registration-states.md)
 
 - [x] Design it (spec): `/architect S10 запись waitlist оффер`
-- [ ] Build it: `/develop 76`
+- [x] Build it: `/develop 76`
+- [ ] Verify it: `/check verify 76`
+- [ ] Test it: `/test 76`
+- [ ] Review it (fresh model): `/check review 76`
+- [ ] Document it: `/document 76`
 
 ### 77. S17 сканер QR на входе · in-progress
 
