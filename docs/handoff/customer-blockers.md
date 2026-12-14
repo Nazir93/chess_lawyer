@@ -42,7 +42,7 @@
 
 ### Q17 — Хостинг и S3 в РФ
 
-**Staging VPS:** да — `85.198.87.91`, стек `compose.staging.sslip.yml` в `/opt/lcc/`, живые хосты sslip (проверено 2026-12-06; повтор 2026-12-10 15:27 UTC: `/live` `/ready` `/healthz` app/admin/m → 200, сайт → 200).  
+**Staging VPS:** да — `85.198.87.91`, стек `compose.staging.sslip.yml` в `/opt/lcc/` (legacy compose name), хосты **lawyerchess.com**.  
 **Файлы на staging:** локальный volume API (`FILES_LOCAL_DIR`), не отдельный S3.  
 **Production VPS / S3 бакеты для боя:** ещё не зафиксированы (нужны до боевого выката и акта).  
 **Дата обновления:** 2026-12-10
@@ -56,7 +56,7 @@
 - Сайт: `https://lawyerchess.com`
 - Webhook / menu: `https://app.lawyerchess.com` (BotFather Domain = `app.lawyerchess.com`)
 
-DNS A → `85.198.87.91`. Старые sslip-хосты оставлены только как аварийный backup в Caddy, в работе не использовать.
+DNS A → `85.198.87.91`. Временные sslip-хосты сняты из Caddy.
 
 **Дата обновления:** 2026-12-14
 

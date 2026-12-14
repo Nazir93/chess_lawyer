@@ -125,8 +125,7 @@ export function AuthBootstrap({
         const initData = getInitData() || (await waitForInitData(4000));
         if (cancelled) return;
         if (!initData) {
-          // Never fall through to PWA Login Widget inside Telegram WebView:
-          // on sslip the widget is useless and looks like a broken app.
+          // Never fall through to PWA Login Widget inside Telegram WebView.
           show({ kind: "openTelegram" });
           return;
         }
@@ -191,9 +190,8 @@ export function AuthBootstrap({
       <main className="shell shell--auth">
         <EmptyState
           title="Нет данных Telegram (initData)"
-          body="Закройте окно, напишите боту /start и нажмите «Войти по ссылке». Кнопка «Открыть Mini App» на sslip часто не передаёт подпись."
+          body="Закройте окно, напишите боту /start и нажмите «Войти по ссылке»."
         />
-        <StagingTelegramProbe />
       </main>
     );
   }
@@ -205,7 +203,6 @@ export function AuthBootstrap({
         <h1>{t("auth.pwaLoginTitle")}</h1>
         <p>{t("auth.pwaLoginBody")}</p>
         <div ref={loginHost} />
-        <StagingTelegramProbe />
       </main>
     );
   }
@@ -254,7 +251,6 @@ export function AuthBootstrap({
         <Button type="button" onClick={() => window.location.reload()}>
           {t("actions.retry")}
         </Button>
-        <StagingTelegramProbe />
       </main>
     );
   }
@@ -349,12 +345,7 @@ function authFailureScreen(auth: {
 }): Screen {
   if (auth.network) return { kind: "offline" };
   if (auth.code === "account_blocked") return { kind: "suspended" };
-  const base = messageForAuthCode(auth.code);
-  const detail =
-    typeof window !== "undefined" && window.location.hostname.includes("sslip.io")
-      ? ` [${auth.code ?? "no_code"}/${auth.status ?? "?"}]`
-      : "";
-  return { kind: "error", message: `${base}${detail}` };
+  return { kind: "error", message: messageForAuthCode(auth.code) };
 }
 
 function screenFromBase(
@@ -404,36 +395,4 @@ function messageForAuthCode(code: string | undefined): string {
     default:
       return t("states.errorBody");
   }
-}
-
-/** Staging-only probe so phone screenshots show why Mini App auth did not start. */
-function StagingTelegramProbe() {
-  if (typeof window === "undefined" || !window.location.hostname.includes("sslip.io")) {
-    return null;
-  }
-  const tg = (
-    window as unknown as {
-      Telegram?: { WebApp?: { initData?: string; platform?: string } };
-    }
-  ).Telegram?.WebApp;
-  const lines = [
-    `mini=${isTelegramMiniApp() ? "1" : "0"}`,
-    `init=${getInitData().length}`,
-    `sdk=${tg?.initData?.length ?? 0}`,
-    `plat=${tg?.platform ?? "-"}`,
-    `hash=${window.location.hash ? "1" : "0"}`,
-    `path=${window.location.pathname}`,
-  ];
-  return (
-    <p
-      style={{
-        marginTop: "1.5rem",
-        fontSize: "12px",
-        opacity: 0.7,
-        wordBreak: "break-all",
-      }}
-    >
-      {lines.join(" · ")}
-    </p>
-  );
 }

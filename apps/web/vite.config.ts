@@ -12,7 +12,7 @@ export default defineConfig({
       srcDir: "src",
       filename: "sw.ts",
       registerType: "prompt",
-      // Staging on sslip: destroy sticky Telegram WebView service workers.
+      // Destroy sticky Telegram WebView service workers on staging/domain moves.
       selfDestroying: true,
       includeAssets: [
         "favicon.png",
