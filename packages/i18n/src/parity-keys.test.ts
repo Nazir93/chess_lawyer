@@ -44,6 +44,11 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("trainers.quizBlurb")).toMatch(/вопрос/i);
     expect(t("trainers.quizWrong")).toMatch(/Неверный/i);
     expect(t("trainers.quizDoneTitle")).toMatch(/Эрудиция/);
+    expect(t("trainers.quizDoneBody", { solved: 2, skipped: 1 })).toMatch(
+      /первого раза/,
+    );
+    expect(t("trainers.quizItems.q01.prompt")).toMatch(/клет/);
+    expect(t("trainers.quizItems.q01.c2")).toBe("64");
   });
 
   it("exposes visual parity host and Now copy (spec 0057)", () => {

@@ -102,7 +102,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 - [chess.md](./chess.md): фичи 21–23, срез 4, турниры и рейтинг (UC04). 3 из 3. Неделя 8.
 - [operations.md](./operations.md): фичи 24–28, срез 5, админка, эксплуатация, приёмка. 5 из 5. Недели 9–12.
 - [pilot.md](./pilot.md): фичи 34 и 73. Пилот и акт (34 in-progress); admin desk for evenings (73 done, spec 0072). Staging на lawyerchess.com; parked для акта: Q33 / production S3 / Android·Desktop·PWA.
-- [stage2.md](./stage2.md): 35–64 done; reference gaps 74–79 planned; 34 акт parked.
+- [stage2.md](./stage2.md): 35–64 done; reference gaps 74–79 built/reviewed/documented, Verify still MFA gated; 34 акт parked.
 - [global.md](./global.md): фичи 65–72, один клуб на весь мир. 0 из 8. Решения 2026-12-12; спека 0065 Proposed. Порядок: закрыть reference gaps 74–79 → добить 34 акт → `/architect` 65 → 66…72.
 
 Номера фич постоянные и порядок сборки не задают: порядок задаёт место в таблице и в файле среза (29 строится сразу после 6, 31 перед 12, 32 после 16, 30 после 20).

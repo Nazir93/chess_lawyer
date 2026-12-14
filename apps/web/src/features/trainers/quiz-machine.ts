@@ -6,8 +6,13 @@ export type QuizState = {
   status: QuizStatus;
   items: readonly QuizItem[];
   index: number;
+  /** Correct on the first attempt (shown as «Верно»). */
+  firstTryIds: string[];
+  /** Eventually answered correctly (may include retries). */
   solvedIds: string[];
   skippedIds: string[];
+  /** True after a wrong answer on the current item until advance. */
+  missedCurrent: boolean;
   lastWrongAtMs: number | null;
 };
 
@@ -23,8 +28,10 @@ export function createIdleQuiz(): QuizState {
     status: "idle",
     items: [],
     index: 0,
+    firstTryIds: [],
     solvedIds: [],
     skippedIds: [],
+    missedCurrent: false,
     lastWrongAtMs: null,
   };
 }
@@ -36,7 +43,7 @@ export function currentItem(state: QuizState): QuizItem | null {
 
 function advance(
   state: QuizState,
-  patch: Partial<Pick<QuizState, "solvedIds" | "skippedIds">>,
+  patch: Partial<Pick<QuizState, "firstTryIds" | "solvedIds" | "skippedIds">>,
 ): QuizState {
   const next = state.index + 1;
   if (next >= state.items.length) {
@@ -44,6 +51,7 @@ function advance(
       ...state,
       ...patch,
       status: "finished",
+      missedCurrent: false,
       lastWrongAtMs: null,
     };
   }
@@ -51,6 +59,7 @@ function advance(
     ...state,
     ...patch,
     index: next,
+    missedCurrent: false,
     lastWrongAtMs: null,
   };
 }
@@ -65,8 +74,10 @@ export function reduceQuiz(state: QuizState, event: QuizEvent): QuizState {
         status: "running",
         items: event.items,
         index: 0,
+        firstTryIds: [],
         solvedIds: [],
         skippedIds: [],
+        missedCurrent: false,
         lastWrongAtMs: null,
       };
     }
@@ -80,7 +91,12 @@ export function reduceQuiz(state: QuizState, event: QuizEvent): QuizState {
     }
     case "quit": {
       if (state.status !== "running") return state;
-      return { ...state, status: "finished", lastWrongAtMs: null };
+      return {
+        ...state,
+        status: "finished",
+        missedCurrent: false,
+        lastWrongAtMs: null,
+      };
     }
     case "skip": {
       if (state.status !== "running") return state;
@@ -95,9 +111,17 @@ export function reduceQuiz(state: QuizState, event: QuizEvent): QuizState {
       const item = currentItem(state);
       if (!item) return state;
       if (event.choiceIndex !== item.correctIndex) {
-        return { ...state, lastWrongAtMs: event.atMs };
+        return {
+          ...state,
+          missedCurrent: true,
+          lastWrongAtMs: event.atMs,
+        };
       }
+      const firstTryIds = state.missedCurrent
+        ? state.firstTryIds
+        : [...state.firstTryIds, item.id];
       return advance(state, {
+        firstTryIds,
         solvedIds: [...state.solvedIds, item.id],
       });
     }

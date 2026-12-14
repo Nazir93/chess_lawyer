@@ -446,7 +446,7 @@ Spec: [0060](../specs/0060-trainers-quiz/index.md).
   - [x] Hub + screen + i18n
 - [x] Verify it: `/check verify эрудиция` · commands; UI hub spot-check after login
 - [x] Test it: `/test эрудиция` · quiz-machine + bank shape
-- [ ] Review it (fresh model): `/check review эрудиция`
+- [x] Review it (fresh model): `/check review эрудиция` · [review](../reviews/2026-12-14-feat-trainers-quiz-61.md) (Approve with nits)
 - [x] Document it: `/document эрудиция` · CHANGELOG
 - [x] Sync it: `/sync эрудиция` · `apps/web` AGENTS
 
@@ -516,7 +516,7 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
 - [ ] Verify it: `/check verify 74` (blocked: local admin MFA login; AC-2 schema proven runtime; UI surfaces in code)
 - [x] Test it: `/test 74` (contracts `create-event-body` + i18n parity keys)
 - [x] Review it (fresh model): `/check review 74`
-- [ ] Document it: `/document 74`
+- [x] Document it: `/document 74` · CHANGELOG Unreleased (2026-12-14)
 
 ### 75. A08 ввод результатов турнира · in-progress
 
@@ -530,9 +530,9 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
   - [x] Standings preview parity + status/CSV (**AC-3**, **AC-5**)
   - [x] Mobile CSS + docs/i18n/tests (**AC-4**, **AC-6**)
 - [ ] Verify it: `/check verify 75` (same MFA gate as 74 for local admin)
-- [ ] Test it: `/test 75`
+- [ ] Test it: `/test 75` (no dedicated ResultsPage unit suite yet; styles-parity covers CSS only)
 - [x] Review it (fresh model): `/check review 75`
-- [ ] Document it: `/document 75`
+- [x] Document it: `/document 75` · CHANGELOG Unreleased (2026-12-14)
 
 ### 76. S10 запись, waitlist и оффер · in-progress
 
@@ -545,7 +545,7 @@ UX подтверждения записи, листа ожидания и та�
 - [ ] Verify it: `/check verify 76`
 - [ ] Test it: `/test 76`
 - [x] Review it (fresh model): `/check review 76`
-- [ ] Document it: `/document 76`
+- [x] Document it: `/document 76` · CHANGELOG Unreleased (2026-12-14)
 
 ### 77. S17 сканер QR на входе · in-progress
 
@@ -558,7 +558,7 @@ UX подтверждения записи, листа ожидания и та�
 - [ ] Verify it: `/check verify 77`
 - [ ] Test it: `/test 77`
 - [x] Review it (fresh model): `/check review 77`
-- [ ] Document it: `/document 77`
+- [x] Document it: `/document 77` · CHANGELOG Unreleased (2026-12-14)
 
 ### 78. Бот media /start и шаблон отмены · in-progress
 
@@ -569,9 +569,9 @@ UX подтверждения записи, листа ожидания и та�
 - [x] Design it (spec): `/architect бот media start и отмена`
 - [x] Build it: `/develop 78`
 - [ ] Verify it: `/check verify 78`
-- [ ] Test it: `/test 78`
+- [x] Test it: `/test 78` · `cancel-template.test.ts` + telegram-webhook start/cancel coverage
 - [x] Review it (fresh model): `/check review 78`
-- [ ] Document it: `/document 78`
+- [x] Document it: `/document 78` · CHANGELOG Unreleased (2026-12-14)
 
 ### 79. Визуальный паритет оболочка и вступление · in-progress
 
@@ -582,6 +582,6 @@ UX подтверждения записи, листа ожидания и та�
 - [x] Design it (spec): `/architect визуальный паритет оболочка вступление`
 - [x] Build it: `/develop 79`
 - [ ] Verify it: `/check verify 79`
-- [ ] Test it: `/test 79`
+- [x] Test it: `/test 79` · `styles-parity` BrandMark/shell auth markers
 - [x] Review it (fresh model): `/check review 79`
-- [ ] Document it: `/document 79`
+- [x] Document it: `/document 79` · CHANGELOG Unreleased (2026-12-14)

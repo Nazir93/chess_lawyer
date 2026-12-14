@@ -16,9 +16,11 @@ type Props = {
   unreadCount?: number;
 };
 
+const WRONG_FLASH_MS = 900;
+
 export function QuizScreen({ onBack, onBell, unreadCount = 0 }: Props) {
   const [state, setState] = useState<QuizState>(() => createIdleQuiz());
-  const [now, setNow] = useState(() => performance.now());
+  const [flashVisible, setFlashVisible] = useState(false);
   const title = t("trainers.quizTitle");
 
   useEffect(() => {
@@ -35,21 +37,20 @@ export function QuizScreen({ onBack, onBell, unreadCount = 0 }: Props) {
   useEffect(() => bindClockChrome(onBack), [onBack]);
 
   useEffect(() => {
-    if (state.lastWrongAtMs == null) return;
-    const id = window.setTimeout(() => setNow(performance.now()), 200);
-    const clear = window.setInterval(() => setNow(performance.now()), 200);
-    const stop = window.setTimeout(() => {
-      window.clearInterval(clear);
-    }, 1000);
-    return () => {
-      window.clearTimeout(id);
-      window.clearInterval(clear);
-      window.clearTimeout(stop);
-    };
+    if (state.lastWrongAtMs == null) {
+      setFlashVisible(false);
+      return;
+    }
+    setFlashVisible(true);
+    const remaining = Math.max(
+      0,
+      WRONG_FLASH_MS - (performance.now() - state.lastWrongAtMs),
+    );
+    const id = window.setTimeout(() => setFlashVisible(false), remaining);
+    return () => window.clearTimeout(id);
   }, [state.lastWrongAtMs]);
 
   const item = currentItem(state);
-  const wrongFlash = state.lastWrongAtMs != null && now - state.lastWrongAtMs < 900;
 
   if (state.status === "finished") {
     return (
@@ -64,7 +65,7 @@ export function QuizScreen({ onBack, onBell, unreadCount = 0 }: Props) {
           <EmptyState
             title={t("trainers.quizDoneTitle")}
             body={t("trainers.quizDoneBody", {
-              solved: state.solvedIds.length,
+              solved: state.firstTryIds.length,
               skipped: state.skippedIds.length,
             })}
           />
@@ -128,8 +129,8 @@ export function QuizScreen({ onBack, onBell, unreadCount = 0 }: Props) {
           </p>
           <p className="sprint-timer muted">{t("trainers.quizNoTimer")}</p>
         </div>
-        <p className="quiz-prompt">{item.prompt}</p>
-        {wrongFlash ? (
+        <p className="quiz-prompt">{t(item.promptKey)}</p>
+        {flashVisible ? (
           <p className="sprint-wrong" role="status">
             {t("trainers.quizWrong")}
           </p>
@@ -139,7 +140,7 @@ export function QuizScreen({ onBack, onBell, unreadCount = 0 }: Props) {
           </p>
         )}
         <ul className="quiz-choices">
-          {item.choices.map((label, choiceIndex) => (
+          {item.choiceKeys.map((key, choiceIndex) => (
             <li key={`${item.id}-${choiceIndex}`}>
               <button
                 type="button"
@@ -154,7 +155,7 @@ export function QuizScreen({ onBack, onBell, unreadCount = 0 }: Props) {
                   )
                 }
               >
-                {label}
+                {t(key)}
               </button>
             </li>
           ))}

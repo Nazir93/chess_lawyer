@@ -8,12 +8,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Reference gaps 74–79 (specs 0073–0078): A06 event form (venue preview, privacy ack on create, locked unrated for non-tournament); A08 results desk (round tabs, standings preview, CSV Fail.issues); S10 registration confirm / waitlist / offer-expired copy; S17 check-in scanner manual-first door UX; bot `/start` evening text card and `event.cancelled` reason in outbox; shell/onboarding BrandMark parity for Bootstrap, invite, application.
 - Admin desk for pilot evenings (feature 73, spec 0072): check-in with catalog Telegram + CSV, member hash dossier `#/members/:id`, invite plaintext in `sessionStorage`, MemberPicker and typed BR forms, rating board, broadcast test-to-self, hash routes. Assumed 0066–0071 superseded.
 - Staging UC API smoke scripts (pilot 34): `infra/scripts/staging-uc-smoke.mjs` + `staging-uc-smoke-setup.sql` (deadline / capacity waitlist / offer); run inside api container via SSH `id_ed25519_lcc` / Host `lcc-staging`.
 - Reference gap fill (P02 / S13 / S15 / S16 / Sprint): profile PWA install banner, own tournament history on S15, S13 first-place medal count with Russian plurals, S16 inbox install-vs-enable push banner, Sprint start lobby without Vibe score chrome (see `docs/design/reference-gap-log.md`).
 
 ### Fixed
 
+- Trainers quiz / эрудиция review nits (feature 61): question copy in `@lcc/i18n`; finish count is first-try only; single-timeout wrong flash; broader reducer/bank tests.
+- Application rejected/withdrawn: no forbidden «create again» CTA (Q02); Russian hints instead (spec 0078).
 - Admin desk review (spec 0072): visual-parity CSS tokens so `@lcc/admin test` is green; page all active members for pickers; `userId` on event participants for Telegram; check-in contact cache and organizer 403 on venues; broadcast consumer `onlyUserIds` coverage; CSV BOM and formula prefix; invite storage try/catch.
 - Demo seed: refresh published «Демо: ближайшая встреча» `startAt` when it has slipped into the past (empty upcoming after re-seed).
 - Own S15 history when hidden from catalog: catalog detail allows the owner to read themselves (`canReadCatalogMember`).

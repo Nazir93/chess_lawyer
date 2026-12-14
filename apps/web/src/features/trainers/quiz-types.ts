@@ -1,8 +1,9 @@
-/** Assumed multiple choice quiz item (spec 0060). */
+import type { MessageKey } from "@lcc/i18n";
+
+/** Assumed multiple choice quiz item (spec 0060). Copy lives in `@lcc/i18n`. */
 export type QuizItem = {
   id: string;
-  /** i18n key under trainers.quiz.* or plain RU string in Assumed bank */
-  prompt: string;
-  choices: readonly string[];
+  promptKey: MessageKey;
+  choiceKeys: readonly MessageKey[];
   correctIndex: number;
 };

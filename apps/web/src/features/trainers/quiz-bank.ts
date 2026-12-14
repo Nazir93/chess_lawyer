@@ -1,58 +1,73 @@
 import type { QuizItem } from "./quiz-types.js";
 
 /**
- * Assumed fictional quiz bank (spec 0060).
- * Chess rules and club-term trivia; no real people. Replace with club pack later.
+ * Assumed quiz bank (spec 0060): ids and answer index only.
+ * Prompts/choices are MessageKeys in `@lcc/i18n` (AC-4). Replace with club pack later.
  */
 export const QUIZ_BANK: readonly QuizItem[] = [
   {
     id: "q-01",
-    prompt: "Сколько клеток на шахматной доске?",
-    choices: ["32", "48", "64", "100"],
+    promptKey: "trainers.quizItems.q01.prompt",
+    choiceKeys: [
+      "trainers.quizItems.q01.c0",
+      "trainers.quizItems.q01.c1",
+      "trainers.quizItems.q01.c2",
+      "trainers.quizItems.q01.c3",
+    ],
     correctIndex: 2,
   },
   {
     id: "q-02",
-    prompt: "Как ходит конь?",
-    choices: [
-      "По диагонали на любое число клеток",
-      "Буквой «Г»: 2+1",
-      "На одну клетку в любую сторону",
-      "Только вперёд на две клетки",
+    promptKey: "trainers.quizItems.q02.prompt",
+    choiceKeys: [
+      "trainers.quizItems.q02.c0",
+      "trainers.quizItems.q02.c1",
+      "trainers.quizItems.q02.c2",
+      "trainers.quizItems.q02.c3",
     ],
     correctIndex: 1,
   },
   {
     id: "q-03",
-    prompt: "Стартовый LCC Rating в клубе (по умолчанию)?",
-    choices: ["1000", "1200", "1500", "2000"],
+    promptKey: "trainers.quizItems.q03.prompt",
+    choiceKeys: [
+      "trainers.quizItems.q03.c0",
+      "trainers.quizItems.q03.c1",
+      "trainers.quizItems.q03.c2",
+      "trainers.quizItems.q03.c3",
+    ],
     correctIndex: 1,
   },
   {
     id: "q-04",
-    prompt: "Что означает результат «½» в партии?",
-    choices: ["Победа белых", "Победа чёрных", "Ничья", "Неявка"],
+    promptKey: "trainers.quizItems.q04.prompt",
+    choiceKeys: [
+      "trainers.quizItems.q04.c0",
+      "trainers.quizItems.q04.c1",
+      "trainers.quizItems.q04.c2",
+      "trainers.quizItems.q04.c3",
+    ],
     correctIndex: 2,
   },
   {
     id: "q-05",
-    prompt: "Кто в MVP клуба может приглашать новых кандидатов?",
-    choices: [
-      "Любой активный член",
-      "Только администрация",
-      "Победитель последнего турнира",
-      "Организатор любого мероприятия",
+    promptKey: "trainers.quizItems.q05.prompt",
+    choiceKeys: [
+      "trainers.quizItems.q05.c0",
+      "trainers.quizItems.q05.c1",
+      "trainers.quizItems.q05.c2",
+      "trainers.quizItems.q05.c3",
     ],
     correctIndex: 1,
   },
   {
     id: "q-06",
-    prompt: "Рокировка невозможна, если…",
-    choices: [
-      "Король уже ходил",
-      "На доске меньше 16 фигур",
-      "Играют блиц",
-      "Ход чёрных",
+    promptKey: "trainers.quizItems.q06.prompt",
+    choiceKeys: [
+      "trainers.quizItems.q06.c0",
+      "trainers.quizItems.q06.c1",
+      "trainers.quizItems.q06.c2",
+      "trainers.quizItems.q06.c3",
     ],
     correctIndex: 0,
   },
