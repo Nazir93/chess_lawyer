@@ -1348,18 +1348,19 @@ code {
 }
 
 .results-round-tab {
-  border: 1px solid var(--lcc-border-strong, #ccc);
+  border: none;
   background: transparent;
   border-radius: 999px;
   padding: 0.35rem 0.75rem;
   font: inherit;
   cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--lcc-border-strong);
 }
 
 .results-round-tab--active {
-  background: var(--lcc-primary, #1f4d3a);
-  color: #fff;
-  border-color: transparent;
+  background: var(--lcc-primary);
+  color: var(--lcc-ivory);
+  box-shadow: none;
 }
 
 .results-standings-list {
