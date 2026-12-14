@@ -81,8 +81,8 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 74  | A06 форма мероприятия по рефам 23–30          | Stage 2    | in-progress |
 | 75  | A08 ввод результатов турнира                  | Stage 2    | in-progress |
 | 76  | S10 запись, waitlist и оффер                  | Stage 2    | planned     |
-| 77  | S17 сканер QR на входе                        | Stage 2    | planned     |
-| 78  | Бот media /start и шаблон отмены              | Stage 2    | planned     |
+| 77  | S17 сканер QR на входе                        | Stage 2    | in-progress |
+| 78  | Бот media /start и шаблон отмены              | Stage 2    | in-progress |
 | 79  | Визуальный паритет оболочка и вступление      | Stage 2    | planned     |
 | 65  | Архитектура глобального клуба (1M, residency) | Global     | planned     |
 | 66  | Вход по email (связка с Telegram)             | Global     | planned     |

@@ -36,6 +36,8 @@ export const envSchema = z
     /** Staging/local only: upsert admin password for first SUPERADMIN_TELEGRAM_IDS. */
     ADMIN_BOOTSTRAP_LOGIN: z.string().default(""),
     ADMIN_BOOTSTRAP_PASSWORD: z.string().default(""),
+    /** Optional public HTTPS base for Telegram sendPhoto cover URLs (feature 78). */
+    PUBLIC_FILE_BASE_URL: z.string().default(""),
     SESSION_COOKIE_SECURE: boolFromEnv,
     TELEGRAM_BOT_TOKEN: z.string().default(""),
     TELEGRAM_BOT_USERNAME: z.string().default(""),

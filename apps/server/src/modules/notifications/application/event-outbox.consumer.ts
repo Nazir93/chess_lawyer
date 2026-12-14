@@ -192,12 +192,23 @@ export class EventOutboxConsumer {
     if (!eventTitle) eventTitle = "мероприятие";
     const hoursBefore = payload.hoursBefore;
     const template = templateForEventTopic(topic, hoursBefore);
-    const text = eventNotifyText({
+    let text = eventNotifyText({
       topic,
       hoursBefore,
       eventTitle,
       startAtIso,
     });
+    if (topic === "event.cancelled") {
+      try {
+        text = await this.templates.render("event.cancelled", {
+          title: eventTitle,
+          startAt: startAtIso ?? "",
+          reason: "",
+        });
+      } catch {
+        /* keep hard coded fallback from eventNotifyText */
+      }
+    }
 
     for (const userId of recipients) {
       const idem =

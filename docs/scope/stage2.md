@@ -534,30 +534,46 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
 - [ ] Review it (fresh model): `/check review 75`
 - [ ] Document it: `/document 75`
 
-### 76. S10 запись, waitlist и оффер · planned · needs a decision
+### 76. S10 запись, waitlist и оффер · planned
 
 UX подтверждения записи, листа ожидания и таймера предложения места (реф слаб, ТЗ сильный).
 **Done when:** член видит понятные состояния registered / waitlisted / offered с CTA; ошибки вместимости и истечения оффера на русском; путь ≤3 нажатий с Home сохранён.
+**Spec:** [0075](../specs/0075-s10-registration-states.md)
 
-- [ ] Design it (spec): `/architect S10 запись waitlist оффер`
+- [x] Design it (spec): `/architect S10 запись waitlist оффер`
+- [ ] Build it: `/develop 76`
 
-### 77. S17 сканер QR на входе · planned · needs a decision
+### 77. S17 сканер QR на входе · in-progress
 
 Организаторский сканер членской карты в Mini App (рефа нет). Сервер `POST /v1/checkin/verify` уже есть.
 **Done when:** орг с правом checkin.verify сканирует QR и получает явку/ошибку на экране; без adminSession; работает на телефоне у двери.
+**Spec:** [0076](../specs/0076-s17-checkin-scanner.md)
 
-- [ ] Design it (spec): `/architect S17 сканер QR`
+- [x] Design it (spec): `/architect S17 сканер QR`
+- [x] Build it: `/develop 77`
+- [ ] Verify it: `/check verify 77`
+- [ ] Test it: `/test 77`
+- [ ] Review it (fresh model): `/check review 77`
+- [ ] Document it: `/document 77`
 
-### 78. Бот media /start и шаблон отмены · planned · needs a decision
+### 78. Бот media /start и шаблон отмены · in-progress
 
 Рефы 01–03 и 37: media карточка ближайшего события после /start; шаблон отмены в личку/чат (Q14).
 **Done when:** /start для члена показывает карточку ближайшего вечера с медиа когда есть; шаблон отмены используется при EVENT_CANCEL; Menu Button остаётся app.lawyerchess.com.
+**Spec:** [0077](../specs/0077-bot-start-media-cancel.md)
 
-- [ ] Design it (spec): `/architect бот media start и отмена`
+- [x] Design it (spec): `/architect бот media start и отмена`
+- [x] Build it: `/develop 78`
+- [ ] Verify it: `/check verify 78`
+- [ ] Test it: `/test 78`
+- [ ] Review it (fresh model): `/check review 78`
+- [ ] Document it: `/document 78`
 
-### 79. Визуальный паритет оболочка и вступление · planned · needs a decision
+### 79. Визуальный паритет оболочка и вступление · planned
 
 Экраны S01–S05 и P01 со статусом «частично» в screen-map: заставка, welcome, invite, заявка, статус заявки, PWA Login — композиция под Modern Heritage без чужого бренда.
 **Done when:** эти экраны читаются как один продукт с S06+; empty/error состояния на месте; без рефералки и 5 вкладок Vibe.
+**Spec:** [0078](../specs/0078-shell-onboarding-parity.md)
 
-- [ ] Design it (spec): `/architect визуальный паритет оболочка вступление`
+- [x] Design it (spec): `/architect визуальный паритет оболочка вступление`
+- [ ] Build it: `/develop 79`
