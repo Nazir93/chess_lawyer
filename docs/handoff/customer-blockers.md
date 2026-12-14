@@ -49,14 +49,16 @@
 
 ### Q21 — Домены
 
-**Временные (staging):**
+**Канон (staging = этот VPS):**
 
-- Mini App / PWA: `https://app.85-198-87-91.sslip.io/` (+ `m.85-198-87-91.sslip.io` для чистого SW)
-- Admin: `https://admin.85-198-87-91.sslip.io/`
-- Сайт: `https://85-198-87-91.sslip.io/`
+- Mini App / PWA: `https://app.lawyerchess.com`
+- Admin: `https://admin.lawyerchess.com`
+- Сайт: `https://lawyerchess.com`
+- Webhook / menu: `https://app.lawyerchess.com` (BotFather Domain = `app.lawyerchess.com`)
 
-**Боевой домен клуба:** **`lawyerchess.com`** — DNS A на `85.198.87.91`; Caddy+TLS+env+menu/webhook на VPS (2026-12-11). Хосты: сайт `https://lawyerchess.com`, app `https://app.lawyerchess.com`, admin `https://admin.lawyerchess.com` (sslip оставлен как backup). В BotFather: Domain / Mini App URL = `app.lawyerchess.com`.  
-**Дата обновления:** 2026-12-11
+DNS A → `85.198.87.91`. Старые sslip-хосты оставлены только как аварийный backup в Caddy, в работе не использовать.
+
+**Дата обновления:** 2026-12-14
 
 ## Повторный API smoke (инженер)
 
@@ -67,7 +69,7 @@ scp infra/scripts/staging-uc-smoke.mjs infra/scripts/staging-uc-smoke-setup.sql 
 ssh lcc-staging 'docker exec -i lcc-staging-sslip-postgres-1 psql -U lcc -d lcc -v ON_ERROR_STOP=1 < /tmp/staging-uc-smoke-setup.sql'
 # note CAP= and DEADLINE= ids from NOTICE output, then:
 ssh lcc-staging 'docker cp /tmp/staging-uc-smoke.mjs lcc-staging-sslip-api-1:/tmp/ && docker exec -w /app/apps/server \
-  -e STAGING_BASE=https://app.85-198-87-91.sslip.io \
+  -e STAGING_BASE=https://app.lawyerchess.com \
   -e SMOKE_CAP_EVENT_ID=<CAP> -e SMOKE_DEADLINE_EVENT_ID=<DEADLINE> \
   lcc-staging-sslip-api-1 node /tmp/staging-uc-smoke.mjs'
 ```

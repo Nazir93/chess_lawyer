@@ -5,12 +5,12 @@
  * Never prints the token.
  *
  * Env:
- *   STAGING_BASE          default https://app.85-198-87-91.sslip.io
+ *   STAGING_BASE          default https://app.lawyerchess.com
  *   SMOKE_CAP_EVENT_ID    published event with capacity=1 for waitlist/offer
  *   SMOKE_DEADLINE_EVENT_ID  published event with cutoff in the past
  *
  * Usage (on VPS inside api container):
- *   STAGING_BASE=https://app.85-198-87-91.sslip.io \
+ *   STAGING_BASE=https://app.lawyerchess.com \
  *   SMOKE_CAP_EVENT_ID=... SMOKE_DEADLINE_EVENT_ID=... \
  *   node /tmp/staging-uc-smoke.mjs
  */
@@ -21,7 +21,7 @@ import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "../..");
-const BASE = (process.env.STAGING_BASE || "https://app.85-198-87-91.sslip.io").replace(
+const BASE = (process.env.STAGING_BASE || "https://app.lawyerchess.com").replace(
   /\/$/,
   "",
 );
