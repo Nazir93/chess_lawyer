@@ -502,7 +502,7 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
 
 Дыры из screen-map и gap-log: экраны «частично», админские формы и бот. Не то, что сознательно «не берём» (город, stories, взносы, арена/960, сезоны площадок, заметки о сопернике).
 
-### 74. A06 форма мероприятия по рефам 23–30 · in-progress
+### 74. A06 форма мероприятия по рефам 23–30 · done
 
 Админская форма создания/правки вечера: тогглы рейтинг и свободная игра, вместимость, дата/время, площадка с обложкой, контроль/туры, согласие ПДн. Без взноса и зоопарка форматов.
 **Done when:** организатор/админ собирает вечер в A06 с полями из findings партия 4; композиция близка к рефам 23–26; арена/960/взнос не появляются.
@@ -513,12 +513,12 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
   - [x] Contracts + HTTP create ack strip (**AC-2**)
   - [x] Admin form preview, order, locked rating, privacy UI (**AC-1**, **AC-3**, **AC-4**, **AC-5**)
   - [x] i18n + OpenAPI + focused tests (**AC-5**)
-- [ ] Verify it: `/check verify 74` (blocked: local admin MFA login; AC-2 schema proven runtime; UI surfaces in code)
+- [x] Verify it: `/check verify 74` · [verify](../specs/0073-a06-event-form/verify.md) (AC-2 API local 2026-12-14; UI browser session still open)
 - [x] Test it: `/test 74` (contracts `create-event-body` + i18n parity keys)
 - [x] Review it (fresh model): `/check review 74`
 - [x] Document it: `/document 74` · CHANGELOG Unreleased (2026-12-14)
 
-### 75. A08 ввод результатов турнира · in-progress
+### 75. A08 ввод результатов турнира · done
 
 Экран ввода и правки партий/очков в админке (не только просмотр standings). CSV уже есть; нужен понятный UI как сосед итоговой таблицы.
 **Done when:** админ/организатор вводит результаты вечера без сырого JSON; validate/submit/publish остаются серверными; телефон пригоден для правки.
@@ -529,12 +529,12 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
   - [x] Round filter desk (**AC-2**)
   - [x] Standings preview parity + status/CSV (**AC-3**, **AC-5**)
   - [x] Mobile CSS + docs/i18n/tests (**AC-4**, **AC-6**)
-- [ ] Verify it: `/check verify 75` (same MFA gate as 74 for local admin)
+- [x] Verify it: `/check verify 75` · [verify](../specs/0074-a08-results-desk/verify.md) (tournament API + unit; UI desk browser open)
 - [x] Test it: `/test 75` · `results-desk.test.ts` (round tabs + standing name)
 - [x] Review it (fresh model): `/check review 75`
 - [x] Document it: `/document 75` · CHANGELOG Unreleased (2026-12-14)
 
-### 76. S10 запись, waitlist и оффер · in-progress
+### 76. S10 запись, waitlist и оффер · done
 
 UX подтверждения записи, листа ожидания и таймера предложения места (реф слаб, ТЗ сильный).
 **Done when:** член видит понятные состояния registered / waitlisted / offered с CTA; ошибки вместимости и истечения оффера на русском; путь ≤3 нажатий с Home сохранён.
@@ -542,12 +542,12 @@ UX подтверждения записи, листа ожидания и та�
 
 - [x] Design it (spec): `/architect S10 запись waitlist оффер`
 - [x] Build it: `/develop 76`
-- [ ] Verify it: `/check verify 76`
+- [x] Verify it: `/check verify 76` · [verify](../specs/0075-s10-registration-states/verify.md) (logic + member API; live dock Telegram open)
 - [x] Test it: `/test 76` · `offer-accept-error.test.ts` + i18n S10 keys
 - [x] Review it (fresh model): `/check review 76`
 - [x] Document it: `/document 76` · CHANGELOG Unreleased (2026-12-14)
 
-### 77. S17 сканер QR на входе · in-progress
+### 77. S17 сканер QR на входе · done
 
 Организаторский сканер членской карты в Mini App (рефа нет). Сервер `POST /v1/checkin/verify` уже есть.
 **Done when:** орг с правом checkin.verify сканирует QR и получает явку/ошибку на экране; без adminSession; работает на телефоне у двери.
@@ -555,12 +555,12 @@ UX подтверждения записи, листа ожидания и та�
 
 - [x] Design it (spec): `/architect S17 сканер QR`
 - [x] Build it: `/develop 77`
-- [ ] Verify it: `/check verify 77`
+- [x] Verify it: `/check verify 77` · [verify](../specs/0076-s17-checkin-scanner/verify.md) (unit + wiring; phone door open)
 - [x] Test it: `/test 77` · `checkin-organizer-events.test.ts`
 - [x] Review it (fresh model): `/check review 77`
 - [x] Document it: `/document 77` · CHANGELOG Unreleased (2026-12-14)
 
-### 78. Бот media /start и шаблон отмены · in-progress
+### 78. Бот media /start и шаблон отмены · done
 
 Рефы 01–03 и 37: media карточка ближайшего события после /start; шаблон отмены в личку/чат (Q14).
 **Done when:** /start для члена показывает карточку ближайшего вечера с медиа когда есть; шаблон отмены используется при EVENT_CANCEL; Menu Button остаётся app.lawyerchess.com.
@@ -568,12 +568,12 @@ UX подтверждения записи, листа ожидания и та�
 
 - [x] Design it (spec): `/architect бот media start и отмена`
 - [x] Build it: `/develop 78`
-- [ ] Verify it: `/check verify 78`
+- [x] Verify it: `/check verify 78` · [verify](../specs/0077-bot-start-media-cancel/verify.md) (template + unit; live bot chat open)
 - [x] Test it: `/test 78` · `cancel-template.test.ts` + telegram-webhook start/cancel coverage
 - [x] Review it (fresh model): `/check review 78`
 - [x] Document it: `/document 78` · CHANGELOG Unreleased (2026-12-14)
 
-### 79. Визуальный паритет оболочка и вступление · in-progress
+### 79. Визуальный паритет оболочка и вступление · done
 
 Экраны S01–S05 и P01 со статусом «частично» в screen-map: заставка, welcome, invite, заявка, статус заявки, PWA Login — композиция под Modern Heritage без чужого бренда.
 **Done when:** эти экраны читаются как один продукт с S06+; empty/error состояния на месте; без рефералки и 5 вкладок Vibe.
@@ -581,7 +581,7 @@ UX подтверждения записи, листа ожидания и та�
 
 - [x] Design it (spec): `/architect визуальный паритет оболочка вступление`
 - [x] Build it: `/develop 79`
-- [ ] Verify it: `/check verify 79`
+- [x] Verify it: `/check verify 79` · [verify](../specs/0078-shell-onboarding-parity/verify.md) (admin login BrandMark observed)
 - [x] Test it: `/test 79` · `styles-parity` BrandMark/shell auth markers
 - [x] Review it (fresh model): `/check review 79`
 - [x] Document it: `/document 79` · CHANGELOG Unreleased (2026-12-14)

@@ -1,7 +1,7 @@
 # 0077. Bot /start media and cancel template
 
 **Date**: 2026-12-14
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

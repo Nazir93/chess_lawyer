@@ -1,7 +1,7 @@
 # 0075. S10 registration waitlist offer UX
 
 **Date**: 2026-12-14
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 

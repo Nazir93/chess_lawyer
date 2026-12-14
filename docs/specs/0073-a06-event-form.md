@@ -1,7 +1,7 @@
 # 0073. A06 event create form parity (refs 23–26)
 
 **Date**: 2026-12-14
-**Status**: In Progress
+**Status**: Accepted
 
 ## Summary
 
