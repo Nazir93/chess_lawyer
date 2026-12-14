@@ -52,7 +52,7 @@ staging.app.lawyerchess.com {
 
 staging.admin.lawyerchess.com {
 	import security_headers
-	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
+	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
 	header X-Robots-Tag "noindex, nofollow"
 
 	handle /v1/dev/* {
