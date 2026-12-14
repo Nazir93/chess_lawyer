@@ -2,7 +2,7 @@
 
 **Date**: 2026-11-25
 **Status**: Accepted  
-**Addendum**: Global stage (one club worldwide, 1M, residency, email, EN) is specified in [0065](../0065-global-open-club-architecture/index.md) (Proposed). MVP assumptions below stay for the pilot; do not silently rewrite this file until 0065 is Accepted.
+**Addendum**: Global stage (one club worldwide, 1M, residency, email, EN) is specified in [0065](../0065-global-open-club-architecture/index.md) (In Progress, 2026-12-14: open site application + moderation, lawyers only, UK→`eu` Assumed). MVP assumptions below stay for the pilot; do not silently rewrite this file until 0065 is Accepted.
 
 ## Summary
 

@@ -1,8 +1,8 @@
 # 0065. Global open club architecture
 
-**Date**: 2026-12-12  
-**Status**: Proposed  
-**Authorized by**: customer decisions 2026-12-12 (one club worldwide, 1M, residency RU/EU/Global, RU+EN, Telegram+email)  
+**Date**: 2026-12-12 (updated 2026-12-14)  
+**Status**: In Progress  
+**Authorized by**: customer decisions 2026-12-12 (one club worldwide, 1M, residency RU/EU/Global, RU+EN, Telegram+email); Q34/Q37 decided and Q35/Q36 Assumed 2026-12-14  
 **Supersedes (partially)**: scale and geography assumptions in [0001](../0001-stack-and-architecture/index.md) (Moscow invite club ≤1k, RU only, Telegram only, Russian UI)
 
 ## Summary
@@ -28,15 +28,16 @@ This spec is the umbrella. Child features 66–72 in scope do the detailed desig
 - **AC-4**: Auth supports Telegram and email as first class factors; one `users` row can hold both identities when linked.
 - **AC-5**: Clients ship RU and EN strings; language is user selectable; default follows client hints with RU fallback.
 - **AC-6**: Spec 0001 module map remains the server cut; global work extends modules (`auth`, `profiles`, `files`, `notifications`, `settings`) rather than inventing a second monolith.
-- **AC-7**: Invite or open join policy is explicit (see Q34); architecture does not hard code Moscow only copy in domain rules.
+- **AC-7**: Join gate is open site application plus admin moderation (Q34 decided 2026-12-14); admin invites remain available; architecture does not hard code Moscow only copy in domain rules. Club audience stays lawyers / legal (Q37).
 
 ## Decision
 
 ### Product
 
 - **One club, worldwide.** Not a SaaS for many clubs.
-- **Membership gate:** still controlled by the club (invite and/or application). Exact gate is Q34. Geography alone does not block join.
-- **Pilot (feature 34)** finishes on the current RU staging stack before global planes go live. Global is the next stage after (or overlapping only with non breaking prep).
+- **Membership gate (Q34):** open application from the public site plus admin moderation. Admin issued invites stay available. Geography alone does not block join.
+- **Audience (Q37):** lawyers / legal professionals only (Lawyer Chess Club brand). Wider open membership is out of scope.
+- **Pilot (feature 34)** can finish on the current RU staging stack in parallel. Global design and child specs do not wait for the act; live multi plane cutover still needs production hosts and legal sign off.
 
 ### Identity
 
@@ -49,10 +50,10 @@ This spec is the umbrella. Child features 66–72 in scope do the detailed desig
 | Plane    | Who                         | Law focus         |
 | -------- | --------------------------- | ----------------- |
 | `ru`     | Members choosing Russia     | 152 FZ            |
-| `eu`     | Members choosing EU/EEA/UK* | GDPR (confirm UK) |
+| `eu`     | Members choosing EU/EEA/UK* | GDPR              |
 | `global` | Everyone else               | Contract + policy |
 
-\*UK placement: open sub question under Q35.
+\*UK (Q35 Assumed 2026-12-14): store under plane `eu` until counsel confirms otherwise. Do not invent a fourth plane in v1.
 
 Implementation options (pick in feature 69, not here): separate Postgres (+ object storage) per plane vs one cluster with strict row isolation and region pinned encryption. **Recommended default for 1M and real compliance:** separate databases and buckets per plane, one API edge that routes by residency cookie/claim after login.
 
@@ -66,7 +67,7 @@ Assume not 1M concurrent. Typical club pattern: low daily active share, sharp pe
 - Postgres primary per plane; read replicas when metrics demand
 - Idempotent registration and outbox already in MVP: keep them
 
-Exact RPS/p95 live in feature 70.
+**Assumed load seed (Q36, 2026-12-14, for feature 70):** about 3–5% DAU of the registered base; event registration spikes briefly around 2–5k RPS; live evening traffic much lower than that spike. Replace with measured targets in feature 70.
 
 ### i18n
 
@@ -83,11 +84,11 @@ Exact RPS/p95 live in feature 70.
 
 ## Build plan
 
-1. Ratify this umbrella with the customer (AC-1…7).
-2. Close or Assumed Q34 (join gate) and Q35 (UK plane).
+1. ~~Ratify this umbrella with the customer (AC-1…7).~~ Done 2026-12-14 (Q34/Q37 decided; Q35/Q36 Assumed).
+2. ~~Close or Assumed Q34 and Q35.~~ Done; Q36 Assumed for feature 70.
 3. Run `/architect` per child feature 66–72 in order: 66 → 67 → 68 → 69 → 71 → 70 → 72 (compliance before hard scale cutover).
-4. Update [0001](../0001-stack-and-architecture/index.md) with a “Global stage” addendum pointing here (no silent rewrite of shipped MVP).
-5. Only then `/develop` children.
+4. Keep [0001](../0001-stack-and-architecture/index.md) Global addendum pointing here until this umbrella is Accepted at feature 65 done.
+5. Only then `/develop` children (no production multi plane cutover until hosts and counsel clear).
 
 ## Consequences
 

@@ -84,7 +84,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 77  | S17 сканер QR на входе                        | Stage 2    | done        |
 | 78  | Бот media /start и шаблон отмены              | Stage 2    | done        |
 | 79  | Визуальный паритет оболочка и вступление      | Stage 2    | done        |
-| 65  | Архитектура глобального клуба (1M, residency) | Global     | planned     |
+| 65  | Архитектура глобального клуба (1M, residency) | Global     | in-progress |
 | 66  | Вход по email (связка с Telegram)             | Global     | planned     |
 | 67  | Английский интерфейс                          | Global     | planned     |
 | 68  | Онбординг и согласие на residency             | Global     | planned     |
@@ -103,7 +103,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 - [operations.md](./operations.md): фичи 24–28, срез 5, админка, эксплуатация, приёмка. 5 из 5. Недели 9–12.
 - [pilot.md](./pilot.md): фичи 34 и 73. Пилот и акт (34 in-progress); admin desk for evenings (73 done, spec 0072). Staging на lawyerchess.com; parked для акта: Q33 / production S3 / Android·Desktop·PWA.
 - [stage2.md](./stage2.md): 35–64 and reference gaps 74–79 done; 34 акт parked (Q33 / production S3 / device matrix).
-- [global.md](./global.md): фичи 65–72, один клуб на весь мир. 0 из 8. Решения 2026-12-12; спека 0065 Proposed. Порядок: закрыть reference gaps 74–79 → добить 34 акт → `/architect` 65 → 66…72.
+- [global.md](./global.md): фичи 65–72, один клуб на весь мир. 65 in-progress (0065); 66–72 planned. Q34/Q37 decided, Q35/Q36 Assumed (2026-12-14). Порядок: `/architect` 66…72 (можно параллельно с актом 34).
 
 Номера фич постоянные и порядок сборки не задают: порядок задаёт место в таблице и в файле среза (29 строится сразу после 6, 31 перед 12, 32 после 16, 30 после 20).
 

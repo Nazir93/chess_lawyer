@@ -33,6 +33,14 @@ Single product and admin; PII partitioned by `ru` / `eu` / `global`.
 
 Option 3 matches the customer answers on 2026-12-12 and preserves the Tracer Bullet modular monolith. Scale to 1M is capacity and ops work (feature 70), not a new product category. Email auth (66) removes Telegram as a single point of failure for a worldwide audience.
 
+### Ratification 2026-12-14
+
+- **Q34:** open site application with moderation (wider funnel, club keeps control; invites remain).
+- **Q35 Assumed:** UK residents in plane `eu` until counsel says otherwise.
+- **Q36 Assumed:** rough DAU 3–5% and registration spike 2–5k RPS for feature 70 planning only.
+- **Q37:** lawyers / legal only, to keep the LCC brand.
+- Global design proceeds without waiting for pilot act (feature 34).
+
 ## References
 
 - Customer answers in chat 2026-12-12

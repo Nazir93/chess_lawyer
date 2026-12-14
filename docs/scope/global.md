@@ -4,13 +4,20 @@
 
 Решения заказчика 2026-12-12: один клуб · 1M · residency RU/EU/Global · RU+EN · Telegram+email. Архитектурный каркас: спека [0065](../specs/0065-global-open-club-architecture/index.md) (Proposed).
 
-### 65. Архитектура глобального клуба (1M, residency) · planned · needs a decision
+### 65. Архитектура глобального клуба (1M, residency) · in-progress
 
 Зафиксировать целевую архитектуру: один клуб, три региона хранения ПДн, запас под миллион пользователей, границы модулей и что не ломаем в текущем MVP.
 **Done when:** принята спека 0065 с AC по residency, масштабу, auth и i18n; ADR/следствия для 0001 обновлены или supersede отмечен; открытые вопросы Q34+ закрыты или Assumed.
-Needs spec: yes.
+**Spec:** [0065](../specs/0065-global-open-club-architecture/index.md)
 
-- [ ] Design it (spec): `/architect global architecture 1M residency`
+- [x] Design it (spec): `/architect global architecture 1M residency` · [0065](../specs/0065-global-open-club-architecture/index.md)
+- [ ] Build it: `/develop 65` (umbrella: no app code; complete child design chain + 0001 addendum honesty)
+  - [ ] Architect children 66 → 67 → 68 → 69 → 71 → 70 → 72
+  - [ ] Confirm 0001 Global addendum still accurate when 65 closes
+- [ ] Verify it: `/check verify 65`
+- [ ] Test it: `/test 65` (N/A docs only unless contracts added)
+- [ ] Review it (fresh model): `/check review 65`
+- [ ] Document it: `/document 65`
 
 ### 66. Вход по email (и связка с Telegram) · planned · needs a decision
 
