@@ -1,5 +1,5 @@
-# Slim staging on free sslip.io hostnames (no GlitchTip / Kuma / WAL-G yet).
-# Replace with compose.staging.yml after real domain + registry digests.
+# Staging compose on lawyerchess.com VPS (project name lcc-staging-sslip is legacy Docker id).
+# Images still tagged :sslip until a digest registry cutover.
 name: lcc-staging-sslip
 
 x-logging: &default-logging
@@ -16,7 +16,7 @@ services:
       - "80:80"
       - "443:443"
     volumes:
-      - ../caddy/Caddyfile.staging.sslip:/etc/caddy/Caddyfile:ro
+      - ../caddy/Caddyfile.staging:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
     logging: *default-logging
