@@ -122,7 +122,7 @@ export function CheckinScannerScreen({ onBack }: { onBack: () => void }) {
   }
 
   return (
-    <div className="app-shell">
+    <div className="app-shell checkin-scanner">
       <AppHeader title={t("checkin.title")} onBack={onBack} />
 
       {error ? <EmptyState title={t("states.errorTitle")} body={error} /> : null}
@@ -146,26 +146,39 @@ export function CheckinScannerScreen({ onBack }: { onBack: () => void }) {
         )}
       </label>
 
+      <label className="profile-field checkin-field">
+        {t("checkin.tokenManual")}
+        <textarea
+          value={token}
+          onChange={(e) => setToken(e.target.value)}
+          rows={3}
+          autoComplete="off"
+        />
+      </label>
+      <Button type="button" disabled={busy || !eventId} onClick={() => void onVerify()}>
+        {t("checkin.verify")}
+      </Button>
+
+      <p className="muted checkin-camera-hint">{t("checkin.cameraOptional")}</p>
       <video
         ref={videoRef}
         muted
         playsInline
+        className="checkin-video"
         style={{ width: "100%", maxHeight: 240, background: "var(--lcc-graphite)" }}
       />
-      <Button type="button" onClick={() => void startCamera()}>
+      <Button type="button" variant="secondary" onClick={() => void startCamera()}>
         {t("checkin.startCamera")}
       </Button>
 
-      <label>
-        {t("checkin.tokenManual")}
-        <textarea value={token} onChange={(e) => setToken(e.target.value)} rows={3} />
-      </label>
-      <Button type="button" disabled={busy} onClick={() => void onVerify()}>
-        {t("checkin.verify")}
-      </Button>
-
       {result ? (
-        <article>
+        <article
+          className={
+            result.outcome === "admitted"
+              ? "checkin-result checkin-result--ok"
+              : "checkin-result checkin-result--warn"
+          }
+        >
           <p>
             <strong>
               {result.outcome === "admitted"

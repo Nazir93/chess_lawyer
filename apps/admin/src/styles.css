@@ -1101,6 +1101,28 @@ code {
   margin-top: var(--lcc-space-2);
 }
 
+.events-venue-preview {
+  display: flex;
+  gap: var(--lcc-space-3);
+  align-items: flex-start;
+  padding: var(--lcc-space-2) var(--lcc-space-3);
+  background: var(--admin-tone);
+  border-radius: var(--lcc-radius-md, 12px);
+}
+
+.events-venue-preview .venue-cover-thumb {
+  flex-shrink: 0;
+}
+
+.events-venue-preview strong {
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.events-privacy-ack {
+  margin-top: var(--lcc-space-2);
+}
+
 .events-checkin {
   scroll-margin-top: 1.5rem;
   padding: var(--lcc-space-3);
@@ -1291,6 +1313,66 @@ code {
 
 .row-actions {
   justify-content: flex-start;
+}
+
+.results-status-banner {
+  padding: var(--lcc-space-3);
+  background: var(--admin-tone);
+  border-radius: var(--lcc-radius-md, 12px);
+}
+
+.results-status-banner p {
+  margin: 0;
+}
+
+.results-status-banner .muted {
+  margin-top: 0.35rem;
+}
+
+.results-desk {
+  display: grid;
+  gap: var(--lcc-space-4);
+}
+
+@media (min-width: 960px) {
+  .results-desk {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.results-round-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.results-round-tab {
+  border: none;
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px var(--lcc-border-strong);
+}
+
+.results-round-tab--active {
+  background: var(--lcc-primary);
+  color: var(--lcc-ivory);
+  box-shadow: none;
+}
+
+.results-standings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.results-desk__actions {
+  flex-wrap: wrap;
 }
 
 .results-game-row {

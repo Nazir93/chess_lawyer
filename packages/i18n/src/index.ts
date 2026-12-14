@@ -143,6 +143,9 @@ export const ru = {
     errorRateLimited: "Слишком много попыток. Подождите и попробуйте снова.",
     pwaLoginTitle: "Вход через Telegram",
     pwaLoginBody: "Используется тот же аккаунт Telegram, что и в Mini App клуба.",
+    openTelegramTitle: "Нет данных Telegram",
+    openTelegramBody:
+      "Закройте окно, напишите боту /start и нажмите «Войти по ссылке».",
     installTitle: "Клуб на телефоне",
     installBenefits: "Своя иконка · вход один раз · без адресной строки",
     installBody:
@@ -646,6 +649,15 @@ export const ru = {
     eventsCreateSectionTournament: "Турнир",
     eventsConsentNote:
       "Создавая мероприятие, вы соглашаетесь с политикой обработки персональных данных клуба.",
+    eventsPrivacyAck:
+      "Подтверждаю, что ознакомился с политикой обработки персональных данных клуба",
+    eventsPrivacyLink: "Политика ПДн",
+    eventsVenuePreviewEmpty: "Выберите площадку",
+    eventsVenueMapMissing: "Ссылка на карту не задана",
+    eventsVenueMapOpen: "Открыть на карте",
+    eventsUnratedLocked: "Нерейтинговый",
+    eventsUnratedLockedHint:
+      "Рейтинг LCC считается только для турниров. Для этого типа вечера партии не влияют на рейтинг.",
     eventsSystem: "Система",
     eventsTimeControl: "Контроль времени",
     eventsRounds: "Туры",
@@ -712,6 +724,14 @@ export const ru = {
     resultsSubmitted: "Отправлено на публикацию",
     resultsPublished: "Результаты опубликованы",
     resultsStatus: "Статус",
+    resultsStatusBannerHint:
+      "Сохранение партий после публикации снова переводит турнир в черновик. Сначала сохраните, затем «Проверить» → «Отправить» → «Опубликовать».",
+    resultsCsvRow: "Строка {{row}}",
+    resultsRoundFilter: "Фильтр туров",
+    resultsRoundAll: "Все туры",
+    resultsRoundTab: "Тур {{n}}",
+    resultsRoundEmpty: "В этом туре пока нет партий",
+    resultsCsvFile: "Файл CSV",
     resultsGames: "Партии",
     resultsRound: "Тур",
     resultsBoard: "Доска",
@@ -801,6 +821,9 @@ export const ru = {
     unregister: "Отменить запись",
     registerError: "Не удалось записаться. Попробуйте снова.",
     fullError: "Мест больше нет.",
+    registerConfirmed: "Вы записаны на этот вечер.",
+    waitlistConfirmed: "Вы в листе ожидания (место {{position}}).",
+    offerExpired: "Предложение места истекло. Запишитесь снова, если есть места.",
     waitlisted: "Вы в листе ожидания, место {{position}}",
     waitlistedCta: "Лист · место {{position}}",
     waitlistedCtaUnknown: "В листе ожидания",
@@ -928,6 +951,8 @@ export const ru = {
     event: "Мероприятие",
     startCamera: "Включить камеру",
     cameraFallback: "Камера недоступна. Вставьте токен вручную.",
+    cameraOptional:
+      "Камера необязательна: сначала вставьте токен из QR, сканирование — если браузер умеет.",
     tokenManual: "Токен из QR",
     verify: "Проверить",
     needEventToken: "Нужны мероприятие и токен.",
@@ -1244,9 +1269,16 @@ export const ru = {
     decisionReason: "Основание решения",
     messagesTitle: "Сообщения администрации",
     messagesEmpty: "Пока нет сообщений",
+    waitingTitle: "Заявка на рассмотрении",
+    waitingBody:
+      "Администрация ещё не ответила. Мы сообщим в уведомлениях и здесь, когда появится решение.",
     openForm: "Заполнить / править заявку",
     openStatus: "Смотреть статус",
     create: "Открыть заявку",
+    rejectedHint:
+      "Повторная заявка возможна не раньше чем через 90 дней и только по новому приглашению.",
+    withdrawnHint:
+      "Заявка отозвана. Чтобы подать снова, нужна новая ссылка-приглашение от клуба.",
     errorInviteRequired: "Сначала активируйте приглашение.",
     errorForbidden: "Сейчас нельзя работать с заявкой.",
     errorIncomplete: "Заполните все обязательные поля.",

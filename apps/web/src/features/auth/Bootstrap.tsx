@@ -172,7 +172,7 @@ export function AuthBootstrap({
     return (
       <main className="shell shell--auth lcc-splash-mark">
         <BrandMark />
-        <p>{t("auth.splashLoading")}</p>
+        <p className="muted">{t("auth.splashLoading")}</p>
       </main>
     );
   }
@@ -180,7 +180,15 @@ export function AuthBootstrap({
   if (screen.kind === "offline") {
     return (
       <main className="shell shell--auth">
-        <EmptyState title={t("states.offlineTitle")} body={t("states.offlineBody")} />
+        <BrandMark />
+        <div className="auth-panel">
+          <EmptyState title={t("states.offlineTitle")} body={t("states.offlineBody")} />
+        </div>
+        <div className="stack">
+          <Button type="button" onClick={() => window.location.reload()}>
+            {t("actions.retry")}
+          </Button>
+        </div>
       </main>
     );
   }
@@ -188,10 +196,13 @@ export function AuthBootstrap({
   if (screen.kind === "openTelegram") {
     return (
       <main className="shell shell--auth">
-        <EmptyState
-          title="Нет данных Telegram (initData)"
-          body="Закройте окно, напишите боту /start и нажмите «Войти по ссылке»."
-        />
+        <BrandMark />
+        <div className="auth-panel">
+          <EmptyState
+            title={t("auth.openTelegramTitle")}
+            body={t("auth.openTelegramBody")}
+          />
+        </div>
       </main>
     );
   }
@@ -201,8 +212,10 @@ export function AuthBootstrap({
       <main className="shell shell--auth">
         <BrandMark />
         <h1>{t("auth.pwaLoginTitle")}</h1>
-        <p>{t("auth.pwaLoginBody")}</p>
-        <div ref={loginHost} />
+        <p className="muted">{t("auth.pwaLoginBody")}</p>
+        <div className="auth-panel auth-panel--login">
+          <div ref={loginHost} className="pwa-login-host" />
+        </div>
       </main>
     );
   }
@@ -236,10 +249,13 @@ export function AuthBootstrap({
   if (screen.kind === "suspended") {
     return (
       <main className="shell shell--auth">
-        <EmptyState
-          title={t("states.suspendedTitle")}
-          body={t("auth.errorAccountBlocked")}
-        />
+        <BrandMark />
+        <div className="auth-panel">
+          <EmptyState
+            title={t("states.suspendedTitle")}
+            body={t("auth.errorAccountBlocked")}
+          />
+        </div>
       </main>
     );
   }
@@ -247,39 +263,47 @@ export function AuthBootstrap({
   if (screen.kind === "error") {
     return (
       <main className="shell shell--auth">
-        <EmptyState title={t("states.errorTitle")} body={screen.message} />
-        <Button type="button" onClick={() => window.location.reload()}>
-          {t("actions.retry")}
-        </Button>
+        <BrandMark />
+        <div className="auth-panel">
+          <EmptyState title={t("states.errorTitle")} body={screen.message} />
+        </div>
+        <div className="stack">
+          <Button type="button" onClick={() => window.location.reload()}>
+            {t("actions.retry")}
+          </Button>
+        </div>
       </main>
     );
   }
 
   if (screen.kind === "visitor") {
     return (
-      <main className="shell shell--auth">
+      <main className="shell shell--auth lcc-splash-mark">
         <BrandMark />
         <h1>{t("auth.welcomeTitle")}</h1>
-        <p>{t("auth.welcomeBody")}</p>
-        <Button
-          type="button"
-          onClick={() =>
-            show({
-              kind: "invite",
-              back: { kind: "visitor" },
-            })
-          }
-        >
-          {t("auth.inviteCta")}
-        </Button>
-        <Button
-          type="button"
-          onClick={() => {
-            void logoutSession().then(() => window.location.reload());
-          }}
-        >
-          {t("actions.signOut")}
-        </Button>
+        <p className="muted">{t("auth.welcomeBody")}</p>
+        <div className="stack">
+          <Button
+            type="button"
+            onClick={() =>
+              show({
+                kind: "invite",
+                back: { kind: "visitor" },
+              })
+            }
+          >
+            {t("auth.inviteCta")}
+          </Button>
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={() => {
+              void logoutSession().then(() => window.location.reload());
+            }}
+          >
+            {t("actions.signOut")}
+          </Button>
+        </div>
       </main>
     );
   }
@@ -289,7 +313,7 @@ export function AuthBootstrap({
       <main className="shell shell--auth">
         <BrandMark />
         <h1>{t("auth.restrictedTitle")}</h1>
-        <p>{t("auth.restrictedBody")}</p>
+        <p className="muted">{t("auth.restrictedBody")}</p>
       </main>
     );
   }

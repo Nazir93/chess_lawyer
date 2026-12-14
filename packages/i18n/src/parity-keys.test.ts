@@ -74,6 +74,10 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("admin.eventsFreePlayHint")).toMatch(/свободная игра/i);
     expect(t("admin.eventsUnratedHint")).toMatch(/без рейтинга/i);
     expect(t("admin.eventsConsentNote")).toMatch(/персональных данных/i);
+    expect(t("admin.eventsPrivacyAck")).toMatch(/политик/i);
+    expect(t("admin.eventsPrivacyLink")).toMatch(/ПДн/i);
+    expect(t("admin.eventsVenueMapOpen")).toMatch(/карт/i);
+    expect(t("admin.eventsUnratedLockedHint")).toMatch(/турнир/i);
   });
 
   it("keeps inbox empty and push banner copy", () => {

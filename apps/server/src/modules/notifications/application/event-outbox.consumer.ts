@@ -170,6 +170,7 @@ export class EventOutboxConsumer {
       eventId?: string;
       title?: string;
       startAt?: string;
+      reason?: string | null;
       membershipId?: string;
       userId?: string;
       hoursBefore?: number;
@@ -180,11 +181,19 @@ export class EventOutboxConsumer {
     const recipients = await this.resolveRecipients(topic, payload);
     let eventTitle = payload.title?.trim() || "";
     let startAtIso = payload.startAt;
-    if ((!eventTitle || !startAtIso) && payload.eventId) {
+    let venueName = "";
+    let address = "";
+    let format = "";
+    let timeControl = "";
+    if (payload.eventId) {
       try {
         const detail = await this.events.getAdmin(payload.eventId);
         eventTitle = eventTitle || detail.title;
         startAtIso = startAtIso || detail.startAt;
+        venueName = detail.venue?.name ?? detail.venueName ?? "";
+        address = detail.venue?.address ?? "";
+        format = detail.type ?? "";
+        timeControl = detail.tournament?.timeControl ?? "";
       } catch {
         /* event may be gone */
       }
@@ -192,12 +201,40 @@ export class EventOutboxConsumer {
     if (!eventTitle) eventTitle = "мероприятие";
     const hoursBefore = payload.hoursBefore;
     const template = templateForEventTopic(topic, hoursBefore);
-    const text = eventNotifyText({
+    const startAtDisplay = startAtIso
+      ? new Date(startAtIso).toLocaleString("ru-RU", {
+          timeZone: "Europe/Moscow",
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      : "";
+    let text = eventNotifyText({
       topic,
       hoursBefore,
       eventTitle,
-      startAtIso,
+      startAtIso: startAtDisplay || startAtIso,
     });
+    if (topic === "event.cancelled") {
+      try {
+        const reason = payload.reason?.trim() || "";
+        text = await this.templates.render("event.cancelled", {
+          title: eventTitle,
+          startAt: startAtDisplay,
+          reason: reason ? ` ${reason}` : "",
+          venue: venueName,
+          address,
+          format,
+          timeControl,
+        });
+      } catch (err) {
+        this.log.warn(
+          `event.cancelled template render failed: ${err instanceof Error ? err.message : "unknown"}`,
+        );
+        /* keep hard coded fallback from eventNotifyText */
+      }
+    }
 
     for (const userId of recipients) {
       const idem =

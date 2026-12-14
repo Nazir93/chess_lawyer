@@ -68,7 +68,7 @@ export const DEFAULT_TEMPLATES: Record<string, TemplateMeta> = {
       "reason",
     ],
     editable: true,
-    wired: false,
+    wired: true,
   },
   "event.updated": {
     defaultBody: "Изменения по мероприятию «{{title}}». Подробности в приложении.",

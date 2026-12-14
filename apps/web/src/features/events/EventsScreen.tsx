@@ -878,7 +878,10 @@ function RegistrationActions({
   onRefresh: (d: EventDetail) => void;
 }) {
   const mine = detail.myRegistration;
-  const [remainingMs, setRemainingMs] = useState(0);
+  const [remainingMs, setRemainingMs] = useState(() => {
+    if (!mine?.offerExpiresAt) return 0;
+    return Math.max(0, new Date(mine.offerExpiresAt).getTime() - Date.now());
+  });
 
   useEffect(() => {
     if (!mine?.offerExpiresAt) return;
@@ -900,6 +903,9 @@ function RegistrationActions({
   if (mine?.status === "registered") {
     return (
       <div className="stack">
+        <p className="toast" role="status">
+          {t("events.registerConfirmed")}
+        </p>
         <Button
           type="button"
           onClick={() => {
@@ -921,15 +927,29 @@ function RegistrationActions({
 
   if (mine?.status === "waitlisted") {
     return (
-      <p>
-        {t("events.waitlisted", {
-          position: String(mine.waitlistPosition ?? "—"),
-        })}
-      </p>
+      <div className="stack">
+        <p className="toast" role="status">
+          {t("events.waitlistConfirmed", {
+            position: String(mine.waitlistPosition ?? "—"),
+          })}
+        </p>
+      </div>
     );
   }
 
   if (mine?.status === "offered" && mine.offerId) {
+    if (remainingMs <= 0 && mine.offerExpiresAt) {
+      return (
+        <div className="stack">
+          <p className="error" role="status">
+            {t("events.offerExpired")}
+          </p>
+          <Button type="button" variant="secondary" onClick={() => void refresh()}>
+            {t("actions.retry")}
+          </Button>
+        </div>
+      );
+    }
     return (
       <div className="stack">
         <p>
@@ -941,7 +961,13 @@ function RegistrationActions({
             void (async () => {
               const res = await acceptOffer(detail.id, mine.offerId!);
               if (!res.ok) {
-                onError(t("events.offerError"));
+                onError(
+                  res.code === "offer_expired"
+                    ? t("events.offerExpired")
+                    : res.code === "event_full"
+                      ? t("events.fullError")
+                      : t("events.offerError"),
+                );
                 return;
               }
               await refresh();

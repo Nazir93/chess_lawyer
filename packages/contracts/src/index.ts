@@ -896,6 +896,7 @@ export const CreateEventBodySchema = z
     cutoffAt: z.string().datetime().optional(),
     capacity: z.number().int().positive().nullable().optional(),
     freePlayAfter: z.boolean().optional(),
+    privacyPolicyAck: z.literal(true),
     tournament: EventTournamentBodySchema.optional(),
   })
   .superRefine((v, ctx) => {

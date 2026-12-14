@@ -6,7 +6,7 @@ import type {
   GameResult,
   TournamentAdminDetail,
 } from "@lcc/contracts";
-import { Button } from "@lcc/ui";
+import { Button, StandingsRow } from "@lcc/ui";
 import { listAdminEvents, listParticipants } from "../events/api.js";
 import {
   getTournament,
@@ -34,9 +34,9 @@ const RESULTS: GameResult[] = [
   "bye",
 ];
 
-function emptyRow(): DraftRow {
+function emptyRow(roundNo = "1"): DraftRow {
   return {
-    roundNo: "1",
+    roundNo,
     boardNo: "1",
     whiteMemberId: "",
     blackMemberId: "",
@@ -74,6 +74,19 @@ function eventStatusLabel(status: string): string {
   }
 }
 
+function standingName(
+  s: TournamentAdminDetail["standings"][number],
+  participants: EventParticipant[],
+): string {
+  if (s.displayName) {
+    return s.membershipNumber
+      ? `${s.membershipNumber} · ${s.displayName}`
+      : s.displayName;
+  }
+  const p = participants.find((x) => x.memberId === s.memberId);
+  return p ? `${p.membershipNumber} · ${p.displayName}` : s.memberId.slice(0, 8);
+}
+
 export function ResultsPage({
   initialEventId,
 }: {
@@ -84,6 +97,7 @@ export function ResultsPage({
   const [detail, setDetail] = useState<TournamentAdminDetail | null>(null);
   const [participants, setParticipants] = useState<EventParticipant[]>([]);
   const [rows, setRows] = useState<DraftRow[]>([emptyRow()]);
+  const [roundFilter, setRoundFilter] = useState<string>("all");
   const [csv, setCsv] = useState(
     "round,board,white_membership_number,black_membership_number,result\n",
   );
@@ -95,6 +109,27 @@ export function ResultsPage({
     () => events.filter((e) => e.type === "tournament"),
     [events],
   );
+
+  const roundOptions = useMemo(() => {
+    const fromGames = rows
+      .map((r) => r.roundNo.trim())
+      .filter((n) => n !== "" && !Number.isNaN(Number(n)));
+    const planned = detail
+      ? Array.from({ length: Math.max(detail.tournament.rounds, 1) }, (_, i) =>
+          String(i + 1),
+        )
+      : [];
+    return Array.from(new Set([...planned, ...fromGames])).sort(
+      (a, b) => Number(a) - Number(b),
+    );
+  }, [rows, detail]);
+
+  const visibleRows = useMemo(() => {
+    if (roundFilter === "all") return rows.map((row, idx) => ({ row, idx }));
+    return rows
+      .map((row, idx) => ({ row, idx }))
+      .filter(({ row }) => row.roundNo.trim() === roundFilter);
+  }, [rows, roundFilter]);
 
   useEffect(() => {
     void (async () => {
@@ -114,6 +149,7 @@ export function ResultsPage({
     setEventId(id);
     setError(null);
     setToast(null);
+    setRoundFilter("all");
     setLoading(true);
     const [tournamentRes, parts] = await Promise.all([
       getTournament(id),
@@ -142,9 +178,14 @@ export function ResultsPage({
     }
   }
 
-  function labelFor(memberId: string) {
-    const p = participants.find((x) => x.memberId === memberId);
-    return p ? `${p.membershipNumber} · ${p.displayName}` : memberId.slice(0, 8);
+  function updateRow(idx: number, patch: Partial<DraftRow>) {
+    setRows((prev) => {
+      const next = [...prev];
+      const cur = next[idx];
+      if (!cur) return prev;
+      next[idx] = { ...cur, ...patch };
+      return next;
+    });
   }
 
   async function onSaveGames() {
@@ -171,7 +212,18 @@ export function ResultsPage({
     setError(null);
     const res = await importTournamentCsv(eventId, csv);
     if (!res.ok) {
-      setError(t("admin.resultsCsvError"));
+      const issueLines = res.issues
+        ?.map((i) =>
+          typeof i.index === "number"
+            ? `${t("admin.resultsCsvRow", { row: String(i.index + 1) })}: ${i.message}`
+            : i.message,
+        )
+        .filter(Boolean);
+      setError(
+        issueLines && issueLines.length > 0
+          ? issueLines.join("; ")
+          : t("admin.resultsCsvError"),
+      );
       return;
     }
     setDetail(res.data);
@@ -228,6 +280,19 @@ export function ResultsPage({
     setToast(t("admin.resultsPublished"));
   }
 
+  function onCsvFile(file: File | null) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const text = typeof reader.result === "string" ? reader.result : "";
+      setCsv(text);
+    };
+    reader.readAsText(file);
+  }
+
+  const defaultRoundForAdd =
+    roundFilter !== "all" ? roundFilter : (roundOptions[0] ?? "1");
+
   return (
     <div className="stack admin-panel results-page">
       <h2>{t("admin.resultsTitle")}</h2>
@@ -261,124 +326,187 @@ export function ResultsPage({
 
       {detail ? (
         <>
-          <p className="muted">
-            {t("admin.resultsStatus")}:{" "}
-            {t(`status.tournament.${detail.tournament.status}`)} ·{" "}
-            {systemLabel(detail.tournament.system)} · {detail.tournament.timeControl} ·{" "}
-            {t("admin.resultsRoundsCount", {
-              count: detail.tournament.rounds,
-            })}
-          </p>
+          <div className="results-status-banner" role="status">
+            <p>
+              <strong>{t("admin.resultsStatus")}:</strong>{" "}
+              {t(`status.tournament.${detail.tournament.status}`)} ·{" "}
+              {systemLabel(detail.tournament.system)} · {detail.tournament.timeControl}{" "}
+              ·{" "}
+              {t("admin.resultsRoundsCount", {
+                count: detail.tournament.rounds,
+              })}
+            </p>
+            <p className="muted">{t("admin.resultsStatusBannerHint")}</p>
+          </div>
 
-          <section className="stack">
-            <h3>{t("admin.resultsGames")}</h3>
-            {rows.map((row, idx) => (
-              <div key={idx} className="results-game-row">
-                <label>
-                  {t("admin.resultsRound")}
-                  <input
-                    value={row.roundNo}
-                    onChange={(e) => {
-                      const next = [...rows];
-                      next[idx] = { ...row, roundNo: e.target.value };
-                      setRows(next);
-                    }}
-                  />
-                </label>
-                <label>
-                  {t("admin.resultsBoard")}
-                  <input
-                    value={row.boardNo}
-                    onChange={(e) => {
-                      const next = [...rows];
-                      next[idx] = { ...row, boardNo: e.target.value };
-                      setRows(next);
-                    }}
-                  />
-                </label>
-                <label>
-                  {t("admin.resultsWhite")}
-                  <select
-                    value={row.whiteMemberId}
-                    onChange={(e) => {
-                      const next = [...rows];
-                      next[idx] = { ...row, whiteMemberId: e.target.value };
-                      setRows(next);
-                    }}
+          <div className="results-desk">
+            <section className="stack results-desk__entry">
+              <h3>{t("admin.resultsGames")}</h3>
+              <div
+                className="results-round-tabs"
+                role="tablist"
+                aria-label={t("admin.resultsRoundFilter")}
+              >
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={roundFilter === "all"}
+                  className={
+                    roundFilter === "all"
+                      ? "results-round-tab results-round-tab--active"
+                      : "results-round-tab"
+                  }
+                  onClick={() => setRoundFilter("all")}
+                >
+                  {t("admin.resultsRoundAll")}
+                </button>
+                {roundOptions.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    role="tab"
+                    aria-selected={roundFilter === n}
+                    className={
+                      roundFilter === n
+                        ? "results-round-tab results-round-tab--active"
+                        : "results-round-tab"
+                    }
+                    onClick={() => setRoundFilter(n)}
                   >
-                    <option value="">—</option>
-                    {participants.map((p) => (
-                      <option key={p.memberId} value={p.memberId}>
-                        {p.membershipNumber} · {p.displayName}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  {t("admin.resultsBlack")}
-                  <select
-                    value={row.blackMemberId}
-                    disabled={row.result === "bye"}
-                    onChange={(e) => {
-                      const next = [...rows];
-                      next[idx] = { ...row, blackMemberId: e.target.value };
-                      setRows(next);
-                    }}
-                  >
-                    <option value="">—</option>
-                    {participants.map((p) => (
-                      <option key={p.memberId} value={p.memberId}>
-                        {p.membershipNumber} · {p.displayName}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label>
-                  {t("admin.resultsResult")}
-                  <select
-                    value={row.result}
-                    onChange={(e) => {
-                      const next = [...rows];
-                      next[idx] = {
-                        ...row,
-                        result: e.target.value as GameResult,
-                      };
-                      setRows(next);
-                    }}
-                  >
-                    {RESULTS.map((r) => (
-                      <option key={r} value={r}>
-                        {t(`admin.resultsResult_${r}`)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
+                    {t("admin.resultsRoundTab", { n })}
+                  </button>
+                ))}
+              </div>
+
+              {visibleRows.length === 0 ? (
+                <p className="muted">{t("admin.resultsRoundEmpty")}</p>
+              ) : (
+                visibleRows.map(({ row, idx }) => (
+                  <div key={idx} className="results-game-row">
+                    <label>
+                      {t("admin.resultsRound")}
+                      <input
+                        value={row.roundNo}
+                        onChange={(e) => updateRow(idx, { roundNo: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      {t("admin.resultsBoard")}
+                      <input
+                        value={row.boardNo}
+                        onChange={(e) => updateRow(idx, { boardNo: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      {t("admin.resultsWhite")}
+                      <select
+                        value={row.whiteMemberId}
+                        onChange={(e) =>
+                          updateRow(idx, { whiteMemberId: e.target.value })
+                        }
+                      >
+                        <option value="">—</option>
+                        {participants.map((p) => (
+                          <option key={p.memberId} value={p.memberId}>
+                            {p.membershipNumber} · {p.displayName}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {t("admin.resultsBlack")}
+                      <select
+                        value={row.blackMemberId}
+                        disabled={row.result === "bye"}
+                        onChange={(e) =>
+                          updateRow(idx, { blackMemberId: e.target.value })
+                        }
+                      >
+                        <option value="">—</option>
+                        {participants.map((p) => (
+                          <option key={p.memberId} value={p.memberId}>
+                            {p.membershipNumber} · {p.displayName}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {t("admin.resultsResult")}
+                      <select
+                        value={row.result}
+                        onChange={(e) =>
+                          updateRow(idx, {
+                            result: e.target.value as GameResult,
+                          })
+                        }
+                      >
+                        {RESULTS.map((r) => (
+                          <option key={r} value={r}>
+                            {t(`admin.resultsResult_${r}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => setRows(rows.filter((_, i) => i !== idx))}
+                    >
+                      {t("actions.remove")}
+                    </Button>
+                  </div>
+                ))
+              )}
+              <div className="admin-filters results-desk__actions">
                 <Button
                   type="button"
-                  variant="ghost"
-                  onClick={() => setRows(rows.filter((_, i) => i !== idx))}
+                  variant="secondary"
+                  onClick={() => setRows([...rows, emptyRow(defaultRoundForAdd)])}
                 >
-                  {t("actions.remove")}
+                  {t("admin.resultsAddGame")}
+                </Button>
+                <Button type="button" onClick={() => void onSaveGames()}>
+                  {t("admin.resultsSaveGames")}
                 </Button>
               </div>
-            ))}
-            <div className="admin-filters">
-              <Button
-                type="button"
-                variant="secondary"
-                onClick={() => setRows([...rows, emptyRow()])}
-              >
-                {t("admin.resultsAddGame")}
-              </Button>
-              <Button type="button" onClick={() => void onSaveGames()}>
-                {t("admin.resultsSaveGames")}
-              </Button>
-            </div>
-          </section>
+            </section>
+
+            <section className="stack results-desk__standings">
+              <h3>{t("admin.resultsStandings")}</h3>
+              {detail.standings.length === 0 ? (
+                <p className="muted">{t("admin.resultsStandingsEmpty")}</p>
+              ) : (
+                <ul className="results-standings-list">
+                  {detail.standings.map((s) => (
+                    <li key={s.memberId}>
+                      <StandingsRow
+                        rank={s.place}
+                        name={standingName(s, participants)}
+                        rating={s.rating}
+                        ratingDelta={s.ratingDelta}
+                        pointsLabel={String(s.points)}
+                        wdlLabel={`+${s.wins} =${s.draws} −${s.losses}`}
+                        medal={s.place <= 3}
+                        avatarSrc={s.avatarUrl}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          </div>
 
           <section className="stack">
             <h3>{t("admin.resultsCsv")}</h3>
             <p className="muted">{t("admin.resultsCsvHint")}</p>
+            <label className="admin-field">
+              {t("admin.resultsCsvFile")}
+              <input
+                type="file"
+                accept=".csv,text/csv"
+                onChange={(e) => onCsvFile(e.target.files?.[0] ?? null)}
+              />
+            </label>
             <label className="admin-field">
               <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
             </label>
@@ -420,7 +548,7 @@ export function ResultsPage({
 
           <section className="stack">
             <h3>{t("admin.resultsActions")}</h3>
-            <div className="admin-filters">
+            <div className="admin-filters results-desk__actions">
               <Button
                 type="button"
                 variant="secondary"
@@ -435,36 +563,6 @@ export function ResultsPage({
                 {t("admin.resultsPublish")}
               </Button>
             </div>
-          </section>
-
-          <section className="stack">
-            <h3>{t("admin.resultsStandings")}</h3>
-            {detail.standings.length === 0 ? (
-              <p className="muted">{t("admin.resultsStandingsEmpty")}</p>
-            ) : (
-              <table className="admin-table">
-                <thead>
-                  <tr>
-                    <th>{t("admin.resultsPlace")}</th>
-                    <th>{t("admin.resultsPlayer")}</th>
-                    <th>{t("admin.resultsPoints")}</th>
-                    <th>+W =D −L</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {detail.standings.map((s) => (
-                    <tr key={s.memberId}>
-                      <td>{s.place}</td>
-                      <td>{labelFor(s.memberId)}</td>
-                      <td>{s.points}</td>
-                      <td>
-                        +{s.wins} ={s.draws} −{s.losses}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
           </section>
         </>
       ) : null}

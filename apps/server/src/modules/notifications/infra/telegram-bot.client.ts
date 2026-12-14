@@ -64,6 +64,21 @@ export class TelegramBotClient {
     });
   }
 
+  /** Public HTTPS photo URL only (Telegram fetches it). Caption max ~1024. */
+  async sendPhoto(input: {
+    chatId: number | string;
+    photoUrl: string;
+    caption?: string;
+    replyMarkup?: Record<string, unknown>;
+  }): Promise<TelegramApiResult> {
+    return this.call("sendPhoto", {
+      chat_id: input.chatId,
+      photo: input.photoUrl,
+      caption: input.caption,
+      reply_markup: input.replyMarkup,
+    });
+  }
+
   async setWebhook(url: string, secretToken: string): Promise<TelegramApiResult> {
     return this.call("setWebhook", {
       url,

@@ -7,6 +7,7 @@ import {
   TelegramUpdatesStore,
   UsersLookupStore,
 } from "../../auth/index.js";
+import { EventsService } from "../../events/index.js";
 import {
   helpMessage,
   startMessage,
@@ -33,6 +34,7 @@ export class TelegramWebhookService {
     private readonly principals: PrincipalLoader,
     private readonly miniAppAuth: MiniAppAuthService,
     private readonly config: ConfigService<AppEnv, true>,
+    private readonly events: EventsService,
   ) {}
 
   async handleUpdate(raw: unknown): Promise<void> {
@@ -90,6 +92,41 @@ export class TelegramWebhookService {
         ? startKeyboard(appOrigin, handoffUrl)
         : undefined,
     });
+
+    if (principal.base !== "member") return;
+
+    try {
+      const upcoming = await this.events.listUpcomingSummaries(userId);
+      const next = upcoming[0];
+      if (!next) return;
+      const when = new Date(next.startAt).toLocaleString("ru-RU", {
+        timeZone: "Europe/Moscow",
+        day: "numeric",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit",
+      });
+      const caption = [
+        next.title,
+        next.venueName ? `📍 ${next.venueName}` : null,
+        `🗓 ${when} (МСК)`,
+        next.regulation || null,
+      ]
+        .filter(Boolean)
+        .join("\n");
+      const keyboard = {
+        inline_keyboard: [[{ text: "Открыть вечер", web_app: { url: appOrigin } }]],
+      };
+      // Cover photos stay behind auth; Telegram cannot fetch them. Text card only
+      // until a signed public upload path exists (spec 0077 Assumed).
+      await this.bot.sendMessage({
+        chatId,
+        text: `Ближайший вечер:\n${caption}`,
+        replyMarkup: keyboard,
+      });
+    } catch {
+      /* start must not fail if calendar read fails */
+    }
   }
 }
 
