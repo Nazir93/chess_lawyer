@@ -90,10 +90,12 @@ export function Select({
 export function Switch({
   checked,
   onCheckedChange,
+  disabled = false,
   "aria-label": ariaLabel,
 }: {
   checked: boolean;
   onCheckedChange: (next: boolean) => void;
+  disabled?: boolean;
   "aria-label": string;
 }) {
   return (
@@ -103,8 +105,13 @@ export function Switch({
       role="switch"
       aria-checked={checked}
       aria-label={ariaLabel}
+      aria-disabled={disabled || undefined}
+      disabled={disabled}
       data-state={checked ? "checked" : "unchecked"}
-      onClick={() => onCheckedChange(!checked)}
+      onClick={() => {
+        if (disabled) return;
+        onCheckedChange(!checked);
+      }}
     >
       <span className="lcc-switch__thumb" />
     </button>

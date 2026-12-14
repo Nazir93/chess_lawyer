@@ -23,6 +23,22 @@ function EventCoverThumb({ fileId, title }: { fileId: string | null; title: stri
   return <img className="venue-cover-thumb" src={src} alt={title} />;
 }
 
+function sitePrivacyHref(): string {
+  const origin =
+    import.meta.env.VITE_SITE_ORIGIN?.replace(/\/$/, "") || "https://lawyerchess.com";
+  return `${origin}/privacy/`;
+}
+
+function httpsMapUrl(raw: string | null | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === "https:" ? u.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
 function toLocalInput(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
@@ -84,6 +100,7 @@ export function EventsPage({
   const [timeControl, setTimeControl] = useState("rapid 15+10");
   const [rounds, setRounds] = useState("5");
   const [ratingPolicy, setRatingPolicy] = useState<"rated" | "unrated">("rated");
+  const [privacyPolicyAck, setPrivacyPolicyAck] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [announcingId, setAnnouncingId] = useState<string | null>(null);
@@ -133,10 +150,14 @@ export function EventsPage({
     setTimeControl("rapid 15+10");
     setRounds("5");
     setRatingPolicy("rated");
+    setPrivacyPolicyAck(false);
     setVenueId(venues[0]?.id ?? "");
     setNotice(null);
     setError(null);
   }
+
+  const selectedVenue = venues.find((v) => v.id === venueId) ?? null;
+  const mapHref = httpsMapUrl(selectedVenue?.mapUrl);
 
   async function fillFromEvent(ev: EventListItem, mode: "edit" | "duplicate") {
     setError(null);
@@ -158,11 +179,17 @@ export function EventsPage({
     setCapacity(d.capacity != null ? String(d.capacity) : "");
     setDescription(d.description ?? "");
     setFreePlayAfter(Boolean(d.freePlayAfter));
+    setPrivacyPolicyAck(false);
     if (d.tournament) {
       setSystem(d.tournament.system);
       setTimeControl(d.tournament.timeControl);
       setRounds(String(d.tournament.rounds));
       setRatingPolicy(d.tournament.ratingPolicy);
+    } else {
+      setSystem("swiss");
+      setTimeControl("rapid 15+10");
+      setRounds("5");
+      setRatingPolicy("rated");
     }
     if (mode === "duplicate") {
       setNotice(t("admin.eventsDuplicateHint"));
@@ -221,6 +248,10 @@ export function EventsPage({
       return;
     }
 
+    if (!privacyPolicyAck) {
+      setError(t("admin.eventsPrivacyAck"));
+      return;
+    }
     const body = {
       type,
       venueId,
@@ -230,6 +261,7 @@ export function EventsPage({
       cutoffAt: cutoffIso,
       capacity: capacity ? Number(capacity) : null,
       freePlayAfter,
+      privacyPolicyAck: true as const,
       tournament:
         type === "tournament"
           ? {
@@ -339,7 +371,16 @@ export function EventsPage({
             {t("admin.eventsType")}
             <select
               value={type}
-              onChange={(e) => setType(e.target.value as EventType)}
+              onChange={(e) => {
+                const next = e.target.value as EventType;
+                setType(next);
+                if (next !== "tournament") {
+                  setSystem("swiss");
+                  setTimeControl("rapid 15+10");
+                  setRounds("5");
+                  setRatingPolicy("rated");
+                }
+              }}
               disabled={Boolean(editingId)}
             >
               <option value="club_night">{t("events.typeClubNight")}</option>
@@ -355,6 +396,11 @@ export function EventsPage({
               onChange={(e) => setVenueId(e.target.value)}
               required
             >
+              {venueId && !selectedVenue ? (
+                <option value={venueId} disabled>
+                  {venueId}
+                </option>
+              ) : null}
               {venues.map((v) => (
                 <option key={v.id} value={v.id}>
                   {v.name}
@@ -362,6 +408,29 @@ export function EventsPage({
               ))}
             </select>
           </label>
+          <div className="events-venue-preview" aria-live="polite">
+            {selectedVenue ? (
+              <>
+                <EventCoverThumb
+                  fileId={selectedVenue.coverFileId}
+                  title={selectedVenue.name}
+                />
+                <div>
+                  <strong>{selectedVenue.name}</strong>
+                  <p className="muted">{selectedVenue.address}</p>
+                  {mapHref ? (
+                    <a href={mapHref} target="_blank" rel="noopener noreferrer">
+                      {t("admin.eventsVenueMapOpen")}
+                    </a>
+                  ) : (
+                    <p className="muted">{t("admin.eventsVenueMapMissing")}</p>
+                  )}
+                </div>
+              </>
+            ) : (
+              <p className="muted">{t("admin.eventsVenuePreviewEmpty")}</p>
+            )}
+          </div>
           <label className="admin-field">
             {t("admin.eventsTitleField")}
             <input
@@ -464,9 +533,48 @@ export function EventsPage({
                 />
               </label>
             </>
+          ) : (
+            <div className="admin-toggle-card">
+              <div>
+                <strong>{t("admin.eventsUnratedLocked")}</strong>
+                <p className="muted">{t("admin.eventsUnratedLockedHint")}</p>
+              </div>
+              <Switch
+                checked={false}
+                disabled
+                onCheckedChange={() => undefined}
+                aria-label={t("admin.eventsUnratedLocked")}
+              />
+            </div>
+          )}
+          {!editingId ? (
+            <label className="admin-field events-privacy-ack">
+              <span
+                className="row-actions"
+                style={{ gap: "0.5rem", alignItems: "flex-start" }}
+              >
+                <input
+                  type="checkbox"
+                  checked={privacyPolicyAck}
+                  onChange={(e) => setPrivacyPolicyAck(e.target.checked)}
+                  required
+                />
+                <span>
+                  {t("admin.eventsPrivacyAck")}{" "}
+                  <a href={sitePrivacyHref()} target="_blank" rel="noopener noreferrer">
+                    {t("admin.eventsPrivacyLink")}
+                  </a>
+                </span>
+              </span>
+            </label>
           ) : null}
           <div className="admin-filters row-actions">
-            <Button type="submit" disabled={venues.length === 0 || !editable}>
+            <Button
+              type="submit"
+              disabled={
+                venues.length === 0 || !editable || (!editingId && !privacyPolicyAck)
+              }
+            >
               {editingId ? t("admin.eventsEditSave") : t("admin.eventsSave")}
             </Button>
             {editingId ? (
@@ -483,7 +591,6 @@ export function EventsPage({
               </Button>
             ) : null}
           </div>
-          <p className="muted events-consent">{t("admin.eventsConsentNote")}</p>
         </form>
       ) : null}
 

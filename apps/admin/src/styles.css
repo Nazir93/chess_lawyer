@@ -1101,6 +1101,28 @@ code {
   margin-top: var(--lcc-space-2);
 }
 
+.events-venue-preview {
+  display: flex;
+  gap: var(--lcc-space-3);
+  align-items: flex-start;
+  padding: var(--lcc-space-2) var(--lcc-space-3);
+  background: var(--admin-tone);
+  border-radius: var(--lcc-radius-md, 12px);
+}
+
+.events-venue-preview .venue-cover-thumb {
+  flex-shrink: 0;
+}
+
+.events-venue-preview strong {
+  display: block;
+  margin-bottom: 0.15rem;
+}
+
+.events-privacy-ack {
+  margin-top: var(--lcc-space-2);
+}
+
 .events-checkin {
   scroll-margin-top: 1.5rem;
   padding: var(--lcc-space-3);

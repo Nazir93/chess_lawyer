@@ -59,7 +59,8 @@ export class AdminEventsController {
         message: "Invalid event payload",
       });
     }
-    return this.events.create(parsed.data, user.id);
+    const { privacyPolicyAck: _ack, ...input } = parsed.data;
+    return this.events.create(input, user.id);
   }
 
   @Get(":id")

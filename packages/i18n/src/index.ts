@@ -646,6 +646,15 @@ export const ru = {
     eventsCreateSectionTournament: "Турнир",
     eventsConsentNote:
       "Создавая мероприятие, вы соглашаетесь с политикой обработки персональных данных клуба.",
+    eventsPrivacyAck:
+      "Подтверждаю, что ознакомился с политикой обработки персональных данных клуба",
+    eventsPrivacyLink: "Политика ПДн",
+    eventsVenuePreviewEmpty: "Выберите площадку",
+    eventsVenueMapMissing: "Ссылка на карту не задана",
+    eventsVenueMapOpen: "Открыть на карте",
+    eventsUnratedLocked: "Нерейтинговый",
+    eventsUnratedLockedHint:
+      "Рейтинг LCC считается только для турниров. Для этого типа вечера партии не влияют на рейтинг.",
     eventsSystem: "Система",
     eventsTimeControl: "Контроль времени",
     eventsRounds: "Туры",

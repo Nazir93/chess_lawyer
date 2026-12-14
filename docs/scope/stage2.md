@@ -497,3 +497,58 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
 - [x] Review it (fresh model): `/check review custom clock`
 - [x] Document it: `/document custom clock` · CHANGELOG
 - [x] Sync it: `/sync custom clock` · `apps/web` AGENTS
+
+## Reference gaps (после desk / перед Global)
+
+Дыры из screen-map и gap-log: экраны «частично», админские формы и бот. Не то, что сознательно «не берём» (город, stories, взносы, арена/960, сезоны площадок, заметки о сопернике).
+
+### 74. A06 форма мероприятия по рефам 23–30 · in-progress
+
+Админская форма создания/правки вечера: тогглы рейтинг и свободная игра, вместимость, дата/время, площадка с обложкой, контроль/туры, согласие ПДн. Без взноса и зоопарка форматов.
+**Done when:** организатор/админ собирает вечер в A06 с полями из findings партия 4; композиция близка к рефам 23–26; арена/960/взнос не появляются.
+**Spec:** [0073](../specs/0073-a06-event-form.md)
+
+- [x] Design it (spec): `/architect A06 форма мероприятия рефы 23-30`
+- [x] Build it: `/develop 74`
+  - [x] Contracts + HTTP create ack strip (**AC-2**)
+  - [x] Admin form preview, order, locked rating, privacy UI (**AC-1**, **AC-3**, **AC-4**, **AC-5**)
+  - [x] i18n + OpenAPI + focused tests (**AC-5**)
+- [ ] Verify it: `/check verify 74`
+- [ ] Test it: `/test 74`
+- [ ] Review it (fresh model): `/check review 74`
+- [ ] Document it: `/document 74`
+
+### 75. A08 ввод результатов турнира · planned · needs a decision
+
+Экран ввода и правки партий/очков в админке (не только просмотр standings). CSV уже есть; нужен понятный UI как сосед итоговой таблицы.
+**Done when:** админ/организатор вводит результаты вечера без сырого JSON; validate/submit/publish остаются серверными; телефон пригоден для правки.
+
+- [ ] Design it (spec): `/architect A08 ввод результатов`
+
+### 76. S10 запись, waitlist и оффер · planned · needs a decision
+
+UX подтверждения записи, листа ожидания и таймера предложения места (реф слаб, ТЗ сильный).
+**Done when:** член видит понятные состояния registered / waitlisted / offered с CTA; ошибки вместимости и истечения оффера на русском; путь ≤3 нажатий с Home сохранён.
+
+- [ ] Design it (spec): `/architect S10 запись waitlist оффер`
+
+### 77. S17 сканер QR на входе · planned · needs a decision
+
+Организаторский сканер членской карты в Mini App (рефа нет). Сервер `POST /v1/checkin/verify` уже есть.
+**Done when:** орг с правом checkin.verify сканирует QR и получает явку/ошибку на экране; без adminSession; работает на телефоне у двери.
+
+- [ ] Design it (spec): `/architect S17 сканер QR`
+
+### 78. Бот media /start и шаблон отмены · planned · needs a decision
+
+Рефы 01–03 и 37: media карточка ближайшего события после /start; шаблон отмены в личку/чат (Q14).
+**Done when:** /start для члена показывает карточку ближайшего вечера с медиа когда есть; шаблон отмены используется при EVENT_CANCEL; Menu Button остаётся app.lawyerchess.com.
+
+- [ ] Design it (spec): `/architect бот media start и отмена`
+
+### 79. Визуальный паритет оболочка и вступление · planned · needs a decision
+
+Экраны S01–S05 и P01 со статусом «частично» в screen-map: заставка, welcome, invite, заявка, статус заявки, PWA Login — композиция под Modern Heritage без чужого бренда.
+**Done when:** эти экраны читаются как один продукт с S06+; empty/error состояния на месте; без рефералки и 5 вкладок Vibe.
+
+- [ ] Design it (spec): `/architect визуальный паритет оболочка вступление`
