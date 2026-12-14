@@ -235,9 +235,11 @@ export function ApplicationFlow({
         <div className="auth-panel">
           <EmptyState title={t("states.errorTitle")} body={phase.message} />
         </div>
-        <Button type="button" onClick={() => void bootstrap(false)}>
-          {t("actions.back")}
-        </Button>
+        <div className="stack">
+          <Button type="button" onClick={() => void bootstrap(false)}>
+            {t("actions.back")}
+          </Button>
+        </div>
       </main>
     );
   }
@@ -249,15 +251,20 @@ export function ApplicationFlow({
         <p className="eyebrow">{t("application.eyebrow")}</p>
         <h1>{t("application.formTitle")}</h1>
         <p className="muted">{t("application.formBody")}</p>
-        <Button type="button" onClick={() => void onCreate()}>
-          {t("application.create")}
-        </Button>
+        <div className="auth-panel">
+          <div className="stack">
+            <Button type="button" onClick={() => void onCreate()}>
+              {t("application.create")}
+            </Button>
+          </div>
+        </div>
       </main>
     );
   }
 
   if (phase.kind === "status") {
     const app = phase.app;
+    const waiting = app.status === "submitted" && app.messages.length === 0;
     return (
       <main className="shell shell--auth">
         <BrandMark />
@@ -282,20 +289,22 @@ export function ApplicationFlow({
           {app.status === "approved" ? (
             <p className="muted">{t("application.approvedHint")}</p>
           ) : null}
+          {waiting ? (
+            <EmptyState
+              title={t("application.waitingTitle")}
+              body={t("application.waitingBody")}
+            />
+          ) : null}
         </div>
-        {app.status === "approved" && onGoHome ? (
-          <Button type="button" onClick={onGoHome}>
-            {t("application.goHome")}
-          </Button>
-        ) : null}
         <section
           className="application-messages"
           aria-label={t("application.messagesTitle")}
         >
           <p className="eyebrow">{t("application.messagesTitle")}</p>
-          {app.messages.length === 0 ? (
+          {app.messages.length === 0 && !waiting ? (
             <p className="muted">{t("application.messagesEmpty")}</p>
-          ) : (
+          ) : null}
+          {app.messages.length > 0 ? (
             <ul className="application-messages__list">
               {app.messages.map((m) => (
                 <li key={m.id} className="application-messages__item">
@@ -304,9 +313,19 @@ export function ApplicationFlow({
                 </li>
               ))}
             </ul>
-          )}
+          ) : null}
         </section>
         <div className="stack">
+          {app.status === "approved" && onGoHome ? (
+            <Button type="button" onClick={onGoHome}>
+              {t("application.goHome")}
+            </Button>
+          ) : null}
+          {app.status === "rejected" || app.status === "withdrawn" ? (
+            <Button type="button" onClick={() => void onCreate()}>
+              {t("application.createAgain")}
+            </Button>
+          ) : null}
           {app.status === "needs_info" || app.status === "draft" ? (
             <Button type="button" onClick={() => setPhase({ kind: "form", app })}>
               {t("application.openForm")}

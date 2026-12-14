@@ -143,6 +143,9 @@ export const ru = {
     errorRateLimited: "Слишком много попыток. Подождите и попробуйте снова.",
     pwaLoginTitle: "Вход через Telegram",
     pwaLoginBody: "Используется тот же аккаунт Telegram, что и в Mini App клуба.",
+    openTelegramTitle: "Нет данных Telegram",
+    openTelegramBody:
+      "Закройте окно, напишите боту /start и нажмите «Войти по ссылке».",
     installTitle: "Клуб на телефоне",
     installBenefits: "Своя иконка · вход один раз · без адресной строки",
     installBody:
@@ -1265,9 +1268,13 @@ export const ru = {
     decisionReason: "Основание решения",
     messagesTitle: "Сообщения администрации",
     messagesEmpty: "Пока нет сообщений",
+    waitingTitle: "Заявка на рассмотрении",
+    waitingBody:
+      "Администрация ещё не ответила. Мы сообщим в уведомлениях и здесь, когда появится решение.",
     openForm: "Заполнить / править заявку",
     openStatus: "Смотреть статус",
     create: "Открыть заявку",
+    createAgain: "Подать заявку снова",
     errorInviteRequired: "Сначала активируйте приглашение.",
     errorForbidden: "Сейчас нельзя работать с заявкой.",
     errorIncomplete: "Заполните все обязательные поля.",

@@ -573,11 +573,15 @@ UX подтверждения записи, листа ожидания и та�
 - [ ] Review it (fresh model): `/check review 78`
 - [ ] Document it: `/document 78`
 
-### 79. Визуальный паритет оболочка и вступление · planned
+### 79. Визуальный паритет оболочка и вступление · in-progress
 
 Экраны S01–S05 и P01 со статусом «частично» в screen-map: заставка, welcome, invite, заявка, статус заявки, PWA Login — композиция под Modern Heritage без чужого бренда.
 **Done when:** эти экраны читаются как один продукт с S06+; empty/error состояния на месте; без рефералки и 5 вкладок Vibe.
 **Spec:** [0078](../specs/0078-shell-onboarding-parity.md)
 
 - [x] Design it (spec): `/architect визуальный паритет оболочка вступление`
-- [ ] Build it: `/develop 79`
+- [x] Build it: `/develop 79`
+- [ ] Verify it: `/check verify 79`
+- [ ] Test it: `/test 79`
+- [ ] Review it (fresh model): `/check review 79`
+- [ ] Document it: `/document 79`

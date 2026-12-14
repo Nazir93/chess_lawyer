@@ -29,3 +29,12 @@ describe("visual parity auth/install CSS (spec 0057 Phase D)", () => {
     expect(ruleBody(".application-status__badge")).toMatch(/border-radius:\s*999px/);
   });
 });
+
+describe("shell onboarding parity CSS (spec 0078)", () => {
+  it("keeps auth shell stack width and login panel host", () => {
+    expect(ruleBody(".shell--auth")).toMatch(/padding-block/);
+    expect(ruleBody(".shell--auth > .stack")).toMatch(/min\(22rem/);
+    expect(ruleBody(".auth-panel--login")).toMatch(/place-items:\s*center/);
+    expect(ruleBody(".pwa-login-host")).toMatch(/min-height/);
+  });
+});

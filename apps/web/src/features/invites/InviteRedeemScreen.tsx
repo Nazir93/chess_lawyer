@@ -105,9 +105,11 @@ export function InviteRedeemScreen({
         <div className="auth-panel">
           <EmptyState title={t("states.errorTitle")} body={phase.message} />
         </div>
-        <Button type="button" onClick={onBack}>
-          {t("actions.back")}
-        </Button>
+        <div className="stack">
+          <Button type="button" onClick={onBack}>
+            {t("actions.back")}
+          </Button>
+        </div>
       </main>
     );
   }
@@ -127,11 +129,15 @@ export function InviteRedeemScreen({
           placeholder={t("invites.codePlaceholder")}
         />
         {phase.error ? <p className="invite-error">{phase.error}</p> : null}
-        <Button type="submit">{t("invites.submit")}</Button>
+        <div className="stack">
+          <Button type="submit">{t("invites.submit")}</Button>
+        </div>
       </form>
-      <Button type="button" variant="ghost" onClick={onBack}>
-        {t("actions.back")}
-      </Button>
+      <div className="stack">
+        <Button type="button" variant="ghost" onClick={onBack}>
+          {t("actions.back")}
+        </Button>
+      </div>
     </main>
   );
 }

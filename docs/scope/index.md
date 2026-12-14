@@ -83,7 +83,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 76  | S10 запись, waitlist и оффер                  | Stage 2    | in-progress |
 | 77  | S17 сканер QR на входе                        | Stage 2    | in-progress |
 | 78  | Бот media /start и шаблон отмены              | Stage 2    | in-progress |
-| 79  | Визуальный паритет оболочка и вступление      | Stage 2    | planned     |
+| 79  | Визуальный паритет оболочка и вступление      | Stage 2    | in-progress |
 | 65  | Архитектура глобального клуба (1M, residency) | Global     | planned     |
 | 66  | Вход по email (связка с Telegram)             | Global     | planned     |
 | 67  | Английский интерфейс                          | Global     | planned     |

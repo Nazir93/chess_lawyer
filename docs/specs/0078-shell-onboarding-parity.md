@@ -1,7 +1,7 @@
 # 0078. Shell and onboarding visual parity
 
 **Date**: 2026-12-14
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 

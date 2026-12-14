@@ -1576,6 +1576,7 @@
   max-width: 28rem;
   margin-inline: auto;
   width: 100%;
+  padding-block: var(--lcc-space-5);
 }
 
 .shell--auth .lcc-brand {
@@ -1589,6 +1590,11 @@
   line-height: 1.15;
 }
 
+.shell--auth > .stack {
+  width: min(22rem, 100%);
+  margin-inline: auto;
+}
+
 .auth-panel {
   box-sizing: border-box;
   width: min(22rem, 100%);
@@ -1599,6 +1605,19 @@
   background: var(--lcc-surface);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--lcc-fg) 5%, transparent);
   text-align: left;
+}
+
+.auth-panel--login {
+  display: grid;
+  place-items: center;
+  min-height: 4.5rem;
+}
+
+.pwa-login-host {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 2.75rem;
 }
 
 .auth-panel.invite-form {
