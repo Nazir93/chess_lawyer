@@ -515,7 +515,7 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
   - [x] i18n + OpenAPI + focused tests (**AC-5**)
 - [ ] Verify it: `/check verify 74` (blocked: local admin MFA login; AC-2 schema proven runtime; UI surfaces in code)
 - [x] Test it: `/test 74` (contracts `create-event-body` + i18n parity keys)
-- [ ] Review it (fresh model): `/check review 74`
+- [x] Review it (fresh model): `/check review 74`
 - [ ] Document it: `/document 74`
 
 ### 75. A08 ввод результатов турнира · in-progress
@@ -531,7 +531,7 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
   - [x] Mobile CSS + docs/i18n/tests (**AC-4**, **AC-6**)
 - [ ] Verify it: `/check verify 75` (same MFA gate as 74 for local admin)
 - [ ] Test it: `/test 75`
-- [ ] Review it (fresh model): `/check review 75`
+- [x] Review it (fresh model): `/check review 75`
 - [ ] Document it: `/document 75`
 
 ### 76. S10 запись, waitlist и оффер · in-progress
@@ -544,7 +544,7 @@ UX подтверждения записи, листа ожидания и та�
 - [x] Build it: `/develop 76`
 - [ ] Verify it: `/check verify 76`
 - [ ] Test it: `/test 76`
-- [ ] Review it (fresh model): `/check review 76`
+- [x] Review it (fresh model): `/check review 76`
 - [ ] Document it: `/document 76`
 
 ### 77. S17 сканер QR на входе · in-progress
@@ -557,7 +557,7 @@ UX подтверждения записи, листа ожидания и та�
 - [x] Build it: `/develop 77`
 - [ ] Verify it: `/check verify 77`
 - [ ] Test it: `/test 77`
-- [ ] Review it (fresh model): `/check review 77`
+- [x] Review it (fresh model): `/check review 77`
 - [ ] Document it: `/document 77`
 
 ### 78. Бот media /start и шаблон отмены · in-progress
@@ -570,7 +570,7 @@ UX подтверждения записи, листа ожидания и та�
 - [x] Build it: `/develop 78`
 - [ ] Verify it: `/check verify 78`
 - [ ] Test it: `/test 78`
-- [ ] Review it (fresh model): `/check review 78`
+- [x] Review it (fresh model): `/check review 78`
 - [ ] Document it: `/document 78`
 
 ### 79. Визуальный паритет оболочка и вступление · in-progress
@@ -583,5 +583,5 @@ UX подтверждения записи, листа ожидания и та�
 - [x] Build it: `/develop 79`
 - [ ] Verify it: `/check verify 79`
 - [ ] Test it: `/test 79`
-- [ ] Review it (fresh model): `/check review 79`
+- [x] Review it (fresh model): `/check review 79`
 - [ ] Document it: `/document 79`

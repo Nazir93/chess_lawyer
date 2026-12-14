@@ -117,27 +117,13 @@ export class TelegramWebhookService {
       const keyboard = {
         inline_keyboard: [[{ text: "Открыть вечер", web_app: { url: appOrigin } }]],
       };
-      const publicFiles = this.config.get("PUBLIC_FILE_BASE_URL", {
-        infer: true,
+      // Cover photos stay behind auth; Telegram cannot fetch them. Text card only
+      // until a signed public upload path exists (spec 0077 Assumed).
+      await this.bot.sendMessage({
+        chatId,
+        text: `Ближайший вечер:\n${caption}`,
+        replyMarkup: keyboard,
       });
-      const photoUrl =
-        publicFiles && next.coverFileId
-          ? `${publicFiles.replace(/\/$/, "")}/${next.coverFileId}`
-          : null;
-      if (photoUrl) {
-        await this.bot.sendPhoto({
-          chatId,
-          photoUrl,
-          caption,
-          replyMarkup: keyboard,
-        });
-      } else {
-        await this.bot.sendMessage({
-          chatId,
-          text: `Ближайший вечер:\n${caption}`,
-          replyMarkup: keyboard,
-        });
-      }
     } catch {
       /* start must not fail if calendar read fails */
     }

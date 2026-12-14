@@ -212,7 +212,18 @@ export function ResultsPage({
     setError(null);
     const res = await importTournamentCsv(eventId, csv);
     if (!res.ok) {
-      setError(res.message || t("admin.resultsCsvError"));
+      const issueLines = res.issues
+        ?.map((i) =>
+          typeof i.index === "number"
+            ? `${t("admin.resultsCsvRow", { row: String(i.index + 1) })}: ${i.message}`
+            : i.message,
+        )
+        .filter(Boolean);
+      setError(
+        issueLines && issueLines.length > 0
+          ? issueLines.join("; ")
+          : t("admin.resultsCsvError"),
+      );
       return;
     }
     setDetail(res.data);

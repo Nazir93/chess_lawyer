@@ -321,10 +321,11 @@ export function ApplicationFlow({
               {t("application.goHome")}
             </Button>
           ) : null}
-          {app.status === "rejected" || app.status === "withdrawn" ? (
-            <Button type="button" onClick={() => void onCreate()}>
-              {t("application.createAgain")}
-            </Button>
+          {app.status === "rejected" ? (
+            <p className="muted">{t("application.rejectedHint")}</p>
+          ) : null}
+          {app.status === "withdrawn" ? (
+            <p className="muted">{t("application.withdrawnHint")}</p>
           ) : null}
           {app.status === "needs_info" || app.status === "draft" ? (
             <Button type="button" onClick={() => setPhase({ kind: "form", app })}>

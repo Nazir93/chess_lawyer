@@ -12,7 +12,6 @@ describe("TelegramWebhookService", () => {
   const config = {
     get: vi.fn((key: string) => {
       if (key === "APP_ORIGIN") return "https://app.example";
-      if (key === "PUBLIC_FILE_BASE_URL") return "";
       return "https://app.example";
     }),
   };

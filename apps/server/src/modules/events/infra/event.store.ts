@@ -264,6 +264,8 @@ export class EventStore {
         topic: "event.cancelled",
         payload: {
           eventId: row.id,
+          title: row.title,
+          reason: reason.trim() || null,
           idempotencyKey: `event.cancelled:${row.id}`,
         },
       });

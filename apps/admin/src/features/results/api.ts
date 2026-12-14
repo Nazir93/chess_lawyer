@@ -7,6 +7,7 @@ type Fail = {
   status: number;
   code?: string;
   message: string;
+  issues?: Array<{ code: string; message: string; index?: number }>;
 };
 
 async function jsonFetch<T>(
@@ -26,14 +27,20 @@ async function jsonFetch<T>(
     if (!res.ok) {
       let message = res.statusText;
       let code: string | undefined;
+      let issues: Fail["issues"];
       try {
-        const body = (await res.json()) as { code?: string; message?: string };
+        const body = (await res.json()) as {
+          code?: string;
+          message?: string;
+          issues?: Array<{ code: string; message: string; index?: number }>;
+        };
         code = body.code;
         message = body.message ?? message;
+        issues = body.issues;
       } catch {
         /* ignore */
       }
-      return { ok: false, status: res.status, code, message };
+      return { ok: false, status: res.status, code, message, issues };
     }
     return { ok: true, data: (await res.json()) as T };
   } catch {
