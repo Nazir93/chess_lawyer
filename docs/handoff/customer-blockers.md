@@ -80,9 +80,9 @@ ssh lcc-staging 'docker cp /tmp/staging-uc-smoke.mjs lcc-staging-sslip-api-1:/tm
 
 ## После ответов (чеклист с нашей стороны)
 
-1. Обновить `docs/product/open-questions.md` — Q01 форма + ФИО decided (2026-12-10); Q33 ещё open; Q17/Q21: staging sslip зафиксирован, бой ждёт домен/S3.
-2. Снять `TODO(customer)` в [index.md](./index.md) ownership для staging VPS/бота — **частично**; домен боя / S3 / GlitchTip / release tag остаются.
+1. Обновить `docs/product/open-questions.md` — Q01 форма + ФИО decided (2026-12-10); Q33 partial; Q17/Q21: staging на `lawyerchess.com`, бой ждёт production VPS/S3.
+2. Снять `TODO(customer)` в [index.md](./index.md) ownership для staging VPS/бота — **частично**; production S3 / GlitchTip / release tag / BotFather confirm остаются.
 3. Независимый человек: [dry-run-log.md](./dry-run-log.md) — **pass** (Nazir93, 2026-11-29).
-4. Staging: device matrix + k6 → `docs/ops/` — **можно на sslip** (вымышленные данные); API re-smoke — после staging bot token.
-5. Заполнить `docs/acceptance/*`, закрыть critical/high в defects — local/staging fictional; акт без боевого домена / Q33 нельзя (Q01 ФИО закрыт).
-6. Акт (вне репозитория); ротация ключей по [deploy.md](./deploy.md) — после Q33 ассетов и production evidence.
+4. Staging: device matrix + k6 → `docs/ops/` — можно на вымышленных данных; API re-smoke на актуальном `main`.
+5. Заполнить `docs/acceptance/*`, закрыть critical/high в defects — local/staging fictional; акт без production VPS/S3 и хвоста Q33 нельзя.
+6. Акт (вне репозитория); ротация ключей по [deploy.md](./deploy.md) — после Q33 контактов/канала и production evidence.

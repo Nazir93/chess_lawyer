@@ -6,6 +6,8 @@
 
 **Re-smoke 2026-12-10 ~15:44 UTC:** SSH `id_ed25519_lcc`; setup SQL + smoke → **20/20 pass** (deadline, waitlist, offer, **UC03-AC4** expire→next via worker poller).
 
+**Re-smoke 2026-12-14 ~21:15 UTC:** host `https://app.lawyerchess.com` @ `de6be39`; demo «ближайшая встреча» cutoff extended (+2d) after 409 on unregister; setup SQL + smoke → **20/20 pass**.
+
 ## UC01 Вступление
 
 - [ ] **UC01-AC1** Администратор создаёт приглашение — pending (admin UI / Telegram)
