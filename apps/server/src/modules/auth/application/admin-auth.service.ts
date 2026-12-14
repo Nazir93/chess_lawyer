@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Inject,
   Injectable,
+  OnModuleInit,
   ServiceUnavailableException,
   UnauthorizedException,
 } from "@nestjs/common";
@@ -20,6 +21,11 @@ import { FailCounterStore, PrincipalLoader } from "../../access/index.js";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
 import { SettingsService } from "../../settings/index.js";
 import { principalCanAccessAdminClient } from "../domain/admin-role.js";
+import {
+  DUMMY_ADMIN_PASSWORD_HASH,
+  hashAdminPassword,
+  verifyAdminPassword,
+} from "../domain/admin-password.js";
 import {
   consumeBackupCode,
   generateBackupCodes,
@@ -43,6 +49,7 @@ import {
   readNamedCookie,
   serializeAdminSessionCookie,
 } from "../infra/admin-cookie.js";
+import { AdminCredentialsStore } from "../infra/admin-credentials.store.js";
 import { AdminMfaStore } from "../infra/admin-mfa.store.js";
 import { AdminTokenStore } from "../infra/admin-token.store.js";
 import { InitDataReplayStore } from "../infra/initdata-replay.store.js";
@@ -67,19 +74,62 @@ function rateLimited(): never {
 }
 
 @Injectable()
-export class AdminAuthService {
+export class AdminAuthService implements OnModuleInit {
   constructor(
     private readonly config: ConfigService<AppEnv, true>,
     private readonly settings: SettingsService,
     private readonly principals: PrincipalLoader,
     private readonly tokens: AdminTokenStore,
     private readonly mfaStore: AdminMfaStore,
+    private readonly credentials: AdminCredentialsStore,
     private readonly fails: FailCounterStore,
     private readonly audit: AuditWriter,
     private readonly sessions: SessionService,
     private readonly replay: InitDataReplayStore,
     @Inject(DB) private readonly db: AppDatabase,
   ) {}
+
+  async onModuleInit(): Promise<void> {
+    await this.bootstrapAdminPasswordIfConfigured();
+  }
+
+  async loginPassword(loginRaw: string, password: string, ip: string) {
+    await this.assertNotLocked(null, ip);
+
+    const login = loginRaw.trim().toLowerCase();
+    const row = login ? await this.credentials.findByLogin(login) : null;
+    const hash = row?.passwordHash ?? DUMMY_ADMIN_PASSWORD_HASH;
+    const passwordOk = await verifyAdminPassword(password, hash);
+
+    if (!row || !passwordOk) {
+      await this.bumpFail(null, ip);
+      throw new UnauthorizedException({
+        code: "login_invalid",
+        message: "Invalid login or password",
+      });
+    }
+
+    const principal = await this.principals.loadByUserId(row.userId);
+    if (principal.base === "blocked") {
+      throw new ForbiddenException({
+        code: "account_blocked",
+        message: "Account is blocked",
+      });
+    }
+    if (!principalCanAccessAdminClient(principal)) {
+      throw new ForbiddenException({
+        code: "admin_forbidden",
+        message: "Admin or organizer role required",
+      });
+    }
+
+    await this.db
+      .update(users)
+      .set({ lastLoginAt: new Date() })
+      .where(eq(users.id, row.userId));
+
+    return this.issueMfaChallenge(row.userId);
+  }
 
   async loginTelegram(payload: TelegramLoginPayload, ip: string) {
     await this.assertNotLocked(null, ip);
@@ -144,21 +194,54 @@ export class AdminAuthService {
 
       await this.replay.bindUser(verified.hash, userId, remainingTtl, kind);
 
-      const enrolled = await this.mfaStore.findByUserId(userId);
-      if (!enrolled) {
-        const enrollmentToken = await this.tokens.issueToken("enroll", userId);
-        return {
-          status: "mfa_enrollment_required" as const,
-          enrollmentToken,
-        };
-      }
-
-      const mfaToken = await this.tokens.issueToken("mfa", userId);
-      return { status: "mfa_required" as const, mfaToken };
+      return this.issueMfaChallenge(userId);
     } catch (error) {
       await this.replay.release(verified.hash, kind).catch(() => undefined);
       throw error;
     }
+  }
+
+  private async issueMfaChallenge(userId: string) {
+    const enrolled = await this.mfaStore.findByUserId(userId);
+    if (!enrolled) {
+      const enrollmentToken = await this.tokens.issueToken("enroll", userId);
+      return {
+        status: "mfa_enrollment_required" as const,
+        enrollmentToken,
+      };
+    }
+
+    const mfaToken = await this.tokens.issueToken("mfa", userId);
+    return { status: "mfa_required" as const, mfaToken };
+  }
+
+  private async bootstrapAdminPasswordIfConfigured(): Promise<void> {
+    const appEnv = this.config.get("APP_ENV", { infer: true });
+    if (appEnv !== "local" && appEnv !== "staging") return;
+
+    const loginRaw = this.config.get("ADMIN_BOOTSTRAP_LOGIN", { infer: true });
+    const password = this.config.get("ADMIN_BOOTSTRAP_PASSWORD", { infer: true });
+    if (!loginRaw?.trim() || !password) return;
+
+    const telegramIds = this.superadminTelegramIds();
+    const telegramId = telegramIds[0];
+    if (telegramId === undefined) return;
+
+    const userId = await this.upsertUser(telegramId, undefined);
+    await this.ensureSuperadmin(userId, telegramId);
+    const login = loginRaw.trim().toLowerCase();
+    const passwordHash = await hashAdminPassword(password);
+    await this.credentials.upsert({ userId, login, passwordHash });
+  }
+
+  private superadminTelegramIds(): number[] {
+    const raw = this.config.get("SUPERADMIN_TELEGRAM_IDS", { infer: true });
+    return raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .map((s) => Number(s))
+      .filter((n) => Number.isFinite(n));
   }
 
   async setupStart(enrollmentToken: string) {
@@ -470,13 +553,7 @@ export class AdminAuthService {
   }
 
   private async ensureSuperadmin(userId: string, telegramId: number): Promise<void> {
-    const raw = this.config.get("SUPERADMIN_TELEGRAM_IDS", { infer: true });
-    const ids = raw
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean)
-      .map((s) => Number(s))
-      .filter((n) => Number.isFinite(n));
+    const ids = this.superadminTelegramIds();
     if (!ids.includes(telegramId)) return;
 
     const existing = await this.db

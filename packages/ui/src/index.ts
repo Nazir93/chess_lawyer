@@ -54,4 +54,15 @@ export {
 
 export { ConfirmDialog, FilterSheet } from "./components/overlays.js";
 
+export {
+  AuroraBackdrop,
+  CountUp,
+  RevealText,
+  ShinyText,
+  SpotlightCard,
+  navigateWithTransition,
+  prefersReducedMotion,
+} from "./components/motion.js";
+export type { NavDirection } from "./components/motion.js";
+
 export { statusTone } from "./status-tone.js";

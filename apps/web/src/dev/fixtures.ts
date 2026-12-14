@@ -5,7 +5,7 @@ export const fixtures = {
     placeLine: "Москва, клубный зал",
     dateLine: "12 дек, 19:00",
     hostName: "Анна В.",
-    spotsLabel: "12 мест",
+    spotsLabel: "4/16 мест",
     avatars: [{ name: "Игорь К." }, { name: "Мария С." }, { name: "Пётр Л." }],
   },
   rating: [

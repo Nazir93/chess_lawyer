@@ -1,7 +1,15 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { RatingLeaderboardRow } from "@lcc/contracts";
-import { AppHeader, Button, EmptyState, RatingRow, SkeletonRow, TabBar } from "@lcc/ui";
+import {
+  AppHeader,
+  Button,
+  EmptyState,
+  RatingRow,
+  SkeletonRow,
+  TabBar,
+  navigateWithTransition,
+} from "@lcc/ui";
 import { CatalogScreen } from "../catalog/CatalogScreen.js";
 import { formatRatingDelta, ratingDeltaTone } from "./format.js";
 import { fileUrl, listRatings } from "./api.js";
@@ -41,7 +49,7 @@ export function RatingScreen({
   if (catalogUserId) {
     return (
       <CatalogScreen
-        onBack={() => setCatalogUserId(null)}
+        onBack={() => navigateWithTransition(() => setCatalogUserId(null), "back")}
         initialUserId={catalogUserId}
       />
     );
@@ -100,7 +108,12 @@ export function RatingScreen({
                   <button
                     type="button"
                     className="rating-list__btn"
-                    onClick={() => setCatalogUserId(row.userId)}
+                    onClick={() =>
+                      navigateWithTransition(
+                        () => setCatalogUserId(row.userId),
+                        "forward",
+                      )
+                    }
                   >
                     {content}
                   </button>

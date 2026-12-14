@@ -11,6 +11,25 @@ import {
 
 type Filter = "" | "submitted" | "needs_info" | "approved" | "rejected";
 
+function applicationStatusLabel(status: string): string {
+  switch (status) {
+    case "draft":
+      return t("status.application.draft");
+    case "submitted":
+      return t("status.application.submitted");
+    case "needs_info":
+      return t("status.application.needs_info");
+    case "approved":
+      return t("status.application.approved");
+    case "rejected":
+      return t("status.application.rejected");
+    case "withdrawn":
+      return t("status.application.withdrawn");
+    default:
+      return status;
+  }
+}
+
 export function ApplicationsPage() {
   const [filter, setFilter] = useState<Filter>("");
   const [items, setItems] = useState<ApplicationListItem[]>([]);
@@ -96,7 +115,7 @@ export function ApplicationsPage() {
           {t("admin.applicationsBack")}
         </button>
         <h2>{data.fullName || detail.id}</h2>
-        <p className="muted">{detail.status}</p>
+        <p className="muted">{applicationStatusLabel(detail.status)}</p>
         <dl>
           <dt>{t("application.professionalCategory")}</dt>
           <dd>{data.professionalCategory ?? "—"}</dd>
@@ -205,7 +224,7 @@ export function ApplicationsPage() {
             {items.map((item) => (
               <tr key={item.id}>
                 <td>{item.fullName || "—"}</td>
-                <td>{item.status}</td>
+                <td>{applicationStatusLabel(item.status)}</td>
                 <td>
                   <button type="button" onClick={() => void openDetail(item.id)}>
                     {t("admin.applicationsOpen")}

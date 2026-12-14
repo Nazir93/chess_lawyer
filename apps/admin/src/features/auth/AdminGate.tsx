@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import QRCode from "qrcode";
 import { t } from "@lcc/i18n";
-import type { AdminSessionResponse, TelegramLoginBody } from "@lcc/contracts";
-import { BrandMark, Button, TextField } from "@lcc/ui";
+import type { AdminSessionResponse } from "@lcc/contracts";
+import { Button, TextField } from "@lcc/ui";
 import {
   adminMfaSetupConfirm,
   adminMfaSetupStart,
   adminMfaVerify,
-  adminTelegramLogin,
+  adminPasswordLogin,
   fetchAdminSession,
 } from "./api.js";
-import { mountTelegramLoginWidget } from "./telegram-login.js";
+import { AuthFrame } from "./AuthFrame.js";
 
 type Phase =
   | { kind: "boot" }
@@ -31,7 +32,7 @@ export function AdminGate({
   children: (session: AdminSessionResponse, signOut: () => void) => React.ReactNode;
 }) {
   const [phase, setPhase] = useState<Phase>({ kind: "boot" });
-  const widgetHost = useRef<HTMLDivElement>(null);
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -42,6 +43,9 @@ export function AdminGate({
         setPhase({ kind: "ready", session: session.data });
         return;
       }
+      const { clearInviteLinksStorage } =
+        await import("../invites/invite-links-storage.js");
+      clearInviteLinksStorage();
       setPhase({ kind: "login" });
     })();
     return () => {
@@ -49,20 +53,16 @@ export function AdminGate({
     };
   }, []);
 
-  useEffect(() => {
-    if (phase.kind !== "login" || !widgetHost.current) return;
-    return mountTelegramLoginWidget(widgetHost.current, (user) => {
-      void onTelegram(user);
-    });
-  }, [phase.kind]);
-
-  async function onTelegram(user: TelegramLoginBody) {
-    const res = await adminTelegramLogin(user);
+  async function applyChallenge(res: Awaited<ReturnType<typeof adminPasswordLogin>>) {
     if (!res.ok) {
       const msg =
         res.code === "admin_forbidden"
           ? t("admin.errorForbidden")
-          : t("admin.errorGeneric");
+          : res.code === "login_invalid"
+            ? t("admin.errorLoginInvalid")
+            : res.code === "rate_limited"
+              ? t("admin.errorRateLimited")
+              : t("admin.errorGeneric");
       setPhase({ kind: "login", error: msg });
       return;
     }
@@ -83,6 +83,21 @@ export function AdminGate({
     setPhase({ kind: "challenge", mfaToken: res.data.mfaToken });
   }
 
+  async function onPassword(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (phase.kind !== "login" || busy) return;
+    const form = new FormData(e.currentTarget);
+    const login = String(form.get("login") ?? "");
+    const password = String(form.get("password") ?? "");
+    setBusy(true);
+    try {
+      const res = await adminPasswordLogin({ login, password });
+      await applyChallenge(res);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function onEnrollConfirm(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (phase.kind !== "enroll") return;
@@ -90,7 +105,13 @@ export function AdminGate({
     if (typeof code !== "string") return;
     const res = await adminMfaSetupConfirm(phase.enrollmentToken, code);
     if (!res.ok) {
-      setPhase({ ...phase, error: t("admin.errorMfa") });
+      const msg =
+        res.status >= 500
+          ? t("admin.errorGeneric")
+          : res.code === "mfa_invalid"
+            ? t("admin.errorMfa")
+            : t("admin.errorGeneric");
+      setPhase({ ...phase, error: msg });
       return;
     }
     setPhase({
@@ -118,16 +139,18 @@ export function AdminGate({
 
   async function signOut() {
     const { adminLogout } = await import("./api.js");
+    const { clearInviteLinksStorage } =
+      await import("../invites/invite-links-storage.js");
+    clearInviteLinksStorage();
     await adminLogout();
     setPhase({ kind: "login" });
   }
 
   if (phase.kind === "boot") {
     return (
-      <main className="admin-auth">
-        <BrandMark />
+      <AuthFrame title={t("admin.loginTitle")}>
         <p className="muted">{t("auth.splashLoading")}</p>
-      </main>
+      </AuthFrame>
     );
   }
 
@@ -137,40 +160,19 @@ export function AdminGate({
 
   if (phase.kind === "enroll") {
     return (
-      <main className="admin-auth">
-        <BrandMark />
-        <h1>{t("admin.mfaEnrollTitle")}</h1>
-        <p className="muted">{t("admin.mfaEnrollBody")}</p>
-        <div className="admin-auth__panel">
-          {phase.otpauthUrl ? <p className="mono break">{phase.otpauthUrl}</p> : null}
-          {phase.secret ? (
-            <p>
-              {t("admin.mfaSecretLabel")}: <code>{phase.secret}</code>
-            </p>
-          ) : null}
-          <form onSubmit={onEnrollConfirm} className="admin-form">
-            <TextField
-              label={t("admin.codePlaceholder")}
-              name="code"
-              inputMode="numeric"
-              autoComplete="one-time-code"
-              required
-            />
-            <Button type="submit">{t("admin.mfaConfirm")}</Button>
-          </form>
-          {phase.error ? <p className="error">{phase.error}</p> : null}
-        </div>
-      </main>
+      <MfaEnrollView
+        otpauthUrl={phase.otpauthUrl}
+        secret={phase.secret}
+        error={phase.error}
+        onConfirm={onEnrollConfirm}
+      />
     );
   }
 
   if (phase.kind === "backup") {
     return (
-      <main className="admin-auth">
-        <BrandMark />
-        <h1>{t("admin.mfaBackupTitle")}</h1>
-        <p className="muted">{t("admin.mfaBackupBody")}</p>
-        <ul className="backup-codes admin-auth__panel">
+      <AuthFrame title={t("admin.mfaBackupTitle")} body={t("admin.mfaBackupBody")}>
+        <ul className="backup-codes">
           {phase.codes.map((c) => (
             <li key={c}>
               <code>{c}</code>
@@ -183,17 +185,17 @@ export function AdminGate({
         >
           {t("admin.mfaContinue")}
         </Button>
-      </main>
+      </AuthFrame>
     );
   }
 
   if (phase.kind === "challenge") {
     return (
-      <main className="admin-auth">
-        <BrandMark />
-        <h1>{t("admin.mfaChallengeTitle")}</h1>
-        <p className="muted">{t("admin.mfaChallengeBody")}</p>
-        <form onSubmit={onChallenge} className="admin-form admin-auth__panel">
+      <AuthFrame
+        title={t("admin.mfaChallengeTitle")}
+        body={t("admin.mfaChallengeBody")}
+      >
+        <form onSubmit={onChallenge} className="admin-form">
           <TextField
             label={t("admin.codePlaceholder")}
             name="code"
@@ -203,18 +205,88 @@ export function AdminGate({
           <Button type="submit">{t("admin.mfaSubmit")}</Button>
         </form>
         {phase.error ? <p className="error">{phase.error}</p> : null}
-      </main>
+      </AuthFrame>
     );
   }
 
   return (
-    <main className="admin-auth">
-      <BrandMark />
-      <p className="eyebrow">{t("admin.title")}</p>
-      <h1>{t("admin.loginTitle")}</h1>
-      <p className="muted">{t("admin.loginBody")}</p>
-      <div ref={widgetHost} className="tg-widget" />
+    <AuthFrame title={t("admin.loginTitle")} body={t("admin.loginBody")}>
+      <form onSubmit={onPassword} className="admin-form">
+        <TextField
+          label={t("admin.loginLabel")}
+          name="login"
+          autoComplete="username"
+          required
+        />
+        <TextField
+          label={t("admin.passwordLabel")}
+          name="password"
+          type="password"
+          autoComplete="current-password"
+          required
+        />
+        <Button type="submit" disabled={busy}>
+          {t("admin.loginSubmit")}
+        </Button>
+      </form>
       {phase.error ? <p className="error">{phase.error}</p> : null}
-    </main>
+    </AuthFrame>
+  );
+}
+
+function MfaEnrollView({
+  otpauthUrl,
+  secret,
+  error,
+  onConfirm,
+}: {
+  otpauthUrl?: string;
+  secret?: string;
+  error?: string;
+  onConfirm: (e: FormEvent<HTMLFormElement>) => void;
+}) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !otpauthUrl) return;
+    const styles = getComputedStyle(document.documentElement);
+    const dark =
+      styles.getPropertyValue("--lcc-graphite").trim() ||
+      styles.getPropertyValue("--lcc-fg").trim();
+    const light = styles.getPropertyValue("--lcc-surface").trim();
+    void QRCode.toCanvas(canvas, otpauthUrl, {
+      width: 220,
+      margin: 2,
+      errorCorrectionLevel: "M",
+      color: { dark, light },
+    });
+  }, [otpauthUrl]);
+
+  return (
+    <AuthFrame title={t("admin.mfaEnrollTitle")} body={t("admin.mfaEnrollBody")}>
+      {otpauthUrl ? (
+        <div className="admin-mfa-qr">
+          <p className="muted">{t("admin.mfaQrHint")}</p>
+          <canvas ref={canvasRef} className="admin-mfa-qr__canvas" />
+        </div>
+      ) : null}
+      {secret ? (
+        <p className="admin-mfa-secret">
+          {t("admin.mfaSecretLabel")}: <code className="break">{secret}</code>
+        </p>
+      ) : null}
+      <form onSubmit={onConfirm} className="admin-form">
+        <TextField
+          label={t("admin.codePlaceholder")}
+          name="code"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          required
+        />
+        <Button type="submit">{t("admin.mfaConfirm")}</Button>
+      </form>
+      {error ? <p className="error">{error}</p> : null}
+    </AuthFrame>
   );
 }

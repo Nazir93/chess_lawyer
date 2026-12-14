@@ -59,6 +59,20 @@ export const adminMfa = pgTable(
   (t) => [uniqueIndex("admin_mfa_user_uidx").on(t.userId)],
 );
 
+/** Password first-factor for admin SPA (spec 0064). One credential row per user. */
+export const adminCredentials = pgTable(
+  "admin_credentials",
+  {
+    userId: uuid("user_id")
+      .primaryKey()
+      .references(() => users.id, { onDelete: "cascade" }),
+    login: text("login").notNull(),
+    passwordHash: text("password_hash").notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [uniqueIndex("admin_credentials_login_uidx").on(t.login)],
+);
+
 export const telegramUpdates = pgTable("telegram_updates", {
   updateId: bigint("update_id", { mode: "number" }).primaryKey(),
   receivedAt: timestamp("received_at", { withTimezone: true }).notNull().defaultNow(),

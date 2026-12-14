@@ -1,6 +1,6 @@
 # Lawyer Chess Club
 
-Закрытая платформа шахматного клуба юристов Москвы: Telegram Mini App и PWA (одна кодовая база, один аккаунт по `telegram_id`), Telegram бот и веб панель администратора. Требования: [docs/product/tz.md](docs/product/tz.md) (версия 1.1, коды S, P, A, UC, BR, NFR). Референсы дизайна: [docs/design/references/](docs/design/references/), карта экранов и компонентов: [docs/design/screen-map.md](docs/design/screen-map.md). Открытые решения: [docs/product/open-questions.md](docs/product/open-questions.md). Термины: [GLOSSARY.md](GLOSSARY.md).
+Платформа одного шахматного клуба юристов: Telegram Mini App и PWA (одна кодовая база), Telegram бот и веб панель администратора. MVP/пилот: Москва, приглашения, RU, ПДн в РФ. Этап Global (после пилота): тот же клуб на весь мир, до ~1M, residency RU/EU/Global, RU+EN, вход Telegram и email — [docs/specs/0065-global-open-club-architecture/](docs/specs/0065-global-open-club-architecture/), план [docs/scope/global.md](docs/scope/global.md). Требования MVP: [docs/product/tz.md](docs/product/tz.md) (версия 1.1). Референсы: [docs/design/references/](docs/design/references/), [docs/design/screen-map.md](docs/design/screen-map.md). Вопросы: [docs/product/open-questions.md](docs/product/open-questions.md). Термины: [GLOSSARY.md](GLOSSARY.md).
 
 ## Stack
 

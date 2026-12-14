@@ -4,6 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="theme-color" content="#142b25" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="LCC" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="application-name" content="Lawyer Chess Club" />
     <title>Lawyer Chess Club</title>
     <!-- Spec 0042 AC-3: set data-theme before CSS/JS so OS light cannot flash -->
     <script>
@@ -17,8 +25,18 @@
         }
       })();
     </script>
-    <!-- Same-origin SDK: must run before the app module (staging Mini App). -->
-    <script src="/telegram-web-app.js"></script>
+    <!-- Telegram SDK only inside Telegram; skip ~130KB on normal browsers. -->
+    <script>
+      (function () {
+        var ua = navigator.userAgent || "";
+        var need =
+          /Telegram/i.test(ua) ||
+          /tgWebAppData/i.test(location.hash) ||
+          /tgWebAppStartParam/i.test(location.hash);
+        if (!need) return;
+        document.write('<script src="/telegram-web-app.js"><\/script>');
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

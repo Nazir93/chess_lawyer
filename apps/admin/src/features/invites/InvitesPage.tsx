@@ -1,18 +1,47 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { Fragment, useEffect, useState, type FormEvent } from "react";
 import { formatDateTime, t } from "@lcc/i18n";
-import type { InviteListItem, IssueInviteResponse } from "@lcc/contracts";
-import { issueInvite, listInvites, revokeInvite } from "./api.js";
+import type {
+  InviteListItem,
+  InviteRedemptionItem,
+  IssueInviteResponse,
+} from "@lcc/contracts";
+import { getCatalogMember } from "../members/api.js";
+import { issueInvite, listInvites, listRedemptions, revokeInvite } from "./api.js";
+import {
+  clearStoredInviteLink,
+  readStoredInviteLinks,
+  writeStoredInviteLink,
+  type StoredInviteLinks,
+} from "./invite-links-storage.js";
+
+type StatusFilter = "" | InviteListItem["status"];
+type KindFilter = "" | "named" | "group";
+
+type StoredLinks = StoredInviteLinks;
 
 export function InvitesPage() {
   const [items, setItems] = useState<InviteListItem[]>([]);
   const [issued, setIssued] = useState<IssueInviteResponse | null>(null);
   const [kind, setKind] = useState<"named" | "group">("named");
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
+  const [kindFilter, setKindFilter] = useState<KindFilter>("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [storedLinks, setStoredLinks] = useState<Record<string, StoredLinks>>(() =>
+    readStoredInviteLinks(),
+  );
+  const [redemptions, setRedemptions] = useState<
+    Record<string, Array<InviteRedemptionItem & { label: string }>>
+  >({});
+  const [loadingRedeem, setLoadingRedeem] = useState<string | null>(null);
 
   async function refresh() {
-    const res = await listInvites();
+    const res = await listInvites({
+      status: statusFilter || undefined,
+      kind: kindFilter || undefined,
+    });
     if (!res.ok) {
       setError(t("admin.invitesLoadError"));
       return;
@@ -22,7 +51,7 @@ export function InvitesPage() {
 
   useEffect(() => {
     void refresh();
-  }, []);
+  }, [statusFilter, kindFilter]);
 
   async function onIssue(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -43,7 +72,14 @@ export function InvitesPage() {
         setError(t("admin.invitesIssueError"));
         return;
       }
+      const links = {
+        code: res.data.code,
+        appLink: res.data.appLink,
+        telegramLink: res.data.telegramLink,
+      };
       setIssued(res.data);
+      writeStoredInviteLink(res.data.id, links);
+      setStoredLinks(readStoredInviteLinks());
       formEl.reset();
       await refresh();
     } finally {
@@ -52,12 +88,16 @@ export function InvitesPage() {
   }
 
   async function onRevoke(id: string) {
+    if (!window.confirm(t("admin.invitesRevokeConfirm"))) return;
     setError(null);
     const res = await revokeInvite(id);
     if (!res.ok) {
       setError(t("admin.invitesRevokeError"));
       return;
     }
+    clearStoredInviteLink(id);
+    setStoredLinks(readStoredInviteLinks());
+    if (openId === id) setOpenId(null);
     await refresh();
   }
 
@@ -69,6 +109,33 @@ export function InvitesPage() {
     } catch {
       /* ignore */
     }
+  }
+
+  async function toggleRedemptions(id: string) {
+    if (openId === id) {
+      setOpenId(null);
+      return;
+    }
+    setOpenId(id);
+    if (redemptions[id]) return;
+    setLoadingRedeem(id);
+    const res = await listRedemptions(id);
+    setLoadingRedeem(null);
+    if (!res.ok) {
+      setError(t("admin.invitesLoadError"));
+      return;
+    }
+    const enriched = await Promise.all(
+      res.data.items.map(async (row) => {
+        const cat = await getCatalogMember(row.userId);
+        const label =
+          cat.ok && cat.data.displayName
+            ? cat.data.displayName
+            : row.userId.slice(0, 8);
+        return { ...row, label };
+      }),
+    );
+    setRedemptions((prev) => ({ ...prev, [id]: enriched }));
   }
 
   return (
@@ -108,32 +175,14 @@ export function InvitesPage() {
       {issued ? (
         <section className="invites-panel issued">
           <h3>{t("admin.invitesIssuedTitle")}</h3>
-          <p>
-            <strong>{t("admin.invitesCode")}:</strong>{" "}
-            <code className="mono break">{issued.code}</code>{" "}
-            <button type="button" onClick={() => void copyText("code", issued.code)}>
-              {copied === "code" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
-            </button>
-          </p>
-          <p>
-            <strong>{t("admin.invitesAppLink")}:</strong>{" "}
-            <code className="mono break">{issued.appLink}</code>{" "}
-            <button type="button" onClick={() => void copyText("app", issued.appLink)}>
-              {copied === "app" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
-            </button>
-          </p>
-          {issued.telegramLink ? (
-            <p>
-              <strong>{t("admin.invitesTelegramLink")}:</strong>{" "}
-              <code className="mono break">{issued.telegramLink}</code>{" "}
-              <button
-                type="button"
-                onClick={() => void copyText("tg", issued.telegramLink ?? "")}
-              >
-                {copied === "tg" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
-              </button>
-            </p>
-          ) : null}
+          <p className="muted">{t("admin.invitesCodeOnceHint")}</p>
+          <IssuedLinks
+            code={issued.code}
+            appLink={issued.appLink}
+            telegramLink={issued.telegramLink}
+            copied={copied}
+            onCopy={copyText}
+          />
         </section>
       ) : null}
 
@@ -141,6 +190,32 @@ export function InvitesPage() {
 
       <section className="invites-panel">
         <h3>{t("admin.invitesListTitle")}</h3>
+        <div className="admin-filters">
+          <label>
+            {t("admin.invitesStatus")}
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+            >
+              <option value="">{t("admin.invitesFilterAll")}</option>
+              <option value="active">{t("admin.invitesStatusActive")}</option>
+              <option value="exhausted">{t("admin.invitesStatusExhausted")}</option>
+              <option value="expired">{t("admin.invitesStatusExpired")}</option>
+              <option value="revoked">{t("admin.invitesStatusRevoked")}</option>
+            </select>
+          </label>
+          <label>
+            {t("admin.invitesKind")}
+            <select
+              value={kindFilter}
+              onChange={(e) => setKindFilter(e.target.value as KindFilter)}
+            >
+              <option value="">{t("admin.invitesFilterAll")}</option>
+              <option value="named">{t("admin.invitesKindNamed")}</option>
+              <option value="group">{t("admin.invitesKindGroup")}</option>
+            </select>
+          </label>
+        </div>
         {items.length === 0 ? (
           <p className="muted">{t("admin.invitesEmpty")}</p>
         ) : (
@@ -151,42 +226,149 @@ export function InvitesPage() {
                 <th>{t("admin.invitesIntendedFor")}</th>
                 <th>{t("admin.invitesStatus")}</th>
                 <th>{t("admin.invitesMaxUses")}</th>
+                <th>{t("admin.invitesLinksCol")}</th>
                 <th />
               </tr>
             </thead>
             <tbody>
               {items.map((row) => (
-                <tr key={row.id}>
-                  <td>
-                    {row.kind === "named"
-                      ? t("admin.invitesKindNamed")
-                      : t("admin.invitesKindGroup")}
-                  </td>
-                  <td>{row.intendedFor ?? "—"}</td>
-                  <td>
-                    {statusLabel(row.status)}
-                    <div className="muted">{formatDateTime(row.expiresAt)}</div>
-                  </td>
-                  <td>
-                    {t("admin.invitesUses", {
-                      used: row.usedCount,
-                      max: row.maxUses,
-                    })}
-                  </td>
-                  <td>
-                    {row.status === "active" ? (
-                      <button type="button" onClick={() => void onRevoke(row.id)}>
-                        {t("admin.invitesRevoke")}
+                <Fragment key={row.id}>
+                  <tr>
+                    <td>
+                      {row.kind === "named"
+                        ? t("admin.invitesKindNamed")
+                        : t("admin.invitesKindGroup")}
+                    </td>
+                    <td>{row.intendedFor ?? "—"}</td>
+                    <td>
+                      {statusLabel(row.status)}
+                      <div className="muted">{formatDateTime(row.expiresAt)}</div>
+                    </td>
+                    <td>
+                      {t("admin.invitesUses", {
+                        used: row.usedCount,
+                        max: row.maxUses,
+                      })}
+                    </td>
+                    <td>
+                      {storedLinks[row.id] ? (
+                        <div className="row-actions">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void copyText(
+                                `${row.id}-app`,
+                                storedLinks[row.id]!.appLink,
+                              )
+                            }
+                          >
+                            {copied === `${row.id}-app`
+                              ? t("admin.invitesCopied")
+                              : t("admin.invitesCopyLink")}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void copyText(`${row.id}-code`, storedLinks[row.id]!.code)
+                            }
+                          >
+                            {copied === `${row.id}-code`
+                              ? t("admin.invitesCopied")
+                              : t("admin.invitesCopyCode")}
+                          </button>
+                        </div>
+                      ) : (
+                        <span className="muted">{t("admin.invitesNoStoredLink")}</span>
+                      )}
+                    </td>
+                    <td className="row-actions">
+                      <button
+                        type="button"
+                        onClick={() => void toggleRedemptions(row.id)}
+                      >
+                        {openId === row.id
+                          ? t("admin.invitesHideRedeemed")
+                          : t("admin.invitesShowRedeemed")}
                       </button>
-                    ) : null}
-                  </td>
-                </tr>
+                      {row.status === "active" ? (
+                        <button
+                          type="button"
+                          className="invites-revoke"
+                          onClick={() => void onRevoke(row.id)}
+                        >
+                          {t("admin.invitesRevoke")}
+                        </button>
+                      ) : null}
+                    </td>
+                  </tr>
+                  {openId === row.id ? (
+                    <tr>
+                      <td colSpan={6}>
+                        {loadingRedeem === row.id ? (
+                          <p className="muted">{t("a11y.loading")}</p>
+                        ) : (redemptions[row.id] ?? []).length === 0 ? (
+                          <p className="muted">{t("admin.invitesRedeemedEmpty")}</p>
+                        ) : (
+                          <ul className="admin-list">
+                            {(redemptions[row.id] ?? []).map((r) => (
+                              <li key={r.id}>
+                                {r.label} · {formatDateTime(r.redeemedAt)}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </td>
+                    </tr>
+                  ) : null}
+                </Fragment>
               ))}
             </tbody>
           </table>
         )}
       </section>
     </div>
+  );
+}
+
+function IssuedLinks({
+  code,
+  appLink,
+  telegramLink,
+  copied,
+  onCopy,
+}: {
+  code: string;
+  appLink: string;
+  telegramLink: string | null;
+  copied: string | null;
+  onCopy: (label: string, value: string) => void;
+}) {
+  return (
+    <>
+      <p>
+        <strong>{t("admin.invitesCode")}:</strong>{" "}
+        <code className="mono break">{code}</code>{" "}
+        <button type="button" onClick={() => void onCopy("code", code)}>
+          {copied === "code" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
+        </button>
+      </p>
+      <p>
+        <strong>{t("admin.invitesAppLink")}:</strong>{" "}
+        <code className="mono break">{appLink}</code>{" "}
+        <button type="button" onClick={() => void onCopy("app", appLink)}>
+          {copied === "app" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
+        </button>
+      </p>
+      {telegramLink ? (
+        <p>
+          <strong>{t("admin.invitesTelegramLink")}:</strong>{" "}
+          <code className="mono break">{telegramLink}</code>{" "}
+          <button type="button" onClick={() => void onCopy("tg", telegramLink)}>
+            {copied === "tg" ? t("admin.invitesCopied") : t("admin.invitesCopy")}
+          </button>
+        </p>
+      ) : null}
+    </>
   );
 }
 

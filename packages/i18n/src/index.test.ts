@@ -22,6 +22,13 @@ describe("i18n t + formatters", () => {
     expect(t("plurals.seats", { count: 25 })).toBe("25 мест");
   });
 
+  it("applies Russian plurals for medals (S13)", () => {
+    expect(t("plurals.medals", { count: 1 })).toBe("1 медаль");
+    expect(t("plurals.medals", { count: 2 })).toBe("2 медали");
+    expect(t("plurals.medals", { count: 5 })).toBe("5 медалей");
+    expect(t("plurals.medals", { count: 21 })).toBe("21 медаль");
+  });
+
   it("formats delta with sign except zero", () => {
     expect(formatDelta(12)).toMatch(/\+ ?12/);
     expect(formatDelta(-4)).toMatch(/[−-] ?4/);

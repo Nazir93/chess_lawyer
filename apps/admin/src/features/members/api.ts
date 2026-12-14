@@ -1,76 +1,48 @@
-import type { MemberDetail, MemberListResponse } from "@lcc/contracts";
+import type {
+  CatalogMemberDetail,
+  MemberDetail,
+  MemberListResponse,
+} from "@lcc/contracts";
+import { adminJsonFetch } from "../../lib/api.js";
+import { collectActiveMemberPages } from "./page-active-members.js";
 
-const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
-
-type Fail = {
-  ok: false;
-  status: number;
-  code?: string;
-  message: string;
-  network?: boolean;
-};
-
-async function parseError(res: Response): Promise<{ code?: string; message: string }> {
-  try {
-    const body = (await res.json()) as { code?: string; message?: string };
-    return { code: body.code, message: body.message ?? res.statusText };
-  } catch {
-    return { message: res.statusText };
-  }
-}
-
-async function jsonFetch<T>(path: string): Promise<{ ok: true; data: T } | Fail> {
-  try {
-    const res = await fetch(`${API_BASE}${path}`, {
-      credentials: "include",
-      headers: {
-        Origin: window.location.origin,
-      },
-    });
-    if (!res.ok) {
-      const err = await parseError(res);
-      return { ok: false, status: res.status, ...err };
-    }
-    return { ok: true, data: (await res.json()) as T };
-  } catch {
-    return { ok: false, status: 0, message: "network", network: true };
-  }
-}
-
-export function listMembers(cursor?: string | null) {
+export function listMembers(opts?: {
+  cursor?: string | null;
+  status?: "active" | "suspended" | "terminated" | "";
+  limit?: number;
+}) {
   const q = new URLSearchParams();
-  if (cursor) q.set("cursor", cursor);
+  if (opts?.cursor) q.set("cursor", opts.cursor);
+  if (opts?.status) q.set("status", opts.status);
+  if (opts?.limit) q.set("limit", String(opts.limit));
   const qs = q.toString();
-  return jsonFetch<MemberListResponse>(`/v1/admin/members${qs ? `?${qs}` : ""}`);
+  return adminJsonFetch<MemberListResponse>(`/v1/admin/members${qs ? `?${qs}` : ""}`);
+}
+
+/** Pages through active members so pickers are not stuck on the first 20 (AC-5). */
+export async function listAllActiveMembers() {
+  return collectActiveMemberPages((opts) =>
+    listMembers({ status: "active", cursor: opts.cursor, limit: opts.limit }),
+  );
 }
 
 export function getMember(id: string) {
-  return jsonFetch<MemberDetail>(`/v1/admin/members/${id}`);
+  return adminJsonFetch<MemberDetail>(`/v1/admin/members/${id}`);
 }
 
-async function postMemberAction(
+export function getCatalogMember(userId: string) {
+  return adminJsonFetch<CatalogMemberDetail>(`/v1/catalog/members/${userId}`);
+}
+
+function postMemberAction(
   id: string,
   action: "suspend" | "terminate" | "restore",
   reason: string,
-): Promise<{ ok: true; data: MemberDetail } | Fail> {
-  try {
-    const res = await fetch(`${API_BASE}/v1/admin/members/${id}/${action}`, {
-      method: "POST",
-      credentials: "include",
-      headers: {
-        "Content-Type": "application/json",
-        Origin: window.location.origin,
-      },
-      body: JSON.stringify({ reason }),
-    });
-    if (!res.ok) {
-      const err = await parseError(res);
-      return { ok: false, status: res.status, ...err };
-    }
-    return { ok: true, data: (await res.json()) as MemberDetail };
-  } catch {
-    return { ok: false, status: 0, message: "network", network: true };
-  }
+) {
+  return adminJsonFetch<MemberDetail>(`/v1/admin/members/${id}/${action}`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
 }
 
 export function suspendMember(id: string, reason: string) {

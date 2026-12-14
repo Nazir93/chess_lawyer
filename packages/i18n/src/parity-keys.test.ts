@@ -48,8 +48,11 @@ describe("UI parity i18n keys (spec 0041)", () => {
 
   it("exposes visual parity host and Now copy (spec 0057)", () => {
     expect(t("events.organizerLabel", { name: "Анна" })).toBe("Анна · организатор");
+    expect(t("now.emptyTitle")).toBe("Ничего не идёт");
+    expect(t("now.emptyBody")).toMatch(/стол/i);
     expect(t("now.emptyBody")).toMatch(/тренажёр/i);
     expect(t("now.openClock")).toBe("Открыть часы");
+    expect(t("now.openTrainers")).toBe("Тренажёры");
   });
 
   it("exposes Phase D invite / application / install copy (spec 0057)", () => {
@@ -75,6 +78,9 @@ describe("UI parity i18n keys (spec 0041)", () => {
 
   it("keeps inbox empty and push banner copy", () => {
     expect(t("inbox.emptyTitle")).toBe("Пока пусто");
+    expect(t("inbox.emptyBody")).toMatch(/заявк/i);
+    expect(t("inbox.pushBannerInstallTitle")).toMatch(/Установите/i);
+    expect(t("inbox.pushBannerInstallBody")).toMatch(/заблокированном/i);
     expect(t("inbox.pushBannerTitle")).toBe("Уведомления на устройстве");
     expect(t("inbox.pushBannerBody")).toMatch(/push/i);
   });
@@ -83,8 +89,20 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("profile.menuLanguage")).toBe("Язык");
     expect(t("profile.languageRu")).toBe("Русский");
     expect(t("profile.languageEn")).toBe("English");
-    expect(t("profile.languageHint").length).toBeGreaterThan(10);
+    expect(t("profile.languageHint")).toMatch(/бот/i);
+    expect(t("profile.languageHint")).toMatch(/момент/i);
     expect(t("profile.tilesSection")).toBe("Сводка");
+  });
+
+  it("exposes S15 profession admin-only hints", () => {
+    expect(t("profile.professionHint")).toMatch(/администратор/i);
+    expect(t("profile.specializationHint")).toMatch(/администратор/i);
+    expect(t("profile.visTelegramHint")).toMatch(/Telegram/i);
+  });
+
+  it("exposes sprint lobby copy (spec 0055)", () => {
+    expect(t("trainers.sprintStart")).toMatch(/спринт/i);
+    expect(t("trainers.sprintIntro")).toMatch(/Таймер/i);
   });
 
   it("exposes profile light theme label (spec 0042)", () => {

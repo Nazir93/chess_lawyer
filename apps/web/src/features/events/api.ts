@@ -3,6 +3,7 @@ import type {
   EventListResponse,
   TournamentStandingsResponse,
 } from "@lcc/contracts";
+import { filenameFromContentDisposition } from "./add-to-calendar.js";
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
 
@@ -70,6 +71,26 @@ export async function getEvent(
 
 export function icsUrl(id: string): string {
   return `${API_BASE}/v1/events/${id}/calendar.ics`;
+}
+
+export async function fetchEventIcs(
+  id: string,
+): Promise<{ ok: true; blob: Blob; filename: string } | { ok: false }> {
+  try {
+    const res = await fetch(icsUrl(id), {
+      credentials: "include",
+      headers: { Origin: window.location.origin },
+    });
+    if (!res.ok) return { ok: false };
+    const blob = await res.blob();
+    const filename = filenameFromContentDisposition(
+      res.headers.get("Content-Disposition"),
+      `event-${id}.ics`,
+    );
+    return { ok: true, blob, filename };
+  } catch {
+    return { ok: false };
+  }
 }
 
 export async function getEventStandings(

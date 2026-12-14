@@ -4,11 +4,13 @@
 
 **Staging evidence 2026-12-06 UTC (re-smoke evening)** · host `https://app.85-198-87-91.sslip.io` · `lcc/api:sslip` + `lcc/web:sslip` (trainers @ `de26e8d` / PR #13) · `seed:demo` fictional · method: signed Mini App initData API smoke (demo `9000000002`) + shell/browser; not full bot UI.
 
+**Re-smoke 2026-12-10 ~15:44 UTC:** SSH `id_ed25519_lcc`; setup SQL + smoke → **20/20 pass** (deadline, waitlist, offer, **UC03-AC4** expire→next via worker poller).
+
 ## UC01 Вступление
 
 - [ ] **UC01-AC1** Администратор создаёт приглашение — pending (admin UI / Telegram)
 - [ ] **UC01-AC2** Кандидат открывает его в Mini App или PWA — pending device
-- [x] **UC01-AC3** Вход через Telegram — API: `POST /v1/auth/telegram/miniapp` → 200 + `__Host-lcc_app` (demo_member_a / 9000000002)
+- [x] **UC01-AC3** Вход через Telegram — API: `POST /v1/auth/telegram/miniapp` → 200 + `__Host-lcc_app` (demo_member_a / `9000000004`; earlier pass used 9000000002 admin by mistake)
 - [ ] **UC01-AC4** Заявка заполняется и отправляется — pending
 - [ ] **UC01-AC5** Проверка и одобрение администратором — pending
 - [ ] **UC01-AC6** Выдаётся членский номер — pending (seed already has numbers; live issue flow not run)
@@ -19,18 +21,18 @@
 
 - [x] **UC02-AC1** Член открывает мероприятие — `GET /v1/events?tab=upcoming` 200 (published demo event)
 - [x] **UC02-AC2** Сервер проверяет членство — suspended member `/v1/home` → 403 (prior pass)
-- [ ] **UC02-AC3** Сервер проверяет дедлайн — pending dedicated case
-- [ ] **UC02-AC4** Сервер проверяет места — pending dedicated case
-- [x] **UC02-AC5** Регистрация атомарно фиксируется (идемпотентность) — `POST …/register` 200 `registered`; same Idempotency-Key → same registration id 200
-- [ ] **UC02-AC6** Бот подтверждает запись — pending
-- [ ] **UC02-AC7** При заполнении включается лист ожидания — pending
+- [x] **UC02-AC3** Сервер проверяет дедлайн — re-smoke 2026-12-10: `Smoke: deadline closed` → 409 `event_cutoff_passed`
+- [x] **UC02-AC4** Сервер проверяет места — re-smoke: capacity=1 → второй член `waitlisted` (не overflow)
+- [x] **UC02-AC5** Регистрация атомарно фиксируется (идемпотентность) — re-smoke 2026-12-10: same Idempotency-Key → same registration id, status `registered`
+- [ ] **UC02-AC6** Бот подтверждает запись — pending Telegram observe; outbox `registration.created` на fill (proxy в smoke)
+- [x] **UC02-AC7** При заполнении включается лист ожидания — re-smoke: `waitlisted` pos=1
 
 ## UC03 Отмена и лист ожидания
 
-- [x] **UC03-AC1** Участник отменяет запись — `POST …/unregister` 200 `cancelled` (demo_member_a)
-- [ ] **UC03-AC2** Место предлагается первому в очереди — pending
-- [ ] **UC03-AC3** Бот (и Web Push, если включён) присылает предложение с дедлайном — pending (VAPID empty on sslip → push off)
-- [ ] **UC03-AC4** Без подтверждения место уходит следующему — pending
+- [x] **UC03-AC1** Участник отменяет запись — re-smoke 2026-12-10: `unregister` → `cancelled`
+- [x] **UC03-AC2** Место предлагается первому в очереди — re-smoke: после cancel A → B `offered`
+- [ ] **UC03-AC3** Бот (и Web Push, если включён) присылает предложение с дедлайном — pending (VAPID empty; Telegram `chat not found` for demo ids)
+- [x] **UC03-AC4** Без подтверждения место уходит следующему — re-smoke: expire pending offer → B `offer_expired`, C `offered`
 
 ## UC04 Публикация результатов
 

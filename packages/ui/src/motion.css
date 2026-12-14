@@ -1,0 +1,398 @@
+/* Lawyer Chess Club · motion layer (screen transitions, reveals, light effects). */
+
+:root {
+  --lcc-ease-out: cubic-bezier(0.32, 0.72, 0, 1);
+  --lcc-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --lcc-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --lcc-duration-fast: 160ms;
+  --lcc-duration-exit: 220ms;
+  --lcc-duration-enter: 460ms;
+  --lcc-duration-spring: 560ms;
+}
+
+.lcc-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Screen transitions (View Transitions API) ---------- */
+
+/* Keep the dock in place so its thumb glides; no named header/aurora
+   groups — those leave a 1px seam that paints pink under the hero. */
+::view-transition {
+  background-color: var(--lcc-bg);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 280ms;
+  animation-timing-function: var(--lcc-ease-out);
+  animation-fill-mode: both;
+  filter: none !important;
+}
+
+::view-transition-old(root) {
+  animation-name: lcc-vt-fade-out;
+  animation-duration: 180ms;
+  animation-timing-function: var(--lcc-ease-exit);
+}
+
+::view-transition-new(root) {
+  animation-name: lcc-vt-fade-in;
+}
+
+html[data-lcc-nav="forward"]::view-transition-old(root) {
+  animation-name: lcc-vt-out-left;
+}
+
+html[data-lcc-nav="forward"]::view-transition-new(root) {
+  animation-name: lcc-vt-in-right;
+}
+
+html[data-lcc-nav="back"]::view-transition-old(root) {
+  animation-name: lcc-vt-out-right;
+}
+
+html[data-lcc-nav="back"]::view-transition-new(root) {
+  animation-name: lcc-vt-in-left;
+}
+
+@keyframes lcc-vt-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes lcc-vt-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes lcc-vt-out-left {
+  to {
+    opacity: 0;
+    transform: translateX(-4%);
+  }
+}
+
+@keyframes lcc-vt-in-right {
+  from {
+    opacity: 0;
+    transform: translateX(5%);
+  }
+}
+
+@keyframes lcc-vt-out-right {
+  to {
+    opacity: 0;
+    transform: translateX(4%);
+  }
+}
+
+@keyframes lcc-vt-in-left {
+  from {
+    opacity: 0;
+    transform: translateX(-5%);
+  }
+}
+
+/* ---------- Text: blur reveal and shine ---------- */
+
+.lcc-reveal-text__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.lcc-reveal-text__unit {
+  display: inline-block;
+  animation: lcc-blur-in 700ms var(--lcc-ease-out) both;
+  animation-delay: calc(var(--lcc-reveal-delay, 0ms) + var(--i, 0) * 60ms);
+}
+
+.lcc-reveal-text__unit--char {
+  animation-delay: calc(var(--lcc-reveal-delay, 0ms) + var(--i, 0) * 22ms);
+}
+
+@keyframes lcc-blur-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.lcc-shiny-text,
+.lcc-splash-mark .lcc-brand__title {
+  background-image: linear-gradient(
+    110deg,
+    currentColor 0%,
+    currentColor 40%,
+    var(--lcc-champagne) 47%,
+    color-mix(in srgb, var(--lcc-ivory) 85%, var(--lcc-champagne)) 50%,
+    var(--lcc-champagne) 53%,
+    currentColor 60%,
+    currentColor 100%
+  );
+  background-size: 260% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: lcc-shine 6s var(--lcc-ease-out) 900ms infinite;
+}
+
+@keyframes lcc-shine {
+  0% {
+    background-position: 100% 0;
+  }
+  32%,
+  100% {
+    background-position: 0% 0;
+  }
+}
+
+.lcc-count-up {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Surfaces: spotlight, tilt, press ---------- */
+
+.lcc-spotlight {
+  position: relative;
+  isolation: isolate;
+  transition:
+    transform var(--lcc-duration-spring) var(--lcc-ease-out),
+    scale 260ms var(--lcc-ease-spring),
+    box-shadow 400ms var(--lcc-ease-out);
+}
+
+.lcc-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      280px circle at var(--lcc-spot-x, 50%) var(--lcc-spot-y, 0%),
+      color-mix(in srgb, var(--lcc-champagne) 24%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      140px circle at var(--lcc-spot-x, 50%) var(--lcc-spot-y, 0%),
+      color-mix(in srgb, var(--lcc-ivory) 16%, transparent),
+      transparent 70%
+    );
+  opacity: 0;
+  transition: opacity 420ms var(--lcc-ease-out);
+}
+
+.lcc-spotlight[data-lit]::after {
+  opacity: 1;
+}
+
+.lcc-spotlight--tilt {
+  transform: perspective(1000px) rotateX(var(--lcc-tilt-x, 0deg))
+    rotateY(var(--lcc-tilt-y, 0deg));
+}
+
+.lcc-spotlight:active {
+  scale: 0.985;
+}
+
+.lcc-event-card__cover {
+  transition: transform 1200ms var(--lcc-ease-out);
+}
+
+.lcc-spotlight[data-lit] .lcc-event-card__cover {
+  transform: scale(1.05);
+}
+
+@media (hover: hover) {
+  .lcc-spotlight:hover {
+    box-shadow: 0 18px 44px color-mix(in srgb, var(--lcc-fg) 12%, transparent);
+  }
+}
+
+.lcc-btn,
+.lcc-icon-btn {
+  transition:
+    transform 260ms var(--lcc-ease-spring),
+    background-color var(--lcc-duration-fast) ease,
+    color var(--lcc-duration-fast) ease,
+    box-shadow 300ms var(--lcc-ease-out);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.lcc-btn:active,
+.lcc-icon-btn:active {
+  transform: scale(0.96);
+}
+
+/* React Bits «Glare Hover» on primary actions. */
+.lcc-btn--primary {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--lcc-primary) 26%, transparent);
+}
+
+.lcc-btn--primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    105deg,
+    transparent 30%,
+    color-mix(in srgb, var(--lcc-ivory) 34%, transparent) 48%,
+    transparent 66%
+  );
+  transform: translateX(-120%);
+  pointer-events: none;
+}
+
+.lcc-btn--primary:active::after {
+  transform: translateX(120%);
+  transition: transform 700ms var(--lcc-ease-out);
+}
+
+@media (hover: hover) {
+  .lcc-btn--primary:hover::after {
+    transform: translateX(120%);
+    transition: transform 800ms var(--lcc-ease-out);
+  }
+}
+
+/* ---------- Aurora backdrop ---------- */
+
+.lcc-aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lcc-aurora__blob {
+  position: absolute;
+  width: 80vmax;
+  height: 80vmax;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.lcc-aurora__blob--a {
+  top: -46vmax;
+  left: -30vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lcc-accent) 30%, transparent),
+    transparent
+  );
+  animation: lcc-aurora-a 24s ease-in-out infinite alternate;
+}
+
+.lcc-aurora__blob--b {
+  top: -40vmax;
+  right: -44vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lcc-success) 22%, transparent),
+    transparent
+  );
+  animation: lcc-aurora-b 30s ease-in-out infinite alternate;
+}
+
+.lcc-aurora__blob--c {
+  bottom: -56vmax;
+  left: -10vmax;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--lcc-accent) 16%, transparent),
+    transparent
+  );
+  animation: lcc-aurora-c 36s ease-in-out infinite alternate;
+}
+
+@keyframes lcc-aurora-a {
+  to {
+    transform: translate3d(22vw, 12vh, 0) scale(1.15);
+  }
+}
+
+@keyframes lcc-aurora-b {
+  to {
+    transform: translate3d(-26vw, 18vh, 0) scale(0.9);
+  }
+}
+
+@keyframes lcc-aurora-c {
+  to {
+    transform: translate3d(18vw, -14vh, 0) scale(1.1);
+  }
+}
+
+/* ---------- Splash ---------- */
+
+.lcc-splash-mark .lcc-brand__mark {
+  animation: lcc-breathe 2.6s ease-in-out infinite;
+}
+
+@keyframes lcc-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: drop-shadow(0 0 0 color-mix(in srgb, var(--lcc-accent) 0%, transparent));
+  }
+  50% {
+    transform: scale(1.06);
+    filter: drop-shadow(
+      0 8px 24px color-mix(in srgb, var(--lcc-accent) 55%, transparent)
+    );
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation: none;
+  }
+
+  .lcc-reveal-text__unit,
+  .lcc-shiny-text,
+  .lcc-splash-mark .lcc-brand__title,
+  .lcc-aurora__blob,
+  .lcc-splash-mark .lcc-brand__mark {
+    animation: none;
+  }
+
+  .lcc-spotlight,
+  .lcc-btn,
+  .lcc-icon-btn {
+    transition: none;
+  }
+
+  .lcc-spotlight--tilt,
+  .lcc-spotlight[data-lit] .lcc-event-card__cover {
+    transform: none;
+  }
+
+  .lcc-spotlight:active,
+  .lcc-btn:active,
+  .lcc-icon-btn:active {
+    scale: none;
+    transform: none;
+  }
+
+  .lcc-btn--primary::after {
+    display: none;
+  }
+}

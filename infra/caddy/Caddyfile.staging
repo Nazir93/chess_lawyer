@@ -1,6 +1,6 @@
 # Staging edge (spec 0031 AC-6). Domains are placeholders until Q21.
 {
-	email ops@lawyerchess.club
+	email ops@lawyerchess.com
 }
 
 (security_headers) {
@@ -25,7 +25,7 @@
 	}
 }
 
-staging.app.lawyerchess.club {
+staging.app.lawyerchess.com {
 	import security_headers
 	header -X-Frame-Options
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://telegram.org; connect-src 'self'; frame-ancestors https://web.telegram.org https://webk.telegram.org https://webz.telegram.org; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'"
@@ -50,7 +50,7 @@ staging.app.lawyerchess.club {
 	}
 }
 
-staging.admin.lawyerchess.club {
+staging.admin.lawyerchess.com {
 	import security_headers
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data:; style-src 'self' 'unsafe-inline'"
 	header X-Robots-Tag "noindex, nofollow"
@@ -68,7 +68,7 @@ staging.admin.lawyerchess.club {
 	}
 }
 
-staging.lawyerchess.club {
+staging.lawyerchess.com {
 	import security_headers
 	handle {
 		reverse_proxy site:80
@@ -76,7 +76,7 @@ staging.lawyerchess.club {
 }
 
 # Uptime Kuma UI (staging VPS only; protect with Kuma auth)
-uptime.staging.lawyerchess.club {
+uptime.staging.lawyerchess.com {
 	import security_headers
 	reverse_proxy uptime-kuma:3001
 }

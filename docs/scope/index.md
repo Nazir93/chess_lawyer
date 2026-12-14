@@ -1,9 +1,9 @@
 # Scope: Lawyer Chess Club
 
-Закрытая цифровая среда шахматного клуба юристов Москвы: Telegram Mini App и PWA для членов (одна кодовая база, один аккаунт по Telegram), Telegram бот для уведомлений и веб панель для администраторов. Вступление только по приглашению, 50–100 членов на старте, ориентир до 1 000. Срок 10–12 недель.
+Один шахматный клуб юристов (не сеть клубов): Telegram Mini App и PWA, бот, админка. MVP и пилот: закрытый клуб Москвы, приглашения, русский UI, данные в РФ, ориентир до ~1 000. **Этап Global (после пилота):** тот же клуб открыт для людей со всего мира, ориентир до **1 000 000**, ПДн по регионам (РФ / ЕС / Global), языки RU+EN, вход Telegram **и** email. Архитектура: [0065](../specs/0065-global-open-club-architecture/index.md).
 
-**Build approach:** Tracer Bullet (каждый срез сквозной: БД → API → Mini App / бот / админка, узкий, но настоящий; следующий срез утолщает уже работающую нить).
-**Workflow:** GA (после `/develop`: `/check verify`, `/test`, `/check review` свежей моделью, `/document`). Причина: персональные данные по 152-ФЗ, RBAC, атомарная запись, рейтинг с аудитом и сдача проекта заказчику с приёмкой.
+**Build approach:** Tracer Bullet (каждый срез сквозной: БД → API → Mini App / бот / админка / сайт, узкий, но настоящий).
+**Workflow:** GA (после `/develop`: `/check verify`, `/test`, `/check review` свежей моделью, `/document`). Причина: ПДн (152-ФЗ и GDPR), RBAC, атомарная запись, рейтинг с аудитом, приёмка.
 
 Источник требований: [docs/product/tz.md](../product/tz.md) (версия 1.1). Референсы дизайна: [docs/design/references/](../design/references/). Открытые решения: [docs/product/open-questions.md](../product/open-questions.md). Словарь терминов: [GLOSSARY.md](../../GLOSSARY.md).
 
@@ -11,72 +11,81 @@ _Это рекомендации, чтобы сборка шла по поряд
 
 ## At a glance
 
-| #   | Feature                                    | Phase      | Status      |
-| --- | ------------------------------------------ | ---------- | ----------- |
-| 1   | Стек и архитектура                         | Foundation | done        |
-| 2   | Стандарты кода и инструменты               | Foundation | done        |
-| 3   | Модель данных                              | Foundation | done        |
-| 4   | Дизайн система и UI основа                 | Foundation | done        |
-| 5   | Доступ, роли и защита ПДн                  | Foundation | done        |
-| 6   | Вход в Mini App                            | Slice 1    | done        |
-| 29  | PWA: вход через Telegram Login и установка | Slice 1    | done        |
-| 7   | Вход администратора и каркас админки       | Slice 1    | done        |
-| 8   | Приглашения                                | Slice 1    | done        |
-| 9   | Заявка кандидата и решение                 | Slice 1    | done        |
-| 10  | Членство и главная                         | Slice 1    | done        |
-| 11  | Бот: запуск и уведомления о заявке         | Slice 1    | done        |
-| 33  | Публичный сайт клуба                       | Slice 1    | done        |
-| 31  | Площадки и фото                            | Slice 2    | done        |
-| 12  | Календарь и карточка мероприятия           | Slice 2    | done        |
-| 13  | Регистрация на мероприятие                 | Slice 2    | done        |
-| 14  | Лист ожидания                              | Slice 2    | done        |
-| 15  | Мои мероприятия и отметка явки             | Slice 2    | done        |
-| 16  | Напоминания о мероприятиях                 | Slice 2    | done        |
-| 32  | Центр уведомлений в приложении             | Slice 2    | done        |
-| 17  | Мой профиль и приватность                  | Slice 3    | done        |
-| 18  | Каталог членов клуба                       | Slice 3    | done        |
-| 19  | Членская карта с QR и проверка на входе    | Slice 3    | done        |
-| 20  | Приостановка и прекращение членства        | Slice 3    | done        |
-| 30  | Web Push в PWA                             | Slice 3    | done        |
-| 21  | Турниры и результаты                       | Slice 4    | done        |
-| 22  | LCC Rating                                 | Slice 4    | done        |
-| 23  | Клубный рейтинг и профиль игрока           | Slice 4    | done        |
-| 24  | Дашборд администратора                     | Slice 5    | done        |
-| 25  | Объявления и шаблоны сообщений             | Slice 5    | done        |
-| 26  | Аудит, настройки и экспорт                 | Slice 5    | done        |
-| 27  | Эксплуатация: бэкапы, мониторинг, нагрузка | Slice 5    | done        |
-| 28  | Передача заказчику                         | Slice 5    | done        |
-| 34  | Пилот и приёмка на стенде                  | Pilot      | in-progress |
-| 35  | Live «Сейчас» и face-to-face часы          | Stage 2    | done        |
-| 36  | Тренажёры / спринт (рефы 40–41)            | Stage 2    | done        |
-| 37  | MVP UI polish (S06 / S08–09 / S12 / S13)   | Stage 2    | done        |
-| 38  | Обложки и аватарки карточек мероприятий    | Stage 2    | done        |
-| 39  | Разослать анонс мероприятия с A06          | Stage 2    | done        |
-| 40  | S09 после завершения: орг, неявки, итоги   | Stage 2    | done        |
-| 41  | Share cards «мой вечер»                    | Stage 2    | done        |
-| 42  | Статистика вечера на S09 (реф 08)          | Stage 2    | done        |
-| 43  | UI parity: оболочка и главная по рефам     | Stage 2    | done        |
-| 44  | Переключатель темы в профиле (Q25)         | Stage 2    | done        |
-| 45  | Home/list: myRegistration и hostName       | Stage 2    | done        |
-| 46  | Home: несколько upcoming мероприятий       | Stage 2    | done        |
-| 47  | Паритет S08/S09 по рефам (Milestone B)     | Stage 2    | done        |
-| 48  | Позиция в листе ожидания на карточке       | Stage 2    | done        |
-| 49  | Паритет S12 / S13 / S15 (Milestone C)      | Stage 2    | done        |
-| 50  | Плотная позиция waitlist (compact rank)    | Stage 2    | done        |
-| 51  | CTA оффера места на карточке списка        | Stage 2    | done        |
-| 52  | Past list: EventCardPast / топ-3 сниппет   | Stage 2    | done        |
-| 53  | Standings row: рейтинг (+ аватар)          | Stage 2    | done        |
-| 54  | Bot handoff login (Mini App без initData)  | Stage 2    | done        |
-| 55  | Standings row: rating Δ                    | Stage 2    | done        |
-| 56  | MyEvents past: EventCardPast / топ-3       | Stage 2    | done        |
-| 57  | Хаб тренажёров + мат в 1                   | Stage 2    | done        |
-| 58  | Visual parity · все экраны члена           | Stage 2    | done        |
-| 59  | Visual parity · админка (Phase G)          | Stage 2    | done        |
-| 60  | Тренажёры · мат в N                        | Stage 2    | done        |
-| 61  | Тренажёры · эрудиция                       | Stage 2    | done        |
-| 62  | S09 · гистограмма и scatter вечера         | Stage 2    | done        |
-| 63  | S09 · pre-event рейтинг для графиков       | Stage 2    | done        |
-| 64  | Часы · свой контроль времени               | Stage 2    | done        |
+| #   | Feature                                       | Phase      | Status      |
+| --- | --------------------------------------------- | ---------- | ----------- |
+| 1   | Стек и архитектура                            | Foundation | done        |
+| 2   | Стандарты кода и инструменты                  | Foundation | done        |
+| 3   | Модель данных                                 | Foundation | done        |
+| 4   | Дизайн система и UI основа                    | Foundation | done        |
+| 5   | Доступ, роли и защита ПДн                     | Foundation | done        |
+| 6   | Вход в Mini App                               | Slice 1    | done        |
+| 29  | PWA: вход через Telegram Login и установка    | Slice 1    | done        |
+| 7   | Вход администратора и каркас админки          | Slice 1    | done        |
+| 8   | Приглашения                                   | Slice 1    | done        |
+| 9   | Заявка кандидата и решение                    | Slice 1    | done        |
+| 10  | Членство и главная                            | Slice 1    | done        |
+| 11  | Бот: запуск и уведомления о заявке            | Slice 1    | done        |
+| 33  | Публичный сайт клуба                          | Slice 1    | done        |
+| 31  | Площадки и фото                               | Slice 2    | done        |
+| 12  | Календарь и карточка мероприятия              | Slice 2    | done        |
+| 13  | Регистрация на мероприятие                    | Slice 2    | done        |
+| 14  | Лист ожидания                                 | Slice 2    | done        |
+| 15  | Мои мероприятия и отметка явки                | Slice 2    | done        |
+| 16  | Напоминания о мероприятиях                    | Slice 2    | done        |
+| 32  | Центр уведомлений в приложении                | Slice 2    | done        |
+| 17  | Мой профиль и приватность                     | Slice 3    | done        |
+| 18  | Каталог членов клуба                          | Slice 3    | done        |
+| 19  | Членская карта с QR и проверка на входе       | Slice 3    | done        |
+| 20  | Приостановка и прекращение членства           | Slice 3    | done        |
+| 30  | Web Push в PWA                                | Slice 3    | done        |
+| 21  | Турниры и результаты                          | Slice 4    | done        |
+| 22  | LCC Rating                                    | Slice 4    | done        |
+| 23  | Клубный рейтинг и профиль игрока              | Slice 4    | done        |
+| 24  | Дашборд администратора                        | Slice 5    | done        |
+| 25  | Объявления и шаблоны сообщений                | Slice 5    | done        |
+| 26  | Аудит, настройки и экспорт                    | Slice 5    | done        |
+| 27  | Эксплуатация: бэкапы, мониторинг, нагрузка    | Slice 5    | done        |
+| 28  | Передача заказчику                            | Slice 5    | done        |
+| 34  | Пилот и приёмка на стенде                     | Pilot      | in-progress |
+| 73  | Admin desk for pilot evenings                 | Pilot      | done        |
+| 35  | Live «Сейчас» и face-to-face часы             | Stage 2    | done        |
+| 36  | Тренажёры / спринт (рефы 40–41)               | Stage 2    | done        |
+| 37  | MVP UI polish (S06 / S08–09 / S12 / S13)      | Stage 2    | done        |
+| 38  | Обложки и аватарки карточек мероприятий       | Stage 2    | done        |
+| 39  | Разослать анонс мероприятия с A06             | Stage 2    | done        |
+| 40  | S09 после завершения: орг, неявки, итоги      | Stage 2    | done        |
+| 41  | Share cards «мой вечер»                       | Stage 2    | done        |
+| 42  | Статистика вечера на S09 (реф 08)             | Stage 2    | done        |
+| 43  | UI parity: оболочка и главная по рефам        | Stage 2    | done        |
+| 44  | Переключатель темы в профиле (Q25)            | Stage 2    | done        |
+| 45  | Home/list: myRegistration и hostName          | Stage 2    | done        |
+| 46  | Home: несколько upcoming мероприятий          | Stage 2    | done        |
+| 47  | Паритет S08/S09 по рефам (Milestone B)        | Stage 2    | done        |
+| 48  | Позиция в листе ожидания на карточке          | Stage 2    | done        |
+| 49  | Паритет S12 / S13 / S15 (Milestone C)         | Stage 2    | done        |
+| 50  | Плотная позиция waitlist (compact rank)       | Stage 2    | done        |
+| 51  | CTA оффера места на карточке списка           | Stage 2    | done        |
+| 52  | Past list: EventCardPast / топ-3 сниппет      | Stage 2    | done        |
+| 53  | Standings row: рейтинг (+ аватар)             | Stage 2    | done        |
+| 54  | Bot handoff login (Mini App без initData)     | Stage 2    | done        |
+| 55  | Standings row: rating Δ                       | Stage 2    | done        |
+| 56  | MyEvents past: EventCardPast / топ-3          | Stage 2    | done        |
+| 57  | Хаб тренажёров + мат в 1                      | Stage 2    | done        |
+| 58  | Visual parity · все экраны члена              | Stage 2    | done        |
+| 59  | Visual parity · админка (Phase G)             | Stage 2    | done        |
+| 60  | Тренажёры · мат в N                           | Stage 2    | done        |
+| 61  | Тренажёры · эрудиция                          | Stage 2    | done        |
+| 62  | S09 · гистограмма и scatter вечера            | Stage 2    | done        |
+| 63  | S09 · pre-event рейтинг для графиков          | Stage 2    | done        |
+| 64  | Часы · свой контроль времени                  | Stage 2    | done        |
+| 65  | Архитектура глобального клуба (1M, residency) | Global     | planned     |
+| 66  | Вход по email (связка с Telegram)             | Global     | planned     |
+| 67  | Английский интерфейс                          | Global     | planned     |
+| 68  | Онбординг и согласие на residency             | Global     | planned     |
+| 69  | Региональные data planes (RU / EU / Global)   | Global     | planned     |
+| 70  | Запас под 1M (scale hardening)                | Global     | planned     |
+| 71  | Пакет GDPR + 152-ФЗ                           | Global     | planned     |
+| 72  | Публичный сайт и письма на EN                 | Global     | planned     |
 
 ## Epics
 
@@ -86,8 +95,9 @@ _Это рекомендации, чтобы сборка шла по поряд
 - [members.md](./members.md): фичи 17–20 и 30, срез 3, профиль, каталог, карта, проверка на входе, блокировка, Web Push (UC05, UC07). 5 из 5. Недели 5–7.
 - [chess.md](./chess.md): фичи 21–23, срез 4, турниры и рейтинг (UC04). 3 из 3. Неделя 8.
 - [operations.md](./operations.md): фичи 24–28, срез 5, админка, эксплуатация, приёмка. 5 из 5. Недели 9–12.
-- [pilot.md](./pilot.md): фича 34, пилот и акт. 0 из 1. Staging sslip evidence + iOS ok; Q01 ФИО закрыт; parked для акта: Q33 / боевой домен/S3; dry-run AC-1 закрыт.
+- [pilot.md](./pilot.md): фичи 34 и 73. Пилот и акт (34 in-progress); admin desk for evenings (73 done, spec 0072). Staging на lawyerchess.com; parked для акта: Q33 / production S3 / Android·Desktop·PWA.
 - [stage2.md](./stage2.md): 35–64 done; 34 акт parked.
+- [global.md](./global.md): фичи 65–72, один клуб на весь мир. 0 из 8. Решения 2026-12-12; спека 0065 Proposed. Порядок: закрыть 34 (+ 73 desk) → `/architect` 65 → 66…72.
 
 Номера фич постоянные и порядок сборки не задают: порядок задаёт место в таблице и в файле среза (29 строится сразу после 6, 31 перед 12, 32 после 16, 30 после 20).
 
@@ -98,16 +108,18 @@ _Это рекомендации, чтобы сборка шла по поряд
 Вне MVP по разделу 20 ТЗ. Держим здесь, чтобы план оставался честным.
 
 - **Онлайн партии, движок, античит, трансляции** · needs a decision
-- **Автоматическая швейцарская жеребьёвка** · needs a decision
+- **Автоматическая швейцарская жеребьёвка** · needs a decision · from spec 0072 (вне AC-8)
+- **Сегменты рассылки и отложенная отправка** · needs a decision · from spec 0072 (вне AC-8)
+- **Заметки админа / взносы / lineage приглашения в досье** · needs a decision · from spec 0072 (вне AC-8)
 - **Платное членство и платежи** (после правовой оценки) · needs a decision
-- **Английский язык интерфейса**: в MVP только русский, но все строки сразу выносятся в словари, чтобы добавить язык без перестройки
-- **Вход без Telegram** (телефон, email) на случай недоступности мессенджера · needs a decision
+- **Английский язык интерфейса** → фича **67** (planned, Global)
+- **Вход по email** (связка с Telegram) → фича **66** (planned, Global); телефон OTP пока не в плане
 - **Партнёрские приглашения, онлайн запись на циклы, экспорт протоколов, интеграция с турнирным ПО** (этап 2)
 - **Share cards «мой вечер»** после турнира → фича **41** (done)
 - **Live «Сейчас» + face-to-face часы + тренажёры** → фича **35** (done); тренажёры **36/57/60/61** (done). Разбор: [findings.md](../design/references/findings.md)#пересмотр-скринов-2026-11-26-не-только-часы
 - **Продвинутая аналитика вечера** (реф 08) → фича **42** (done); гистограмма/scatter → **62** (done); pre-event → **63** (done)
 - **Реферальные баллы и трофеи** (у VibeChess есть; у нас приглашения только от администрации)
-- **Многоязычность сверх русского** (английский — этап 2; словари закладываем сразу)
+- **Многоязычность сверх RU+EN** (другие языки после Global)
 - **Форматы:** арена, шахматы 960, bughouse, олимпийка, командная швейцарка, матч 1v1
 - **Тренажёры и задачи** → **36/57/60/61** done; club-approved bank still open
 - **Акт / боевой домен / S3 / Q33** → pilot 34 (Q01 ФИО закрыт 2026-12-10; акт ждёт Q33 и боевой домен/S3)

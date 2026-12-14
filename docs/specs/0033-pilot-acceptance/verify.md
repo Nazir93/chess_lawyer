@@ -1,14 +1,14 @@
 # Verify: 0033 Pilot acceptance
 
-Date: 2026-12-06
-Verdict: **PARTIAL** (staging sslip acceptance advanced; Q01 FIO closed 2026-12-10; act still waits on Q33 assets, production domain/S3, device matrix)
+Date: 2026-12-10
+Verdict: **PARTIAL** (API re-smoke 20/20 on sslip incl. UC03-AC4 expire→next; Q01 FIO closed; act waits on Q33, production domain/S3, device matrix Android/Desktop/PWA, bot Telegram observe)
 
 ## AC
 
 - [x] AC-1 Independent human dry-run — Nazir93 tick 2026-11-29 (`docs/handoff/dry-run-log.md`)
-- [ ] AC-2 Acceptance filled on staging — **partial** on sslip (UC02 register/idempotency + UC03 cancel closed 2026-12-06 evening; DEF-001/002 verified; Telegram iOS ok; Android/Desktop/PWA + bot-notification ACs still open)
+- [ ] AC-2 Acceptance filled on staging — **partial** (2026-12-10 API 20/20; Telegram iOS ok; Desktop browser/PWA shell ok 2026-12-12 handoff LCC-0013 register; Android Mini App + Telegram Desktop Mini App + installed PWA iOS/Android + bot Telegram observe still open)
 - [x] AC-3 Ops matrix/load — load-results re-run after `9c4e32f`: 9 VU 100% / 100 VU 0×429 p95 156 ms; concurrent-200 still hits override ceiling on one IP (documented, not act blocker). client-matrix: Telegram iOS ok
-- [x] AC-4 Q01/Q33 decided — Q01 form + FIO closed (Асланов Назир Имамудинович, 2026-12-10); Q33 assets still open → act blocked
+- [x] AC-4 Q01/Q33 decided — Q01 form + FIO closed (Асланов Назир Имамудинович, 2026-12-10); Q33 **partial** 2026-12-12 (логотип утверждён, тексты черновик ok для пилота; контакты/канал/Метрика позже; индексация off) → act still waits on contacts/channel + production S3
 - [x] AC-5 CI `handoff:hygiene` step in `ci.yml`; local `pnpm handoff:hygiene` exit 0
 - [x] AC-6 staging bot preferred; DEV_SESSION local-only (env + Caddy 404 `/v1/dev`); seed refuse production; rechecked 2026-12-06 DEV → 404
 - [x] AC-7 pilot-runbook cites Q33 noindex; app `X-Robots-Tag: noindex` on sslip

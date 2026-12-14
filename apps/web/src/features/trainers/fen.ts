@@ -54,13 +54,14 @@ export function pieceColor(piece: PieceChar): "w" | "b" {
   return piece === piece.toUpperCase() ? "w" : "b";
 }
 
+/** Filled glyphs for both colors; paint via CSS (outlined white glyphs wash out). */
 const UNICODE: Record<PieceChar, string> = {
-  K: "♔",
-  Q: "♕",
-  R: "♖",
-  B: "♗",
-  N: "♘",
-  P: "♙",
+  K: "♚",
+  Q: "♛",
+  R: "♜",
+  B: "♝",
+  N: "♞",
+  P: "♟",
   k: "♚",
   q: "♛",
   r: "♜",

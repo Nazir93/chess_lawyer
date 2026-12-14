@@ -1,16 +1,20 @@
 import { useCallback, useEffect, useState } from "react";
 import { t, formatDateTime } from "@lcc/i18n";
 import type { HomeResponse } from "@lcc/contracts";
-import type { ThemeMode } from "@lcc/ui";
+import type { NavDirection, ThemeMode } from "@lcc/ui";
 import {
   AppHeader,
   BrandMark,
   Button,
+  CountUp,
   EmptyState,
   EventCard,
+  ShinyText,
+  SpotlightCard,
   StandingsRow,
   TabBar,
   WdlBar,
+  navigateWithTransition,
 } from "@lcc/ui";
 import { ClockScreen } from "../clock/ClockScreen.js";
 import type { ClockState } from "../clock/clock-machine.js";
@@ -25,6 +29,7 @@ import { formatRatingDelta, winRatePct } from "../rating/format.js";
 import { AnnouncementsScreen } from "./AnnouncementsScreen.js";
 import { coverFromFileId } from "../events/api.js";
 import { eventCardCtaLabel } from "../events/event-card-cta-label.js";
+import { spotsLabel } from "../events/spots-label.js";
 import { fileUrl } from "../catalog/api.js";
 import { fetchHome } from "./api.js";
 
@@ -61,6 +66,16 @@ export function HomeScreen({
   const onClockSessionChange = useCallback((s: ClockState) => {
     setClockSession(s);
   }, []);
+  const go = useCallback((next: Screen, direction: NavDirection) => {
+    navigateWithTransition(() => setScreen(next), direction, { resetScroll: true });
+  }, []);
+  const onTab = useCallback(
+    (id: "home" | "events" | "rating" | "profile") => {
+      if (id === screen.kind) return;
+      go({ kind: id }, "tab");
+    },
+    [go, screen.kind],
+  );
 
   // Refetch whenever Home is shown so register/unregister from Events updates CTAs.
   useEffect(() => {
@@ -89,10 +104,10 @@ export function HomeScreen({
     return (
       <EventsScreen
         initialEventId={screen.eventId}
-        onHome={() => setScreen({ kind: "home" })}
-        onProfile={() => setScreen({ kind: "profile" })}
-        onRating={() => setScreen({ kind: "rating" })}
-        onBell={() => setScreen({ kind: "inbox" })}
+        onHome={() => onTab("home")}
+        onProfile={() => onTab("profile")}
+        onRating={() => onTab("rating")}
+        onBell={() => go({ kind: "inbox" }, "forward")}
         unreadCount={unreadCount}
       />
     );
@@ -101,9 +116,9 @@ export function HomeScreen({
   if (screen.kind === "rating") {
     return (
       <RatingScreen
-        onHome={() => setScreen({ kind: "home" })}
-        onEvents={() => setScreen({ kind: "events" })}
-        onProfile={() => setScreen({ kind: "profile" })}
+        onHome={() => onTab("home")}
+        onEvents={() => onTab("events")}
+        onProfile={() => onTab("profile")}
       />
     );
   }
@@ -111,11 +126,11 @@ export function HomeScreen({
   if (screen.kind === "myEvents") {
     return (
       <MyEventsScreen
-        onBack={() => setScreen({ kind: "home" })}
-        onBell={() => setScreen({ kind: "inbox" })}
+        onBack={() => go({ kind: "home" }, "back")}
+        onBell={() => go({ kind: "inbox" }, "forward")}
         unreadCount={unreadCount}
         initialTab={screen.tab}
-        onOpenEvent={(eventId) => setScreen({ kind: "events", eventId })}
+        onOpenEvent={(eventId) => go({ kind: "events", eventId }, "forward")}
       />
     );
   }
@@ -124,25 +139,28 @@ export function HomeScreen({
     return (
       <NotificationsScreen
         onBack={() => {
-          setScreen({ kind: "home" });
+          go({ kind: "home" }, "back");
           void listNotifications().then((res) => {
             if (res.ok) setUnreadCount(res.data.unreadCount);
           });
         }}
         onNavigate={(target) => {
           if (target.kind === "event") {
-            setScreen({ kind: "events", eventId: target.eventId });
+            go({ kind: "events", eventId: target.eventId }, "forward");
             return;
           }
           if (target.kind === "announcement") {
-            setScreen({
-              kind: "announcements",
-              announcementId: target.announcementId,
-            });
+            go(
+              {
+                kind: "announcements",
+                announcementId: target.announcementId,
+              },
+              "forward",
+            );
             return;
           }
           setToast(t("inbox.applicationHint"));
-          setScreen({ kind: "home" });
+          go({ kind: "home" }, "back");
         }}
       />
     );
@@ -152,8 +170,8 @@ export function HomeScreen({
     return (
       <AnnouncementsScreen
         announcementId={screen.announcementId}
-        onBack={() => setScreen({ kind: "home" })}
-        onBell={() => setScreen({ kind: "inbox" })}
+        onBack={() => go({ kind: "home" }, "back")}
+        onBell={() => go({ kind: "inbox" }, "forward")}
         unreadCount={unreadCount}
       />
     );
@@ -164,10 +182,11 @@ export function HomeScreen({
       <ProfileScreen
         theme={theme}
         setTheme={setTheme}
-        onHome={() => setScreen({ kind: "home" })}
-        onEvents={() => setScreen({ kind: "events" })}
-        onRating={() => setScreen({ kind: "rating" })}
-        onMyEvents={() => setScreen({ kind: "myEvents" })}
+        selfUserId={selfUserId}
+        onHome={() => onTab("home")}
+        onEvents={() => onTab("events")}
+        onRating={() => onTab("rating")}
+        onMyEvents={() => go({ kind: "myEvents" }, "forward")}
       />
     );
   }
@@ -178,8 +197,8 @@ export function HomeScreen({
         selfUserId={selfUserId}
         initial={clockSession}
         onSessionChange={onClockSessionChange}
-        onBack={() => setScreen({ kind: "home" })}
-        onBell={() => setScreen({ kind: "inbox" })}
+        onBack={() => go({ kind: "home" }, "back")}
+        onBell={() => go({ kind: "inbox" }, "forward")}
         unreadCount={unreadCount}
       />
     );
@@ -188,8 +207,8 @@ export function HomeScreen({
   if (screen.kind === "trainers") {
     return (
       <TrainersFlow
-        onBack={() => setScreen({ kind: "home" })}
-        onBell={() => setScreen({ kind: "inbox" })}
+        onBack={() => go({ kind: "home" }, "back")}
+        onBell={() => go({ kind: "inbox" }, "forward")}
         unreadCount={unreadCount}
       />
     );
@@ -197,7 +216,7 @@ export function HomeScreen({
 
   if (phase.kind === "loading") {
     return (
-      <main className="shell">
+      <main className="shell lcc-splash-mark">
         <BrandMark />
         <p>{t("auth.splashLoading")}</p>
       </main>
@@ -225,7 +244,7 @@ export function HomeScreen({
     <div className="app-shell">
       <AppHeader
         title={t("brand.name")}
-        onBell={() => setScreen({ kind: "inbox" })}
+        onBell={() => go({ kind: "inbox" }, "forward")}
         unreadCount={unreadCount}
       />
 
@@ -243,28 +262,24 @@ export function HomeScreen({
       <section className="home-sections">
         <section className="home-section">
           <p className="home-section-label">{t("now.title")}</p>
-          <article className="home-card home-now">
+          <SpotlightCard className="home-card home-now">
             <EmptyState title={t("now.emptyTitle")} body={t("now.emptyBody")} />
             <div className="home-now-actions">
-              <Button type="button" onClick={() => setScreen({ kind: "clock" })}>
+              <Button type="button" onClick={() => go({ kind: "clock" }, "forward")}>
                 {t("now.openClock")}
               </Button>
               <Button
                 type="button"
-                variant="secondary"
-                onClick={() => setScreen({ kind: "trainers" })}
+                variant="ghost"
+                onClick={() => go({ kind: "trainers" }, "forward")}
               >
                 {t("now.openTrainers")}
               </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setScreen({ kind: "events" })}
-              >
+              <Button type="button" variant="ghost" onClick={() => onTab("events")}>
                 {t("now.toEvents")}
               </Button>
             </div>
-          </article>
+          </SpotlightCard>
         </section>
 
         <section className="home-section">
@@ -285,16 +300,18 @@ export function HomeScreen({
                       ? t("events.organizerLabel", { name: ev.hostName })
                       : undefined
                   }
+                  spotsLabel={spotsLabel(ev)}
                   avatars={ev.participantsPreview.map((p) => ({
                     name: p.displayName,
                     src: fileUrl(p.avatarUrl) ?? undefined,
                   }))}
+                  peopleTotal={ev.registeredCount}
                   ctaLabel={eventCardCtaLabel({
                     status: ev.status,
                     cutoffAt: ev.cutoffAt,
                     myRegistration: ev.myRegistration,
                   })}
-                  onCta={() => setScreen({ kind: "events", eventId: ev.id })}
+                  onCta={() => go({ kind: "events", eventId: ev.id }, "forward")}
                 />
               ))}
             </div>
@@ -303,7 +320,7 @@ export function HomeScreen({
             <Button
               type="button"
               variant="ghost"
-              onClick={() => setScreen({ kind: "myEvents" })}
+              onClick={() => go({ kind: "myEvents" }, "forward")}
             >
               {t("myEvents.open")}
             </Button>
@@ -313,9 +330,11 @@ export function HomeScreen({
         <section className="home-section">
           <p className="home-section-label">{t("home.ratingTitle")}</p>
           {myRating ? (
-            <article className="home-card">
+            <SpotlightCard className="home-card">
               <p className="home-rating-value">
-                {myRating.rating}
+                <ShinyText>
+                  <CountUp value={myRating.rating} memoryKey="home-rating" />
+                </ShinyText>
                 <span className="muted">
                   {" · "}
                   {formatRatingDelta(myRating.delta)}
@@ -333,14 +352,10 @@ export function HomeScreen({
                   pct: winRatePct(myRating.wins, myRating.draws, myRating.losses),
                 })}
               />
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setScreen({ kind: "rating" })}
-              >
+              <Button type="button" variant="ghost" onClick={() => onTab("rating")}>
                 {t("home.openRating")}
               </Button>
-            </article>
+            </SpotlightCard>
           ) : (
             <p className="muted">{t("home.ratingEmpty")}</p>
           )}
@@ -349,7 +364,7 @@ export function HomeScreen({
         <section className="home-section">
           <p className="home-section-label">{t("home.resultsTitle")}</p>
           {recent ? (
-            <article className="home-card">
+            <SpotlightCard className="home-card">
               <h2 className="home-card__title">{recent.title}</h2>
               <p className="muted">{formatDateTime(recent.startAt)}</p>
               <ul className="home-standings">
@@ -367,11 +382,11 @@ export function HomeScreen({
               <Button
                 type="button"
                 variant="secondary"
-                onClick={() => setScreen({ kind: "myEvents", tab: "past" })}
+                onClick={() => go({ kind: "myEvents", tab: "past" }, "forward")}
               >
                 {t("home.resultsAllPast")}
               </Button>
-            </article>
+            </SpotlightCard>
           ) : (
             <p className="muted">{t("home.resultsEmpty")}</p>
           )}
@@ -382,7 +397,7 @@ export function HomeScreen({
           {home.sections.announcements.length === 0 ? (
             <p className="muted">{t("home.announcementsEmpty")}</p>
           ) : (
-            <article className="home-card">
+            <SpotlightCard className="home-card">
               <ul className="event-list">
                 {home.sections.announcements.map((row) => (
                   <li key={row.id}>
@@ -390,10 +405,13 @@ export function HomeScreen({
                       type="button"
                       className="linkish"
                       onClick={() =>
-                        setScreen({
-                          kind: "announcements",
-                          announcementId: row.id,
-                        })
+                        go(
+                          {
+                            kind: "announcements",
+                            announcementId: row.id,
+                          },
+                          "forward",
+                        )
                       }
                     >
                       <strong>{row.title}</strong>
@@ -409,24 +427,16 @@ export function HomeScreen({
               <Button
                 type="button"
                 variant="ghost"
-                onClick={() => setScreen({ kind: "announcements" })}
+                onClick={() => go({ kind: "announcements" }, "forward")}
               >
                 {t("home.announcementsMore")}
               </Button>
-            </article>
+            </SpotlightCard>
           )}
         </section>
       </section>
 
-      <TabBar
-        active="home"
-        onChange={(id) => {
-          if (id === "home") setScreen({ kind: "home" });
-          else if (id === "events") setScreen({ kind: "events" });
-          else if (id === "rating") setScreen({ kind: "rating" });
-          else setScreen({ kind: "profile" });
-        }}
-      />
+      <TabBar active="home" onChange={onTab} />
     </div>
   );
 }

@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
-import { t } from "@lcc/i18n";
-import type { MemberDetail, MemberListItem } from "@lcc/contracts";
+import { useEffect, useMemo, useState } from "react";
+import { formatDateTime, t } from "@lcc/i18n";
+import type { CatalogMemberDetail, MemberDetail, MemberListItem } from "@lcc/contracts";
 import { exportMembers } from "../audit/api.js";
 import {
+  getCatalogMember,
   getMember,
   listMembers,
   restoreMember,
@@ -11,61 +12,121 @@ import {
 } from "./api.js";
 
 type View = { kind: "list" } | { kind: "detail"; id: string };
+type StatusFilter = "" | "active" | "suspended" | "terminated";
 
-export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
-  const [view, setView] = useState<View>({ kind: "list" });
+function membershipStatusLabel(status: string): string {
+  switch (status) {
+    case "active":
+      return t("status.membership.active");
+    case "suspended":
+      return t("status.membership.suspended");
+    case "terminated":
+      return t("status.membership.terminated");
+    default:
+      return status;
+  }
+}
+
+function matchesQuery(m: MemberListItem, q: string): boolean {
+  const needle = q.trim().toLowerCase();
+  if (!needle) return true;
+  return (
+    m.number.toLowerCase().includes(needle) ||
+    (m.displayName?.toLowerCase().includes(needle) ?? false)
+  );
+}
+
+export function MembersPage({
+  superadmin = false,
+  focusMemberId,
+  onMemberFocus,
+  onMemberList,
+}: {
+  superadmin?: boolean;
+  /** Membership id from `#/members/:id`. */
+  focusMemberId?: string;
+  onMemberFocus?: (membershipId: string) => void;
+  onMemberList?: () => void;
+}) {
+  const [view, setView] = useState<View>(() =>
+    focusMemberId ? { kind: "detail", id: focusMemberId } : { kind: "list" },
+  );
   const [items, setItems] = useState<MemberListItem[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>("");
+  const [query, setQuery] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [detail, setDetail] = useState<MemberDetail | null>(null);
+  const [catalog, setCatalog] = useState<CatalogMemberDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [reason, setReason] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    if (view.kind !== "list") return;
-    void (async () => {
-      setLoading(true);
-      setError(null);
-      const res = await listMembers();
-      setLoading(false);
-      if (!res.ok) {
-        setError(t("admin.membersLoadError"));
-        return;
-      }
-      setItems(res.data.items);
-      setCursor(res.data.nextCursor);
-    })();
-  }, [view.kind]);
+    if (focusMemberId) {
+      setView({ kind: "detail", id: focusMemberId });
+      return;
+    }
+    setView({ kind: "list" });
+  }, [focusMemberId]);
+
+  async function loadList(reset: boolean) {
+    setLoading(true);
+    setError(null);
+    const res = await listMembers({
+      status: statusFilter,
+      cursor: reset ? null : cursor,
+    });
+    setLoading(false);
+    if (!res.ok) {
+      setError(t("admin.membersLoadError"));
+      return;
+    }
+    setItems((prev) => (reset ? res.data.items : [...prev, ...res.data.items]));
+    setCursor(res.data.nextCursor);
+  }
 
   useEffect(() => {
-    if (view.kind !== "detail") return;
+    if (view.kind !== "list") return;
+    setCursor(null);
+    void loadList(true);
+  }, [view.kind, statusFilter]);
+
+  const detailId = view.kind === "detail" ? view.id : null;
+
+  useEffect(() => {
+    if (!detailId) return;
+    let cancelled = false;
+    setDetail(null);
     void (async () => {
       setLoading(true);
       setError(null);
       setReason("");
       setToast(null);
-      const res = await getMember(view.id);
-      setLoading(false);
+      setCatalog(null);
+      const res = await getMember(detailId);
+      if (cancelled) return;
       if (!res.ok) {
+        setLoading(false);
         setError(t("admin.membersLoadError"));
         return;
       }
       setDetail(res.data);
+      const cat = await getCatalogMember(res.data.userId);
+      if (cancelled) return;
+      if (cat.ok) setCatalog(cat.data);
+      setLoading(false);
     })();
-  }, [view]);
+    return () => {
+      cancelled = true;
+    };
+  }, [detailId]);
 
-  async function loadMore() {
-    if (!cursor) return;
-    const res = await listMembers(cursor);
-    if (!res.ok) {
-      setError(t("admin.membersLoadError"));
-      return;
-    }
-    setItems((prev) => [...prev, ...res.data.items]);
-    setCursor(res.data.nextCursor);
-  }
+  const visible = useMemo(
+    () => items.filter((m) => matchesQuery(m, query)),
+    [items, query],
+  );
 
   async function runAction(action: "suspend" | "terminate" | "restore") {
     if (!detail) return;
@@ -92,10 +153,20 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
     setReason("");
   }
 
+  function openDetail(membershipId: string) {
+    setView({ kind: "detail", id: membershipId });
+    onMemberFocus?.(membershipId);
+  }
+
+  function backToList() {
+    setView({ kind: "list" });
+    onMemberList?.();
+  }
+
   if (view.kind === "detail") {
     return (
       <div className="admin-panel">
-        <button type="button" onClick={() => setView({ kind: "list" })}>
+        <button type="button" onClick={backToList}>
           {t("admin.membersBack")}
         </button>
         {error ? <p className="error">{error}</p> : null}
@@ -103,21 +174,83 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
         {loading || !detail ? (
           <p className="muted">{t("a11y.loading")}</p>
         ) : (
-          <article>
-            <h2>{detail.displayName ?? detail.number}</h2>
-            <p>
-              {t("admin.membersNumber")}: {detail.number}
-            </p>
-            <p>
-              {t("admin.membersStatus")}: {detail.status}
-              {detail.honorary ? ` · ${t("admin.membersHonorary")}` : ""}
-            </p>
-            <p>
-              {t("admin.membersStart")}: {detail.startDate}
-            </p>
-            {detail.endDate ? <p>end: {detail.endDate}</p> : null}
+          <article className="stack members-dossier">
+            <h2>{detail.displayName ?? catalog?.displayName ?? detail.number}</h2>
+            <dl className="members-dossier-grid">
+              <div>
+                <dt>{t("admin.membersNumber")}</dt>
+                <dd>{detail.number}</dd>
+              </div>
+              <div>
+                <dt>{t("admin.membersStatus")}</dt>
+                <dd>
+                  {membershipStatusLabel(detail.status)}
+                  {detail.honorary ? ` · ${t("admin.membersHonorary")}` : ""}
+                </dd>
+              </div>
+              <div>
+                <dt>{t("admin.membersStart")}</dt>
+                <dd>
+                  {formatDateTime(`${detail.startDate}T12:00:00.000Z`, {
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </dd>
+              </div>
+              {detail.endDate ? (
+                <div>
+                  <dt>{t("admin.membersEnd")}</dt>
+                  <dd>
+                    {formatDateTime(`${detail.endDate}T12:00:00.000Z`, {
+                      day: "numeric",
+                      month: "long",
+                      year: "numeric",
+                    })}
+                  </dd>
+                </div>
+              ) : null}
+              {catalog?.profession ? (
+                <div>
+                  <dt>{t("admin.membersProfession")}</dt>
+                  <dd>{catalog.profession}</dd>
+                </div>
+              ) : null}
+              {catalog?.specialization ? (
+                <div>
+                  <dt>{t("admin.membersSpecialization")}</dt>
+                  <dd>{catalog.specialization}</dd>
+                </div>
+              ) : null}
+              {catalog?.telegramUsername ? (
+                <div>
+                  <dt>{t("admin.membersTelegram")}</dt>
+                  <dd>
+                    <a
+                      href={`https://t.me/${catalog.telegramUsername.replace(/^@/, "")}`}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      @{catalog.telegramUsername.replace(/^@/, "")}
+                    </a>
+                  </dd>
+                </div>
+              ) : null}
+              {catalog ? (
+                <div>
+                  <dt>{t("admin.membersRating")}</dt>
+                  <dd>
+                    {catalog.rating.rating}
+                    {catalog.rating.provisional
+                      ? ` (${t("admin.membersRatingProvisional")})`
+                      : ""}
+                  </dd>
+                </div>
+              ) : null}
+            </dl>
+            {catalog?.about ? <p className="muted">{catalog.about}</p> : null}
 
-            <label>
+            <label className="admin-field">
               {t("admin.membersReason")}
               <textarea
                 value={reason}
@@ -126,7 +259,7 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
                 maxLength={1000}
               />
             </label>
-            <p>
+            <div className="admin-filters row-actions">
               {detail.status === "active" ? (
                 <>
                   <button
@@ -135,7 +268,7 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
                     onClick={() => void runAction("suspend")}
                   >
                     {t("admin.membersSuspend")}
-                  </button>{" "}
+                  </button>
                   <button
                     type="button"
                     disabled={busy}
@@ -153,7 +286,7 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
                     onClick={() => void runAction("restore")}
                   >
                     {t("admin.membersRestore")}
-                  </button>{" "}
+                  </button>
                   <button
                     type="button"
                     disabled={busy}
@@ -163,7 +296,8 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
                   </button>
                 </>
               ) : null}
-            </p>
+            </div>
+            <p className="muted">{t("admin.membersDossierHint")}</p>
           </article>
         )}
       </div>
@@ -173,8 +307,28 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
   return (
     <div className="admin-panel">
       <h2>{t("admin.membersTitle")}</h2>
-      {superadmin ? (
-        <p>
+      <div className="admin-filters members-filters">
+        <label className="admin-field">
+          {t("admin.membersSearch")}
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("admin.membersSearchHint")}
+          />
+        </label>
+        <label className="admin-field">
+          {t("admin.membersFilterStatus")}
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
+          >
+            <option value="">{t("admin.membersFilterAll")}</option>
+            <option value="active">{t("status.membership.active")}</option>
+            <option value="suspended">{t("status.membership.suspended")}</option>
+            <option value="terminated">{t("status.membership.terminated")}</option>
+          </select>
+        </label>
+        {superadmin ? (
           <button
             type="button"
             onClick={() => {
@@ -185,27 +339,24 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
           >
             {t("admin.membersExport")}
           </button>
-        </p>
-      ) : null}
+        ) : null}
+      </div>
       {error ? <p className="error">{error}</p> : null}
       {loading && items.length === 0 ? (
         <p className="muted">{t("a11y.loading")}</p>
-      ) : items.length === 0 ? (
+      ) : visible.length === 0 ? (
         <p className="muted">{t("admin.membersEmpty")}</p>
       ) : (
         <ul className="admin-list">
-          {items.map((m) => (
+          {visible.map((m) => (
             <li key={m.id}>
               <div>
                 <strong>{m.displayName ?? m.number}</strong>
                 <p className="muted">
-                  {m.number} · {m.status}
+                  {m.number} · {membershipStatusLabel(m.status)}
                 </p>
               </div>
-              <button
-                type="button"
-                onClick={() => setView({ kind: "detail", id: m.id })}
-              >
+              <button type="button" onClick={() => openDetail(m.id)}>
                 {t("admin.membersOpen")}
               </button>
             </li>
@@ -213,7 +364,7 @@ export function MembersPage({ superadmin = false }: { superadmin?: boolean }) {
         </ul>
       )}
       {cursor ? (
-        <button type="button" onClick={() => void loadMore()}>
+        <button type="button" onClick={() => void loadList(false)}>
           {t("admin.membersLoadMore")}
         </button>
       ) : null}

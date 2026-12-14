@@ -4,11 +4,15 @@ const ALGO = "aes-256-gcm";
 const IV_LEN = 12;
 const TAG_LEN = 16;
 
-/** Decode MFA_ENCRYPTION_KEY (32 bytes, base64). */
+/** Decode MFA_ENCRYPTION_KEY (32 bytes as base64, or 64 hex chars). */
 export function parseMfaEncryptionKey(raw: string): Buffer {
-  const key = Buffer.from(raw, "base64");
+  const trimmed = raw.trim();
+  if (/^[0-9a-fA-F]{64}$/.test(trimmed)) {
+    return Buffer.from(trimmed, "hex");
+  }
+  const key = Buffer.from(trimmed, "base64");
   if (key.length !== 32) {
-    throw new Error("MFA_ENCRYPTION_KEY must be 32 bytes base64");
+    throw new Error("MFA_ENCRYPTION_KEY must be 32 bytes (base64 or 64 hex chars)");
   }
   return key;
 }

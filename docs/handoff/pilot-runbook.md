@@ -9,7 +9,7 @@
 
 ## Блокеры акта
 
-См. [index.md](./index.md) Go-live. Акт не подписываем, пока Q33 `open` (ассеты) или ownership с `TODO(customer)` (боевой домен/S3, GlitchTip, release tag). Q01 ФИО закрыт: Асланов Назир Имамудинович (2026-12-10). Staging sslip (`85.198.87.91`) уже поднят: matrix/k6 можно вести на вымышленных данных (см. `docs/ops/*`, `docs/acceptance/*`).
+См. [index.md](./index.md) Go-live. Акт не подписываем, пока Q33 `open` (ассеты) или ownership с `TODO(customer)` (боевой домен/S3, GlitchTip, release tag). Q01 ФИО закрыт: Асланов Назир Имамудинович (2026-12-10). Staging sslip (`85.198.87.91`) уже поднят: matrix/k6 можно вести на вымышленных данных (см. `docs/ops/*`, `docs/acceptance/*`). SSH: Host `lcc-staging` / ключ `~/.ssh/id_ed25519_lcc`. Auth API smoke: `infra/scripts/staging-uc-smoke.mjs` внутри api-контейнера (токен не выносить с VPS); 2026-12-10 → 12/12 pass.
 
 ## Auth на staging (AC-6)
 

@@ -24,8 +24,11 @@ export class FilesController {
     private readonly matrix: MatrixPolicy,
   ) {}
 
+  /** Venue covers from admin. Member avatars use POST /v1/profile/avatar. */
   @Post()
   @HttpCode(201)
+  @Can(AdminClientPolicy, "adminSurface")
+  @Can(MatrixPolicy, "filesUploadVenue")
   async upload(@Body() raw: unknown, @CurrentUser() user: AuthUser) {
     const parsed = UploadFileBodySchema.safeParse(raw);
     if (!parsed.success) {
@@ -34,11 +37,13 @@ export class FilesController {
         message: "Invalid upload payload",
       });
     }
-    const allowed =
-      parsed.data.kind === "avatar"
-        ? this.matrix.filesUploadAvatar(user)
-        : this.matrix.filesUploadVenue(user);
-    if (!allowed) {
+    if (parsed.data.kind !== "venue") {
+      throw new BadRequestException({
+        code: "file_kind_unsupported",
+        message: "Use profile avatar endpoint for kind=avatar",
+      });
+    }
+    if (!this.matrix.filesUploadVenue(user)) {
       throw new ForbiddenException({
         code: "file_upload_forbidden",
         message: "Upload not allowed",

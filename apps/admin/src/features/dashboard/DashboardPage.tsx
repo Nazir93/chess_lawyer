@@ -66,16 +66,26 @@ export function DashboardPage({
           <Kpi
             label={t("admin.dashboardKpiApplications")}
             value={data.kpis.applicationsInReview}
+            onClick={() => onNavigate("applications")}
           />
           <Kpi
             label={t("admin.dashboardKpiUpcoming")}
             value={data.kpis.upcomingEvents}
+            onClick={() => onNavigate("events")}
           />
           <Kpi
             label={t("admin.dashboardKpiRegistrations")}
             value={data.kpis.openRegistrations}
+            onClick={() => onNavigate("events")}
           />
-          <Kpi label={t("admin.dashboardKpiQueue")} value={data.kpis.actionQueueSize} />
+          <Kpi
+            label={t("admin.dashboardKpiQueue")}
+            value={data.kpis.actionQueueSize}
+            onClick={() => {
+              const first = data.actions[0];
+              if (first) openAction(first);
+            }}
+          />
         </div>
       ) : null}
       {data ? (
@@ -129,7 +139,27 @@ export function DashboardPage({
   );
 }
 
-function Kpi({ label, value }: { label: string; value: number }) {
+function Kpi({
+  label,
+  value,
+  onClick,
+}: {
+  label: string;
+  value: number;
+  onClick?: () => void;
+}) {
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        className="dashboard-kpi dashboard-kpi--link"
+        onClick={onClick}
+      >
+        <p className="muted">{label}</p>
+        <p className="dashboard-kpi-value">{value}</p>
+      </button>
+    );
+  }
   return (
     <div className="dashboard-kpi">
       <p className="muted">{label}</p>

@@ -1,4 +1,8 @@
-import type { RatingLedgerResponse, RatingRecalculateResponse } from "@lcc/contracts";
+import type {
+  RatingLeaderboardResponse,
+  RatingLedgerResponse,
+  RatingRecalculateResponse,
+} from "@lcc/contracts";
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
 
@@ -39,6 +43,14 @@ async function jsonFetch<T>(
   } catch {
     return { ok: false, status: 0, message: "network" };
   }
+}
+
+export function listLeaderboard(input?: { limit?: number; cursor?: string | null }) {
+  const params = new URLSearchParams();
+  if (input?.limit != null) params.set("limit", String(input.limit));
+  if (input?.cursor) params.set("cursor", input.cursor);
+  const q = params.toString();
+  return jsonFetch<RatingLeaderboardResponse>(`/v1/ratings${q ? `?${q}` : ""}`);
 }
 
 export function listRatingLedger(input?: { memberId?: string; limit?: number }) {

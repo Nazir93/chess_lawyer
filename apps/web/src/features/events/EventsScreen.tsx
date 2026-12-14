@@ -8,6 +8,7 @@ import type {
 } from "@lcc/contracts";
 import {
   AppHeader,
+  Avatar,
   Badge,
   Button,
   EmptyState,
@@ -21,6 +22,7 @@ import {
   SkeletonEventCard,
   StandingsRow,
   TabBar,
+  navigateWithTransition,
   statusTone,
 } from "@lcc/ui";
 import {
@@ -28,16 +30,18 @@ import {
   declineOffer,
   getEvent,
   getEventStandings,
-  icsUrl,
+  fetchEventIcs,
   coverFromFileId,
   listEvents,
   registerEvent,
   unregisterEvent,
 } from "./api.js";
+import { deliverCalendarFile } from "./add-to-calendar.js";
 import { showEventRegisterCta } from "./event-card-cta.js";
 import { eventCardCtaLabel } from "./event-card-cta-label.js";
 import { showUpcomingStatusBadge } from "./event-list-chrome.js";
 import { toCardResultsTop } from "./past-results-top.js";
+import { spotsLabel, spotsRemainingLabel } from "./spots-label.js";
 import { getCatalogMember, fileUrl } from "../catalog/api.js";
 import { fetchMe } from "../card/api.js";
 import { fetchMyProfile } from "../profile/api.js";
@@ -63,13 +67,6 @@ const HIST_BAND_KEYS: Record<HistogramBandId, MessageKey> = {
   r1600: "events.histBand.r1600",
   r1800: "events.histBand.r1800",
 };
-
-function spotsLabel(ev: { capacity: number | null; registeredCount: number }): string {
-  if (ev.capacity == null) return t("events.capacityUnlimited");
-  return t("plurals.seats", {
-    count: Math.max(ev.capacity - ev.registeredCount, 0),
-  });
-}
 
 function previewAvatars(
   preview: Array<{ displayName: string; avatarUrl: string | null }>,
@@ -139,9 +136,16 @@ export function EventsScreen({
 }) {
   const [tab, setTab] = useState<Tab>("upcoming");
   const [filter, setFilter] = useState<Filter>("");
-  const [view, setView] = useState<View>(
+  const [view, setViewState] = useState<View>(
     initialEventId ? { kind: "detail", id: initialEventId } : { kind: "list" },
   );
+  const setView = (next: View) => {
+    navigateWithTransition(
+      () => setViewState(next),
+      next.kind === "detail" ? "forward" : "back",
+      { resetScroll: true },
+    );
+  };
   const [items, setItems] = useState<EventListItem[]>([]);
   const [detail, setDetail] = useState<EventDetail | null>(null);
   const [standings, setStandings] = useState<TournamentStandingsResponse | null>(null);
@@ -149,6 +153,8 @@ export function EventsScreen({
   const [avatarUrl, setAvatarUrl] = useState<string | undefined>();
   const [ratingDelta, setRatingDelta] = useState<number | null>(null);
   const [shareNotice, setShareNotice] = useState<string | null>(null);
+  const [icsBusy, setIcsBusy] = useState(false);
+  const [icsNotice, setIcsNotice] = useState<string | null>(null);
   const [nextUpcoming, setNextUpcoming] = useState<EventListItem | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(view.kind === "list");
@@ -185,6 +191,8 @@ export function EventsScreen({
       setAvatarUrl(undefined);
       setRatingDelta(null);
       setShareNotice(null);
+      setIcsBusy(false);
+      setIcsNotice(null);
       setNextUpcoming(null);
       const res = await getEvent(view.id);
       if (ignore) return;
@@ -269,10 +277,11 @@ export function EventsScreen({
               hostName={organizerLine(detail)}
               spotsLabel={
                 detail.status === "published" || detail.status === "registration_closed"
-                  ? spotsLabel(detail)
+                  ? spotsRemainingLabel(detail)
                   : undefined
               }
               avatars={previewAvatars(detail.participantsPreview)}
+              peopleTotal={detail.registeredCount}
               past={detail.status === "completed" || detail.status === "cancelled"}
               statusSlot={
                 <Badge tone={statusTone("event", detail.status)}>
@@ -296,9 +305,19 @@ export function EventsScreen({
                 <p>{detail.description}</p>
               </section>
             ) : null}
+            {detail.status === "published" ||
+            detail.status === "registration_closed" ? (
+              <AddToCalendarCard
+                eventId={detail.id}
+                title={detail.title}
+                busy={icsBusy}
+                notice={icsNotice}
+                onBusy={setIcsBusy}
+                onNotice={setIcsNotice}
+              />
+            ) : null}
             {hasStandings ? (
-              <section className="home-card">
-                <p className="home-section-label">{t("events.standingsTitle")}</p>
+              <section className="home-card event-standings-cta">
                 <Button
                   type="button"
                   variant="secondary"
@@ -316,10 +335,16 @@ export function EventsScreen({
               <section className="home-card">
                 <p className="home-section-label">{t("events.completionTitle")}</p>
                 <p>
-                  {t("events.completionSummary", {
-                    attended: String(detail.completionSummary.attendedCount),
-                    noShows: String(detail.completionSummary.noShowCount),
-                  })}
+                  {standings?.eveningStats
+                    ? t("events.completionSummaryWithGames", {
+                        attended: String(detail.completionSummary.attendedCount),
+                        noShows: String(detail.completionSummary.noShowCount),
+                        games: String(standings.eveningStats.games),
+                      })
+                    : t("events.completionSummary", {
+                        attended: String(detail.completionSummary.attendedCount),
+                        noShows: String(detail.completionSummary.noShowCount),
+                      })}
                 </p>
               </section>
             ) : null}
@@ -354,6 +379,12 @@ export function EventsScreen({
                     <p className="home-section-label event-charts-label">
                       {t("events.histTitle")}
                     </p>
+                    <p className="event-chart-legend muted">
+                      <span className="event-chart-legend__swatch event-chart-legend__swatch--rated" />
+                      {t("events.histLegendRated")}
+                      <span className="event-chart-legend__swatch event-chart-legend__swatch--novice" />
+                      {t("events.histLegendNovice")}
+                    </p>
                     <RatingHistogram
                       ariaLabel={t("events.histAria")}
                       bands={buildRatingHistogram(standings.standings).map((band) => ({
@@ -365,6 +396,9 @@ export function EventsScreen({
                     <p className="home-section-label event-charts-label">
                       {t("events.scatterTitle")}
                     </p>
+                    <p className="muted event-scatter-hint">
+                      {t("events.scatterHint")}
+                    </p>
                     <StrengthScatter
                       ariaLabel={t("events.scatterAria")}
                       emptyLabel={t("events.scatterEmpty")}
@@ -374,9 +408,35 @@ export function EventsScreen({
                 ) : null}
               </section>
             ) : null}
+            {detail.organizers.length > 0 ? (
+              <section className="home-card">
+                <p className="home-section-label">
+                  {detail.organizers.length > 1
+                    ? t("events.organizersTitleMany")
+                    : t("events.organizersTitle")}
+                </p>
+                <ul className="event-organizers">
+                  {detail.organizers.map((org, i) => (
+                    <li key={`${org.displayName}-${i}`} className="event-organizer-row">
+                      <Avatar name={org.displayName} />
+                      <span>{org.displayName}</span>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
             {hasStandings && standings ? (
               <section id="event-standings" className="home-card">
-                <p className="home-section-label">{t("events.standingsTitle")}</p>
+                <div className="event-standings-head">
+                  <p className="home-section-label">
+                    {t("events.standingsCount", {
+                      count: String(standings.standings.length),
+                    })}
+                  </p>
+                  <p className="home-section-label event-standings-head__points">
+                    {t("events.standingsPoints")}
+                  </p>
+                </div>
                 <ul className="home-standings">
                   {standings.standings.map((row) => (
                     <li key={row.memberId}>
@@ -420,20 +480,40 @@ export function EventsScreen({
             ) : null}
             {detail.noShows.length > 0 ? (
               <section className="home-card">
-                <p className="home-section-label">{t("events.noShowsTitle")}</p>
-                <ul className="home-standings">
+                <p className="home-section-label">
+                  {t("events.noShowsTitleCount", {
+                    count: String(
+                      detail.completionSummary?.noShowCount ?? detail.noShows.length,
+                    ),
+                  })}
+                </p>
+                <ul className="event-noshows">
                   {detail.noShows.map((row, i) => (
                     <li key={`${row.displayName}-${i}`} className="event-noshow-row">
-                      {row.displayName}
+                      <Avatar
+                        name={row.displayName}
+                        src={fileUrl(row.avatarUrl ?? null) ?? undefined}
+                      />
+                      <div className="event-noshow-row__text">
+                        <span className="event-noshow-row__name">
+                          {row.displayName}
+                        </span>
+                        {row.rating != null ? (
+                          <span className="muted event-noshow-row__rating">
+                            {row.provisional
+                              ? t("events.ratingProvisionalMark", {
+                                  rating: String(row.rating),
+                                })
+                              : String(row.rating)}
+                          </span>
+                        ) : null}
+                      </div>
                     </li>
                   ))}
                 </ul>
               </section>
             ) : null}
             {(() => {
-              const showIcs =
-                detail.status === "published" ||
-                detail.status === "registration_closed";
               const mine = detail.myRegistration;
               const showRegActions =
                 mine?.status === "registered" ||
@@ -444,21 +524,14 @@ export function EventsScreen({
                   cutoffAt: detail.cutoffAt,
                   myRegistration: mine,
                 });
-              if (!showIcs && !showRegActions) return null;
+              if (!showRegActions) return null;
               return (
                 <div className="event-actions-dock">
-                  {showRegActions ? (
-                    <RegistrationActions
-                      detail={detail}
-                      onError={setError}
-                      onRefresh={setDetail}
-                    />
-                  ) : null}
-                  {showIcs ? (
-                    <p className="event-actions-dock__ics">
-                      <a href={icsUrl(detail.id)}>{t("events.addToCalendar")}</a>
-                    </p>
-                  ) : null}
+                  <RegistrationActions
+                    detail={detail}
+                    onError={setError}
+                    onRefresh={setDetail}
+                  />
                 </div>
               );
             })()}
@@ -477,6 +550,7 @@ export function EventsScreen({
                   }
                   spotsLabel={spotsLabel(nextUpcoming)}
                   avatars={previewAvatars(nextUpcoming.participantsPreview)}
+                  peopleTotal={nextUpcoming.registeredCount}
                   ctaLabel={eventCardCtaLabel({
                     status: nextUpcoming.status,
                     cutoffAt: nextUpcoming.cutoffAt,
@@ -533,7 +607,7 @@ export function EventsScreen({
       </div>
 
       <div className="events-toolbar">
-        <Button type="button" variant="secondary" onClick={() => setFilterOpen(true)}>
+        <Button type="button" variant="ghost" onClick={() => setFilterOpen(true)}>
           {t("events.filterTrigger", { value: filterLabel(filter) })}
         </Button>
       </div>
@@ -593,6 +667,7 @@ export function EventsScreen({
                       : undefined
                   }
                   avatars={previewAvatars(ev.participantsPreview)}
+                  peopleTotal={ev.registeredCount}
                   ctaLabel={eventCardCtaLabel({
                     status: ev.status,
                     cutoffAt: ev.cutoffAt,
@@ -709,8 +784,8 @@ function ShareEveningSection({
   };
 
   return (
-    <section>
-      <h2>{t("events.shareEveningTitle")}</h2>
+    <section className="home-card event-share-evening">
+      <p className="home-section-label">{t("events.shareSectionLabel")}</p>
       <ShareEveningCard
         displayName={displayName}
         avatarSrc={avatarUrl}
@@ -726,11 +801,68 @@ function ShareEveningSection({
         eveningLabel={t("events.shareEveningLabel")}
         brandLabel={t("brand.name")}
       />
-      <p>
-        <Button type="button" disabled={sharing} onClick={() => void onShare()}>
-          {t("events.shareAction")}
-        </Button>
-      </p>
+      <Button type="button" disabled={sharing} onClick={() => void onShare()}>
+        {t("events.shareAction")}
+      </Button>
+      {notice ? <p className="muted">{notice}</p> : null}
+    </section>
+  );
+}
+
+function AddToCalendarCard({
+  eventId,
+  title,
+  busy,
+  notice,
+  onBusy,
+  onNotice,
+}: {
+  eventId: string;
+  title: string;
+  busy: boolean;
+  notice: string | null;
+  onBusy: (next: boolean) => void;
+  onNotice: (msg: string | null) => void;
+}) {
+  return (
+    <section className="home-card event-add-calendar">
+      <p className="home-section-label">{t("events.addToCalendar")}</p>
+      <p className="muted">{t("events.addToCalendarBody")}</p>
+      <Button
+        type="button"
+        variant="secondary"
+        disabled={busy}
+        onClick={() => {
+          void (async () => {
+            if (busy) return;
+            onBusy(true);
+            onNotice(null);
+            const file = await fetchEventIcs(eventId);
+            if (!file.ok) {
+              onBusy(false);
+              onNotice(t("events.addToCalendarError"));
+              return;
+            }
+            const result = await deliverCalendarFile({
+              blob: file.blob,
+              filename: file.filename,
+              title,
+            });
+            onBusy(false);
+            if (result === "failed") {
+              onNotice(t("events.addToCalendarError"));
+              return;
+            }
+            if (result === "cancelled") {
+              onNotice(null);
+              return;
+            }
+            onNotice(t("events.addToCalendarDone"));
+          })();
+        }}
+      >
+        {busy ? t("events.addToCalendarBusy") : t("events.addToCalendar")}
+      </Button>
       {notice ? <p className="muted">{notice}</p> : null}
     </section>
   );

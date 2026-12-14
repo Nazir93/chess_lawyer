@@ -74,11 +74,12 @@ export class TelegramBotClient {
   }
 
   async setChatMenuButton(appOrigin: string): Promise<TelegramApiResult> {
+    // Menu button label max length in Bot API is short; full phrase lives in bot copy.
     return this.call("setChatMenuButton", {
       menu_button: {
         type: "web_app",
-        text: "Открыть приложение",
-        web_app: { url: appOrigin },
+        text: "Открыть",
+        web_app: { url: appOrigin.replace(/\/$/, "") },
       },
     });
   }

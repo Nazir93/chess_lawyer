@@ -59,6 +59,9 @@ describe("EventsService", () => {
   const tournaments = {
     getPublishedTop3ByEventIds: vi.fn().mockResolvedValue(new Map()),
   };
+  const ratingReads = {
+    listCurrentChromeByMemberIds: vi.fn().mockResolvedValue(new Map()),
+  };
   const config = {
     get: vi.fn((key: string) => (key === "APP_ORIGIN" ? "http://127.0.0.1:5173" : "")),
   };
@@ -86,6 +89,7 @@ describe("EventsService", () => {
     profiles.getAvatarFileIds.mockResolvedValue(new Map());
     matrix.allow.mockReturnValue(false);
     tournaments.getPublishedTop3ByEventIds.mockResolvedValue(new Map());
+    ratingReads.listCurrentChromeByMemberIds.mockResolvedValue(new Map());
     service = new EventsService(
       store as never,
       venues as never,
@@ -97,6 +101,7 @@ describe("EventsService", () => {
       roles as never,
       matrix as never,
       tournaments as never,
+      ratingReads as never,
       config as never,
     );
   });
@@ -196,6 +201,105 @@ describe("EventsService", () => {
       }),
       {},
     );
+  });
+
+  it("listParticipants maps waitlist tickets to dense rank (AC-1 / 0048)", async () => {
+    matrix.allow.mockReturnValue(true);
+    store.findById.mockResolvedValue({
+      id: "e1",
+      status: "published",
+      venueId: "v1",
+      type: "club_night",
+      title: "t",
+      description: null,
+      startAt: new Date(),
+      cutoffAt: new Date(),
+      capacity: 10,
+      registeredCount: 1,
+      cancelReason: null,
+      freePlayAfter: false,
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    store.listParticipants.mockResolvedValue([
+      {
+        registration: {
+          id: "reg-a",
+          eventId: "e1",
+          memberId: "m-a",
+          status: "waitlisted",
+          waitlistPosition: 2,
+          createdAt: new Date("2026-01-01T00:00:00Z"),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0001",
+        userId: "u-a",
+      },
+      {
+        registration: {
+          id: "reg-b",
+          eventId: "e1",
+          memberId: "m-b",
+          status: "waitlisted",
+          waitlistPosition: 5,
+          createdAt: new Date("2026-01-02T00:00:00Z"),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0002",
+        userId: "u-b",
+      },
+      {
+        registration: {
+          id: "reg-c",
+          eventId: "e1",
+          memberId: "m-c",
+          status: "waitlisted",
+          waitlistPosition: 6,
+          createdAt: new Date("2026-01-03T00:00:00Z"),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0003",
+        userId: "u-c",
+      },
+      {
+        registration: {
+          id: "reg-ok",
+          eventId: "e1",
+          memberId: "m-ok",
+          status: "registered",
+          waitlistPosition: null,
+          createdAt: new Date("2026-01-01T00:00:00Z"),
+          checkedInAt: null,
+        },
+        membershipNumber: "LCC-0004",
+        userId: "u-ok",
+      },
+    ]);
+    store.findWaitlistedPeersByEvents.mockResolvedValue(
+      new Map([
+        [
+          "e1",
+          [
+            { id: "reg-a", waitlistPosition: 2, createdAt: new Date("2026-01-01") },
+            { id: "reg-b", waitlistPosition: 5, createdAt: new Date("2026-01-02") },
+            { id: "reg-c", waitlistPosition: 6, createdAt: new Date("2026-01-03") },
+          ],
+        ],
+      ]),
+    );
+    profiles.getDisplayNames.mockResolvedValue(
+      new Map([
+        ["u-a", "A"],
+        ["u-b", "B"],
+        ["u-c", "C"],
+        ["u-ok", "Ok"],
+      ]),
+    );
+    const { items } = await service.listParticipants("e1", {
+      id: "staff",
+    } as never);
+    expect(items.map((i) => i.waitlistPosition)).toEqual([1, 2, 3, null]);
+    expect(items.map((i) => i.userId)).toEqual(["u-a", "u-b", "u-c", "u-ok"]);
   });
 
   it("checkIn denies without checkin.verify", async () => {
@@ -364,6 +468,8 @@ describe("EventsService", () => {
     expect(items[0]?.cutoffAt).toBe("2030-12-31T18:00:00.000Z");
     expect(items[0]?.hostName).toBeNull();
     expect(items[0]?.myRegistration).toBeNull();
+    expect(items[0]?.capacity).toBeNull();
+    expect(items[0]?.registeredCount).toBe(0);
   });
 
   it("masks hidden catalog members in participantsPreview", async () => {
@@ -515,6 +621,12 @@ describe("EventsService", () => {
         ["u-noshow", "Никита Неявка"],
       ]),
     );
+    profiles.getVisibilityFlags.mockResolvedValue(
+      new Map([["u-noshow", { showInCatalog: true }]]),
+    );
+    ratingReads.listCurrentChromeByMemberIds.mockResolvedValue(
+      new Map([["m2", { rating: 1291, provisional: false }]]),
+    );
     matrix.allow.mockReturnValue(true);
     const detail = await service.getMember("e1", {
       id: "admin1",
@@ -525,7 +637,14 @@ describe("EventsService", () => {
       attendedCount: 1,
       noShowCount: 1,
     });
-    expect(detail.noShows).toEqual([{ displayName: "Никита Неявка" }]);
+    expect(detail.noShows).toEqual([
+      {
+        displayName: "Никита Неявка",
+        avatarUrl: null,
+        rating: 1291,
+        provisional: false,
+      },
+    ]);
     expect(matrix.allow).toHaveBeenCalledWith(expect.anything(), "checkin.verify", {
       eventId: "e1",
     });
@@ -667,18 +786,29 @@ describe("EventsService", () => {
         ["u-self", "Саша Свой"],
       ]),
     );
+    profiles.getVisibilityFlags.mockResolvedValue(
+      new Map([["u-self", { showInCatalog: true }]]),
+    );
+    ratingReads.listCurrentChromeByMemberIds.mockResolvedValue(
+      new Map([["m-self", { rating: 1200, provisional: true }]]),
+    );
     const detail = await service.getMember("e1", {
       id: "u-self",
       principal: { roles: [] },
     } as never);
-    expect(detail.noShows).toEqual([{ displayName: "Саша Свой" }]);
+    expect(detail.noShows).toEqual([
+      {
+        displayName: "Саша Свой",
+        avatarUrl: null,
+        rating: 1200,
+        provisional: true,
+      },
+    ]);
     expect(detail.completionSummary).toEqual({
       attendedCount: 0,
       noShowCount: 2,
     });
-    expect(profiles.getDisplayNames).not.toHaveBeenCalledWith(
-      expect.arrayContaining(["u-other"]),
-    );
+    expect(ratingReads.listCurrentChromeByMemberIds).toHaveBeenCalledWith(["m-self"]);
   });
 
   it("getMember returns empty no-shows and null summary before completed", async () => {

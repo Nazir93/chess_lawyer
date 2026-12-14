@@ -6,7 +6,10 @@ import { users } from "../../../db/schema/auth.js";
 import { memberships } from "../../../db/schema/membership.js";
 import { profiles } from "../../../db/schema/profiles.js";
 import type { AuthUser } from "../../access/index.js";
-import { isListedInCatalog, maskCatalogFields } from "../domain/catalog-visibility.js";
+import {
+  canReadCatalogMember,
+  maskCatalogFields,
+} from "../domain/catalog-visibility.js";
 import { MEMBER_RATING_PORT, type MemberRatingPort } from "./member-rating.port.js";
 
 const FALLBACK_RATING: MemberRatingSummary = {
@@ -123,7 +126,12 @@ export class CatalogService {
     if (
       !row ||
       row.membershipStatus !== "active" ||
-      (!admin && !isListedInCatalog(row.visibilityFlags))
+      !canReadCatalogMember({
+        viewerIsAdmin: admin,
+        viewerUserId: input.viewer.id,
+        targetUserId: input.userId,
+        visibilityFlags: row.visibilityFlags,
+      })
     ) {
       throw new NotFoundException({
         code: "catalog_member_not_found",

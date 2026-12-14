@@ -23,10 +23,14 @@ describe("visual parity primitives CSS (spec 0057)", () => {
     expect(ruleBody(".lcc-event-card__cover")).toMatch(/aspect-ratio:\s*16\s*\/\s*9/);
   });
 
-  it("keeps TabBar active glow without pill fill", () => {
-    const body = ruleBody(".lcc-tab--active");
-    expect(body).toMatch(/background:\s*transparent/);
-    expect(body).toMatch(/text-shadow/);
+  it("uses a floating frosted TabBar with a sliding thumb", () => {
+    const bar = ruleBody(".lcc-tab-bar");
+    expect(bar).toMatch(/border-radius:\s*999px/);
+    expect(bar).toMatch(/backdrop-filter:\s*blur\(/);
+    const thumb = ruleBody(".lcc-tab-bar__thumb");
+    expect(thumb).toMatch(/transition:\s*transform/);
+    const active = ruleBody(".lcc-tab--active");
+    expect(active).toMatch(/background:\s*transparent/);
   });
 
   it("medals top rating rows", () => {

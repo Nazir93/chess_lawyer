@@ -7,7 +7,8 @@ export const businessRuleSeeds: Array<{ code: string; value: unknown }> = [
   { code: "BR03", value: { maxFails: 5, windowHours: 1 } },
   { code: "BR04", value: { maxAgeHours: 24 } },
   { code: "BR05", value: { slidingDays: 30 } },
-  { code: "BR06", value: { absoluteHours: 8, idleMinutes: 30 } },
+  // Customer 2026-12-12: stay signed in for weeks; idle slides on activity (TZ BR06 was a proposal).
+  { code: "BR06", value: { absoluteHours: 720, idleMinutes: 20160 } },
   { code: "BR07", value: { ttlSeconds: 60 } },
   { code: "BR08", value: { defaultCutoffHoursBeforeStart: 24 } },
   { code: "BR09", value: { strategy: "fifo" } },

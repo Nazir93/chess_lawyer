@@ -23,7 +23,14 @@ export class BotSetupService implements OnModuleInit {
     }
 
     const appOrigin = this.config.get("APP_ORIGIN", { infer: true });
-    await this.bot.setChatMenuButton(appOrigin);
+    const menu = await this.bot.setChatMenuButton(appOrigin);
+    if (menu.ok) {
+      this.log.log(`Telegram menu button → ${appOrigin.replace(/\/$/, "")}`);
+    } else {
+      this.log.warn(
+        `Telegram setChatMenuButton failed: ${menu.description ?? "unknown"}`,
+      );
+    }
     await this.bot.setMyDescription(
       "Закрытый шахматный клуб юристов Москвы. Вступление только по приглашению администрации.",
     );
@@ -37,5 +44,8 @@ export class BotSetupService implements OnModuleInit {
     }
     const result = await this.bot.setWebhook(webhookUrl, secret);
     if (result.ok) this.log.log("Telegram webhook configured");
+    else {
+      this.log.warn(`Telegram setWebhook failed: ${result.description ?? "unknown"}`);
+    }
   }
 }

@@ -23,7 +23,7 @@ Canonical values live in `packages/ui/src/theme.css`. Names:
 **Spacing compact:** 4 6 10 12 20 28 40  
 **Radius:** sm 4 · md 8 · lg 12 · xl 16
 
-**Type:** Montserrat (UI) · Source Serif 4 (display) · rem scale · OFL in `packages/ui/fonts/`
+**Type:** Montserrat (UI + display) · rem scale · OFL in `packages/ui/fonts/`
 
 **TabBar icons (lucide):** Home · Calendar · Trophy · User
 

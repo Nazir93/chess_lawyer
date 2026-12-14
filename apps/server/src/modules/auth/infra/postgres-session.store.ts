@@ -55,27 +55,30 @@ export class PostgresSessionStore implements SessionStore {
       }
     }
 
-    // One active session per (user, client): revoke prior.
-    await this.db
-      .update(authSessions)
-      .set({ revokedAt: new Date() })
-      .where(
-        and(
-          eq(authSessions.userId, record.userId),
-          eq(authSessions.client, client),
-          isNull(authSessions.revokedAt),
-        ),
-      );
+    // One active session per (user, client): revoke prior + insert in one txn
+    // to avoid races on auth_sessions_active_user_client_uidx.
+    await this.db.transaction(async (tx) => {
+      await tx
+        .update(authSessions)
+        .set({ revokedAt: new Date() })
+        .where(
+          and(
+            eq(authSessions.userId, record.userId),
+            eq(authSessions.client, client),
+            isNull(authSessions.revokedAt),
+          ),
+        );
 
-    await this.db.insert(authSessions).values({
-      id: newId(),
-      userId: record.userId,
-      client,
-      tokenHash: record.id,
-      createdAt: record.createdAt,
-      expiresAt,
-      lastSeenAt: record.lastActiveAt,
-      revokedAt: null,
+      await tx.insert(authSessions).values({
+        id: newId(),
+        userId: record.userId,
+        client,
+        tokenHash: record.id,
+        createdAt: record.createdAt,
+        expiresAt,
+        lastSeenAt: record.lastActiveAt,
+        revokedAt: null,
+      });
     });
 
     // Opportunistic cleanup of expired rows.

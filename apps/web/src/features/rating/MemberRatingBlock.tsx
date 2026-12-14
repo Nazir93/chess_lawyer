@@ -5,6 +5,7 @@ import type {
   MemberTournamentHistoryItem,
 } from "@lcc/contracts";
 import { GameRow, MetricTiles, WdlBar } from "@lcc/ui";
+import { countFirstPlaces } from "./first-places.js";
 import { formatRatingDelta, gameScoreLabel, winRatePct } from "./format.js";
 import { showMemberRatingStats } from "./member-rating-visibility.js";
 
@@ -25,10 +26,13 @@ export function MemberRatingBlock({
   games?: MemberGameHistoryItem[];
   showMetrics?: boolean;
 }) {
-  const bestPlace = tournamentHistory
-    ?.map((item) => item.place)
-    .filter((p): p is number => p != null)
-    .sort((a, b) => a - b)[0];
+  const places =
+    tournamentHistory
+      ?.map((item) => item.place)
+      .filter((p): p is number => p != null) ?? [];
+  const bestPlace =
+    places.length > 0 ? [...places].sort((a, b) => a - b)[0] : undefined;
+  const medals = countFirstPlaces(places);
 
   const showStats = showMemberRatingStats({
     ratedGamesCount: rating.ratedGamesCount,
@@ -81,6 +85,11 @@ export function MemberRatingBlock({
                 </p>
               ) : null}
             </div>
+            {medals > 0 ? (
+              <p className="member-rating__medals">
+                {t("plurals.medals", { count: medals })}
+              </p>
+            ) : null}
           </div>
         </article>
       ) : null}

@@ -342,6 +342,13 @@ export const AdminLoginChallengeSchema = z.discriminatedUnion("status", [
 
 export type AdminLoginChallenge = z.infer<typeof AdminLoginChallengeSchema>;
 
+export const AdminPasswordLoginBodySchema = z.object({
+  login: z.string().min(1).max(120),
+  password: z.string().min(1).max(200),
+});
+
+export type AdminPasswordLoginBody = z.infer<typeof AdminPasswordLoginBodySchema>;
+
 export const AdminMfaSetupStartResponseSchema = z.object({
   otpauthUrl: z.string().min(1),
   secret: z.string().min(1),
@@ -556,6 +563,9 @@ export const HomeNextEventSchema = z.object({
   status: EventStatusSchema,
   startAt: z.string().datetime(),
   cutoffAt: z.string().datetime(),
+  /** Assumed: same as EventListItem so home EventCard can show seats / +N (S06·S08). */
+  capacity: z.number().int().nullable(),
+  registeredCount: z.number().int().nonnegative(),
   venueName: z.string().nullable(),
   regulation: z.string(),
   coverFileId: z.string().uuid().nullable(),
@@ -986,6 +996,12 @@ export type EventOrganizerPublic = z.infer<typeof EventOrganizerPublicSchema>;
 
 export const EventNoShowSchema = z.object({
   displayName: z.string(),
+  /** Catalog-visible avatar; null when hidden or missing. Assumed S09 parity. */
+  avatarUrl: z.string().nullable().optional(),
+  /** LCC rating when known; still shown for catalog-hidden members (like standings). */
+  rating: z.number().int().nullable().optional(),
+  /** Q04 provisional / «новичок» until enough rated games. */
+  provisional: z.boolean().optional(),
 });
 export type EventNoShow = z.infer<typeof EventNoShowSchema>;
 
@@ -1033,6 +1049,7 @@ export type MyEventsResponse = z.infer<typeof MyEventsResponseSchema>;
 export const EventParticipantSchema = z.object({
   registrationId: z.string().uuid(),
   memberId: z.string().uuid(),
+  userId: z.string().uuid(),
   membershipNumber: z.string(),
   displayName: z.string(),
   status: MyRegistrationSchema.shape.status,

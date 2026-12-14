@@ -33,6 +33,9 @@ export const envSchema = z
     CAPTCHA_BYPASS_TOKEN: z.string().default(""),
     PRIVACY_OPERATOR_PLACEHOLDER: z.string().default("Асланов Назир Имамудинович"),
     SUPERADMIN_TELEGRAM_IDS: z.string().default(""),
+    /** Staging/local only: upsert admin password for first SUPERADMIN_TELEGRAM_IDS. */
+    ADMIN_BOOTSTRAP_LOGIN: z.string().default(""),
+    ADMIN_BOOTSTRAP_PASSWORD: z.string().default(""),
     SESSION_COOKIE_SECURE: boolFromEnv,
     TELEGRAM_BOT_TOKEN: z.string().default(""),
     TELEGRAM_BOT_USERNAME: z.string().default(""),
