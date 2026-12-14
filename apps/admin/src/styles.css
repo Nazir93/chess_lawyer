@@ -1315,6 +1315,65 @@ code {
   justify-content: flex-start;
 }
 
+.results-status-banner {
+  padding: var(--lcc-space-3);
+  background: var(--admin-tone);
+  border-radius: var(--lcc-radius-md, 12px);
+}
+
+.results-status-banner p {
+  margin: 0;
+}
+
+.results-status-banner .muted {
+  margin-top: 0.35rem;
+}
+
+.results-desk {
+  display: grid;
+  gap: var(--lcc-space-4);
+}
+
+@media (min-width: 960px) {
+  .results-desk {
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.results-round-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.results-round-tab {
+  border: 1px solid var(--lcc-border-strong, #ccc);
+  background: transparent;
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  font: inherit;
+  cursor: pointer;
+}
+
+.results-round-tab--active {
+  background: var(--lcc-primary, #1f4d3a);
+  color: #fff;
+  border-color: transparent;
+}
+
+.results-standings-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.results-desk__actions {
+  flex-wrap: wrap;
+}
+
 .results-game-row {
   display: flex;
   flex-wrap: wrap;

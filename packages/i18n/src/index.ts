@@ -721,6 +721,13 @@ export const ru = {
     resultsSubmitted: "Отправлено на публикацию",
     resultsPublished: "Результаты опубликованы",
     resultsStatus: "Статус",
+    resultsStatusBannerHint:
+      "Сохранение партий после публикации снова переводит турнир в черновик. Сначала сохраните, затем validate → submit → publish.",
+    resultsRoundFilter: "Фильтр туров",
+    resultsRoundAll: "Все туры",
+    resultsRoundTab: "Тур {{n}}",
+    resultsRoundEmpty: "В этом туре пока нет партий",
+    resultsCsvFile: "Файл CSV",
     resultsGames: "Партии",
     resultsRound: "Тур",
     resultsBoard: "Доска",

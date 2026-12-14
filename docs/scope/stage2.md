@@ -513,17 +513,26 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
   - [x] Contracts + HTTP create ack strip (**AC-2**)
   - [x] Admin form preview, order, locked rating, privacy UI (**AC-1**, **AC-3**, **AC-4**, **AC-5**)
   - [x] i18n + OpenAPI + focused tests (**AC-5**)
-- [ ] Verify it: `/check verify 74`
-- [ ] Test it: `/test 74`
+- [ ] Verify it: `/check verify 74` (blocked: local admin MFA login; AC-2 schema proven runtime; UI surfaces in code)
+- [x] Test it: `/test 74` (contracts `create-event-body` + i18n parity keys)
 - [ ] Review it (fresh model): `/check review 74`
 - [ ] Document it: `/document 74`
 
-### 75. A08 ввод результатов турнира · planned · needs a decision
+### 75. A08 ввод результатов турнира · in-progress
 
 Экран ввода и правки партий/очков в админке (не только просмотр standings). CSV уже есть; нужен понятный UI как сосед итоговой таблицы.
 **Done when:** админ/организатор вводит результаты вечера без сырого JSON; validate/submit/publish остаются серверными; телефон пригоден для правки.
+**Spec:** [0074](../specs/0074-a08-results-desk.md)
 
-- [ ] Design it (spec): `/architect A08 ввод результатов`
+- [x] Design it (spec): `/architect A08 ввод результатов`
+- [x] Build it: `/develop 75`
+  - [x] Round filter desk (**AC-2**)
+  - [x] Standings preview parity + status/CSV (**AC-3**, **AC-5**)
+  - [x] Mobile CSS + docs/i18n/tests (**AC-4**, **AC-6**)
+- [ ] Verify it: `/check verify 75` (same MFA gate as 74 for local admin)
+- [ ] Test it: `/test 75`
+- [ ] Review it (fresh model): `/check review 75`
+- [ ] Document it: `/document 75`
 
 ### 76. S10 запись, waitlist и оффер · planned · needs a decision
 
