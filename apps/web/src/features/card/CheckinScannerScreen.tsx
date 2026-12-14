@@ -3,6 +3,7 @@ import { t } from "@lcc/i18n";
 import type { CheckinVerifyResponse } from "@lcc/contracts";
 import { AppHeader, Button, EmptyState } from "@lcc/ui";
 import { fetchMe, getEventTitle, verifyCheckin } from "./api.js";
+import { isGlobalAdmin, organizerEventIds } from "./checkin-organizer-events.js";
 
 type EventOption = { id: string; title: string };
 
@@ -23,15 +24,7 @@ export function CheckinScannerScreen({ onBack }: { onBack: () => void }) {
         setError(t("checkin.loadError"));
         return;
       }
-      const isAdmin = me.data.roles.some(
-        (r) =>
-          r.scopeType === "global" && (r.role === "admin" || r.role === "superadmin"),
-      );
-      const scoped = me.data.roles.filter(
-        (r) => r.role === "organizer" && r.scopeType === "event" && r.scopeId,
-      );
-      const ids = scoped.map((r) => r.scopeId!).filter(Boolean);
-      const unique = [...new Set(ids)];
+      const unique = organizerEventIds(me.data.roles);
       const options: EventOption[] = [];
       for (const id of unique) {
         const ev = await getEventTitle(id);
@@ -40,7 +33,7 @@ export function CheckinScannerScreen({ onBack }: { onBack: () => void }) {
           title: ev.ok ? ev.data.title : id.slice(0, 8),
         });
       }
-      if (isAdmin && options.length === 0) {
+      if (isGlobalAdmin(me.data.roles) && options.length === 0) {
         setError(t("checkin.adminPickHint"));
       }
       setEvents(options);

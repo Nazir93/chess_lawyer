@@ -530,7 +530,7 @@ Spec: [0063](../specs/0063-clock-custom-control/index.md).
   - [x] Standings preview parity + status/CSV (**AC-3**, **AC-5**)
   - [x] Mobile CSS + docs/i18n/tests (**AC-4**, **AC-6**)
 - [ ] Verify it: `/check verify 75` (same MFA gate as 74 for local admin)
-- [ ] Test it: `/test 75` (no dedicated ResultsPage unit suite yet; styles-parity covers CSS only)
+- [x] Test it: `/test 75` · `results-desk.test.ts` (round tabs + standing name)
 - [x] Review it (fresh model): `/check review 75`
 - [x] Document it: `/document 75` · CHANGELOG Unreleased (2026-12-14)
 
@@ -543,7 +543,7 @@ UX подтверждения записи, листа ожидания и та�
 - [x] Design it (spec): `/architect S10 запись waitlist оффер`
 - [x] Build it: `/develop 76`
 - [ ] Verify it: `/check verify 76`
-- [ ] Test it: `/test 76`
+- [x] Test it: `/test 76` · `offer-accept-error.test.ts` + i18n S10 keys
 - [x] Review it (fresh model): `/check review 76`
 - [x] Document it: `/document 76` · CHANGELOG Unreleased (2026-12-14)
 
@@ -556,7 +556,7 @@ UX подтверждения записи, листа ожидания и та�
 - [x] Design it (spec): `/architect S17 сканер QR`
 - [x] Build it: `/develop 77`
 - [ ] Verify it: `/check verify 77`
-- [ ] Test it: `/test 77`
+- [x] Test it: `/test 77` · `checkin-organizer-events.test.ts`
 - [x] Review it (fresh model): `/check review 77`
 - [x] Document it: `/document 77` · CHANGELOG Unreleased (2026-12-14)
 

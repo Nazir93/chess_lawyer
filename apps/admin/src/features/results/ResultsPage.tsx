@@ -16,6 +16,11 @@ import {
   submitTournament,
   validateTournament,
 } from "./api.js";
+import {
+  filterRowsByRound,
+  roundOptionsFrom,
+  standingDisplayName,
+} from "./results-desk.js";
 
 type DraftRow = {
   roundNo: string;
@@ -74,19 +79,6 @@ function eventStatusLabel(status: string): string {
   }
 }
 
-function standingName(
-  s: TournamentAdminDetail["standings"][number],
-  participants: EventParticipant[],
-): string {
-  if (s.displayName) {
-    return s.membershipNumber
-      ? `${s.membershipNumber} · ${s.displayName}`
-      : s.displayName;
-  }
-  const p = participants.find((x) => x.memberId === s.memberId);
-  return p ? `${p.membershipNumber} · ${p.displayName}` : s.memberId.slice(0, 8);
-}
-
 export function ResultsPage({
   initialEventId,
 }: {
@@ -110,26 +102,15 @@ export function ResultsPage({
     [events],
   );
 
-  const roundOptions = useMemo(() => {
-    const fromGames = rows
-      .map((r) => r.roundNo.trim())
-      .filter((n) => n !== "" && !Number.isNaN(Number(n)));
-    const planned = detail
-      ? Array.from({ length: Math.max(detail.tournament.rounds, 1) }, (_, i) =>
-          String(i + 1),
-        )
-      : [];
-    return Array.from(new Set([...planned, ...fromGames])).sort(
-      (a, b) => Number(a) - Number(b),
-    );
-  }, [rows, detail]);
+  const roundOptions = useMemo(
+    () => roundOptionsFrom(rows, detail?.tournament.rounds ?? null),
+    [rows, detail],
+  );
 
-  const visibleRows = useMemo(() => {
-    if (roundFilter === "all") return rows.map((row, idx) => ({ row, idx }));
-    return rows
-      .map((row, idx) => ({ row, idx }))
-      .filter(({ row }) => row.roundNo.trim() === roundFilter);
-  }, [rows, roundFilter]);
+  const visibleRows = useMemo(
+    () => filterRowsByRound(rows, roundFilter),
+    [rows, roundFilter],
+  );
 
   useEffect(() => {
     void (async () => {
@@ -481,7 +462,7 @@ export function ResultsPage({
                     <li key={s.memberId}>
                       <StandingsRow
                         rank={s.place}
-                        name={standingName(s, participants)}
+                        name={standingDisplayName(s, participants)}
                         rating={s.rating}
                         ratingDelta={s.ratingDelta}
                         pointsLabel={String(s.points)}

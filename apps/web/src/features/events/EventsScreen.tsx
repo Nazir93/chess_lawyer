@@ -39,6 +39,7 @@ import {
 import { deliverCalendarFile } from "./add-to-calendar.js";
 import { showEventRegisterCta } from "./event-card-cta.js";
 import { eventCardCtaLabel } from "./event-card-cta-label.js";
+import { offerAcceptErrorMessage } from "./offer-accept-error.js";
 import { showUpcomingStatusBadge } from "./event-list-chrome.js";
 import { toCardResultsTop } from "./past-results-top.js";
 import { spotsLabel, spotsRemainingLabel } from "./spots-label.js";
@@ -961,13 +962,7 @@ function RegistrationActions({
             void (async () => {
               const res = await acceptOffer(detail.id, mine.offerId!);
               if (!res.ok) {
-                onError(
-                  res.code === "offer_expired"
-                    ? t("events.offerExpired")
-                    : res.code === "event_full"
-                      ? t("events.fullError")
-                      : t("events.offerError"),
-                );
+                onError(offerAcceptErrorMessage(res.code));
                 return;
               }
               await refresh();

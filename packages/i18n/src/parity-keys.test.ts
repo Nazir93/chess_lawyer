@@ -39,6 +39,12 @@ describe("UI parity i18n keys (spec 0041)", () => {
     expect(t("trainers.mateNDoneTitle")).toMatch(/Мат в N/);
   });
 
+  it("exposes S10 registration confirm keys (spec 0075)", () => {
+    expect(t("events.registerConfirmed")).toMatch(/записаны/i);
+    expect(t("events.waitlistConfirmed", { position: 3 })).toMatch(/3/);
+    expect(t("events.offerExpired")).toMatch(/истекло/i);
+  });
+
   it("exposes trainers quiz keys (spec 0060)", () => {
     expect(t("trainers.quizTitle")).toBe("Эрудиция");
     expect(t("trainers.quizBlurb")).toMatch(/вопрос/i);
