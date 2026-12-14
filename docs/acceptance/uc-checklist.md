@@ -8,6 +8,8 @@
 
 **Re-smoke 2026-12-14 ~21:15 UTC:** host `https://app.lawyerchess.com` @ `de6be39`; demo «ближайшая встреча» cutoff extended (+2d) after 409 on unregister; setup SQL + smoke → **20/20 pass**.
 
+**Re-smoke 2026-12-14 ~22:10 UTC:** host `https://app.lawyerchess.com` @ `b27e9fd`; site rebuilt (no localhost); health `/live` `/ready` `/healthz` 200; setup SQL + smoke → **20/20 pass**.
+
 ## UC01 Вступление
 
 - [ ] **UC01-AC1** Администратор создаёт приглашение — pending (admin UI / Telegram)
