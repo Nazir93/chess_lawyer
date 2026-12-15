@@ -1,6 +1,9 @@
 # Production edge (spec 0031 AC-6). Domains are placeholders until Q21.
 {
 	email ops@lawyerchess.com
+	servers {
+		protocols h1 h2
+	}
 }
 
 (security_headers) {

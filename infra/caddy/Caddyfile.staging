@@ -1,6 +1,11 @@
 # Staging edge on lawyerchess.com (Q21). Same VPS as before; no sslip hosts.
 {
 	email ops@lawyerchess.com
+	# Compose maps TCP 443 only unless udp is published; Alt-Svc h3 breaks
+	# Mini App / some clients (connection closed). Stick to h1/h2.
+	servers {
+		protocols h1 h2
+	}
 }
 
 (compress) {
