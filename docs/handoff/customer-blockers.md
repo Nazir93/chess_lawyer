@@ -42,7 +42,7 @@
 
 ### Q17 — Хостинг и S3 в РФ
 
-**Staging VPS:** да — `85.198.87.91`, стек `compose.staging.sslip.yml` в `/opt/lcc/` (legacy compose name), хосты **lawyerchess.com**. Repo `/opt/lcc/repo` @ `b27e9fd` (2026-12-14). Сайт: при сборке обязательно `PUBLIC_SITE_ORIGIN=https://lawyerchess.com`, `PUBLIC_API_BASE=https://app.lawyerchess.com`, `PUBLIC_APP_ORIGIN=https://app.lawyerchess.com`, `PUBLIC_TELEGRAM_BOT_USERNAME` (иначе localhost в HTML — DEF-003).  
+**Staging VPS:** да — `85.198.87.91`, стек `compose.staging.sslip.yml` в `/opt/lcc/` (legacy compose name), хосты **lawyerchess.com**. Repo `/opt/lcc/repo` @ `4b0309a` (2026-12-15). Webhook бота → `https://app.lawyerchess.com/v1/telegram/webhook` (ok, pending=0). Login Widget Domain в BotFather ещё не `app.lawyerchess.com` (**Bot domain invalid**). Сайт: при сборке обязательно `PUBLIC_SITE_ORIGIN=https://lawyerchess.com`, `PUBLIC_API_BASE=https://app.lawyerchess.com`, `PUBLIC_APP_ORIGIN=https://app.lawyerchess.com`, `PUBLIC_TELEGRAM_BOT_USERNAME` (иначе localhost в HTML — DEF-003).  
 **Файлы на staging:** локальный volume API (`FILES_LOCAL_DIR`), не отдельный S3.  
 **Production VPS / S3 бакеты для боя:** ещё не зафиксированы (нужны до боевого выката и акта).  
 **Дата обновления:** 2026-12-10

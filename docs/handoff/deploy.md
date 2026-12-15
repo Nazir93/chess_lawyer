@@ -4,14 +4,15 @@
 
 ## Скрипты
 
-| Шаг                       | Команда / файл                                 |
-| ------------------------- | ---------------------------------------------- |
-| Миграции (deploy)         | `infra/scripts/migrate.sh`                     |
-| Выкат образов по digest   | `infra/scripts/deploy.sh`                      |
-| Секреты                   | [docs/ops/secrets.md](../ops/secrets.md)       |
-| Доступы / least privilege | [docs/ops/access.md](../ops/access.md)         |
-| Бэкап / restore           | [docs/ops/restore.md](../ops/restore.md)       |
-| Мониторинг                | [docs/ops/monitoring.md](../ops/monitoring.md) |
+| Шаг                       | Команда / файл                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------- |
+| Миграции (deploy)         | `infra/scripts/migrate.sh`                                                          |
+| Выкат образов по digest   | `infra/scripts/deploy.sh`                                                           |
+| Staging: пересборка сайта | `infra/scripts/rebuild-staging-site.sh` (PUBLIC_* bake-in; без localhost — DEF-003) |
+| Секреты                   | [docs/ops/secrets.md](../ops/secrets.md)                                            |
+| Доступы / least privilege | [docs/ops/access.md](../ops/access.md)                                              |
+| Бэкап / restore           | [docs/ops/restore.md](../ops/restore.md)                                            |
+| Мониторинг                | [docs/ops/monitoring.md](../ops/monitoring.md)                                      |
 
 Compose: `infra/compose/compose.staging.yml`, `compose.production.yml`. Caddy: `infra/caddy/`.
 

@@ -24,4 +24,5 @@ Fresh pass 2026-12-14: staging HEAD `b27e9fd`; API smoke **20/20** on `app.lawye
 - Load: `docs/ops/load-results.md` + VPS `/tmp/k6-mixed-9.txt`, `/tmp/k6-mixed-100.txt`, `/tmp/k6-concurrent-200.txt`, `/tmp/k6-register-peak.txt`
 - Defects: `docs/acceptance/defects.md` (DEF-001…003 **verified fixed**; no open critical/high)
 - Site bake-in: rebuild `lcc/site:sslip` 2026-12-14 with `PUBLIC_SITE_ORIGIN` / `PUBLIC_API_BASE` / bot username (DEF-003)
-- Browser: `https://app.lawyerchess.com` login shell renders; Login Widget button may stay blank until BotFather Domain = `app.lawyerchess.com`
+- Browser: `https://app.lawyerchess.com` login shell renders; Login Widget → **Bot domain invalid** until BotFather Domain = `app.lawyerchess.com` (bot username baked; webhook already correct 2026-12-15)
+- Bot API: `getWebhookInfo` url=`https://app.lawyerchess.com/v1/telegram/webhook`, pending=0, last_error=None; `getMe`=@Code1618bot

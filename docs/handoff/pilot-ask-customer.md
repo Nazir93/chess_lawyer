@@ -11,9 +11,10 @@
 2. **Production**
    - отдельный VPS (или подтверждение, что бой = этот же контур — тогда зафиксировать письменно);
    - S3 / object storage в РФ для файлов и бэкапов (сейчас на staging локальный volume).
-3. **BotFather**
-   - Domain = `app.lawyerchess.com` подтверждён;
-   - Menu Button / webhook смотрят на staging или на будущий бой (явно).
+3. **BotFather** (`@Code1618bot`)
+   - **Domain** = `app.lawyerchess.com` (обязательно: сейчас виджет на голом браузере пишет **Bot domain invalid**);
+   - webhook уже `https://app.lawyerchess.com/v1/telegram/webhook` (проверено 2026-12-15);
+   - Menu Button URL = `https://app.lawyerchess.com` (подтвердить глазами в BotFather).
 
 ## Желательно до акта (device matrix)
 
@@ -30,3 +31,21 @@
 - dry-run AC-1;
 - k6 / API smoke (см. `docs/acceptance/`, `docs/ops/`);
 - admin desk (фича 73) и reference gaps 74–79 на `main`.
+
+## Черновик сообщения заказчику
+
+Тема: Lawyer Chess Club — что нужно для акта приёмки
+
+Здравствуйте.
+
+Staging клуба работает на lawyerchess.com (вымышленные данные, приёмка). Чтобы подписать акт, нужны ответы ниже.
+
+1. Контакты клуба для сайта: телефон и/или email и/или адрес (или явная формулировка «контактов пока не публикуем»).
+2. Ссылка на Telegram-канал — или «канала не будет».
+3. Метрика / Вебмастер / Search Console: доступы сейчас, или «позже, индексацию не включать».
+4. Production: отдельный VPS + S3 в РФ, или письменное подтверждение, что бой = текущий контур 85.198.87.91.
+5. BotFather: Domain = app.lawyerchess.com; Menu Button и webhook — на staging или на будущий бой (явно).
+
+С нашей стороны готовы: dry-run, API smoke 20/20, нагрузка k6, desk админки, публичный сайт без localhost, noindex пока Q33 не закрыт.
+
+Готовы созвониться на 15 минут и закрыть пункты вживую.
