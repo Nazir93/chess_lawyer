@@ -648,9 +648,7 @@ export function EventsPage({
                   </button>
                 ) : null}
                 {canManage &&
-                (ev.status === "draft" ||
-                  ev.status === "published" ||
-                  ev.status === "registration_closed") ? (
+                (ev.status === "published" || ev.status === "registration_closed") ? (
                   <button type="button" onClick={() => void onCancel(ev.id)}>
                     {t("admin.eventsCancel")}
                   </button>

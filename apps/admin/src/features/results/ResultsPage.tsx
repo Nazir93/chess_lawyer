@@ -119,7 +119,11 @@ export function ResultsPage({
         setError(t("admin.eventsLoadError"));
         return;
       }
-      setEvents(res.data.items);
+      setEvents(
+        res.data.items.filter(
+          (ev) => ev.status !== "cancelled" && ev.type === "tournament",
+        ),
+      );
       if (initialEventId) {
         void openEvent(initialEventId);
       }

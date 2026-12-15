@@ -75,15 +75,27 @@ export function VenuesPage() {
   async function onUpload(file: File | null) {
     if (!file) return;
     setError(null);
+    const mime = file.type;
+    if (mime !== "image/jpeg" && mime !== "image/png" && mime !== "image/webp") {
+      setError(t("admin.venuesUploadTypeError"));
+      return;
+    }
+    const maxBytes = 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setError(t("admin.venuesUploadTooLarge"));
+      return;
+    }
     setUploading(true);
     try {
-      const { mime, contentBase64 } = await fileToBase64(file);
-      const res = await uploadVenueCover(mime, contentBase64);
+      const { mime: encodedMime, contentBase64 } = await fileToBase64(file);
+      const res = await uploadVenueCover(encodedMime, contentBase64);
       if (!res.ok) {
         setError(
-          res.code
-            ? `${t("admin.venuesUploadError")} (${res.status}: ${res.code})`
-            : t("admin.venuesUploadError"),
+          res.status === 413
+            ? t("admin.venuesUploadTooLarge")
+            : res.code
+              ? `${t("admin.venuesUploadError")} (${res.status}: ${res.code})`
+              : t("admin.venuesUploadError"),
         );
         return;
       }

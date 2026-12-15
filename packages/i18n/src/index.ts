@@ -612,6 +612,8 @@ export const ru = {
     venuesArchived: "В архиве",
     venuesActionError: "Не удалось сохранить площадку",
     venuesUploadError: "Не удалось загрузить фото",
+    venuesUploadTooLarge: "Файл слишком большой, максимум 10 МБ",
+    venuesUploadTypeError: "Нужен JPEG, PNG или WebP",
     venuesShowArchived: "Показать архив",
     eventsTitle: "Мероприятия",
     eventsEmpty: "Пока нет мероприятий",
@@ -1085,6 +1087,7 @@ export const ru = {
     pwaDismiss: "Скрыть",
     avatarSaved: "Фото обновлено",
     avatarError: "Не удалось обновить фото",
+    avatarTooLarge: "Файл слишком большой, максимум 10 МБ",
     avatarTypeError: "Нужен файл JPEG, PNG или WebP",
   },
   inbox: {

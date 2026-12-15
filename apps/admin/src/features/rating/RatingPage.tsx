@@ -79,7 +79,13 @@ export function RatingPage() {
         listAdminEvents(),
         listAllActiveMembers(),
       ]);
-      if (eventsRes.ok) setTournaments(eventsRes.data.items);
+      if (eventsRes.ok) {
+        setTournaments(
+          eventsRes.data.items.filter(
+            (ev) => ev.status !== "cancelled" && ev.type === "tournament",
+          ),
+        );
+      }
       if (membersRes.ok) {
         const map: Record<string, string> = {};
         for (const m of membersRes.data.items) {

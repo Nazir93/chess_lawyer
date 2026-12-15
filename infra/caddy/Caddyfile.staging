@@ -35,6 +35,10 @@
 	# reliably cleared by a later `header -X-Frame-Options`, and Telegram Web
 	# embeds the Mini App in an iframe (frame-ancestors below).
 	import compress
+	# Avatar/cover JSON is base64; Nest allows 15mb — keep edge in sync.
+	request_body {
+		max_size 15MB
+	}
 	header {
 		Strict-Transport-Security "max-age=31536000; includeSubDomains"
 		X-Content-Type-Options "nosniff"
@@ -100,6 +104,9 @@ app.lawyerchess.com {
 
 admin.lawyerchess.com {
 	import security_headers
+	request_body {
+		max_size 15MB
+	}
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
 	header X-Robots-Tag "noindex, nofollow"
 

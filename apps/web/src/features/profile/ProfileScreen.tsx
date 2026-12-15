@@ -222,6 +222,11 @@ export function ProfileScreen({
       setToast(t("profile.avatarTypeError"));
       return;
     }
+    const maxBytes = 10 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setToast(t("profile.avatarTooLarge"));
+      return;
+    }
     const buffer = await file.arrayBuffer();
     const bytes = new Uint8Array(buffer);
     let binary = "";
@@ -231,7 +236,9 @@ export function ProfileScreen({
     const contentBase64 = btoa(binary);
     const res = await uploadAvatar({ mime, contentBase64 });
     if (!res.ok) {
-      setToast(t("profile.avatarError"));
+      setToast(
+        res.status === 413 ? t("profile.avatarTooLarge") : t("profile.avatarError"),
+      );
       return;
     }
     setProfile(res.data);

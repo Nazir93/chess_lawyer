@@ -1,19 +1,30 @@
 import "reflect-metadata";
 import { ConsoleLogger } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
-import { NodeAdapter } from "@nestjs/platform-node";
+import { type NestNodeApplication, NodeAdapter } from "@nestjs/platform-node";
 import { DrainService, LOG_REDACT_PATHS } from "./infra/observability/index.js";
 import "./modules/auth/auth-types.js";
 import { AppApiModule } from "./app.api.module.js";
 
+/** Base64 of a 10 MiB image is ~13.3 MiB; leave headroom for JSON wrapper. */
+const JSON_BODY_LIMIT = "15mb";
+
 async function bootstrap() {
-  const app = await NestFactory.create(AppApiModule, new NodeAdapter(), {
-    logger: new ConsoleLogger({
-      json: true,
-      logLevels: ["log", "warn", "error", "fatal"],
-      redact: [...LOG_REDACT_PATHS],
-    }),
-  });
+  const app = await NestFactory.create<NestNodeApplication>(
+    AppApiModule,
+    new NodeAdapter(),
+    {
+      logger: new ConsoleLogger({
+        json: true,
+        logLevels: ["log", "warn", "error", "fatal"],
+        redact: [...LOG_REDACT_PATHS],
+      }),
+    },
+  );
+
+  // Default Node/Express parser is 100kb — avatar/cover base64 hits 413 otherwise.
+  app.useBodyParser("json", { limit: JSON_BODY_LIMIT });
+  app.useBodyParser("urlencoded", { limit: JSON_BODY_LIMIT });
 
   // Assumed 1 hop behind Caddy (spec 0005). Express-style adapters honor this;
   // ThrottlerModule.getTracker also reads X-Forwarded-For.

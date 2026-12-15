@@ -30,6 +30,9 @@
 
 app.lawyerchess.com {
 	import security_headers
+	request_body {
+		max_size 15MB
+	}
 	# Mini App must be frameable by Telegram Web (do not set X-Frame-Options DENY here)
 	header -X-Frame-Options
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self' https://telegram.org; connect-src 'self'; frame-ancestors https://web.telegram.org https://webk.telegram.org https://webz.telegram.org; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'"
@@ -58,6 +61,9 @@ app.lawyerchess.com {
 
 admin.lawyerchess.com {
 	import security_headers
+	request_body {
+		max_size 15MB
+	}
 	header Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'"
 	header X-Robots-Tag "noindex, nofollow"
 	header X-Frame-Options "DENY"
