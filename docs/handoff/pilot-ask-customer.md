@@ -11,10 +11,11 @@
 2. **Production**
    - отдельный VPS (или подтверждение, что бой = этот же контур — тогда зафиксировать письменно);
    - S3 / object storage в РФ для файлов и бэкапов (сейчас на staging локальный volume).
-3. **BotFather** (`@Code1618bot`)
-   - **Domain** = `app.lawyerchess.com` (обязательно: сейчас виджет на голом браузере пишет **Bot domain invalid**);
-   - webhook уже `https://app.lawyerchess.com/v1/telegram/webhook` (проверено 2026-12-15);
-   - Menu Button URL = `https://app.lawyerchess.com` (подтвердить глазами в BotFather).
+3. **Боевой бот** (сейчас на стенде тестовый `@Code1618bot` — его меняем)
+   - Создать/выбрать **постоянного** бота клуба в BotFather.
+   - Для **него** (не для тестового): Domain = `app.lawyerchess.com`; Menu Button = `https://app.lawyerchess.com`; webhook = `https://app.lawyerchess.com/v1/telegram/webhook`.
+   - Передать инженеру: `TELEGRAM_BOT_TOKEN` + `TELEGRAM_BOT_USERNAME` → обновим env, пересоберём web/site, перерегистрируем webhook.
+   - На тестовом боте Domain чинить необязательно, если он скоро выключается.
 
 ## Желательно до акта (device matrix)
 
@@ -44,7 +45,7 @@ Staging клуба работает на lawyerchess.com (вымышленные
 2. Ссылка на Telegram-канал — или «канала не будет».
 3. Метрика / Вебмастер / Search Console: доступы сейчас, или «позже, индексацию не включать».
 4. Production: отдельный VPS + S3 в РФ, или письменное подтверждение, что бой = текущий контур 85.198.87.91.
-5. BotFather: Domain = app.lawyerchess.com; Menu Button и webhook — на staging или на будущий бой (явно).
+5. Боевой бот (не тестовый @Code1618bot): username + token; в BotFather Domain/Menu Button/webhook на app.lawyerchess.com.
 
 С нашей стороны готовы: dry-run, API smoke 20/20, нагрузка k6, desk админки, публичный сайт без localhost, noindex пока Q33 не закрыт.
 

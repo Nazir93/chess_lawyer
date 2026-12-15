@@ -295,11 +295,13 @@ export const ru = {
       EVENT_COMPLETE: "Завершение мероприятия",
       EVENT_ANNOUNCE: "Анонс мероприятия",
       REGISTRATION_CREATE: "Запись на мероприятие",
+      REGISTRATION_CANCEL: "Отмена записи",
       ONSITE_REGISTER: "Запись на месте",
       TOURNAMENT_SUBMIT: "Отправка результатов",
       LEAD_CREATE: "Новая заявка интереса",
       LEAD_STATUS: "Статус заявки интереса",
       VENUE_ARCHIVE: "Архив площадки",
+      ADMIN_MFA_FAIL: "Неудачная проверка 2FA",
     },
     auditRoleUserId: "Участник",
     auditRoleKind: "Роль",
@@ -358,6 +360,7 @@ export const ru = {
       BR09: {
         title: "Лист ожидания",
         strategy: "Стратегия",
+        strategyFifo: "Очередь (кто раньше встал)",
       },
       BR10: {
         title: "Предложение места с листа",
@@ -370,6 +373,7 @@ export const ru = {
       BR12: {
         title: "LCC Rating",
         engine: "Движок",
+        engineLccElo: "Внутренний LCC Elo",
         startRating: "Стартовый рейтинг",
       },
       BR13: {
@@ -670,9 +674,10 @@ export const ru = {
     eventsUnpublish: "Снять с публикации",
     eventsUnpublishConfirm:
       "Снять с публикации = отмена по ТЗ (возврат в черновик не предусмотрен). Укажите причину.",
-    eventsDeleteDraft: "Удалить черновик",
+    eventsDeleteDraft: "Отменить черновик",
     eventsDeleteDraftConfirm:
-      "Удалить тестовый черновик? Событие будет отменено (статус «Отменено»).",
+      "Отменить тестовый черновик? Жёсткого удаления нет: статус станет «Отменено», из обычного списка пропадёт.",
+    eventsFilterActive: "Активные (без отменённых)",
     eventsComplete: "Завершить",
     eventsAnnounce: "Разослать анонс",
     eventsAnnounceConfirm:
@@ -681,7 +686,7 @@ export const ru = {
     eventsCancelPrompt: "Причина отмены",
     eventsActionError: "Не удалось выполнить действие",
     eventsFilterStatus: "Статус",
-    eventsFilterAll: "Все",
+    eventsFilterAll: "Все статусы",
     eventsTimeMskSuffix: "МСК",
     eventsCheckinTitle: "Явка",
     eventsCheckinOpen: "Явка и участники",

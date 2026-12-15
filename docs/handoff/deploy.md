@@ -24,6 +24,15 @@ Compose: `infra/compose/compose.staging.yml`, `compose.production.yml`. Caddy: `
 
 ## Post-handover ротация
 
+### Смена бота (тест → бой)
+
+1. BotFather: Domain = `app.lawyerchess.com`, Menu Button = `https://app.lawyerchess.com`.
+2. В staging/production env: `TELEGRAM_BOT_TOKEN`, `TELEGRAM_BOT_USERNAME`.
+3. Пересобрать `web` с `VITE_TELEGRAM_BOT_USERNAME` и сайт (`rebuild-staging-site.sh`).
+4. `setWebhook` на `https://app.lawyerchess.com/v1/telegram/webhook` (секрет из env).
+5. Проверить Login Widget на `app.lawyerchess.com` и `/start` у нового бота.
+6. Старый тестовый токен отозвать в BotFather.
+
 После передачи репозитория и доступов заказчику рекомендуется ротация:
 
 1. `TELEGRAM_BOT_TOKEN`

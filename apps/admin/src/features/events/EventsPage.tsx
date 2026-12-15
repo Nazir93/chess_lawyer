@@ -121,7 +121,12 @@ export function EventsPage({
       setError(t("admin.eventsLoadError"));
       return;
     }
-    setItems(ev.data.items);
+    // Default list hides cancelled clutter (cancel ≠ hard delete; filter «Отменено» still works).
+    setItems(
+      statusFilter
+        ? ev.data.items
+        : ev.data.items.filter((row) => row.status !== "cancelled"),
+    );
     if (vn.ok) {
       const active = vn.data.items.filter((v) => !v.archivedAt);
       setVenues(active);
@@ -352,7 +357,7 @@ export function EventsPage({
       <label className="admin-field">
         {t("admin.eventsFilterStatus")}
         <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="">{t("admin.eventsFilterAll")}</option>
+          <option value="">{t("admin.eventsFilterActive")}</option>
           <option value="draft">{t("status.event.draft")}</option>
           <option value="published">{t("status.event.published")}</option>
           <option value="registration_closed">

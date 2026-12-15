@@ -41,8 +41,13 @@ const JOURNAL_ACTIONS = [
   "AUDIT_READ",
   "INVITE_ISSUE",
   "EVENT_PUBLISH",
+  "EVENT_CANCEL",
   "BROADCAST_SEND",
   "CHECKIN",
+  "REGISTRATION_CREATE",
+  "REGISTRATION_CANCEL",
+  "ADMIN_MFA_FAIL",
+  "ADMIN_MFA_ENROLL",
 ] as const;
 
 export function AuditSettingsPage({

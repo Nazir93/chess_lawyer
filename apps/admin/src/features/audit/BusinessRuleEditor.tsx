@@ -164,6 +164,18 @@ function asRecord(value: unknown): Record<string, unknown> {
   return {};
 }
 
+function humanReadonlyValue(code: string, key: string, raw: unknown): string {
+  if (raw == null || raw === "") return "—";
+  const text = String(raw);
+  if (code === "BR09" && key === "strategy" && text === "fifo") {
+    return t("admin.br.BR09.strategyFifo");
+  }
+  if (code === "BR12" && key === "engine" && text === "lcc_elo") {
+    return t("admin.br.BR12.engineLccElo");
+  }
+  return text;
+}
+
 function summarize(code: string, value: unknown): string {
   const meta = RULE_META[code];
   const rec = asRecord(value);
@@ -177,6 +189,9 @@ function summarize(code: string, value: unknown): string {
       }
       if (f.kind === "numberArray") {
         return `${label}: ${Array.isArray(raw) ? raw.join(", ") : "—"}`;
+      }
+      if (f.kind === "readonly") {
+        return `${label}: ${humanReadonlyValue(code, f.key, raw)}`;
       }
       return `${label}: ${raw ?? "—"}`;
     })
@@ -276,7 +291,7 @@ export function BusinessRuleEditor({ code, value, onSave, onCancel }: Props) {
         if (field.kind === "readonly") {
           return (
             <p key={field.key} className="muted">
-              {t(field.labelKey)}: {String(current ?? "—")}
+              {t(field.labelKey)}: {humanReadonlyValue(code, field.key, current)}
             </p>
           );
         }

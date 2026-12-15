@@ -24,4 +24,9 @@ describe("auditActionLabel (AC-7)", () => {
   it("labels AUDIT_READ when the journal is filtered (AC-7)", () => {
     expect(auditActionLabel("AUDIT_READ")).toBe("Чтение журнала");
   });
+
+  it("labels REGISTRATION_CANCEL and ADMIN_MFA_FAIL in Russian", () => {
+    expect(auditActionLabel("REGISTRATION_CANCEL")).toBe("Отмена записи");
+    expect(auditActionLabel("ADMIN_MFA_FAIL")).toBe("Неудачная проверка 2FA");
+  });
 });
