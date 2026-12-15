@@ -171,7 +171,12 @@ export class NotifyDispatchService {
       } else {
         const markup = {
           inline_keyboard: [
-            [{ text: "Открыть приложение", web_app: { url: appOrigin } }],
+            [
+              {
+                text: "Открыть приложение",
+                web_app: { url: appOrigin.replace(/\/$/, "") },
+              },
+            ],
           ],
         };
         let result = await this.bot.sendMessage({

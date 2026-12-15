@@ -148,7 +148,12 @@ export class ApplicationOutboxConsumer {
       text,
       replyMarkup: {
         inline_keyboard: [
-          [{ text: "Открыть приложение", web_app: { url: appOrigin } }],
+          [
+            {
+              text: "Открыть приложение",
+              web_app: { url: appOrigin.replace(/\/$/, "") },
+            },
+          ],
         ],
       },
     });

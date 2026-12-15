@@ -114,8 +114,9 @@ export class TelegramWebhookService {
       ]
         .filter(Boolean)
         .join("\n");
+      const openUrl = appOrigin.replace(/\/$/, "");
       const keyboard = {
-        inline_keyboard: [[{ text: "Открыть вечер", web_app: { url: appOrigin } }]],
+        inline_keyboard: [[{ text: "Открыть вечер", web_app: { url: openUrl } }]],
       };
       // Cover photos stay behind auth; Telegram cannot fetch them. Text card only
       // until a signed public upload path exists (spec 0077 Assumed).
@@ -131,10 +132,11 @@ export class TelegramWebhookService {
 }
 
 function startKeyboard(appOrigin: string, handoffUrl: string | null) {
+  const openUrl = appOrigin.replace(/\/$/, "");
   const rows: Array<Array<Record<string, unknown>>> = [];
   if (handoffUrl) {
     rows.push([{ text: "Войти по ссылке", url: handoffUrl }]);
   }
-  rows.push([{ text: "Открыть Mini App", web_app: { url: appOrigin } }]);
+  rows.push([{ text: "Открыть Mini App", web_app: { url: openUrl } }]);
   return { inline_keyboard: rows };
 }

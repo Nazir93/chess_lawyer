@@ -40,18 +40,32 @@ describe("getInitData", () => {
     ).toBe("auth_date=1&hash=ab&user=%7B%7D");
   });
 
-  it("calls ready when available", () => {
-    let called = false;
+  it("calls ready and expand when available", () => {
+    let ready = false;
+    let expanded = false;
+    let fullscreen = false;
     (globalThis as { window?: unknown }).window = {
       Telegram: {
         WebApp: {
           ready() {
-            called = true;
+            ready = true;
+          },
+          expand() {
+            expanded = true;
+          },
+          isVersionAtLeast: () => true,
+          requestFullscreen() {
+            fullscreen = true;
+          },
+          onEvent() {
+            /* subscribe */
           },
         },
       },
     };
     notifyTelegramReady();
-    expect(called).toBe(true);
+    expect(ready).toBe(true);
+    expect(expanded).toBe(true);
+    expect(fullscreen).toBe(true);
   });
 });
