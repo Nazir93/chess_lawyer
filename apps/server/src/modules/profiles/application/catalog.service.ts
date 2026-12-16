@@ -7,7 +7,7 @@ import { memberships } from "../../../db/schema/membership.js";
 import { profiles } from "../../../db/schema/profiles.js";
 import type { AuthUser } from "../../access/index.js";
 import {
-  canReadCatalogMember,
+  canOpenCatalogDetail,
   maskCatalogFields,
 } from "../domain/catalog-visibility.js";
 import { MEMBER_RATING_PORT, type MemberRatingPort } from "./member-rating.port.js";
@@ -125,8 +125,8 @@ export class CatalogService {
     const admin = viewerIsAdmin(input.viewer);
     if (
       !row ||
-      row.membershipStatus !== "active" ||
-      !canReadCatalogMember({
+      !canOpenCatalogDetail({
+        membershipStatus: row.membershipStatus,
         viewerIsAdmin: admin,
         viewerUserId: input.viewer.id,
         targetUserId: input.userId,

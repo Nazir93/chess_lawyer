@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  canOpenCatalogDetail,
   canReadCatalogMember,
   isListedInCatalog,
   maskCatalogFields,
@@ -89,6 +90,46 @@ describe("canReadCatalogMember (Q03 self history)", () => {
         viewerUserId: "admin",
         targetUserId: "u1",
         visibilityFlags: { showInCatalog: false },
+      }),
+    ).toBe(true);
+  });
+});
+
+describe("canOpenCatalogDetail (0072 AC-3 admin dossier)", () => {
+  it("allows admin to open suspended and terminated members", () => {
+    for (const membershipStatus of ["suspended", "terminated"] as const) {
+      expect(
+        canOpenCatalogDetail({
+          membershipStatus,
+          viewerIsAdmin: true,
+          viewerUserId: "admin",
+          targetUserId: "u1",
+          visibilityFlags: { showInCatalog: true },
+        }),
+      ).toBe(true);
+    }
+  });
+
+  it("blocks non-admin from non-active members", () => {
+    expect(
+      canOpenCatalogDetail({
+        membershipStatus: "suspended",
+        viewerIsAdmin: false,
+        viewerUserId: "u2",
+        targetUserId: "u1",
+        visibilityFlags: { showInCatalog: true },
+      }),
+    ).toBe(false);
+  });
+
+  it("allows non-admin for active listed members", () => {
+    expect(
+      canOpenCatalogDetail({
+        membershipStatus: "active",
+        viewerIsAdmin: false,
+        viewerUserId: "u2",
+        targetUserId: "u1",
+        visibilityFlags: {},
       }),
     ).toBe(true);
   });

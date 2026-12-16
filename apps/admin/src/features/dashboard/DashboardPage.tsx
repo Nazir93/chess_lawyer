@@ -3,7 +3,8 @@ import { formatDateTime, t } from "@lcc/i18n";
 import type { AdminDashboardAction, AdminDashboardResponse } from "@lcc/contracts";
 import { fetchAdminDashboard } from "./api.js";
 
-export type DashboardNavigateHint = "applications" | "leads" | "results" | "events";
+export type DashboardNavigateHint =
+  "applications" | "leads" | "results" | "events" | "members";
 
 export function DashboardPage({
   onNavigate,
@@ -62,7 +63,11 @@ export function DashboardPage({
           role="group"
           aria-label={t("admin.dashboardTitle")}
         >
-          <Kpi label={t("admin.dashboardKpiMembers")} value={data.kpis.activeMembers} />
+          <Kpi
+            label={t("admin.dashboardKpiMembers")}
+            value={data.kpis.activeMembers}
+            onClick={() => onNavigate("members")}
+          />
           <Kpi
             label={t("admin.dashboardKpiApplications")}
             value={data.kpis.applicationsInReview}

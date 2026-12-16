@@ -168,6 +168,10 @@ export function AdminShell({
       go("leads");
       return;
     }
+    if (hint === "members") {
+      go("members");
+      return;
+    }
     if (hint === "results") {
       go("results", { focusId: eventId });
       return;

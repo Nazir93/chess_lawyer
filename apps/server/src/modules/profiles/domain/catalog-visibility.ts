@@ -56,3 +56,24 @@ export function canReadCatalogMember(opts: {
   if (opts.viewerUserId === opts.targetUserId) return true;
   return isListedInCatalog(opts.visibilityFlags);
 }
+
+/**
+ * Public catalog is active + listed only.
+ * Admin dossier (0072 AC-3) may open suspended/terminated members.
+ */
+export function canOpenCatalogDetail(opts: {
+  membershipStatus: string | null | undefined;
+  viewerIsAdmin: boolean;
+  viewerUserId: string;
+  targetUserId: string;
+  visibilityFlags: unknown;
+}): boolean {
+  if (!opts.membershipStatus) return false;
+  if (!opts.viewerIsAdmin && opts.membershipStatus !== "active") return false;
+  return canReadCatalogMember({
+    viewerIsAdmin: opts.viewerIsAdmin,
+    viewerUserId: opts.viewerUserId,
+    targetUserId: opts.targetUserId,
+    visibilityFlags: opts.visibilityFlags,
+  });
+}
