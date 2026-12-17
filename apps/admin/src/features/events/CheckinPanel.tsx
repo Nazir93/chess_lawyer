@@ -11,6 +11,7 @@ import {
   listOrganizers,
   listParticipants,
   onsiteRegister,
+  promoteFromWaitlist,
 } from "./api.js";
 import { toCheckinCsv, type CheckinContactInfo } from "./checkin-csv.js";
 
@@ -52,6 +53,8 @@ export function CheckinPanel({
   const refreshGen = useRef(0);
   const contactsRef = useRef<Record<string, ContactInfo>>({});
   const [participants, setParticipants] = useState<EventParticipant[]>([]);
+  const [capacity, setCapacity] = useState<number | null>(null);
+  const [registeredCount, setRegisteredCount] = useState(0);
   const [organizers, setOrganizers] = useState<EventOrganizer[]>([]);
   const [organizerLabels, setOrganizerLabels] = useState<Record<string, string>>({});
   const [contacts, setContacts] = useState<Record<string, ContactInfo>>({});
@@ -108,6 +111,8 @@ export function CheckinPanel({
       return;
     }
     setParticipants(p.data.items);
+    setCapacity(p.data.capacity);
+    setRegisteredCount(p.data.registeredCount);
     void fillMissingContacts(p.data.items, gen);
   }
 
@@ -145,6 +150,7 @@ export function CheckinPanel({
         .sort((a, b) => (a.waitlistPosition ?? 9999) - (b.waitlistPosition ?? 9999)),
     [participants],
   );
+  const seatAvailable = capacity === null || registeredCount < capacity;
 
   async function onCheckinRow(p: EventParticipant) {
     if (p.status === "attended" || busyId) return;
@@ -187,6 +193,25 @@ export function CheckinPanel({
     }
     setMsg(t("admin.eventsCheckinSuccess"));
     setMembershipNumber("");
+    void refreshParticipants();
+  }
+
+  async function onPromote(p: EventParticipant) {
+    if (!seatAvailable || busyId) return;
+    setBusyId(p.registrationId);
+    setError(null);
+    setMsg(null);
+    const res = await promoteFromWaitlist(eventId, p.registrationId);
+    setBusyId(null);
+    if (!res.ok) {
+      setError(
+        res.code === "event_full"
+          ? t("admin.eventsCheckinPromoteFull")
+          : t("admin.eventsActionError"),
+      );
+      return;
+    }
+    setMsg(t("admin.eventsCheckinPromoteSuccess"));
     void refreshParticipants();
   }
 
@@ -347,6 +372,7 @@ export function CheckinPanel({
                 <th scope="col">#</th>
                 <th scope="col">{t("admin.membersNumber")}</th>
                 <th scope="col">{t("admin.eventsCheckinColName")}</th>
+                <th scope="col">{t("admin.eventsCheckinColAction")}</th>
               </tr>
             </thead>
             <tbody>
@@ -355,6 +381,16 @@ export function CheckinPanel({
                   <td>{p.waitlistPosition ?? "—"}</td>
                   <td>{p.membershipNumber}</td>
                   <td>{p.displayName}</td>
+                  <td>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={!seatAvailable || busyId === p.registrationId}
+                      onClick={() => void onPromote(p)}
+                    >
+                      {t("admin.eventsCheckinPromote")}
+                    </Button>
+                  </td>
                 </tr>
               ))}
             </tbody>

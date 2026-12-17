@@ -70,6 +70,21 @@ export function canOnsiteRegister(input: {
   return { ok: true };
 }
 
+/** Staff seat from waitlist: immediate register, capacity enforced, no offer. */
+export function canPromoteFromWaitlist(input: {
+  registrationStatus: string;
+  capacity: number | null;
+  registeredCount: number;
+}): { ok: true } | { ok: false; code: string } {
+  if (input.registrationStatus !== "waitlisted") {
+    return { ok: false, code: "registration_not_waitlisted" };
+  }
+  if (input.capacity !== null && input.registeredCount >= input.capacity) {
+    return { ok: false, code: "event_full" };
+  }
+  return { ok: true };
+}
+
 export function canUnregister(input: {
   cutoffAt: Date;
   now: Date;

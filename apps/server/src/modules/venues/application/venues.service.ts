@@ -15,6 +15,7 @@ export class VenuesService {
     input: {
       name: string;
       address: string;
+      metro?: string | null;
       mapUrl?: string | null;
       coverFileId?: string | null;
     },
@@ -26,6 +27,7 @@ export class VenuesService {
     const row = await this.store.insert({
       name: input.name,
       address: input.address,
+      metro: input.metro ?? null,
       mapUrl: input.mapUrl ?? null,
       coverFileId: input.coverFileId ?? null,
       createdBy: actorId,
@@ -66,6 +68,7 @@ export class VenuesService {
     input: {
       name?: string;
       address?: string;
+      metro?: string | null;
       mapUrl?: string | null;
       coverFileId?: string | null;
     },
@@ -114,6 +117,7 @@ function toDetail(row: {
   id: string;
   name: string;
   address: string;
+  metro: string | null;
   mapUrl: string | null;
   coverFileId: string | null;
   archivedAt: Date | null;
@@ -123,6 +127,7 @@ function toDetail(row: {
     id: row.id,
     name: row.name,
     address: row.address,
+    metro: row.metro,
     mapUrl: row.mapUrl,
     coverFileId: row.coverFileId,
     archivedAt: row.archivedAt?.toISOString() ?? null,

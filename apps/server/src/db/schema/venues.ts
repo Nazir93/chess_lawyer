@@ -6,6 +6,7 @@ export const venues = pgTable("venues", {
   id: uuid("id").primaryKey(),
   name: text("name").notNull(),
   address: text("address").notNull(),
+  metro: text("metro"),
   mapUrl: text("map_url"),
   coverFileId: uuid("cover_file_id").references(() => files.id, {
     onDelete: "set null",

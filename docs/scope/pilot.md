@@ -68,10 +68,19 @@ spec [0080](../specs/0080-event-announcement-media.md)
 - [ ] Review it (fresh model): `/check review`
 - [ ] Document it: `/document changelog`
 
-### 82. Desk extras (waitlist, metro, notes) · planned · needs a decision
+### 82. Desk extras (waitlist, metro, notes) · in-progress
 
 То, что 0072 оставила Deferred: ручной вывод из листа ожидания, поле метро у площадки, заметки в досье члена. Взносы в пилот не входят (ТЗ A06 без взноса).
 **Done when:** по принятым в спеке решениям: либо promote API с аудитом и инвариантами 0016, либо явное «остаётся только FIFO»; метро сохраняется и показывается; заметки админа (если in scope) пишутся только сервером с RBAC и минимизацией ПДн.
 Needs spec: yes
+spec: [docs/specs/0081-desk-extras-waitlist-metro-notes.md](../specs/0081-desk-extras-waitlist-metro-notes.md)
 
-- [ ] Design it (spec): `/architect desk extras waitlist metro notes`
+- [x] Design it (spec): `/architect desk extras waitlist metro notes`
+- [x] Build it: `/develop desk extras waitlist metro notes`
+  - [x] Migration metro + admin_note → AC-3, AC-4
+  - [x] Promote API + CheckinPanel → AC-1, AC-2, AC-5
+  - [x] Venue metro + member note UI → AC-3, AC-4
+- [ ] Verify it: `/check verify desk extras`
+- [ ] Test it: `/test desk extras`
+- [ ] Review it (fresh model): `/check review`
+- [ ] Document it: `/document changelog`

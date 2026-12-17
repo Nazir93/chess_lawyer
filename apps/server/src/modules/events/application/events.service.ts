@@ -153,6 +153,7 @@ export class EventsService {
       venueId: venue.id,
       venueName: venue.name,
       venueAddress: venue.address,
+      venueMetro: venue.metro,
       venueMapUrl: venue.mapUrl,
       venueCoverFileId: venue.coverFileId,
       tournament,
@@ -591,7 +592,7 @@ export class EventsService {
 
   async listParticipants(eventId: string, user: AuthUser) {
     this.assertCheckin(user, eventId);
-    await this.requireEvent(eventId);
+    const event = await this.requireEvent(eventId);
     const rows = await this.store.listParticipants(eventId);
     const names = await this.profiles.getDisplayNames(rows.map((r) => r.userId));
     const waitlisted = rows.some((r) => r.registration.status === "waitlisted");
@@ -609,7 +610,40 @@ export class EventsService {
         waitlistPosition: this.displayWaitlistPosition(r.registration, peers),
         checkedInAt: r.registration.checkedInAt?.toISOString() ?? null,
       })),
+      capacity: event.capacity,
+      registeredCount: event.registeredCount,
     };
+  }
+
+  async promoteFromWaitlist(
+    eventId: string,
+    registrationId: string,
+    user: AuthUser,
+    reason?: string,
+  ) {
+    this.assertCheckin(user, eventId);
+    await this.requireEvent(eventId);
+    const result = await this.store.promoteFromWaitlist({
+      eventId,
+      registrationId,
+      afterWrite: async (tx) => {
+        await this.audit.write(
+          {
+            actorId: user.id,
+            action: AuditActions.REGISTRATION_PROMOTE,
+            entityType: "registrations",
+            entityId: registrationId,
+            metadata: {
+              eventId,
+              ...(reason ? { reason } : {}),
+            },
+          },
+          tx,
+        );
+      },
+    });
+    if (!result.ok) throw mapRegError(result.code);
+    return this.toRegistrationDto(result.registration);
   }
 
   async checkIn(
@@ -1360,6 +1394,7 @@ export class EventsService {
               id: row.venueId,
               name: row.venueName,
               address: row.venueAddress,
+              metro: row.venueMetro,
               mapUrl: row.venueMapUrl,
               coverFileId: row.venueCoverFileId,
             }

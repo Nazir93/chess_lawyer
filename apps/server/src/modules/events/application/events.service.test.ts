@@ -182,6 +182,7 @@ describe("EventsService", () => {
       venueId: "v1",
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -335,6 +336,7 @@ describe("EventsService", () => {
       venueId: "v1",
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -378,6 +380,7 @@ describe("EventsService", () => {
       venueId: "v1",
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -416,6 +419,7 @@ describe("EventsService", () => {
       venueId: null,
       venueName: null,
       venueAddress: null,
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -453,6 +457,7 @@ describe("EventsService", () => {
         venueId: "v1",
         venueName: "Hall",
         venueAddress: "Addr",
+        venueMetro: null,
         venueMapUrl: null,
         venueCoverFileId: null,
         createdBy: "a1",
@@ -491,6 +496,7 @@ describe("EventsService", () => {
         venueId: "v1",
         venueName: "Hall",
         venueAddress: "Addr",
+        venueMetro: null,
         venueMapUrl: null,
         venueCoverFileId: "11111111-1111-1111-1111-111111111111",
         createdBy: "a1",
@@ -577,6 +583,7 @@ describe("EventsService", () => {
     store.findVenueBits.mockResolvedValue({
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -673,6 +680,7 @@ describe("EventsService", () => {
     store.findVenueBits.mockResolvedValue({
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -735,6 +743,7 @@ describe("EventsService", () => {
     store.findVenueBits.mockResolvedValue({
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -834,6 +843,7 @@ describe("EventsService", () => {
     store.findVenueBits.mockResolvedValue({
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -879,6 +889,7 @@ describe("EventsService", () => {
     store.findVenueBits.mockResolvedValue({
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -918,6 +929,7 @@ describe("EventsService", () => {
     store.findVenueBits.mockResolvedValue({
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -950,6 +962,7 @@ describe("EventsService", () => {
     store.findVenueBits.mockResolvedValue({
       venueName: "Hall",
       venueAddress: "Addr",
+      venueMetro: null,
       venueMapUrl: null,
       venueCoverFileId: null,
     });
@@ -973,6 +986,7 @@ describe("EventsService", () => {
     venueId: "v1",
     venueName: "Hall",
     venueAddress: "Addr",
+    venueMetro: null,
     venueMapUrl: null,
     venueCoverFileId: null,
     createdBy: "a1",

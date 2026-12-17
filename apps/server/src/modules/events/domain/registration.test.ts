@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { canOnsiteRegister, canRegister, canUnregister } from "./registration.js";
+import {
+  canOnsiteRegister,
+  canPromoteFromWaitlist,
+  canRegister,
+  canUnregister,
+} from "./registration.js";
 
 describe("canRegister", () => {
   const base = {
@@ -67,6 +72,42 @@ describe("canOnsiteRegister", () => {
         registeredCount: 0,
       }).ok,
     ).toBe(false);
+  });
+});
+
+describe("canPromoteFromWaitlist", () => {
+  it("allows waitlisted when seats remain", () => {
+    expect(
+      canPromoteFromWaitlist({
+        registrationStatus: "waitlisted",
+        capacity: 10,
+        registeredCount: 3,
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      canPromoteFromWaitlist({
+        registrationStatus: "waitlisted",
+        capacity: null,
+        registeredCount: 99,
+      }),
+    ).toEqual({ ok: true });
+  });
+
+  it("rejects wrong status or full event", () => {
+    expect(
+      canPromoteFromWaitlist({
+        registrationStatus: "offered",
+        capacity: 10,
+        registeredCount: 1,
+      }),
+    ).toEqual({ ok: false, code: "registration_not_waitlisted" });
+    expect(
+      canPromoteFromWaitlist({
+        registrationStatus: "waitlisted",
+        capacity: 2,
+        registeredCount: 2,
+      }),
+    ).toEqual({ ok: false, code: "event_full" });
   });
 });
 

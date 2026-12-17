@@ -54,14 +54,21 @@ export function listAnnouncements(status?: string) {
   return jsonFetch<AdminAnnouncementListResponse>(`/v1/admin/announcements${q}`);
 }
 
-export function createAnnouncement(body: { title: string; body: string }) {
+export function createAnnouncement(body: {
+  title: string;
+  body: string;
+  imageFileId?: string | null;
+}) {
   return jsonFetch<AnnouncementDetail>("/v1/admin/announcements", {
     method: "POST",
     body: JSON.stringify(body),
   });
 }
 
-export function patchAnnouncement(id: string, body: { title?: string; body?: string }) {
+export function patchAnnouncement(
+  id: string,
+  body: { title?: string; body?: string; imageFileId?: string | null },
+) {
   return jsonFetch<AnnouncementDetail>(`/v1/admin/announcements/${id}`, {
     method: "PATCH",
     body: JSON.stringify(body),

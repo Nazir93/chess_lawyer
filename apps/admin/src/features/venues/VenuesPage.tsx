@@ -14,6 +14,7 @@ import {
 type FormState = {
   name: string;
   address: string;
+  metro: string;
   mapUrl: string;
   coverFileId: string | null;
 };
@@ -21,6 +22,7 @@ type FormState = {
 const emptyForm = (): FormState => ({
   name: "",
   address: "",
+  metro: "",
   mapUrl: "",
   coverFileId: null,
 });
@@ -120,6 +122,7 @@ export function VenuesPage() {
     setForm({
       name: v.name,
       address: v.address,
+      metro: v.metro ?? "",
       mapUrl: v.mapUrl ?? "",
       coverFileId: v.coverFileId,
     });
@@ -140,6 +143,7 @@ export function VenuesPage() {
     const body = {
       name: form.name,
       address: form.address,
+      metro: form.metro || null,
       mapUrl: form.mapUrl || null,
       coverFileId: form.coverFileId,
     };
@@ -201,6 +205,14 @@ export function VenuesPage() {
               required
             />
           </label>
+          <label className="admin-field">
+            {t("admin.venuesMetro")}
+            <input
+              value={form.metro}
+              onChange={(e) => setForm((f) => ({ ...f, metro: e.target.value }))}
+              maxLength={80}
+            />
+          </label>
           <p className="muted">{t("admin.venuesDirectionsHint")}</p>
           <label className="admin-field">
             {t("admin.venuesMapUrl")}
@@ -257,7 +269,9 @@ export function VenuesPage() {
               <CoverThumb fileId={v.coverFileId} alt={v.name} />
               <div className="venues-list-body">
                 <strong>{v.name}</strong>
-                <p className="muted">{v.address}</p>
+                <p className="muted">
+                  {v.metro ? `${v.metro} · ${v.address}` : v.address}
+                </p>
                 {v.archivedAt ? (
                   <p className="muted">{t("admin.venuesArchived")}</p>
                 ) : null}

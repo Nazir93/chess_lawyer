@@ -40,6 +40,8 @@ const ACTION_KEYS: Record<string, MessageKey> = {
   EVENT_ANNOUNCE: "admin.auditAction.EVENT_ANNOUNCE",
   REGISTRATION_CREATE: "admin.auditAction.REGISTRATION_CREATE",
   REGISTRATION_CANCEL: "admin.auditAction.REGISTRATION_CANCEL",
+  REGISTRATION_PROMOTE: "admin.auditAction.REGISTRATION_PROMOTE",
+  MEMBERSHIP_NOTE: "admin.auditAction.MEMBERSHIP_NOTE",
   ONSITE_REGISTER: "admin.auditAction.ONSITE_REGISTER",
   TOURNAMENT_SUBMIT: "admin.auditAction.TOURNAMENT_SUBMIT",
   LEAD_CREATE: "admin.auditAction.LEAD_CREATE",

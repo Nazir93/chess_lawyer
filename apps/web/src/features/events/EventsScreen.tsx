@@ -268,7 +268,15 @@ export function EventsScreen({
               title={detail.title}
               placeLine={
                 detail.venue
-                  ? `${detail.venue.name} · ${detail.venue.address}`
+                  ? [
+                      detail.venue.name,
+                      detail.venue.metro
+                        ? t("events.metroLabel", { name: detail.venue.metro })
+                        : null,
+                      detail.venue.address,
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")
                   : (detail.venueName ?? "—")
               }
               dateLine={`${formatDateTime(detail.startAt)} · ${detail.regulation}`}
@@ -729,7 +737,15 @@ function ShareEveningSection({
     me.membershipNumber ||
     t("events.shareEveningLabel");
   const venueLine = detail.venue
-    ? `${detail.venue.name} · ${detail.venue.address}`
+    ? [
+        detail.venue.name,
+        detail.venue.metro
+          ? t("events.metroLabel", { name: detail.venue.metro })
+          : null,
+        detail.venue.address,
+      ]
+        .filter(Boolean)
+        .join(" · ")
     : (detail.venueName ?? "—");
   const dateLine = `${formatDateTime(detail.startAt)} · ${detail.regulation}`;
   const placeLabel = t("events.sharePlaceOf", {

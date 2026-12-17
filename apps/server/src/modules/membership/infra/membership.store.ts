@@ -147,6 +147,18 @@ export class MembershipStore {
       .limit(input.limit);
   }
 
+  async updateAdminNote(
+    id: string,
+    adminNote: string | null,
+  ): Promise<MembershipRecord | null> {
+    const [row] = await this.db
+      .update(memberships)
+      .set({ adminNote })
+      .where(eq(memberships.id, id))
+      .returning();
+    return row ?? null;
+  }
+
   async updateStatus(
     input: {
       id: string;
