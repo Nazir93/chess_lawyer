@@ -190,6 +190,77 @@ describe("EventsService", () => {
     expect(store.insertEvent).not.toHaveBeenCalled();
   });
 
+  it("rejects invalid coverFileId on update without writing (0080 AC-6)", async () => {
+    store.findById.mockResolvedValue({
+      id: "e1",
+      status: "draft",
+      venueId: "v1",
+      type: "club_night",
+      title: "t",
+      description: null,
+      startAt: new Date("2030-06-15T18:00:00.000Z"),
+      cutoffAt: new Date("2030-06-14T18:00:00.000Z"),
+      capacity: null,
+      registeredCount: 0,
+      cancelReason: null,
+      freePlayAfter: false,
+      coverFileId: null,
+      createdBy: "a1",
+      createdAt: new Date(),
+    });
+    files.assertVenueFile.mockRejectedValueOnce(
+      new UnprocessableEntityException({ code: "file_invalid_cover" }),
+    );
+    await expect(
+      service.update(
+        "e1",
+        { coverFileId: "11111111-1111-4111-8111-111111111111" },
+        "a1",
+      ),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
+    expect(store.updateEvent).not.toHaveBeenCalled();
+  });
+
+  it("clears coverFileId on update without assertVenueFile (0080 AC-2)", async () => {
+    const draftRow = {
+      id: "e1",
+      status: "draft",
+      venueId: "v1",
+      type: "club_night",
+      title: "t",
+      description: null,
+      startAt: new Date("2030-06-15T18:00:00.000Z"),
+      cutoffAt: new Date("2030-06-14T18:00:00.000Z"),
+      capacity: null,
+      registeredCount: 0,
+      cancelReason: null,
+      freePlayAfter: false,
+      coverFileId: "22222222-2222-4222-8222-222222222222",
+      createdBy: "a1",
+      createdAt: new Date(),
+    };
+    store.findById
+      .mockResolvedValueOnce(draftRow)
+      .mockResolvedValueOnce({ ...draftRow, coverFileId: null });
+    store.findTournament.mockResolvedValue(null);
+    store.findVenueBits.mockResolvedValue({
+      venueId: "v1",
+      venueName: "Hall",
+      venueAddress: "Addr",
+      venueMetro: null,
+      venueMapUrl: null,
+      venueCoverFileId: "33333333-3333-4333-8333-333333333333",
+    });
+    store.updateEvent.mockResolvedValue(undefined);
+    const detail = await service.update("e1", { coverFileId: null }, "a1");
+    expect(files.assertVenueFile).not.toHaveBeenCalled();
+    expect(store.updateEvent).toHaveBeenCalledWith(
+      "e1",
+      expect.objectContaining({ coverFileId: null }),
+    );
+    expect(detail.coverFileId).toBe("33333333-3333-4333-8333-333333333333");
+  });
+
   it("complete flips leftover registered to no_show via store", async () => {
     store.findById.mockResolvedValue({
       id: "e1",

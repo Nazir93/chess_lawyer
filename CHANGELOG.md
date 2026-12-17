@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Event and announcement media (feature 81, spec 0080): nullable `events.cover_file_id` / `announcements.image_file_id`, admin A06/A10 upload via existing `kind=venue` files, coalesced event cover for members, 422 `file_invalid_cover` on bad attach.
 - Admin desk QA polish (feature 80, spec 0079): audit `actorLabel`, RU entity/template labels, journal auto-load, human BR/backup copy, broadcast button gap.
 - Desk extras for pilot evenings (feature 82, spec 0081): waitlist/offer «Посадить» with capacity that respects pending offers, venue `metro`, private member `adminNote` (admin dossier only); migration `0007_desk_extras_metro_notes`.
 - Reference gaps 74–79 (specs 0073–0078): A06 event form (venue preview, privacy ack on create, locked unrated for non-tournament); A08 results desk (round tabs, standings preview, CSV Fail.issues); S10 registration confirm / waitlist / offer-expired copy; S17 check-in scanner manual-first door UX; bot `/start` evening text card and `event.cancelled` reason in outbox; shell/onboarding BrandMark parity for Bootstrap, invite, application.

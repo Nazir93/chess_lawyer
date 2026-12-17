@@ -153,6 +153,36 @@ describe("ContentService", () => {
     ).rejects.toBeInstanceOf(UnprocessableEntityException);
   });
 
+  it("rejects bad imageFileId on patch without writing (0080 AC-6)", async () => {
+    const { service, store, files } = makeService();
+    files.assertVenueFile.mockRejectedValueOnce(
+      new UnprocessableEntityException({ code: "file_invalid_cover" }),
+    );
+    await expect(
+      service.patch(
+        "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+        { imageFileId: "dddddddd-dddd-dddd-dddd-dddddddddddd" },
+        "actor",
+      ),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
+    expect(store.update).not.toHaveBeenCalled();
+  });
+
+  it("clears imageFileId on patch without assertVenueFile (0080 AC-3)", async () => {
+    const { service, store, files } = makeService();
+    await service.patch(
+      "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      { imageFileId: null },
+      "actor",
+    );
+    expect(files.assertVenueFile).not.toHaveBeenCalled();
+    expect(store.update).toHaveBeenCalledWith(
+      "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+      { imageFileId: null },
+      expect.anything(),
+    );
+  });
+
   it("rejects empty patch", async () => {
     // covers: AC-1
     const { service } = makeService();

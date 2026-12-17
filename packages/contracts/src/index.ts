@@ -631,6 +631,17 @@ export const AnnouncementListItemSchema = z.object({
 });
 export type AnnouncementListItem = z.infer<typeof AnnouncementListItemSchema>;
 
+/** Published announcement as returned to members (GET /v1/announcements/:id). */
+export const AnnouncementMemberDetailSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string(),
+  body: z.string(),
+  bodyPreview: z.string(),
+  imageFileId: z.string().uuid().nullable(),
+  publishedAt: z.string().datetime(),
+});
+export type AnnouncementMemberDetail = z.infer<typeof AnnouncementMemberDetailSchema>;
+
 export const AnnouncementListResponseSchema = z.object({
   items: z.array(AnnouncementListItemSchema),
   nextCursor: z.string().nullable(),

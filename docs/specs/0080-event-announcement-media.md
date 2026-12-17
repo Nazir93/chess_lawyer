@@ -1,7 +1,7 @@
 # 0080. Media on events and announcements
 
 **Date**: 2026-12-17
-**Status**: In Progress
+**Status**: Accepted
 **Scope feature**: 81
 
 ## Summary

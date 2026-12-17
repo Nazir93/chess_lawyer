@@ -1,4 +1,7 @@
-import type { AnnouncementListResponse } from "@lcc/contracts";
+import type {
+  AnnouncementListResponse,
+  AnnouncementMemberDetail,
+} from "@lcc/contracts";
 
 const API_BASE = import.meta.env.VITE_API_URL?.replace(/\/$/, "") ?? "";
 
@@ -25,12 +28,5 @@ export function listAnnouncements(cursor?: string | null) {
 }
 
 export function getAnnouncement(id: string) {
-  return jsonFetch<{
-    id: string;
-    title: string;
-    body: string;
-    bodyPreview: string;
-    imageFileId: string | null;
-    publishedAt: string;
-  }>(`/v1/announcements/${id}`);
+  return jsonFetch<AnnouncementMemberDetail>(`/v1/announcements/${id}`);
 }

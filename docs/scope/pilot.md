@@ -52,7 +52,7 @@ spec [0079](../specs/0079-admin-desk-qa-polish.md)
 - [x] Review it (fresh model): `/check review` → [review](../reviews/2026-12-17-feat-admin-desk-qa-polish-0079.md) (Changes requested → journal UX + label merge tests + cleanup SQL guard)
 - [x] Document it: `/document changelog`
 
-### 81. Media on events and announcements · in-progress
+### 81. Media on events and announcements · done
 
 Поля загрузки обложки у мероприятия (поверх или вместо наследования с площадки) и изображения у объявления, в лимитах модуля files.
 **Done when:** в A06 и A10 есть загрузка картинки; превью в админке; в Mini App карточка события показывает обложку события, если задана, иначе обложку площадки (как S08).
@@ -64,10 +64,10 @@ spec [0080](../specs/0080-event-announcement-media.md)
   - [x] Events coalesce + announcements API → AC-4, AC-5, AC-6
   - [x] Admin upload UI → AC-2, AC-3
         code in `apps/server` (events/content/files), `packages/contracts`, `apps/admin` (EventsPage/ContentPage), `apps/web` (event cover coalesce)
-- [ ] Verify it: `/check verify media on events and announcements`
-- [ ] Test it: `/test media on events and announcements`
-- [ ] Review it (fresh model): `/check review`
-- [ ] Document it: `/document changelog`
+- [x] Verify it: `/check verify media on events and announcements` → [verify](../specs/0080-event-announcement-media/verify.md) (**PASS** local API + schema + UI surfaces 2026-12-17)
+- [x] Test it: `/test media on events and announcements` · `event-cover` / `files.service.assert-venue` / `content.service` / `events.service` / `create-event-body` / `announcement-body`
+- [x] Review it (fresh model): `/check review` → [review](../reviews/2026-12-17-feat-event-announcement-media-0080.md) (Changes requested → verify honesty + patch tests + member detail contract)
+- [x] Document it: `/document changelog`
 
 ### 82. Desk extras (waitlist, metro, notes) · done
 
