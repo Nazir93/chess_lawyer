@@ -763,8 +763,8 @@ code {
 .admin-filters button[aria-pressed="true"],
 .admin-filters button[aria-current="true"],
 .admin-filters button[aria-current="page"] {
-  background: var(--lcc-surface);
-  color: var(--lcc-fg);
+  background-color: var(--lcc-surface) !important;
+  color: var(--lcc-fg) !important;
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--lcc-graphite) 8%, transparent),
     0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 12%, transparent);
@@ -868,8 +868,8 @@ code {
 .admin-filters > button[aria-pressed="true"],
 .admin-filters > button[aria-current="true"],
 .admin-filters > button[aria-current="page"] {
-  background: var(--lcc-surface);
-  color: var(--lcc-fg);
+  background-color: var(--lcc-surface) !important;
+  color: var(--lcc-fg) !important;
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--lcc-graphite) 8%, transparent),
     0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 12%, transparent);
