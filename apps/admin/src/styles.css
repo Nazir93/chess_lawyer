@@ -1932,8 +1932,8 @@ code {
 }
 
 .results-round-tabs {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.3rem;
   width: 100%;
   max-width: 100%;
@@ -1948,12 +1948,12 @@ code {
 .results-round-tab {
   appearance: none;
   -webkit-appearance: none;
-  flex: 1 1 4.75rem;
   min-width: 0;
+  width: 100%;
   border: none;
   background: transparent;
   border-radius: var(--lcc-radius-md);
-  padding: 0.45rem 0.55rem;
+  padding: 0.45rem 0.4rem;
   font: inherit;
   font-size: var(--lcc-text-sm);
   font-weight: 600;
@@ -1961,6 +1961,12 @@ code {
   cursor: pointer;
   line-height: 1.2;
   text-align: center;
+}
+
+@media (min-width: 720px) {
+  .results-round-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  }
 }
 
 .results-round-tab--active {
@@ -2209,10 +2215,6 @@ code {
   .admin-shell--mobile .admin-workspace,
   .admin-shell--mobile .admin-main {
     overflow-x: clip;
-  }
-
-  .results-round-tab {
-    flex: 1 1 calc(33.333% - 0.3rem);
   }
 
   .results-desk__actions {
