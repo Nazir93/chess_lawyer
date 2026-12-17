@@ -947,14 +947,14 @@ code {
   border: none;
   outline: none;
   border-radius: 10px;
-  background: color-mix(in srgb, var(--lcc-emerald) 10%, var(--lcc-surface));
+  background: transparent;
   color: var(--lcc-fg);
   cursor: pointer;
   box-shadow: none;
 }
 
 .admin-icon-btn:hover {
-  background: color-mix(in srgb, var(--lcc-emerald) 16%, var(--lcc-surface));
+  background: color-mix(in srgb, var(--lcc-emerald) 10%, transparent);
   transform: none;
   box-shadow: none;
 }
@@ -965,7 +965,7 @@ code {
 }
 
 .admin-icon-btn--menu {
-  background: color-mix(in srgb, var(--lcc-emerald) 14%, var(--lcc-surface));
+  background: transparent;
 }
 
 .admin-topbar__start {
