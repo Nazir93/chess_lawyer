@@ -45,6 +45,8 @@ const NAV: {
   { key: "audit", label: "admin.navAudit", ready: true, superadminOnly: true },
 ];
 
+const MOBILE_MQ = "(max-width: 900px)";
+
 function parseLocationHash(): {
   section: NavKey;
   focusId?: string;
@@ -78,6 +80,32 @@ function roleLabel(session: AdminSessionResponse): string {
   if (isSuperadmin(session)) return t("admin.auditRoleSuperadmin");
   if (isGlobalAdmin(session)) return t("admin.auditRoleAdmin");
   return session.roles.map((r) => r.role).join(", ") || "—";
+}
+
+function HamburgerIcon() {
+  return (
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M4 7h16M4 12h16M4 17h16"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function CloseIcon() {
+  return (
+    <svg width={22} height={22} viewBox="0 0 24 24" fill="none" aria-hidden>
+      <path
+        d="M6 6l12 12M18 6L6 18"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
 }
 
 export function AdminShell({
@@ -115,6 +143,35 @@ export function AdminShell({
   );
   const [badgeApps, setBadgeApps] = useState(0);
   const [badgeLeads, setBadgeLeads] = useState(0);
+  const [mobile, setMobile] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(MOBILE_MQ).matches,
+  );
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE_MQ);
+    const onChange = () => {
+      setMobile(mq.matches);
+      if (!mq.matches) setDrawerOpen(false);
+    };
+    onChange();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, []);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prev;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [drawerOpen]);
 
   useEffect(() => {
     const onHash = () => {
@@ -122,6 +179,7 @@ export function AdminShell({
       const allowed = new Set(navItems.map((item) => item.key));
       const section = clampNavSection(next.section, allowed);
       setSection(section);
+      setDrawerOpen(false);
       if (section !== next.section) {
         window.history.replaceState(null, "", hashFor("dashboard"));
       }
@@ -153,6 +211,7 @@ export function AdminShell({
     if (next === "members") setMembersFocusId(opts?.focusId);
     if (next === "audit") setAuditTab(opts?.auditTab ?? "journal");
     setSection(next);
+    setDrawerOpen(false);
     const target = hashFor(next, opts);
     if (window.location.hash !== target) {
       window.location.hash = target;
@@ -195,56 +254,117 @@ export function AdminShell({
     return null;
   }
 
+  function renderNav(id: string) {
+    return (
+      <nav id={id} aria-label={t("admin.title")} className="admin-nav">
+        <ul>
+          {navItems.map((item) => {
+            const badge = badgeFor(item.key);
+            return (
+              <li key={item.key}>
+                <button
+                  type="button"
+                  className="admin-nav__link"
+                  disabled={!item.ready}
+                  title={item.ready ? undefined : t("admin.navSoon")}
+                  aria-current={section === item.key ? "page" : undefined}
+                  onClick={() => item.ready && go(item.key)}
+                >
+                  <span className="admin-nav__bar" aria-hidden="true" />
+                  <span className="admin-nav__label">{t(item.label)}</span>
+                  {badge != null ? (
+                    <span className="admin-nav__badge" aria-label={String(badge)}>
+                      {badge}
+                    </span>
+                  ) : null}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+    );
+  }
+
+  function renderFoot() {
+    return (
+      <div className="admin-rail__foot">
+        <span className="admin-role-chip">{roleLabel(session)}</span>
+        <Button type="button" variant="secondary" onClick={onSignOut}>
+          {t("actions.signOut")}
+        </Button>
+      </div>
+    );
+  }
+
   return (
-    <div className="admin-shell">
-      <aside className="admin-rail">
-        <div className="admin-rail__brand">
-          <BrandMark showWordmark={false} />
-          <div>
-            <p className="admin-rail__meta">{t("brand.meta")}</p>
-            <p className="admin-rail__title">{t("admin.shellTitle")}</p>
+    <div className={`admin-shell${mobile ? " admin-shell--mobile" : ""}`}>
+      {!mobile ? (
+        <aside className="admin-rail" aria-label={t("admin.title")}>
+          <div className="admin-rail__brand">
+            <BrandMark showWordmark={false} />
+            <div>
+              <p className="admin-rail__meta">{t("brand.meta")}</p>
+              <p className="admin-rail__title">{t("admin.shellTitle")}</p>
+            </div>
           </div>
-        </div>
-        <nav aria-label={t("admin.title")} className="admin-nav">
-          <ul>
-            {navItems.map((item) => {
-              const badge = badgeFor(item.key);
-              return (
-                <li key={item.key}>
-                  <button
-                    type="button"
-                    disabled={!item.ready}
-                    title={item.ready ? undefined : t("admin.navSoon")}
-                    aria-current={section === item.key ? "page" : undefined}
-                    onClick={() => item.ready && go(item.key)}
-                  >
-                    <span className="admin-nav__bar" aria-hidden="true" />
-                    {t(item.label)}
-                    {badge != null ? (
-                      <span className="admin-nav__badge" aria-label={String(badge)}>
-                        {badge}
-                      </span>
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        <div className="admin-rail__foot">
-          <span className="admin-role-chip">{roleLabel(session)}</span>
-          <Button type="button" variant="secondary" onClick={onSignOut}>
-            {t("actions.signOut")}
-          </Button>
-        </div>
-      </aside>
+          {renderNav("admin-rail-nav")}
+          {renderFoot()}
+        </aside>
+      ) : null}
+
+      {mobile && drawerOpen ? (
+        <>
+          <div
+            className="admin-drawer-backdrop"
+            onClick={() => setDrawerOpen(false)}
+            aria-hidden
+          />
+          <aside
+            id="admin-drawer"
+            className="admin-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("admin.menuSections")}
+          >
+            <div className="admin-drawer__head">
+              <span className="admin-drawer__title">{t("admin.menuSections")}</span>
+              <button
+                type="button"
+                className="admin-icon-btn"
+                onClick={() => setDrawerOpen(false)}
+                aria-label={t("admin.menuClose")}
+              >
+                <CloseIcon />
+              </button>
+            </div>
+            {renderNav("admin-drawer-nav")}
+            {renderFoot()}
+          </aside>
+        </>
+      ) : null}
+
       <div className="admin-workspace">
         <header className="admin-topbar">
-          <div>
-            <p className="eyebrow">{t("brand.name")}</p>
-            <h1>
-              {t(NAV.find((n) => n.key === section)?.label ?? "admin.shellTitle")}
-            </h1>
+          <div className="admin-topbar__start">
+            {mobile ? (
+              <button
+                type="button"
+                className="admin-icon-btn admin-icon-btn--menu"
+                onClick={() => setDrawerOpen(true)}
+                aria-expanded={drawerOpen}
+                aria-controls="admin-drawer"
+                aria-label={t("admin.menuOpen")}
+              >
+                <HamburgerIcon />
+              </button>
+            ) : null}
+            <div>
+              <p className="eyebrow">{t("brand.name")}</p>
+              <h1>
+                {t(NAV.find((n) => n.key === section)?.label ?? "admin.shellTitle")}
+              </h1>
+            </div>
           </div>
         </header>
         <section className="admin-main admin-main--enter">
