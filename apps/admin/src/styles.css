@@ -719,8 +719,9 @@ code {
   flex-wrap: wrap;
   align-items: center;
   gap: 2px;
-  width: fit-content;
+  width: 100%;
   max-width: 100%;
+  box-sizing: border-box;
   padding: 3px;
   border-radius: 12px;
   background: var(--admin-tone);
@@ -1979,7 +1980,6 @@ code {
   .invites-page {
     max-width: 100%;
     min-width: 0;
-    overflow-x: clip;
   }
 
   .invites-table,
