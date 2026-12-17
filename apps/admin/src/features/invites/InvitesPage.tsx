@@ -190,8 +190,8 @@ export function InvitesPage() {
 
       <section className="invites-panel">
         <h3>{t("admin.invitesListTitle")}</h3>
-        <div className="admin-filters">
-          <label>
+        <div className="admin-filter-bar">
+          <label className="admin-field">
             {t("admin.invitesStatus")}
             <select
               value={statusFilter}
@@ -204,7 +204,7 @@ export function InvitesPage() {
               <option value="revoked">{t("admin.invitesStatusRevoked")}</option>
             </select>
           </label>
-          <label>
+          <label className="admin-field">
             {t("admin.invitesKind")}
             <select
               value={kindFilter}

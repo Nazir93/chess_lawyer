@@ -495,7 +495,7 @@ export function ResultsPage({
             <label className="admin-field">
               <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
             </label>
-            <div className="admin-filters">
+            <div className="row-actions">
               <Button
                 type="button"
                 variant="secondary"

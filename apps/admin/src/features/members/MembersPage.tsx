@@ -342,7 +342,7 @@ export function MembersPage({
   return (
     <div className="admin-panel">
       <h2>{t("admin.membersTitle")}</h2>
-      <div className="admin-filters members-filters">
+      <div className="admin-filter-bar members-filters">
         <label className="admin-field">
           {t("admin.membersSearch")}
           <input

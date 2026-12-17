@@ -129,7 +129,7 @@ code {
 
 :is(.admin-auth-stage, .admin-shell) :is(.lcc-input, .lcc-textarea, .lcc-select):focus {
   outline: none;
-  background: var(--lcc-surface);
+  background-color: var(--lcc-surface);
   box-shadow:
     0 0 0 3px var(--admin-glow),
     0 8px 20px color-mix(in srgb, var(--lcc-champagne) 18%, transparent);
@@ -680,6 +680,9 @@ code {
   display: grid;
   gap: var(--lcc-space-4);
   box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   padding: clamp(1rem, 2.5vw, 1.75rem);
   border: none;
   border-radius: 24px;
@@ -710,64 +713,110 @@ code {
   font-size: var(--lcc-text-sm);
 }
 
-.admin-filters {
-  display: inline-flex;
-  flex-wrap: nowrap;
-  max-width: 100%;
-  overflow-x: auto;
+/* Segment control (status / tabs) — wraps, never scrolls sideways. */
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 2px;
+  width: fit-content;
+  max-width: 100%;
   padding: 3px;
   border-radius: 12px;
   background: var(--admin-tone);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 10%, transparent);
-  justify-self: start;
-  -webkit-overflow-scrolling: touch;
-  scrollbar-width: none;
+  overflow: visible;
 }
 
-.admin-filters::-webkit-scrollbar {
-  display: none;
-}
-
-.admin-filters button,
-.admin-filters button:not(.lcc-btn):not(.lcc-switch) {
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch) {
   appearance: none;
   -webkit-appearance: none;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.2;
   padding: 0.4rem 0.85rem;
   min-height: 0;
+  min-width: 0;
   border: none;
   border-radius: 10px;
   background: transparent;
   color: var(--lcc-muted);
   box-shadow: none;
   cursor: pointer;
-  white-space: nowrap;
+  white-space: normal;
+  text-align: center;
   transition:
     background 0.16s ease,
     color 0.16s ease,
     box-shadow 0.16s ease;
 }
 
-.admin-filters button:hover:not(:disabled) {
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch):hover:not(:disabled) {
   color: var(--lcc-fg);
   background: transparent;
   transform: none;
   box-shadow: none;
 }
 
-.admin-filters button[aria-pressed="true"],
-.admin-filters button[aria-current="true"],
-.admin-filters button[aria-current="page"] {
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch)[aria-pressed="true"],
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch)[aria-current="true"],
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch)[aria-current="page"] {
   background-color: var(--lcc-surface) !important;
   color: var(--lcc-fg) !important;
   box-shadow:
     0 1px 2px color-mix(in srgb, var(--lcc-graphite) 8%, transparent),
     0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 12%, transparent);
+}
+
+/* Form filter bars (search + select) — not a segment track. */
+.admin-filter-bar,
+.admin-filters.members-filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--lcc-space-3);
+  align-items: end;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.admin-filter-bar > .admin-field,
+.admin-filters.members-filters > .admin-field,
+.admin-filter-bar > label,
+.admin-filters.members-filters > label {
+  min-width: 0;
+  width: 100%;
+}
+
+.admin-filter-bar > .lcc-btn,
+.admin-filter-bar > button,
+.admin-filters.members-filters > .lcc-btn,
+.admin-filters.members-filters > button {
+  justify-self: start;
+}
+
+/* Action toolbars mixed into admin-filters historically. */
+.admin-filters.row-actions,
+.admin-filters.results-desk__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  width: 100%;
+  max-width: 100%;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  overflow: visible;
 }
 
 .admin-icon-btn {
@@ -839,10 +888,11 @@ code {
 }
 
 /* Segment filters must win over the global primary button skin. */
-.admin-filters > button {
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch) {
   appearance: none;
   -webkit-appearance: none;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
   font: inherit;
   font-size: 0.8rem;
   font-weight: 600;
@@ -855,19 +905,23 @@ code {
   background: transparent;
   color: var(--lcc-muted);
   box-shadow: none;
-  white-space: nowrap;
+  white-space: normal;
 }
 
-.admin-filters > button:hover:not(:disabled) {
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch):hover:not(:disabled) {
   color: var(--lcc-fg);
   background: transparent;
   transform: none;
   box-shadow: none;
 }
 
-.admin-filters > button[aria-pressed="true"],
-.admin-filters > button[aria-current="true"],
-.admin-filters > button[aria-current="page"] {
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch)[aria-pressed="true"],
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch)[aria-current="true"],
+.admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+  > button:not(.lcc-btn):not(.lcc-switch)[aria-current="page"] {
   background-color: var(--lcc-surface) !important;
   color: var(--lcc-fg) !important;
   box-shadow:
@@ -977,18 +1031,49 @@ code {
 .admin-panel
   input:not(.lcc-input):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
 .admin-panel select:not(.lcc-select),
-.admin-panel textarea:not(.lcc-textarea) {
+.admin-panel textarea:not(.lcc-textarea),
+.admin-filter-bar
+  input:not(.lcc-input):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+.admin-filter-bar select:not(.lcc-select),
+.admin-form
+  input:not(.lcc-input):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+.admin-form select:not(.lcc-select),
+.admin-form textarea:not(.lcc-textarea),
+.invites-panel
+  input:not(.lcc-input):not([type="checkbox"]):not([type="file"]):not([type="hidden"]),
+.invites-panel select:not(.lcc-select),
+.invites-panel textarea:not(.lcc-textarea) {
   font: inherit;
+  width: 100%;
   min-height: 2.75rem;
   box-sizing: border-box;
   padding: 0.6rem 0.9rem;
   border: none;
-  border-radius: var(--lcc-radius-md);
+  border-radius: var(--lcc-radius-lg);
   background: var(--admin-tone-strong);
   color: var(--lcc-fg);
+  box-shadow: inset 0 1px 2px color-mix(in srgb, var(--lcc-graphite) 7%, transparent);
   transition:
     background 0.2s ease,
     box-shadow 0.2s ease;
+}
+
+.admin-form-row select:not(.lcc-select),
+.stack select:not(.lcc-select),
+.admin-panel select:not(.lcc-select),
+.admin-filter-bar select:not(.lcc-select),
+.admin-form select:not(.lcc-select),
+.invites-panel select:not(.lcc-select),
+:is(.admin-auth-stage, .admin-shell) .lcc-select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 2.6rem;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none'%3E%3Cpath d='M7 10l5 5 5-5' stroke='%23252a2b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.85rem center;
+  background-size: 1.1rem;
+  background-color: var(--admin-tone-strong);
+  cursor: pointer;
 }
 
 .admin-form-row input:not(.lcc-input):focus,
@@ -999,10 +1084,41 @@ code {
 .stack textarea:not(.lcc-textarea):focus,
 .admin-panel input:not(.lcc-input):focus,
 .admin-panel select:not(.lcc-select):focus,
-.admin-panel textarea:not(.lcc-textarea):focus {
+.admin-panel textarea:not(.lcc-textarea):focus,
+.admin-filter-bar input:not(.lcc-input):focus,
+.admin-filter-bar select:not(.lcc-select):focus,
+.admin-form input:not(.lcc-input):focus,
+.admin-form select:not(.lcc-select):focus,
+.admin-form textarea:not(.lcc-textarea):focus,
+.invites-panel input:not(.lcc-input):focus,
+.invites-panel select:not(.lcc-select):focus,
+.invites-panel textarea:not(.lcc-textarea):focus {
   outline: none;
-  background: var(--lcc-surface);
+  background-color: var(--lcc-surface);
   box-shadow: 0 0 0 3px var(--admin-glow);
+}
+
+.admin-form-row input[type="number"],
+.stack input[type="number"],
+.admin-panel input[type="number"],
+.admin-form input[type="number"],
+.invites-panel input[type="number"] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+
+.admin-form-row input[type="number"]::-webkit-outer-spin-button,
+.admin-form-row input[type="number"]::-webkit-inner-spin-button,
+.stack input[type="number"]::-webkit-outer-spin-button,
+.stack input[type="number"]::-webkit-inner-spin-button,
+.admin-panel input[type="number"]::-webkit-outer-spin-button,
+.admin-panel input[type="number"]::-webkit-inner-spin-button,
+.admin-form input[type="number"]::-webkit-outer-spin-button,
+.admin-form input[type="number"]::-webkit-inner-spin-button,
+.invites-panel input[type="number"]::-webkit-outer-spin-button,
+.invites-panel input[type="number"]::-webkit-inner-spin-button {
+  appearance: none;
+  margin: 0;
 }
 
 .stack {
@@ -1399,8 +1515,18 @@ code {
 }
 
 .members-filters {
-  align-items: end;
   margin-bottom: var(--lcc-space-3);
+}
+
+.admin-form label,
+.invites-panel form label,
+.invites-panel > .admin-filter-bar label,
+.invites-panel > .admin-filters label {
+  display: grid;
+  gap: 0.35rem;
+  text-align: left;
+  font-size: var(--lcc-text-sm);
+  min-width: 0;
 }
 
 .members-dossier-grid {
@@ -1507,9 +1633,16 @@ code {
 .venues-list-item,
 .events-list-item {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: 1rem;
   align-items: center;
+  min-width: 0;
+}
+
+.venues-list-item .row-actions,
+.events-list-item .row-actions {
+  justify-content: flex-end;
+  max-width: 100%;
 }
 
 .venues-archived-toggle {
@@ -1789,10 +1922,11 @@ code {
     min-width: 2.75rem;
   }
 
-  .admin-filters > button {
+  .admin-filters:not(.row-actions):not(.members-filters):not(.results-desk__actions)
+    > button:not(.lcc-btn):not(.lcc-switch) {
     min-height: 0;
     min-width: 0;
-    padding: 0.4rem 0.75rem;
+    padding: 0.4rem 0.7rem;
   }
 
   .admin-icon-btn {
@@ -1806,10 +1940,75 @@ code {
     align-items: stretch;
   }
 
+  .admin-form-row > *,
+  .admin-filter-bar > *,
+  .members-filters > * {
+    width: 100%;
+  }
+
+  .admin-form-row .lcc-btn,
+  .admin-filter-bar .lcc-btn,
+  .admin-filter-bar > button,
+  .members-filters > button {
+    width: 100%;
+  }
+
+  .admin-filter-bar,
+  .members-filters {
+    grid-template-columns: 1fr;
+  }
+
+  .venues-list-item,
+  .events-list-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+
+  .venues-list-item .row-actions,
+  .events-list-item .row-actions {
+    justify-content: stretch;
+  }
+
+  .venues-list-item .row-actions > *,
+  .events-list-item .row-actions > * {
+    flex: 1 1 calc(50% - 0.4rem);
+  }
+
+  .invites-panel,
+  .admin-panel,
+  .invites-page {
+    max-width: 100%;
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .invites-table,
   .admin-table {
     display: block;
+    width: 100%;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
+  }
+
+  .admin-list > li {
+    padding: var(--lcc-space-3);
+  }
+
+  .admin-toggle-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .dashboard-kpis {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .dashboard-quick {
+    width: 100%;
+  }
+
+  .dashboard-quick__btn {
+    flex: 1 1 calc(50% - 0.35rem);
   }
 }
 

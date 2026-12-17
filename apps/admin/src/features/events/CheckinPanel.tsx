@@ -277,7 +277,7 @@ export function CheckinPanel({
             autoComplete="off"
           />
         </label>
-        <div className="admin-filters">
+        <div className="row-actions">
           <Button type="submit">{t("admin.eventsCheckinSubmit")}</Button>
           <Button type="button" variant="secondary" onClick={() => void onOnsite()}>
             {t("admin.eventsOnsiteSubmit")}
