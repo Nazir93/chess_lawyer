@@ -1315,6 +1315,8 @@ code {
 .stack {
   display: grid;
   gap: var(--lcc-space-3);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .invites-page {
@@ -1917,11 +1919,23 @@ code {
   margin-top: 0.35rem;
 }
 
+.results-page,
+.results-page > *,
+.results-desk,
+.results-desk__entry,
+.results-desk__standings {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.results-page {
+  overflow-x: clip;
+}
+
 .results-desk {
   display: grid;
   gap: var(--lcc-space-4);
-  min-width: 0;
-  max-width: 100%;
+  width: 100%;
 }
 
 @media (min-width: 960px) {
@@ -1933,7 +1947,7 @@ code {
 
 .results-round-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 0.3rem;
   width: 100%;
   max-width: 100%;
@@ -1943,6 +1957,18 @@ code {
   border-radius: var(--lcc-radius-lg);
   background: color-mix(in srgb, var(--lcc-primary) 6%, var(--lcc-surface));
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 10%, transparent);
+}
+
+@media (min-width: 480px) {
+  .results-round-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 720px) {
+  .results-round-tabs {
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  }
 }
 
 .results-round-tab {
@@ -1963,12 +1989,6 @@ code {
   text-align: center;
 }
 
-@media (min-width: 720px) {
-  .results-round-tabs {
-    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
-  }
-}
-
 .results-round-tab--active {
   background: var(--lcc-primary) !important;
   color: var(--lcc-on-primary) !important;
@@ -1981,10 +2001,63 @@ code {
   padding: 0;
   display: grid;
   gap: 0.35rem;
+  min-width: 0;
 }
 
+.results-standings-list > li {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.results-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.results-actions > .lcc-btn {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+@media (min-width: 520px) {
+  .results-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .results-actions--publish > .lcc-btn:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 900px) {
+  .results-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+  }
+
+  .results-actions > .lcc-btn {
+    width: auto;
+  }
+
+  .results-actions--publish > .lcc-btn:last-child {
+    grid-column: auto;
+  }
+}
+
+/* Legacy class kept so older markup / tests do not break. */
 .results-desk__actions {
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
 }
 
 .results-game-row {
@@ -1992,7 +2065,10 @@ code {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--lcc-space-3);
   align-items: end;
+  width: 100%;
+  max-width: 100%;
   min-width: 0;
+  box-sizing: border-box;
   padding: var(--lcc-space-3);
   border-radius: var(--lcc-radius-xl, 16px);
   background: color-mix(in srgb, var(--lcc-primary) 4%, var(--lcc-surface));
@@ -2004,6 +2080,7 @@ code {
   display: grid;
   gap: 0.35rem;
   min-width: 0;
+  max-width: 100%;
   text-align: left;
   font-size: var(--lcc-text-xs);
   font-weight: 600;
@@ -2015,11 +2092,13 @@ code {
   color: var(--lcc-fg);
   font-weight: 500;
   letter-spacing: normal;
+  max-width: 100%;
 }
 
 .results-game-row .lcc-selectmenu__trigger {
   min-width: 0;
   width: 100%;
+  max-width: 100%;
   color: var(--lcc-fg);
   font-weight: 500;
 }
@@ -2213,19 +2292,32 @@ code {
 
   .admin-shell--mobile,
   .admin-shell--mobile .admin-workspace,
-  .admin-shell--mobile .admin-main {
+  .admin-shell--mobile .admin-main,
+  .results-page {
     overflow-x: clip;
   }
 
+  .admin-filters.results-desk__actions,
   .results-desk__actions {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
+    grid-template-columns: 1fr;
+    gap: 0.55rem;
     width: 100%;
+    max-width: 100%;
   }
 
+  .admin-filters.results-desk__actions > .lcc-btn,
   .results-desk__actions > .lcc-btn {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .results-page .admin-field,
+  .results-page .lcc-selectmenu__trigger,
+  .results-page .admin-filefield__box {
+    max-width: 100%;
+    min-width: 0;
   }
 
   .admin-form-row > *,

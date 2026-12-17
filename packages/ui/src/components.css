@@ -93,9 +93,11 @@
   justify-content: space-between;
   gap: var(--lcc-space-2);
   width: 100%;
+  max-width: 100%;
   min-width: 0;
   min-height: 40px;
   box-sizing: border-box;
+  overflow: hidden;
   padding: 0 var(--lcc-space-3);
   border: none;
   border-radius: var(--lcc-radius-lg);

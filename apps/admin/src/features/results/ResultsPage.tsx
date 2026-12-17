@@ -435,7 +435,7 @@ export function ResultsPage({
                   </div>
                 ))
               )}
-              <div className="admin-filters results-desk__actions">
+              <div className="results-actions">
                 <Button
                   type="button"
                   variant="secondary"
@@ -485,7 +485,7 @@ export function ResultsPage({
             <label className="admin-field">
               <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
             </label>
-            <div className="row-actions">
+            <div className="results-actions">
               <Button
                 type="button"
                 variant="secondary"
@@ -523,7 +523,7 @@ export function ResultsPage({
 
           <section className="stack">
             <h3>{t("admin.resultsActions")}</h3>
-            <div className="admin-filters results-desk__actions">
+            <div className="results-actions results-actions--publish">
               <Button
                 type="button"
                 variant="secondary"
