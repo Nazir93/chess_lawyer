@@ -823,7 +823,7 @@ export const ru = {
     resultsSaveGames: "Сохранить партии",
     resultsCsv: "Импорт CSV",
     resultsCsvHint:
-      "Формат: round,board,white_membership_number,black_membership_number,result",
+      "Формат: round, board, white_membership_number, black_membership_number, result",
     resultsCsvTemplate: "Скачать шаблон CSV",
     resultsPairingDeferred:
       "Автожеребьёвка (швейцарка/круговая) и Бухгольц — отдельное решение, не в этом срезе.",
