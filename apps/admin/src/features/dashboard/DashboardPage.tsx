@@ -2,9 +2,10 @@ import { useEffect, useState } from "react";
 import { formatDateTime, t } from "@lcc/i18n";
 import type { AdminDashboardAction, AdminDashboardResponse } from "@lcc/contracts";
 import { fetchAdminDashboard } from "./api.js";
+import { ClubDeskFlow } from "./ClubDeskFlow.js";
+import type { DashboardNavigateHint } from "./dashboard-nav.js";
 
-export type DashboardNavigateHint =
-  "applications" | "leads" | "results" | "events" | "members" | "invites" | "content";
+export type { DashboardNavigateHint };
 
 export function DashboardPage({
   onNavigate,
@@ -102,41 +103,7 @@ export function DashboardPage({
       {error ? <p className="error">{error}</p> : null}
 
       {data?.kpis ? (
-        <div
-          className="dashboard-kpis"
-          role="group"
-          aria-label={t("admin.dashboardTitle")}
-        >
-          <Kpi
-            label={t("admin.dashboardKpiMembers")}
-            value={data.kpis.activeMembers}
-            tone="accent"
-            onClick={() => onNavigate("members")}
-          />
-          <Kpi
-            label={t("admin.dashboardKpiApplications")}
-            value={data.kpis.applicationsInReview}
-            onClick={() => onNavigate("applications")}
-          />
-          <Kpi
-            label={t("admin.dashboardKpiUpcoming")}
-            value={data.kpis.upcomingEvents}
-            onClick={() => onNavigate("events")}
-          />
-          <Kpi
-            label={t("admin.dashboardKpiRegistrations")}
-            value={data.kpis.openRegistrations}
-            onClick={() => onNavigate("events")}
-          />
-          <Kpi
-            label={t("admin.dashboardKpiQueue")}
-            value={data.kpis.actionQueueSize}
-            onClick={() => {
-              const first = data.actions[0];
-              if (first) openAction(first);
-            }}
-          />
-        </div>
+        <ClubDeskFlow kpis={data.kpis} onNavigate={(hint) => onNavigate(hint)} />
       ) : null}
 
       {data ? (
@@ -206,41 +173,6 @@ export function DashboardPage({
           </section>
         </div>
       ) : null}
-    </div>
-  );
-}
-
-function Kpi({
-  label,
-  value,
-  tone,
-  onClick,
-}: {
-  label: string;
-  value: number;
-  tone?: "accent";
-  onClick?: () => void;
-}) {
-  const className = [
-    "dashboard-kpi",
-    tone === "accent" ? "dashboard-kpi--accent" : "",
-    onClick ? "dashboard-kpi--link" : "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-
-  if (onClick) {
-    return (
-      <button type="button" className={className} onClick={onClick}>
-        <span className="dashboard-kpi__label">{label}</span>
-        <span className="dashboard-kpi__value">{value}</span>
-      </button>
-    );
-  }
-  return (
-    <div className={className}>
-      <span className="dashboard-kpi__label">{label}</span>
-      <span className="dashboard-kpi__value">{value}</span>
     </div>
   );
 }
