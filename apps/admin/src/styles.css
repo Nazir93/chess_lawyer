@@ -2589,8 +2589,12 @@ code {
   }
 
   .admin-drawer .admin-icon-btn {
-    background: color-mix(in srgb, var(--lcc-ivory) 12%, transparent);
+    background: transparent;
     color: var(--lcc-ivory);
+  }
+
+  .admin-drawer .admin-icon-btn:hover {
+    background: color-mix(in srgb, var(--lcc-ivory) 10%, transparent);
   }
 
   .admin-drawer .admin-nav {
