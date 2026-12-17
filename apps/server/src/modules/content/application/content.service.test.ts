@@ -125,6 +125,34 @@ describe("ContentService", () => {
     });
   });
 
+  it("validates imageFileId via assertVenueFile on create (0080 AC-3/AC-6)", async () => {
+    const { service, store, files } = makeService();
+    const imageFileId = "cccccccc-cccc-cccc-cccc-cccccccccccc";
+    await service.createDraft(
+      { title: "Hello", body: "World", imageFileId },
+      "actor-1",
+    );
+    expect(files.assertVenueFile).toHaveBeenCalledWith(imageFileId);
+    expect(store.insert).toHaveBeenCalledWith(expect.objectContaining({ imageFileId }));
+  });
+
+  it("rejects bad imageFileId from assertVenueFile (0080 AC-6)", async () => {
+    const { service, files } = makeService();
+    files.assertVenueFile.mockRejectedValueOnce(
+      new UnprocessableEntityException({ code: "file_invalid_cover" }),
+    );
+    await expect(
+      service.createDraft(
+        {
+          title: "Hello",
+          body: "World",
+          imageFileId: "dddddddd-dddd-dddd-dddd-dddddddddddd",
+        },
+        "actor-1",
+      ),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
+  });
+
   it("rejects empty patch", async () => {
     // covers: AC-1
     const { service } = makeService();
@@ -209,9 +237,27 @@ describe("ContentService", () => {
       id: expect.any(String),
       title: "Title",
       bodyPreview: expect.any(String),
+      imageFileId: null,
       publishedAt: expect.any(String),
     });
     expect(list.items[0]).not.toHaveProperty("body");
+  });
+
+  it("member detail includes imageFileId (0080 AC-5)", async () => {
+    const { service, store } = makeService();
+    const imageFileId = "eeeeeeee-eeee-eeee-eeee-eeeeeeeeeeee";
+    store.findById.mockResolvedValueOnce(
+      row({
+        publishedAt: new Date("2026-11-28T10:00:00.000Z"),
+        imageFileId,
+      }),
+    );
+    const detail = await service.getMember("aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa");
+    expect(detail).toMatchObject({
+      imageFileId,
+      title: "Title",
+      body: expect.any(String),
+    });
   });
 
   it("home list caps via store limit", async () => {

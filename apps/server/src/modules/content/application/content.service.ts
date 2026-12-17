@@ -207,6 +207,7 @@ export class ContentService {
       title: row.title,
       body: row.body,
       bodyPreview: bodyPreview(row.body),
+      imageFileId: row.imageFileId ?? null,
       publishedAt: row.publishedAt!.toISOString(),
     };
   }

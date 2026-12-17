@@ -1,8 +1,9 @@
-import { BadRequestException } from "@nestjs/common";
+import { BadRequestException, UnprocessableEntityException } from "@nestjs/common";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { EventsService } from "./events.service.js";
 
 describe("EventsService", () => {
+  const files = { assertVenueFile: vi.fn(async () => undefined) };
   const store = {
     insertEvent: vi.fn(),
     findById: vi.fn(),
@@ -90,7 +91,7 @@ describe("EventsService", () => {
     matrix.allow.mockReturnValue(false);
     tournaments.getPublishedTop3ByEventIds.mockResolvedValue(new Map());
     ratingReads.listCurrentChromeByMemberIds.mockResolvedValue(new Map());
-    const files = { assertVenueFile: vi.fn(async () => undefined) };
+    files.assertVenueFile.mockResolvedValue(undefined);
     service = new EventsService(
       store as never,
       venues as never,
@@ -158,6 +159,35 @@ describe("EventsService", () => {
     expect(detail.status).toBe("draft");
     expect(detail.title).toContain("Клубный зал");
     expect(audit.write).toHaveBeenCalled();
+  });
+
+  it("rejects invalid coverFileId on create (0080 AC-6)", async () => {
+    venues.getAdmin.mockResolvedValue({
+      id: "v1",
+      name: "Клубный зал",
+      address: "Москва",
+      mapUrl: null,
+      coverFileId: null,
+      archivedAt: null,
+    });
+    settings.getBusinessRule.mockResolvedValue({
+      defaultCutoffHoursBeforeStart: 24,
+    });
+    files.assertVenueFile.mockRejectedValueOnce(
+      new UnprocessableEntityException({ code: "file_invalid_cover" }),
+    );
+    await expect(
+      service.create(
+        {
+          type: "club_night",
+          venueId: "v1",
+          startAt: "2030-06-15T18:00:00.000Z",
+          coverFileId: "11111111-1111-4111-8111-111111111111",
+        },
+        "a1",
+      ),
+    ).rejects.toBeInstanceOf(UnprocessableEntityException);
+    expect(store.insertEvent).not.toHaveBeenCalled();
   });
 
   it("complete flips leftover registered to no_show via store", async () => {

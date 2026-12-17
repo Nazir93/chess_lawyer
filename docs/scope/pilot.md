@@ -59,10 +59,11 @@ spec [0079](../specs/0079-admin-desk-qa-polish.md)
 spec [0080](../specs/0080-event-announcement-media.md)
 
 - [x] Design it (spec): `/architect media on events and announcements`
-- [ ] Build it: `/develop media on events and announcements`
-  - [ ] Migration + contracts → AC-1, AC-2, AC-3
-  - [ ] Events coalesce + announcements API → AC-4, AC-5, AC-6
-  - [ ] Admin upload UI → AC-2, AC-3
+- [x] Build it: `/develop media on events and announcements`
+  - [x] Migration + contracts → AC-1, AC-2, AC-3
+  - [x] Events coalesce + announcements API → AC-4, AC-5, AC-6
+  - [x] Admin upload UI → AC-2, AC-3
+        code in `apps/server` (events/content/files), `packages/contracts`, `apps/admin` (EventsPage/ContentPage), `apps/web` (event cover coalesce)
 - [ ] Verify it: `/check verify media on events and announcements`
 - [ ] Test it: `/test media on events and announcements`
 - [ ] Review it (fresh model): `/check review`
@@ -83,4 +84,4 @@ spec: [docs/specs/0081-desk-extras-waitlist-metro-notes.md](../specs/0081-desk-e
 - [x] Verify it: `/check verify desk extras` → [verify](../specs/0081-desk-extras-waitlist-metro-notes/verify.md) (**PASS** staging API + local UI 2026-12-17)
 - [x] Test it: `/test desk extras` · `desk-extras.test.ts` (contracts AC-1/3/4) + `registration.test.ts` promote gate AC-1/5
 - [x] Review it (fresh model): `/check review` → [review](../reviews/2026-12-17-feat-desk-extras-0081.md) (Blocked → promote fixes applied: reserved offers, offered promote, two-phase renumber, event status gate)
-- [ ] Document it: `/document changelog`
+- [x] Document it: `/document changelog`

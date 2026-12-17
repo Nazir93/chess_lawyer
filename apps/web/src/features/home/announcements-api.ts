@@ -30,6 +30,7 @@ export function getAnnouncement(id: string) {
     title: string;
     body: string;
     bodyPreview: string;
+    imageFileId: string | null;
     publishedAt: string;
   }>(`/v1/announcements/${id}`);
 }

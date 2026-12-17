@@ -1,7 +1,7 @@
 # 0080. Media on events and announcements
 
 **Date**: 2026-12-17
-**Status**: Proposed
+**Status**: In Progress
 **Scope feature**: 81
 
 ## Summary
@@ -33,12 +33,12 @@ Fix in place on 0013 files + 0014 events + 0029 content. Reuse venue file kind t
 
 ## Build plan
 
-1. [ ] Drizzle migration for the two nullable FKs. → **AC-1**
-2. [ ] Contracts: event create/patch `coverFileId`; announcement create/patch + list item `imageFileId`. → **AC-2**, **AC-3**, **AC-5**
-3. [ ] Events store/service: persist cover; expose coalesced `coverFileId` on list/detail. → **AC-4**, **AC-6**
-4. [ ] Announcements service/HTTP: persist and return `imageFileId`. → **AC-3**, **AC-5**, **AC-6**
-5. [ ] Admin EventsPage + ContentPage upload controls (reuse venue upload helper). → **AC-2**, **AC-3**
-6. [ ] Tests: coalesce unit; reject bad file id; admin contract parse. → **AC-4**, **AC-6**
+1. [x] Drizzle migration for the two nullable FKs. → **AC-1**
+2. [x] Contracts: event create/patch `coverFileId`; announcement create/patch + list item `imageFileId`. → **AC-2**, **AC-3**, **AC-5**
+3. [x] Events store/service: persist cover; expose coalesced `coverFileId` on list/detail. → **AC-4**, **AC-6**
+4. [x] Announcements service/HTTP: persist and return `imageFileId`. → **AC-3**, **AC-5**, **AC-6**
+5. [x] Admin EventsPage + ContentPage upload controls (reuse venue upload helper). → **AC-2**, **AC-3**
+6. [x] Tests: coalesce unit; reject bad file id; admin contract parse. → **AC-4**, **AC-6**
 
 ## Migration plan
 

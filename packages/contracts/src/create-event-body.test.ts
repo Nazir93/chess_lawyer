@@ -33,4 +33,26 @@ describe("CreateEventBodySchema privacyPolicyAck (spec 0073)", () => {
       }),
     ).toThrow();
   });
+
+  it("accepts optional nullable coverFileId on create and patch (0080)", () => {
+    const coverFileId = "22222222-2222-4222-8222-222222222222";
+    expect(
+      CreateEventBodySchema.parse({
+        ...base,
+        privacyPolicyAck: true,
+        coverFileId,
+      }),
+    ).toMatchObject({ coverFileId });
+    expect(
+      CreateEventBodySchema.parse({
+        ...base,
+        privacyPolicyAck: true,
+        coverFileId: null,
+      }),
+    ).toMatchObject({ coverFileId: null });
+    expect(PatchEventBodySchema.parse({ coverFileId: null })).toEqual({
+      coverFileId: null,
+    });
+    expect(() => PatchEventBodySchema.parse({ coverFileId: "not-a-uuid" })).toThrow();
+  });
 });

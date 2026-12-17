@@ -1,4 +1,9 @@
-import { BadRequestException, Injectable, NotFoundException } from "@nestjs/common";
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+  UnprocessableEntityException,
+} from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import sharp from "sharp";
 import type { AppEnv } from "../../../env.js";
@@ -142,7 +147,7 @@ export class FilesService {
   async assertVenueFile(fileId: string): Promise<void> {
     const row = await this.store.findById(fileId);
     if (!row || row.deletedAt || row.kind !== "venue") {
-      throw new BadRequestException({
+      throw new UnprocessableEntityException({
         code: "file_invalid_cover",
         message: "Cover must be an active venue file",
       });
