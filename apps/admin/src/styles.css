@@ -1920,6 +1920,8 @@ code {
 .results-desk {
   display: grid;
   gap: var(--lcc-space-4);
+  min-width: 0;
+  max-width: 100%;
 }
 
 @media (min-width: 960px) {
@@ -1934,6 +1936,9 @@ code {
   flex-wrap: wrap;
   gap: 0.3rem;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   padding: 0.3rem;
   border-radius: var(--lcc-radius-lg);
   background: color-mix(in srgb, var(--lcc-primary) 6%, var(--lcc-surface));
@@ -1943,18 +1948,19 @@ code {
 .results-round-tab {
   appearance: none;
   -webkit-appearance: none;
-  flex: 1 1 auto;
-  min-width: max-content;
+  flex: 1 1 4.75rem;
+  min-width: 0;
   border: none;
   background: transparent;
   border-radius: var(--lcc-radius-md);
-  padding: 0.45rem 0.7rem;
+  padding: 0.45rem 0.55rem;
   font: inherit;
   font-size: var(--lcc-text-sm);
   font-weight: 600;
   color: var(--lcc-fg);
   cursor: pointer;
   line-height: 1.2;
+  text-align: center;
 }
 
 .results-round-tab--active {
@@ -2199,9 +2205,25 @@ code {
     align-items: stretch;
   }
 
+  .admin-shell--mobile,
+  .admin-shell--mobile .admin-workspace,
+  .admin-shell--mobile .admin-main {
+    overflow-x: clip;
+  }
+
   .results-round-tab {
     flex: 1 1 calc(33.333% - 0.3rem);
-    text-align: center;
+  }
+
+  .results-desk__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    width: 100%;
+  }
+
+  .results-desk__actions > .lcc-btn {
+    width: 100%;
   }
 
   .admin-form-row > *,
