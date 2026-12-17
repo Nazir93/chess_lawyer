@@ -2577,6 +2577,19 @@ code {
     inset: 0;
     z-index: 80;
     background: color-mix(in srgb, var(--lcc-graphite) 45%, transparent);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    touch-action: none;
+    transition:
+      opacity 0.28s ease,
+      visibility 0.28s ease;
+  }
+
+  .admin-drawer-backdrop--open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .admin-drawer {
@@ -2599,6 +2612,25 @@ code {
       var(--lcc-emerald) 60%
     );
     box-shadow: 16px 0 40px color-mix(in srgb, var(--lcc-graphite) 28%, transparent);
+    transform: translate3d(-105%, 0, 0);
+    visibility: hidden;
+    pointer-events: none;
+    transition:
+      transform 0.3s cubic-bezier(0.32, 0.72, 0, 1),
+      visibility 0.3s;
+  }
+
+  .admin-drawer--open {
+    transform: translate3d(0, 0, 0);
+    visibility: visible;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .admin-drawer-backdrop,
+    .admin-drawer {
+      transition: none;
+    }
   }
 
   .admin-drawer__head {

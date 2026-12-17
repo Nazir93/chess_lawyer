@@ -313,19 +313,21 @@ export function AdminShell({
         </aside>
       ) : null}
 
-      {mobile && drawerOpen ? (
+      {mobile ? (
         <>
           <div
-            className="admin-drawer-backdrop"
+            className={`admin-drawer-backdrop${drawerOpen ? " admin-drawer-backdrop--open" : ""}`}
             onClick={() => setDrawerOpen(false)}
             aria-hidden
           />
           <aside
             id="admin-drawer"
-            className="admin-drawer"
+            className={`admin-drawer${drawerOpen ? " admin-drawer--open" : ""}`}
             role="dialog"
-            aria-modal="true"
+            aria-modal={drawerOpen}
+            aria-hidden={!drawerOpen}
             aria-label={t("admin.menuSections")}
+            inert={!drawerOpen ? true : undefined}
           >
             <div className="admin-drawer__head">
               <div className="admin-drawer__brand">
