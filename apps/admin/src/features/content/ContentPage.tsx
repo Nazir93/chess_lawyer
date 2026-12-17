@@ -19,6 +19,7 @@ import {
   unpublishAnnouncement,
 } from "./api.js";
 import { messageTemplateTitle } from "./template-titles.js";
+import { AdminFileField } from "../../components/AdminFileField.js";
 import { fileToBase64, uploadVenueCover } from "../venues/api.js";
 import { useFilePreview } from "../../lib/file-preview.js";
 
@@ -316,15 +317,12 @@ export function ContentPage() {
               rows={4}
               maxLength={8000}
             />
-            <label className="admin-field">
-              {t("admin.contentImage")}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                disabled={imageBusy}
-                onChange={(e) => void uploadImage(e.target.files, "create")}
-              />
-            </label>
+            <AdminFileField
+              label={t("admin.contentImage")}
+              accept="image/jpeg,image/png,image/webp"
+              disabled={imageBusy}
+              onFiles={(files) => void uploadImage(files, "create")}
+            />
             {imageFileId && createImagePreview ? (
               <div className="venues-cover-preview">
                 <img className="venue-cover-thumb" src={createImagePreview} alt="" />
@@ -351,15 +349,12 @@ export function ContentPage() {
                 rows={4}
                 maxLength={8000}
               />
-              <label className="admin-field">
-                {t("admin.contentImage")}
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  disabled={imageBusy}
-                  onChange={(e) => void uploadImage(e.target.files, "edit")}
-                />
-              </label>
+              <AdminFileField
+                label={t("admin.contentImage")}
+                accept="image/jpeg,image/png,image/webp"
+                disabled={imageBusy}
+                onFiles={(files) => void uploadImage(files, "edit")}
+              />
               {editImageFileId && editImagePreview ? (
                 <div className="venues-cover-preview">
                   <img className="venue-cover-thumb" src={editImagePreview} alt="" />

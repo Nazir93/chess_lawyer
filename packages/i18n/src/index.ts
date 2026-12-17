@@ -775,6 +775,8 @@ export const ru = {
     eventsOrganizersTitle: "Организаторы",
     eventsCoverFromVenueHint:
       "Если свою обложку не задать, на карточке будет фото площадки.",
+    fileChoose: "Выбрать файл",
+    fileEmpty: "Файл не выбран",
     eventsCover: "Обложка мероприятия",
     eventsCoverClear: "Убрать обложку",
     eventsCoverReady: "Обложка загружена.",

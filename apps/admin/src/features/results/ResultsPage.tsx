@@ -7,6 +7,7 @@ import type {
   TournamentAdminDetail,
 } from "@lcc/contracts";
 import { Button, SelectMenu, StandingsRow } from "@lcc/ui";
+import { AdminFileField } from "../../components/AdminFileField.js";
 import { listAdminEvents, listParticipants } from "../events/api.js";
 import {
   getTournament,
@@ -377,21 +378,23 @@ export function ResultsPage({
               ) : (
                 visibleRows.map(({ row, idx }) => (
                   <div key={idx} className="results-game-row">
-                    <label>
+                    <label className="results-game-row__round">
                       {t("admin.resultsRound")}
                       <input
+                        inputMode="numeric"
                         value={row.roundNo}
                         onChange={(e) => updateRow(idx, { roundNo: e.target.value })}
                       />
                     </label>
-                    <label>
+                    <label className="results-game-row__board">
                       {t("admin.resultsBoard")}
                       <input
+                        inputMode="numeric"
                         value={row.boardNo}
                         onChange={(e) => updateRow(idx, { boardNo: e.target.value })}
                       />
                     </label>
-                    <label>
+                    <label className="results-game-row__player">
                       {t("admin.resultsWhite")}
                       <SelectMenu
                         value={row.whiteMemberId}
@@ -399,7 +402,7 @@ export function ResultsPage({
                         options={participantOptions}
                       />
                     </label>
-                    <label>
+                    <label className="results-game-row__player">
                       {t("admin.resultsBlack")}
                       <SelectMenu
                         value={row.blackMemberId}
@@ -408,7 +411,7 @@ export function ResultsPage({
                         options={participantOptions}
                       />
                     </label>
-                    <label>
+                    <label className="results-game-row__result">
                       {t("admin.resultsResult")}
                       <SelectMenu
                         value={row.result}
@@ -424,6 +427,7 @@ export function ResultsPage({
                     <Button
                       type="button"
                       variant="ghost"
+                      className="results-game-row__remove"
                       onClick={() => setRows(rows.filter((_, i) => i !== idx))}
                     >
                       {t("actions.remove")}
@@ -473,14 +477,11 @@ export function ResultsPage({
           <section className="stack">
             <h3>{t("admin.resultsCsv")}</h3>
             <p className="muted">{t("admin.resultsCsvHint")}</p>
-            <label className="admin-field">
-              {t("admin.resultsCsvFile")}
-              <input
-                type="file"
-                accept=".csv,text/csv"
-                onChange={(e) => onCsvFile(e.target.files?.[0] ?? null)}
-              />
-            </label>
+            <AdminFileField
+              label={t("admin.resultsCsvFile")}
+              accept=".csv,text/csv"
+              onFile={(file) => onCsvFile(file)}
+            />
             <label className="admin-field">
               <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
             </label>

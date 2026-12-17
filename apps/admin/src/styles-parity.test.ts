@@ -27,7 +27,7 @@ describe("admin visual parity CSS (spec 0058)", () => {
       /border-radius:\s*var\(--lcc-radius-lg\)/,
     );
     expect(ruleBody(".admin-field")).toMatch(/display:\s*grid/);
-    expect(ruleBody(".results-game-row")).toMatch(/display:\s*flex/);
+    expect(ruleBody(".results-game-row")).toMatch(/display:\s*grid/);
   });
 
   it("keeps @lcc/ui Button and Switch out of raw button chrome", () => {

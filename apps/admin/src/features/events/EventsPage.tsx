@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { formatDateTime, t } from "@lcc/i18n";
 import type { EventListItem, EventType, VenueDetail } from "@lcc/contracts";
 import { Button, SelectMenu, Switch } from "@lcc/ui";
+import { AdminFileField } from "../../components/AdminFileField.js";
 import { useFilePreview } from "../../lib/file-preview.js";
 import { CheckinPanel } from "./CheckinPanel.js";
 import { fileToBase64, uploadVenueCover } from "../venues/api.js";
@@ -468,16 +469,13 @@ export function EventsPage({
               <p className="muted">{t("admin.eventsVenuePreviewEmpty")}</p>
             )}
           </div>
-          <label className="admin-field">
-            {t("admin.eventsCover")}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={coverBusy}
-              onChange={(e) => void onCoverFile(e.target.files)}
-            />
-            <span className="muted">{t("admin.eventsCoverFromVenueHint")}</span>
-          </label>
+          <AdminFileField
+            label={t("admin.eventsCover")}
+            accept="image/jpeg,image/png,image/webp"
+            disabled={coverBusy}
+            hint={t("admin.eventsCoverFromVenueHint")}
+            onFiles={(files) => void onCoverFile(files)}
+          />
           {coverFileId ? (
             <div className="venues-cover-preview">
               <EventCoverThumb fileId={coverFileId} title={title || "cover"} />

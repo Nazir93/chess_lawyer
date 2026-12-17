@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
 import type { VenueDetail } from "@lcc/contracts";
+import { AdminFileField } from "../../components/AdminFileField.js";
 import { useFilePreview } from "../../lib/file-preview.js";
 import {
   archiveVenue,
@@ -223,15 +224,12 @@ export function VenuesPage() {
               onChange={(e) => setForm((f) => ({ ...f, mapUrl: e.target.value }))}
             />
           </label>
-          <label className="admin-field">
-            {t("admin.venuesCover")}
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={uploading}
-              onChange={(e) => void onUpload(e.target.files?.[0] ?? null)}
-            />
-          </label>
+          <AdminFileField
+            label={t("admin.venuesCover")}
+            accept="image/jpeg,image/png,image/webp"
+            disabled={uploading}
+            onFile={(file) => void onUpload(file)}
+          />
           {form.coverFileId ? (
             <div className="venues-cover-preview">
               <CoverThumb

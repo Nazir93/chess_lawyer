@@ -9,7 +9,7 @@ describe("i18n t + formatters", () => {
 
   it("exposes admin dashboard strings (spec 0028)", () => {
     expect(t("admin.navDashboard")).toBe("Дашборд");
-    expect(t("admin.dashboardTitle")).toBe("Дашборд");
+    expect(t("admin.dashboardTitle")).toBe("Сводка");
     expect(t("admin.dashboardUnavailable")).toMatch(/недоступна/i);
   });
 
