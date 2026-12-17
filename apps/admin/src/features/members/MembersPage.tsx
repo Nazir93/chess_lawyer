@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { formatDateTime, t } from "@lcc/i18n";
+import { SelectMenu } from "@lcc/ui";
 import type { CatalogMemberDetail, MemberDetail, MemberListItem } from "@lcc/contracts";
 import { exportMembers } from "../audit/api.js";
 import {
@@ -341,7 +342,6 @@ export function MembersPage({
 
   return (
     <div className="admin-panel">
-      <h2>{t("admin.membersTitle")}</h2>
       <div className="admin-filter-bar members-filters">
         <label className="admin-field">
           {t("admin.membersSearch")}
@@ -353,15 +353,16 @@ export function MembersPage({
         </label>
         <label className="admin-field">
           {t("admin.membersFilterStatus")}
-          <select
+          <SelectMenu
             value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-          >
-            <option value="">{t("admin.membersFilterAll")}</option>
-            <option value="active">{t("status.membership.active")}</option>
-            <option value="suspended">{t("status.membership.suspended")}</option>
-            <option value="terminated">{t("status.membership.terminated")}</option>
-          </select>
+            onValueChange={(v) => setStatusFilter(v as StatusFilter)}
+            options={[
+              { value: "", label: t("admin.membersFilterAll") },
+              { value: "active", label: t("status.membership.active") },
+              { value: "suspended", label: t("status.membership.suspended") },
+              { value: "terminated", label: t("status.membership.terminated") },
+            ]}
+          />
         </label>
         {superadmin ? (
           <button

@@ -194,7 +194,6 @@ export function LeadsPage() {
 
   return (
     <div className="admin-panel">
-      <h2>{t("admin.leadsTitle")}</h2>
       <div className="admin-filters">
         {(
           [

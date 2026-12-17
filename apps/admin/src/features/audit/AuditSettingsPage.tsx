@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { t } from "@lcc/i18n";
+import { SelectMenu } from "@lcc/ui";
 import type {
   AdminRoleItem,
   AuditLogItem,
@@ -156,7 +157,6 @@ export function AuditSettingsPage({
 
   return (
     <div className="admin-panel">
-      <h2>{t("admin.auditTitle")}</h2>
       {error ? <p className="error">{error}</p> : null}
       <div className="admin-filters admin-tabs">
         {(
@@ -181,7 +181,7 @@ export function AuditSettingsPage({
       {tab === "journal" ? (
         <div className="stack">
           <form
-            className="stack"
+            className="admin-form-grid"
             onSubmit={(e) => {
               e.preventDefault();
               setCursor(null);
@@ -190,16 +190,14 @@ export function AuditSettingsPage({
           >
             <label>
               {t("admin.auditFilterAction")}
-              <select
+              <SelectMenu
                 value={filterAction}
-                onChange={(e) => setFilterAction(e.target.value)}
-              >
-                {JOURNAL_ACTIONS.map((action) => (
-                  <option key={action || "all"} value={action}>
-                    {action ? auditActionLabel(action) : t("admin.auditFilterAll")}
-                  </option>
-                ))}
-              </select>
+                onValueChange={setFilterAction}
+                options={JOURNAL_ACTIONS.map((action) => ({
+                  value: action,
+                  label: action ? auditActionLabel(action) : t("admin.auditFilterAll"),
+                }))}
+              />
             </label>
             <label>
               {t("admin.auditFilterFrom")}
@@ -292,13 +290,14 @@ export function AuditSettingsPage({
             />
             <label>
               {t("admin.auditRoleKind")}
-              <select
+              <SelectMenu
                 value={roleKind}
-                onChange={(e) => setRoleKind(e.target.value as "admin" | "superadmin")}
-              >
-                <option value="admin">{t("admin.auditRoleAdmin")}</option>
-                <option value="superadmin">{t("admin.auditRoleSuperadmin")}</option>
-              </select>
+                onValueChange={(v) => setRoleKind(v as "admin" | "superadmin")}
+                options={[
+                  { value: "admin", label: t("admin.auditRoleAdmin") },
+                  { value: "superadmin", label: t("admin.auditRoleSuperadmin") },
+                ]}
+              />
             </label>
             <button type="submit" disabled={!roleUserId}>
               {t("admin.auditRoleAssign")}

@@ -184,7 +184,6 @@ export function ApplicationsPage() {
 
   return (
     <div className="admin-panel">
-      <h2>{t("admin.applicationsTitle")}</h2>
       <div className="admin-filters">
         {(
           [

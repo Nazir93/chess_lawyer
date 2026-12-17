@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { formatDateTime, t } from "@lcc/i18n";
 import type { EventListItem, EventType, VenueDetail } from "@lcc/contracts";
-import { Button, Switch } from "@lcc/ui";
+import { Button, SelectMenu, Switch } from "@lcc/ui";
 import { useFilePreview } from "../../lib/file-preview.js";
 import { CheckinPanel } from "./CheckinPanel.js";
 import { fileToBase64, uploadVenueCover } from "../venues/api.js";
@@ -382,31 +382,38 @@ export function EventsPage({
 
   return (
     <div className="admin-panel events-page">
-      <h2>{t("admin.eventsTitle")}</h2>
       <label className="admin-field">
         {t("admin.eventsFilterStatus")}
-        <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
-          <option value="">{t("admin.eventsFilterActive")}</option>
-          <option value="draft">{t("status.event.draft")}</option>
-          <option value="published">{t("status.event.published")}</option>
-          <option value="registration_closed">
-            {t("status.event.registration_closed")}
-          </option>
-          <option value="completed">{t("status.event.completed")}</option>
-          <option value="cancelled">{t("status.event.cancelled")}</option>
-        </select>
+        <SelectMenu
+          value={statusFilter}
+          onValueChange={setStatusFilter}
+          options={[
+            { value: "", label: t("admin.eventsFilterActive") },
+            { value: "draft", label: t("status.event.draft") },
+            { value: "published", label: t("status.event.published") },
+            {
+              value: "registration_closed",
+              label: t("status.event.registration_closed"),
+            },
+            { value: "completed", label: t("status.event.completed") },
+            { value: "cancelled", label: t("status.event.cancelled") },
+          ]}
+        />
       </label>
 
       {canManage ? (
-        <form onSubmit={(e) => void onSubmit(e)} className="stack events-create">
+        <form
+          onSubmit={(e) => void onSubmit(e)}
+          className="admin-form-grid events-create"
+        >
           <h3>{editingId ? t("admin.eventsEdit") : t("admin.eventsCreate")}</h3>
           <p className="eyebrow">{t("admin.eventsCreateSectionBasics")}</p>
           <label className="admin-field">
             {t("admin.eventsType")}
-            <select
+            <SelectMenu
               value={type}
-              onChange={(e) => {
-                const next = e.target.value as EventType;
+              onValueChange={(v) => {
+                const next = v as EventType;
                 setType(next);
                 if (next !== "tournament") {
                   setSystem("swiss");
@@ -416,31 +423,27 @@ export function EventsPage({
                 }
               }}
               disabled={Boolean(editingId)}
-            >
-              <option value="club_night">{t("events.typeClubNight")}</option>
-              <option value="tournament">{t("events.typeTournament")}</option>
-              <option value="lecture">{t("events.typeLecture")}</option>
-              <option value="other">{t("events.typeOther")}</option>
-            </select>
+              options={[
+                { value: "club_night", label: t("events.typeClubNight") },
+                { value: "tournament", label: t("events.typeTournament") },
+                { value: "lecture", label: t("events.typeLecture") },
+                { value: "other", label: t("events.typeOther") },
+              ]}
+            />
           </label>
           <label className="admin-field">
             {t("admin.eventsVenue")}
-            <select
+            <SelectMenu
               value={venueId}
-              onChange={(e) => setVenueId(e.target.value)}
+              onValueChange={setVenueId}
               required
-            >
-              {venueId && !selectedVenue ? (
-                <option value={venueId} disabled>
-                  {venueId}
-                </option>
-              ) : null}
-              {venues.map((v) => (
-                <option key={v.id} value={v.id}>
-                  {v.name}
-                </option>
-              ))}
-            </select>
+              options={[
+                ...(venueId && !selectedVenue
+                  ? [{ value: venueId, label: venueId, disabled: true }]
+                  : []),
+                ...venues.map((v) => ({ value: v.id, label: v.name })),
+              ]}
+            />
           </label>
           <div className="events-venue-preview" aria-live="polite">
             {selectedVenue ? (
@@ -556,16 +559,15 @@ export function EventsPage({
               </div>
               <label className="admin-field">
                 {t("admin.eventsSystem")}
-                <select
+                <SelectMenu
                   value={system}
-                  onChange={(e) => setSystem(e.target.value as typeof system)}
-                >
-                  <option value="swiss">{t("admin.eventsSystemSwiss")}</option>
-                  <option value="round_robin">
-                    {t("admin.eventsSystemRoundRobin")}
-                  </option>
-                  <option value="free_play">{t("admin.eventsSystemFreePlay")}</option>
-                </select>
+                  onValueChange={(v) => setSystem(v as typeof system)}
+                  options={[
+                    { value: "swiss", label: t("admin.eventsSystemSwiss") },
+                    { value: "round_robin", label: t("admin.eventsSystemRoundRobin") },
+                    { value: "free_play", label: t("admin.eventsSystemFreePlay") },
+                  ]}
+                />
               </label>
               <label className="admin-field">
                 {t("admin.eventsTimeControl")}

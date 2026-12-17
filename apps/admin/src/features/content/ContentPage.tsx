@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { t, type MessageKey } from "@lcc/i18n";
+import { SelectMenu } from "@lcc/ui";
 import type {
   AnnouncementDetail,
   BroadcastReason,
@@ -255,7 +256,6 @@ export function ContentPage() {
 
   return (
     <div className="admin-panel">
-      <h2>{t("admin.contentTitle")}</h2>
       <div className="admin-filters admin-tabs">
         {(
           [
@@ -278,17 +278,18 @@ export function ContentPage() {
 
       {tab === "announcements" ? (
         <>
-          <label>
-            {t("admin.contentStatusFilter")}{" "}
-            <select
+          <label className="admin-field">
+            {t("admin.contentStatusFilter")}
+            <SelectMenu
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
-            >
-              <option value="">{t("admin.contentStatusAll")}</option>
-              <option value="draft">{t("admin.contentStatusDraft")}</option>
-              <option value="published">{t("admin.contentStatusPublished")}</option>
-              <option value="unpublished">{t("admin.contentStatusUnpublished")}</option>
-            </select>
+              onValueChange={setStatusFilter}
+              options={[
+                { value: "", label: t("admin.contentStatusAll") },
+                { value: "draft", label: t("admin.contentStatusDraft") },
+                { value: "published", label: t("admin.contentStatusPublished") },
+                { value: "unpublished", label: t("admin.contentStatusUnpublished") },
+              ]}
+            />
           </label>
           <label>
             <input
@@ -487,18 +488,16 @@ export function ContentPage() {
             {t("admin.contentBroadcastEstimate")}: {estimate ?? "…"} ·{" "}
             {t("admin.contentBroadcastSegmentHint")}
           </p>
-          <label>
+          <label className="admin-field">
             {t("admin.contentBroadcastReason")}
-            <select
+            <SelectMenu
               value={bReason}
-              onChange={(e) => setBReason(e.target.value as BroadcastReason)}
-            >
-              {(Object.keys(REASON_KEYS) as BroadcastReason[]).map((r) => (
-                <option key={r} value={r}>
-                  {t(REASON_KEYS[r])}
-                </option>
-              ))}
-            </select>
+              onValueChange={(v) => setBReason(v as BroadcastReason)}
+              options={(Object.keys(REASON_KEYS) as BroadcastReason[]).map((r) => ({
+                value: r,
+                label: t(REASON_KEYS[r]),
+              }))}
+            />
           </label>
           <input
             value={bNote}

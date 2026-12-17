@@ -6,7 +6,7 @@ import type {
   GameResult,
   TournamentAdminDetail,
 } from "@lcc/contracts";
-import { Button, StandingsRow } from "@lcc/ui";
+import { Button, SelectMenu, StandingsRow } from "@lcc/ui";
 import { listAdminEvents, listParticipants } from "../events/api.js";
 import {
   getTournament,
@@ -110,6 +110,17 @@ export function ResultsPage({
   const visibleRows = useMemo(
     () => filterRowsByRound(rows, roundFilter),
     [rows, roundFilter],
+  );
+
+  const participantOptions = useMemo(
+    () => [
+      { value: "", label: "—" },
+      ...participants.map((p) => ({
+        value: p.memberId,
+        label: `${p.membershipNumber} · ${p.displayName}`,
+      })),
+    ],
+    [participants],
   );
 
   useEffect(() => {
@@ -280,31 +291,29 @@ export function ResultsPage({
 
   return (
     <div className="stack admin-panel results-page">
-      <h2>{t("admin.resultsTitle")}</h2>
       <p className="muted">{t("admin.resultsHint")}</p>
       {error ? <p className="error">{error}</p> : null}
       {toast ? <p className="toast">{toast}</p> : null}
 
       <label className="admin-field">
         {t("admin.resultsPickEvent")}
-        <select
+        <SelectMenu
           value={eventId}
-          onChange={(e) => {
-            const id = e.target.value;
+          onValueChange={(id) => {
             if (id) void openEvent(id);
             else {
               setEventId("");
               setDetail(null);
             }
           }}
-        >
-          <option value="">{t("admin.resultsPickPlaceholder")}</option>
-          {tournamentEvents.map((ev) => (
-            <option key={ev.id} value={ev.id}>
-              {ev.title} · {eventStatusLabel(ev.status)}
-            </option>
-          ))}
-        </select>
+          options={[
+            { value: "", label: t("admin.resultsPickPlaceholder") },
+            ...tournamentEvents.map((ev) => ({
+              value: ev.id,
+              label: `${ev.title} · ${eventStatusLabel(ev.status)}`,
+            })),
+          ]}
+        />
       </label>
 
       {loading ? <p className="muted">{t("a11y.loading")}</p> : null}
@@ -384,53 +393,33 @@ export function ResultsPage({
                     </label>
                     <label>
                       {t("admin.resultsWhite")}
-                      <select
+                      <SelectMenu
                         value={row.whiteMemberId}
-                        onChange={(e) =>
-                          updateRow(idx, { whiteMemberId: e.target.value })
-                        }
-                      >
-                        <option value="">—</option>
-                        {participants.map((p) => (
-                          <option key={p.memberId} value={p.memberId}>
-                            {p.membershipNumber} · {p.displayName}
-                          </option>
-                        ))}
-                      </select>
+                        onValueChange={(v) => updateRow(idx, { whiteMemberId: v })}
+                        options={participantOptions}
+                      />
                     </label>
                     <label>
                       {t("admin.resultsBlack")}
-                      <select
+                      <SelectMenu
                         value={row.blackMemberId}
                         disabled={row.result === "bye"}
-                        onChange={(e) =>
-                          updateRow(idx, { blackMemberId: e.target.value })
-                        }
-                      >
-                        <option value="">—</option>
-                        {participants.map((p) => (
-                          <option key={p.memberId} value={p.memberId}>
-                            {p.membershipNumber} · {p.displayName}
-                          </option>
-                        ))}
-                      </select>
+                        onValueChange={(v) => updateRow(idx, { blackMemberId: v })}
+                        options={participantOptions}
+                      />
                     </label>
                     <label>
                       {t("admin.resultsResult")}
-                      <select
+                      <SelectMenu
                         value={row.result}
-                        onChange={(e) =>
-                          updateRow(idx, {
-                            result: e.target.value as GameResult,
-                          })
+                        onValueChange={(v) =>
+                          updateRow(idx, { result: v as GameResult })
                         }
-                      >
-                        {RESULTS.map((r) => (
-                          <option key={r} value={r}>
-                            {t(`admin.resultsResult_${r}`)}
-                          </option>
-                        ))}
-                      </select>
+                        options={RESULTS.map((r) => ({
+                          value: r,
+                          label: t(`admin.resultsResult_${r}`),
+                        }))}
+                      />
                     </label>
                     <Button
                       type="button"

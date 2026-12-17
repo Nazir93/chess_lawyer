@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useState, type FormEvent } from "react";
 import { formatDateTime, t } from "@lcc/i18n";
+import { SelectMenu } from "@lcc/ui";
 import type {
   InviteListItem,
   InviteRedemptionItem,
@@ -140,20 +141,19 @@ export function InvitesPage() {
 
   return (
     <div className="invites-page admin-panel">
-      <h2>{t("admin.invitesTitle")}</h2>
-
       <section className="invites-panel">
         <h3>{t("admin.invitesCreate")}</h3>
-        <form className="admin-form" onSubmit={onIssue}>
+        <form className="admin-form-grid" onSubmit={onIssue}>
           <label>
             {t("admin.invitesKind")}
-            <select
+            <SelectMenu
               value={kind}
-              onChange={(e) => setKind(e.target.value === "group" ? "group" : "named")}
-            >
-              <option value="named">{t("admin.invitesKindNamed")}</option>
-              <option value="group">{t("admin.invitesKindGroup")}</option>
-            </select>
+              onValueChange={(v) => setKind(v === "group" ? "group" : "named")}
+              options={[
+                { value: "named", label: t("admin.invitesKindNamed") },
+                { value: "group", label: t("admin.invitesKindGroup") },
+              ]}
+            />
           </label>
           <label>
             {t("admin.invitesIntendedFor")}
@@ -193,27 +193,29 @@ export function InvitesPage() {
         <div className="admin-filter-bar">
           <label className="admin-field">
             {t("admin.invitesStatus")}
-            <select
+            <SelectMenu
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-            >
-              <option value="">{t("admin.invitesFilterAll")}</option>
-              <option value="active">{t("admin.invitesStatusActive")}</option>
-              <option value="exhausted">{t("admin.invitesStatusExhausted")}</option>
-              <option value="expired">{t("admin.invitesStatusExpired")}</option>
-              <option value="revoked">{t("admin.invitesStatusRevoked")}</option>
-            </select>
+              onValueChange={(v) => setStatusFilter(v as StatusFilter)}
+              options={[
+                { value: "", label: t("admin.invitesFilterAll") },
+                { value: "active", label: t("admin.invitesStatusActive") },
+                { value: "exhausted", label: t("admin.invitesStatusExhausted") },
+                { value: "expired", label: t("admin.invitesStatusExpired") },
+                { value: "revoked", label: t("admin.invitesStatusRevoked") },
+              ]}
+            />
           </label>
           <label className="admin-field">
             {t("admin.invitesKind")}
-            <select
+            <SelectMenu
               value={kindFilter}
-              onChange={(e) => setKindFilter(e.target.value as KindFilter)}
-            >
-              <option value="">{t("admin.invitesFilterAll")}</option>
-              <option value="named">{t("admin.invitesKindNamed")}</option>
-              <option value="group">{t("admin.invitesKindGroup")}</option>
-            </select>
+              onValueChange={(v) => setKindFilter(v as KindFilter)}
+              options={[
+                { value: "", label: t("admin.invitesFilterAll") },
+                { value: "named", label: t("admin.invitesKindNamed") },
+                { value: "group", label: t("admin.invitesKindGroup") },
+              ]}
+            />
           </label>
         </div>
         {items.length === 0 ? (

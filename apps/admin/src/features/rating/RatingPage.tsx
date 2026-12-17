@@ -5,7 +5,7 @@ import type {
   RatingLeaderboardRow,
   RatingLedgerEntry,
 } from "@lcc/contracts";
-import { Button } from "@lcc/ui";
+import { Button, SelectMenu } from "@lcc/ui";
 import { listAdminEvents } from "../events/api.js";
 import { MemberPicker } from "../members/MemberPicker.js";
 import { listAllActiveMembers } from "../members/api.js";
@@ -127,7 +127,6 @@ export function RatingPage() {
 
   return (
     <div className="admin-panel rating-page stack">
-      <h2>{t("admin.ratingTitle")}</h2>
       <p className="muted">{t("admin.ratingHint")}</p>
 
       <div className="admin-filters admin-tabs">
@@ -150,17 +149,14 @@ export function RatingPage() {
       <div className="admin-form-row">
         <label className="admin-field">
           {t("admin.ratingPickTournament")}
-          <select
+          <SelectMenu
             value={tournamentId}
-            onChange={(e) => setTournamentId(e.target.value)}
-          >
-            <option value="">—</option>
-            {tournamentOptions.map((ev) => (
-              <option key={ev.id} value={ev.id}>
-                {ev.title}
-              </option>
-            ))}
-          </select>
+            onValueChange={setTournamentId}
+            options={[
+              { value: "", label: "—" },
+              ...tournamentOptions.map((ev) => ({ value: ev.id, label: ev.title })),
+            ]}
+          />
         </label>
         <Button
           type="button"

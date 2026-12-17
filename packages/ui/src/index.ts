@@ -53,6 +53,8 @@ export {
 } from "./components/skeletons.js";
 
 export { ConfirmDialog, FilterSheet } from "./components/overlays.js";
+export { SelectMenu } from "./components/select-menu.js";
+export type { SelectMenuOption } from "./components/select-menu.js";
 
 export {
   AuroraBackdrop,

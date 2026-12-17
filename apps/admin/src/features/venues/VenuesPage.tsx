@@ -170,7 +170,6 @@ export function VenuesPage() {
   return (
     <div className="admin-panel venues-page">
       <div className="venues-page-head">
-        <h2>{t("admin.venuesTitle")}</h2>
         {!formOpen ? (
           <button type="button" onClick={startCreate}>
             {t("admin.venuesCreate")}
@@ -187,7 +186,10 @@ export function VenuesPage() {
       </label>
 
       {formOpen ? (
-        <form onSubmit={(e) => void onSubmit(e)} className="stack venues-form">
+        <form
+          onSubmit={(e) => void onSubmit(e)}
+          className="admin-form-grid venues-form"
+        >
           <h3>{editingId ? t("admin.venuesEdit") : t("admin.venuesCreate")}</h3>
           <label className="admin-field">
             {t("admin.venuesName")}
