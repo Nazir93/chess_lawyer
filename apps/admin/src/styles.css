@@ -1165,6 +1165,8 @@ code {
 .invites-panel textarea:not(.lcc-textarea) {
   font: inherit;
   width: 100%;
+  max-width: 100%;
+  min-width: 0;
   min-height: 2.75rem;
   box-sizing: border-box;
   padding: 0.6rem 0.9rem;
@@ -1921,6 +1923,8 @@ code {
 
 .results-page,
 .results-page > *,
+.results-page .stack,
+.results-page .stack > *,
 .results-desk,
 .results-desk__entry,
 .results-desk__standings {
@@ -1930,6 +1934,16 @@ code {
 
 .results-page {
   overflow-x: clip;
+}
+
+.results-page textarea,
+.results-page input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),
+.results-page .admin-filefield,
+.results-page .admin-filefield__box {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .results-desk {

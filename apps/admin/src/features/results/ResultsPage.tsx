@@ -483,7 +483,12 @@ export function ResultsPage({
               onFile={(file) => onCsvFile(file)}
             />
             <label className="admin-field">
-              <textarea rows={6} value={csv} onChange={(e) => setCsv(e.target.value)} />
+              <textarea
+                rows={6}
+                cols={1}
+                value={csv}
+                onChange={(e) => setCsv(e.target.value)}
+              />
             </label>
             <div className="results-actions">
               <Button
