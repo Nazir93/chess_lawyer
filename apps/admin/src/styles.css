@@ -589,16 +589,7 @@ code {
 }
 
 .admin-nav__bar {
-  position: absolute;
-  left: 0.35rem;
-  top: 50%;
-  width: 4px;
-  height: 0;
-  border-radius: 4px;
-  background: var(--lcc-champagne);
-  box-shadow: 0 0 12px var(--lcc-champagne);
-  transform: translateY(-50%);
-  transition: height 0.25s cubic-bezier(0.2, 0.7, 0.2, 1);
+  display: none;
 }
 
 .admin-nav__link:hover:not(:disabled) {
@@ -616,15 +607,7 @@ code {
 .admin-nav__link[aria-current="page"] {
   color: var(--lcc-ivory);
   font-weight: 600;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--lcc-champagne) 24%, transparent),
-    color-mix(in srgb, var(--lcc-champagne) 4%, transparent)
-  );
-}
-
-.admin-nav__link[aria-current="page"] .admin-nav__bar {
-  height: 55%;
+  background: color-mix(in srgb, var(--lcc-ivory) 14%, transparent);
 }
 
 .admin-nav__badge {
