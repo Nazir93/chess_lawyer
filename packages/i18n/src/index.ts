@@ -512,7 +512,10 @@ export const ru = {
     errorForbidden: "Нет прав администратора.",
     errorMfa: "Неверный код. Попробуйте ещё раз.",
     errorGeneric: "Не удалось войти. Попробуйте снова.",
-    dashboardTitle: "Дашборд",
+    dashboardTitle: "Сводка",
+    dashboardEyebrow: "Панель управления",
+    dashboardQuickNav: "Быстрые действия",
+    dashboardOpenEvents: "Все →",
     dashboardLoadError: "Не удалось загрузить дашборд",
     dashboardUnavailable:
       "Сводка временно недоступна. Разделы слева по-прежнему открыты.",

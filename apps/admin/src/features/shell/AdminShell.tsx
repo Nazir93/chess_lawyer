@@ -172,6 +172,14 @@ export function AdminShell({
       go("members");
       return;
     }
+    if (hint === "invites") {
+      go("invites");
+      return;
+    }
+    if (hint === "content") {
+      go("content");
+      return;
+    }
     if (hint === "results") {
       go("results", { focusId: eventId });
       return;
