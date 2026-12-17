@@ -6,12 +6,16 @@ import {
   HttpCode,
   Param,
   ParseUUIDPipe,
+  Patch,
   Post,
   Query,
 } from "@nestjs/common";
 import { Can } from "@nestjs/authorization";
 import { CurrentUser } from "@nestjs/authentication";
-import { MembershipStatusActionBodySchema } from "@lcc/contracts";
+import {
+  MembershipStatusActionBodySchema,
+  PatchMemberNoteBodySchema,
+} from "@lcc/contracts";
 import { AdminClientPolicy, MatrixPolicy, type AuthUser } from "../../access/index.js";
 import { ProfileSeedService } from "../../profiles/index.js";
 import { MembershipService } from "../application/membership.service.js";
@@ -86,17 +90,31 @@ export class AdminMembersController {
   async detail(@Param("id", ParseUUIDPipe) id: string) {
     const m = await this.membership.getAdmin(id);
     const displayName = await this.profiles.getDisplayName(m.userId);
-    return {
-      id: m.id,
-      userId: m.userId,
-      number: m.number,
-      status: m.status,
-      type: m.type,
-      honorary: m.honorary,
-      startDate: m.startDate,
-      endDate: m.endDate,
-      displayName,
-    };
+    return this.toDetail(m, displayName);
+  }
+
+  @Patch(":id/note")
+  @Can(AdminClientPolicy, "adminSurface")
+  @Can(MatrixPolicy, "membersRead")
+  async patchNote(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Body() raw: unknown,
+    @CurrentUser() user: AuthUser,
+  ) {
+    const parsed = PatchMemberNoteBodySchema.safeParse(raw);
+    if (!parsed.success) {
+      throw new BadRequestException({
+        code: "membership_note_invalid",
+        message: "adminNote required (nullable string, max 2000)",
+      });
+    }
+    const m = await this.membership.updateAdminNote({
+      membershipId: id,
+      adminNote: parsed.data.adminNote,
+      actorId: user.id,
+    });
+    const displayName = await this.profiles.getDisplayName(m.userId);
+    return this.toDetail(m, displayName);
   }
 
   @Post(":id/suspend")
@@ -155,6 +173,23 @@ export class AdminMembersController {
       actorId: user.id,
     });
     const displayName = await this.profiles.getDisplayName(m.userId);
+    return this.toDetail(m, displayName);
+  }
+
+  private toDetail(
+    m: {
+      id: string;
+      userId: string;
+      number: string;
+      status: string;
+      type: string;
+      honorary: boolean;
+      startDate: string;
+      endDate: string | null;
+      adminNote: string | null;
+    },
+    displayName: string | null,
+  ) {
     return {
       id: m.id,
       userId: m.userId,
@@ -164,6 +199,7 @@ export class AdminMembersController {
       honorary: m.honorary,
       startDate: m.startDate,
       endDate: m.endDate,
+      adminNote: m.adminNote,
       displayName,
     };
   }

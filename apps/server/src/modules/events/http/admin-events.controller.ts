@@ -17,6 +17,7 @@ import {
   AssignEventOrganizerBodySchema,
   CancelEventBodySchema,
   CheckinBodySchema,
+  PromoteRegistrationBodySchema,
   CreateEventBodySchema,
   EventStatusSchema,
   OnsiteRegisterBodySchema,
@@ -151,6 +152,30 @@ export class AdminEventsController {
     @CurrentUser() user: AuthUser,
   ) {
     return this.events.listParticipants(id, user);
+  }
+
+  @Post(":id/registrations/:registrationId/promote")
+  @HttpCode(200)
+  @Can(AdminClientPolicy, "adminSession")
+  async promote(
+    @Param("id", ParseUUIDPipe) id: string,
+    @Param("registrationId", ParseUUIDPipe) registrationId: string,
+    @Body() raw: unknown,
+    @CurrentUser() user: AuthUser,
+  ) {
+    const parsed = PromoteRegistrationBodySchema.safeParse(raw ?? {});
+    if (!parsed.success) {
+      throw new BadRequestException({
+        code: "promote_invalid_body",
+        message: "Invalid promote body",
+      });
+    }
+    return this.events.promoteFromWaitlist(
+      id,
+      registrationId,
+      user,
+      parsed.data.reason,
+    );
   }
 
   @Post(":id/checkin")

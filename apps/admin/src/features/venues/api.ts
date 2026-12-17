@@ -9,6 +9,7 @@ export function listVenues(includeArchived = false) {
 export function createVenue(body: {
   name: string;
   address: string;
+  metro?: string | null;
   mapUrl?: string | null;
   coverFileId?: string | null;
 }) {
@@ -23,6 +24,7 @@ export function patchVenue(
   body: {
     name?: string;
     address?: string;
+    metro?: string | null;
     mapUrl?: string | null;
     coverFileId?: string | null;
   },

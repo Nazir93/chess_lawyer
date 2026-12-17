@@ -56,3 +56,10 @@ export function terminateMember(id: string, reason: string) {
 export function restoreMember(id: string, reason: string) {
   return postMemberAction(id, "restore", reason);
 }
+
+export function patchMemberNote(id: string, adminNote: string | null) {
+  return adminJsonFetch<MemberDetail>(`/v1/admin/members/${id}/note`, {
+    method: "PATCH",
+    body: JSON.stringify({ adminNote }),
+  });
+}

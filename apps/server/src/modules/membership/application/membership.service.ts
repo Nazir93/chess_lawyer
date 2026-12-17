@@ -276,6 +276,37 @@ export class MembershipService {
     return row;
   }
 
+  async updateAdminNote(input: {
+    membershipId: string;
+    adminNote: string | null;
+    actorId: string;
+  }) {
+    const current = await this.store.findById(input.membershipId);
+    if (!current) {
+      throw new NotFoundException({
+        code: "membership_not_found",
+        message: "Membership not found",
+      });
+    }
+    const row = await this.store.updateAdminNote(input.membershipId, input.adminNote);
+    if (!row) {
+      throw new NotFoundException({
+        code: "membership_not_found",
+        message: "Membership not found",
+      });
+    }
+    await this.audit.write({
+      actorId: input.actorId,
+      action: AuditActions.MEMBERSHIP_NOTE,
+      entityType: "memberships",
+      entityId: input.membershipId,
+      metadata: {
+        changed: current.adminNote !== input.adminNote,
+      },
+    });
+    return row;
+  }
+
   async changeStatus(input: {
     membershipId: string;
     action: MembershipStatusAction;

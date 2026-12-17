@@ -100,3 +100,17 @@ export function onsiteRegister(id: string, membershipNumber: string) {
     body: JSON.stringify({ membershipNumber }),
   });
 }
+
+export function promoteFromWaitlist(
+  id: string,
+  registrationId: string,
+  reason?: string,
+) {
+  return jsonFetch<RegistrationResponse>(
+    `/v1/admin/events/${id}/registrations/${registrationId}/promote`,
+    {
+      method: "POST",
+      body: JSON.stringify(reason ? { reason } : {}),
+    },
+  );
+}

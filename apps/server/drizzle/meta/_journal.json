@@ -50,6 +50,13 @@
       "when": 1797270000000,
       "tag": "0006_event_announcement_media",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797350000000,
+      "tag": "0007_desk_extras_metro_notes",
+      "breakpoints": true
     }
   ]
 }

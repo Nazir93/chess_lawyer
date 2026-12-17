@@ -718,8 +718,15 @@ export const MemberListResponseSchema = z.object({
 });
 export type MemberListResponse = z.infer<typeof MemberListResponseSchema>;
 
-export const MemberDetailSchema = MemberListItemSchema;
+export const MemberDetailSchema = MemberListItemSchema.extend({
+  adminNote: z.string().nullable(),
+});
 export type MemberDetail = z.infer<typeof MemberDetailSchema>;
+
+export const PatchMemberNoteBodySchema = z.object({
+  adminNote: z.string().trim().max(2000).nullable(),
+});
+export type PatchMemberNoteBody = z.infer<typeof PatchMemberNoteBodySchema>;
 
 export const MembershipStatusActionBodySchema = z.object({
   reason: z.string().trim().min(3).max(1000),
@@ -848,6 +855,10 @@ export type FileUrlResponse = z.infer<typeof FileUrlResponseSchema>;
 export const VenueBodySchema = z.object({
   name: z.string().trim().min(1).max(120),
   address: z.string().trim().min(1).max(300),
+  metro: z
+    .union([z.string().trim().max(80), z.literal(""), z.null()])
+    .optional()
+    .transform((v) => (v === "" || v === undefined ? null : v)),
   mapUrl: z
     .union([z.string().url().max(500), z.literal(""), z.null()])
     .optional()
@@ -860,6 +871,7 @@ export const VenueDetailSchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
   address: z.string(),
+  metro: z.string().nullable(),
   mapUrl: z.string().nullable(),
   coverFileId: z.string().uuid().nullable(),
   archivedAt: z.string().datetime().nullable(),
@@ -944,6 +956,7 @@ export const EventVenueSummarySchema = z.object({
   id: z.string().uuid(),
   name: z.string(),
   address: z.string(),
+  metro: z.string().nullable(),
   mapUrl: z.string().nullable(),
   coverFileId: z.string().uuid().nullable(),
 });
@@ -1204,8 +1217,15 @@ export type ImportTournamentCsvBody = z.infer<typeof ImportTournamentCsvBodySche
 
 export const EventParticipantsResponseSchema = z.object({
   items: z.array(EventParticipantSchema),
+  capacity: z.number().int().nullable(),
+  registeredCount: z.number().int().nonnegative(),
 });
 export type EventParticipantsResponse = z.infer<typeof EventParticipantsResponseSchema>;
+
+export const PromoteRegistrationBodySchema = z.object({
+  reason: z.string().trim().max(500).optional(),
+});
+export type PromoteRegistrationBody = z.infer<typeof PromoteRegistrationBodySchema>;
 
 export const CheckinBodySchema = z
   .object({

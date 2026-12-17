@@ -13,6 +13,7 @@ export class VenueStore {
   async insert(input: {
     name: string;
     address: string;
+    metro: string | null;
     mapUrl: string | null;
     coverFileId: string | null;
     createdBy: string;
@@ -23,6 +24,7 @@ export class VenueStore {
         id: newId(),
         name: input.name,
         address: input.address,
+        metro: input.metro,
         mapUrl: input.mapUrl,
         coverFileId: input.coverFileId,
         createdBy: input.createdBy,
@@ -52,6 +54,7 @@ export class VenueStore {
     patch: {
       name?: string;
       address?: string;
+      metro?: string | null;
       mapUrl?: string | null;
       coverFileId?: string | null;
     },

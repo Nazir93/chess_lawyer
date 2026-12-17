@@ -50,7 +50,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 73  | Admin desk for pilot evenings                 | Pilot      | done        |
 | 80  | Admin desk QA polish                          | Pilot      | in-progress |
 | 81  | Media on events and announcements             | Pilot      | in-progress |
-| 82  | Desk extras (waitlist, metro, notes)          | Pilot      | planned     |
+| 82  | Desk extras (waitlist, metro, notes)          | Pilot      | in-progress |
 | 35  | Live «Сейчас» и face-to-face часы             | Stage 2    | done        |
 | 36  | Тренажёры / спринт (рефы 40–41)               | Stage 2    | done        |
 | 37  | MVP UI polish (S06 / S08–09 / S12 / S13)      | Stage 2    | done        |

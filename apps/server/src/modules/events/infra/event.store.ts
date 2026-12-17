@@ -26,6 +26,7 @@ import type { EventStatus } from "../domain/status.js";
 import {
   canAcceptOffer,
   canOnsiteRegister,
+  canPromoteFromWaitlist,
   canRegister,
   canUnregister,
 } from "../domain/registration.js";
@@ -34,6 +35,7 @@ import {
   offerExpiresAt,
   shouldBroadcastOffers,
 } from "../domain/waitlist.js";
+import { denseWaitlistRank } from "../domain/dense-waitlist-rank.js";
 
 export type RegistrationRecord = typeof registrations.$inferSelect;
 export type SeatOfferRecord = typeof seatOffers.$inferSelect;
@@ -46,6 +48,7 @@ export type VenueJoin = {
   venueId: string | null;
   venueName: string | null;
   venueAddress: string | null;
+  venueMetro: string | null;
   venueMapUrl: string | null;
   venueCoverFileId: string | null;
 };
@@ -156,6 +159,7 @@ export class EventStore {
         venueId: null,
         venueName: null,
         venueAddress: null,
+        venueMetro: null,
         venueMapUrl: null,
         venueCoverFileId: null,
       };
@@ -165,6 +169,7 @@ export class EventStore {
         venueId: venues.id,
         venueName: venues.name,
         venueAddress: venues.address,
+        venueMetro: venues.metro,
         venueMapUrl: venues.mapUrl,
         venueCoverFileId: venues.coverFileId,
       })
@@ -177,6 +182,7 @@ export class EventStore {
         venueId,
         venueName: null,
         venueAddress: null,
+        venueMetro: null,
         venueMapUrl: null,
         venueCoverFileId: null,
       };
@@ -328,6 +334,7 @@ export class EventStore {
         venueId: venues.id,
         venueName: venues.name,
         venueAddress: venues.address,
+        venueMetro: venues.metro,
         venueMapUrl: venues.mapUrl,
         venueCoverFileId: venues.coverFileId,
       })
@@ -368,6 +375,7 @@ export class EventStore {
         venueId: venues.id,
         venueName: venues.name,
         venueAddress: venues.address,
+        venueMetro: venues.metro,
         venueMapUrl: venues.mapUrl,
         venueCoverFileId: venues.coverFileId,
       })
@@ -401,6 +409,7 @@ export class EventStore {
         venueId: venues.id,
         venueName: venues.name,
         venueAddress: venues.address,
+        venueMetro: venues.metro,
         venueMapUrl: venues.mapUrl,
         venueCoverFileId: venues.coverFileId,
       })
@@ -424,6 +433,7 @@ export class EventStore {
       venueId: string | null;
       venueName: string | null;
       venueAddress: string | null;
+      venueMetro: string | null;
       venueMapUrl: string | null;
       venueCoverFileId: string | null;
     }>,
@@ -440,6 +450,7 @@ export class EventStore {
       venueId: r.venueId ?? r.event.venueId,
       venueName: r.venueName,
       venueAddress: r.venueAddress,
+      venueMetro: r.venueMetro,
       venueMapUrl: r.venueMapUrl,
       venueCoverFileId: r.venueCoverFileId,
       tournament: byEvent.get(r.event.id) ?? null,
@@ -857,6 +868,109 @@ export class EventStore {
     });
   }
 
+  /**
+   * Spec 0081: admin seats a waitlisted member immediately when capacity allows.
+   * Dense-renumbers remaining waitlist tickets; expires pending offers for this reg.
+   */
+  async promoteFromWaitlist(input: {
+    eventId: string;
+    registrationId: string;
+    afterWrite?: (tx: Pick<AppDatabase, "insert">) => Promise<void>;
+  }): Promise<
+    { ok: true; registration: RegistrationRecord } | { ok: false; code: string }
+  > {
+    return this.db.transaction(async (tx) => {
+      const [event] = await tx
+        .select()
+        .from(events)
+        .where(eq(events.id, input.eventId))
+        .for("update")
+        .limit(1);
+      if (!event) return { ok: false, code: "event_not_found" };
+
+      const [reg] = await tx
+        .select()
+        .from(registrations)
+        .where(
+          and(
+            eq(registrations.id, input.registrationId),
+            eq(registrations.eventId, input.eventId),
+          ),
+        )
+        .for("update")
+        .limit(1);
+      if (!reg) return { ok: false, code: "registration_not_found" };
+
+      const gate = canPromoteFromWaitlist({
+        registrationStatus: reg.status,
+        capacity: event.capacity,
+        registeredCount: event.registeredCount,
+      });
+      if (!gate.ok) return { ok: false, code: gate.code };
+
+      const pendingOffers = await tx
+        .select()
+        .from(seatOffers)
+        .where(
+          and(eq(seatOffers.registrationId, reg.id), eq(seatOffers.status, "pending")),
+        );
+      for (const offer of pendingOffers) {
+        await tx
+          .update(seatOffers)
+          .set({ status: "expired" })
+          .where(eq(seatOffers.id, offer.id));
+      }
+
+      const [updated] = await tx
+        .update(registrations)
+        .set({ status: "registered", waitlistPosition: null })
+        .where(eq(registrations.id, reg.id))
+        .returning();
+
+      await tx
+        .update(events)
+        .set({ registeredCount: sql`${events.registeredCount} + 1` })
+        .where(eq(events.id, input.eventId));
+
+      const peers = await tx
+        .select({
+          id: registrations.id,
+          waitlistPosition: registrations.waitlistPosition,
+          createdAt: registrations.createdAt,
+        })
+        .from(registrations)
+        .where(
+          and(
+            eq(registrations.eventId, input.eventId),
+            eq(registrations.status, "waitlisted"),
+          ),
+        );
+      for (const peer of peers) {
+        const dense = denseWaitlistRank(peer.id, peers);
+        if (dense !== null && dense !== peer.waitlistPosition) {
+          await tx
+            .update(registrations)
+            .set({ waitlistPosition: dense })
+            .where(eq(registrations.id, peer.id));
+        }
+      }
+
+      await tx.insert(outboxMessages).values({
+        id: newId(),
+        topic: "registration.created",
+        payload: {
+          eventId: input.eventId,
+          membershipId: reg.memberId,
+          registrationId: reg.id,
+          idempotencyKey: `registration.promoted:${reg.id}`,
+        },
+      });
+
+      if (input.afterWrite) await input.afterWrite(tx);
+      return { ok: true, registration: updated! };
+    });
+  }
+
   async acceptOffer(input: {
     eventId: string;
     offerId: string;
@@ -1058,6 +1172,7 @@ export class EventStore {
         venueId: venues.id,
         venueName: venues.name,
         venueAddress: venues.address,
+        venueMetro: venues.metro,
         venueMapUrl: venues.mapUrl,
         venueCoverFileId: venues.coverFileId,
         registration: registrations,
@@ -1074,6 +1189,7 @@ export class EventStore {
         venueId: r.venueId,
         venueName: r.venueName,
         venueAddress: r.venueAddress,
+        venueMetro: r.venueMetro,
         venueMapUrl: r.venueMapUrl,
         venueCoverFileId: r.venueCoverFileId,
       })),
@@ -1084,6 +1200,7 @@ export class EventStore {
         venueId: ev.venueId,
         venueName: ev.venueName,
         venueAddress: ev.venueAddress,
+        venueMetro: ev.venueMetro,
         venueMapUrl: ev.venueMapUrl,
         venueCoverFileId: ev.venueCoverFileId,
       },

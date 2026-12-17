@@ -36,6 +36,7 @@ export const memberships = pgTable(
     })
       .notNull()
       .defaultNow(),
+    adminNote: text("admin_note"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [

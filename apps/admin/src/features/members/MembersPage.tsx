@@ -6,6 +6,7 @@ import {
   getCatalogMember,
   getMember,
   listMembers,
+  patchMemberNote,
   restoreMember,
   suspendMember,
   terminateMember,
@@ -61,6 +62,7 @@ export function MembersPage({
   const [catalog, setCatalog] = useState<CatalogMemberDetail | null>(null);
   const [loading, setLoading] = useState(false);
   const [reason, setReason] = useState("");
+  const [adminNote, setAdminNote] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -103,6 +105,7 @@ export function MembersPage({
       setLoading(true);
       setError(null);
       setReason("");
+      setAdminNote("");
       setToast(null);
       setCatalog(null);
       const res = await getMember(detailId);
@@ -113,6 +116,7 @@ export function MembersPage({
         return;
       }
       setDetail(res.data);
+      setAdminNote(res.data.adminNote ?? "");
       const cat = await getCatalogMember(res.data.userId);
       if (cancelled) return;
       if (cat.ok) setCatalog(cat.data);
@@ -149,8 +153,25 @@ export function MembersPage({
       return;
     }
     setDetail(res.data);
+    setAdminNote(res.data.adminNote ?? "");
     setToast(t("admin.membersActionOk"));
     setReason("");
+  }
+
+  async function saveNote() {
+    if (!detail) return;
+    setBusy(true);
+    setError(null);
+    const note = adminNote.trim() === "" ? null : adminNote.trim();
+    const res = await patchMemberNote(detail.id, note);
+    setBusy(false);
+    if (!res.ok) {
+      setError(t("admin.membersActionError"));
+      return;
+    }
+    setDetail(res.data);
+    setAdminNote(res.data.adminNote ?? "");
+    setToast(t("admin.membersNoteSaved"));
   }
 
   function openDetail(membershipId: string) {
@@ -249,6 +270,20 @@ export function MembersPage({
               ) : null}
             </dl>
             {catalog?.about ? <p className="muted">{catalog.about}</p> : null}
+
+            <label className="admin-field">
+              {t("admin.membersNote")}
+              <textarea
+                value={adminNote}
+                onChange={(e) => setAdminNote(e.target.value)}
+                rows={3}
+                maxLength={2000}
+              />
+            </label>
+            <p className="muted">{t("admin.membersNoteHint")}</p>
+            <button type="button" disabled={busy} onClick={() => void saveNote()}>
+              {t("admin.membersNoteSave")}
+            </button>
 
             <label className="admin-field">
               {t("admin.membersReason")}
