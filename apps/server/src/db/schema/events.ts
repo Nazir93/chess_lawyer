@@ -17,6 +17,7 @@ import {
   seatOfferStatusEnum,
 } from "./enums.js";
 import { users } from "./auth.js";
+import { files } from "./files.js";
 import { memberships } from "./membership.js";
 import { venues } from "./venues.js";
 
@@ -27,6 +28,9 @@ export const events = pgTable(
     type: eventTypeEnum("type").notNull(),
     title: text("title").notNull(),
     venueId: uuid("venue_id").references(() => venues.id, {
+      onDelete: "set null",
+    }),
+    coverFileId: uuid("cover_file_id").references(() => files.id, {
       onDelete: "set null",
     }),
     description: text("description"),

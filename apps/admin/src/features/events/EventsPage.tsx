@@ -4,6 +4,7 @@ import type { EventListItem, EventType, VenueDetail } from "@lcc/contracts";
 import { Button, Switch } from "@lcc/ui";
 import { useFilePreview } from "../../lib/file-preview.js";
 import { CheckinPanel } from "./CheckinPanel.js";
+import { fileToBase64, uploadVenueCover } from "../venues/api.js";
 import {
   announceEvent,
   cancelEvent,
@@ -95,6 +96,8 @@ export function EventsPage({
   const [cutoffAt, setCutoffAt] = useState("");
   const [capacity, setCapacity] = useState("");
   const [description, setDescription] = useState("");
+  const [coverFileId, setCoverFileId] = useState<string | null>(null);
+  const [coverBusy, setCoverBusy] = useState(false);
   const [freePlayAfter, setFreePlayAfter] = useState(false);
   const [system, setSystem] = useState<"swiss" | "round_robin" | "free_play">("swiss");
   const [timeControl, setTimeControl] = useState("rapid 15+10");
@@ -149,6 +152,7 @@ export function EventsPage({
     setCapacity("");
     setStartAt("");
     setCutoffAt("");
+    setCoverFileId(null);
     setFreePlayAfter(false);
     setType("club_night");
     setSystem("swiss");
@@ -159,6 +163,25 @@ export function EventsPage({
     setVenueId(venues[0]?.id ?? "");
     setNotice(null);
     setError(null);
+  }
+
+  async function onCoverFile(fileList: FileList | null) {
+    const file = fileList?.[0];
+    if (!file) return;
+    setCoverBusy(true);
+    setError(null);
+    try {
+      const { mime, contentBase64 } = await fileToBase64(file);
+      const res = await uploadVenueCover(mime, contentBase64);
+      if (!res.ok) {
+        setError(t("admin.eventsActionError"));
+        return;
+      }
+      setCoverFileId(res.data.id);
+      setNotice(t("admin.eventsCoverReady"));
+    } finally {
+      setCoverBusy(false);
+    }
   }
 
   const selectedVenue = venues.find((v) => v.id === venueId) ?? null;
@@ -183,6 +206,10 @@ export function EventsPage({
     setCutoffAt(mode === "duplicate" ? "" : toLocalInput(d.cutoffAt));
     setCapacity(d.capacity != null ? String(d.capacity) : "");
     setDescription(d.description ?? "");
+    // Coalesced coverFileId equals venue cover when no event override.
+    setCoverFileId(
+      d.coverFileId && d.coverFileId !== d.venue?.coverFileId ? d.coverFileId : null,
+    );
     setFreePlayAfter(Boolean(d.freePlayAfter));
     setPrivacyPolicyAck(false);
     if (d.tournament) {
@@ -229,6 +256,7 @@ export function EventsPage({
       const res = await patchEvent(editingId, {
         title: title || undefined,
         venueId,
+        coverFileId,
         description: description || null,
         startAt: startIso,
         cutoffAt: cutoffIso,
@@ -260,6 +288,7 @@ export function EventsPage({
     const body = {
       type,
       venueId,
+      coverFileId,
       title: title || undefined,
       description: description || null,
       startAt: startIso,
@@ -436,6 +465,24 @@ export function EventsPage({
               <p className="muted">{t("admin.eventsVenuePreviewEmpty")}</p>
             )}
           </div>
+          <label className="admin-field">
+            {t("admin.eventsCover")}
+            <input
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              disabled={coverBusy}
+              onChange={(e) => void onCoverFile(e.target.files)}
+            />
+            <span className="muted">{t("admin.eventsCoverFromVenueHint")}</span>
+          </label>
+          {coverFileId ? (
+            <div className="venues-cover-preview">
+              <EventCoverThumb fileId={coverFileId} title={title || "cover"} />
+              <button type="button" onClick={() => setCoverFileId(null)}>
+                {t("admin.eventsCoverClear")}
+              </button>
+            </div>
+          ) : null}
           <label className="admin-field">
             {t("admin.eventsTitleField")}
             <input

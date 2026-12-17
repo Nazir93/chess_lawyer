@@ -604,6 +604,7 @@ export type AnnouncementStatus = z.infer<typeof AnnouncementStatusSchema>;
 export const AnnouncementBodySchema = z.object({
   title: z.string().trim().min(1).max(200),
   body: z.string().trim().min(1).max(8000),
+  imageFileId: z.string().uuid().nullable().optional(),
 });
 export type AnnouncementBody = z.infer<typeof AnnouncementBodySchema>;
 
@@ -611,6 +612,7 @@ export const AnnouncementDetailSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   body: z.string(),
+  imageFileId: z.string().uuid().nullable(),
   status: AnnouncementStatusSchema,
   publishedAt: z.string().datetime().nullable(),
   unpublishedAt: z.string().datetime().nullable(),
@@ -624,6 +626,7 @@ export const AnnouncementListItemSchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
   bodyPreview: z.string(),
+  imageFileId: z.string().uuid().nullable(),
   publishedAt: z.string().datetime(),
 });
 export type AnnouncementListItem = z.infer<typeof AnnouncementListItemSchema>;
@@ -891,6 +894,7 @@ export const CreateEventBodySchema = z
     type: EventTypeSchema,
     title: z.string().trim().min(1).max(200).optional(),
     venueId: z.string().uuid(),
+    coverFileId: z.string().uuid().nullable().optional(),
     description: z.string().trim().max(4000).nullable().optional(),
     startAt: z.string().datetime(),
     cutoffAt: z.string().datetime().optional(),
@@ -913,6 +917,7 @@ export type CreateEventBody = z.infer<typeof CreateEventBodySchema>;
 export const PatchEventBodySchema = z.object({
   title: z.string().trim().min(1).max(200).optional(),
   venueId: z.string().uuid().optional(),
+  coverFileId: z.string().uuid().nullable().optional(),
   description: z.string().trim().max(4000).nullable().optional(),
   startAt: z.string().datetime().optional(),
   cutoffAt: z.string().datetime().optional(),

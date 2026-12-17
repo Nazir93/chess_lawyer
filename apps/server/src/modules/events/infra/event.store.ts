@@ -87,6 +87,7 @@ export class EventStore {
       cutoffAt: Date;
       capacity: number | null;
       freePlayAfter: boolean;
+      coverFileId?: string | null;
       createdBy: string;
       tournament?: {
         system: TournamentRecord["system"];
@@ -105,6 +106,7 @@ export class EventStore {
           type: input.type,
           title: input.title,
           venueId: input.venueId,
+          coverFileId: input.coverFileId ?? null,
           description: input.description,
           startAt: input.startAt,
           cutoffAt: input.cutoffAt,
@@ -187,6 +189,7 @@ export class EventStore {
     patch: Partial<{
       title: string;
       venueId: string;
+      coverFileId: string | null;
       description: string | null;
       startAt: Date;
       cutoffAt: Date;

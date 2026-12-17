@@ -6,6 +6,7 @@ import { ProfilesModule } from "../profiles/index.js";
 import { RatingModule } from "../rating/index.js";
 import { SettingsModule } from "../settings/index.js";
 import { TournamentsModule } from "../tournaments/index.js";
+import { FilesModule } from "../files/index.js";
 import { VenuesModule } from "../venues/index.js";
 import { EventsService } from "./application/events.service.js";
 import { SeatOfferExpiryService } from "./application/seat-offer-expiry.service.js";
@@ -21,6 +22,7 @@ import { EventStore } from "./infra/event.store.js";
     AuditModule,
     SettingsModule,
     VenuesModule,
+    FilesModule,
     MembershipModule,
     ProfilesModule,
     TournamentsModule,

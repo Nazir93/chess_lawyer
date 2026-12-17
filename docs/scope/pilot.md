@@ -52,13 +52,21 @@ spec [0079](../specs/0079-admin-desk-qa-polish.md)
 - [ ] Review it (fresh model): `/check review`
 - [ ] Document it: `/document changelog`
 
-### 81. Media on events and announcements · planned · needs a decision
+### 81. Media on events and announcements · in-progress
 
 Поля загрузки обложки у мероприятия (поверх или вместо наследования с площадки) и изображения у объявления, в лимитах модуля files.
 **Done when:** в A06 и A10 есть загрузка картинки; превью в админке; в Mini App карточка события показывает обложку события, если задана, иначе обложку площадки (как S08).
-Needs spec: yes
+spec [0080](../specs/0080-event-announcement-media.md)
 
-- [ ] Design it (spec): `/architect media on events and announcements`
+- [x] Design it (spec): `/architect media on events and announcements`
+- [ ] Build it: `/develop media on events and announcements`
+  - [ ] Migration + contracts → AC-1, AC-2, AC-3
+  - [ ] Events coalesce + announcements API → AC-4, AC-5, AC-6
+  - [ ] Admin upload UI → AC-2, AC-3
+- [ ] Verify it: `/check verify media on events and announcements`
+- [ ] Test it: `/test media on events and announcements`
+- [ ] Review it (fresh model): `/check review`
+- [ ] Document it: `/document changelog`
 
 ### 82. Desk extras (waitlist, metro, notes) · planned · needs a decision
 

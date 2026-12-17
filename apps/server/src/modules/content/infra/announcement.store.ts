@@ -14,6 +14,7 @@ export class AnnouncementStore {
   async insert(input: {
     title: string;
     body: string;
+    imageFileId?: string | null;
     authorId: string;
   }): Promise<AnnouncementRecord> {
     const now = new Date();
@@ -23,6 +24,7 @@ export class AnnouncementStore {
         id: newId(),
         title: input.title,
         body: input.body,
+        imageFileId: input.imageFileId ?? null,
         authorId: input.authorId,
         createdAt: now,
         updatedAt: now,
@@ -42,7 +44,7 @@ export class AnnouncementStore {
 
   async update(
     id: string,
-    patch: { title?: string; body?: string },
+    patch: { title?: string; body?: string; imageFileId?: string | null },
     opts?: {
       afterWrite?: (
         tx: Parameters<Parameters<AppDatabase["transaction"]>[0]>[0],

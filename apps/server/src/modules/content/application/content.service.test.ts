@@ -17,6 +17,7 @@ function row(partial: Record<string, unknown> = {}) {
     id: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
     title: "Title",
     body: "Body text for preview testing here",
+    imageFileId: null as string | null,
     publishedAt: null as Date | null,
     unpublishedAt: null as Date | null,
     authorId: "bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb",
@@ -78,8 +79,9 @@ function makeService() {
     ),
   };
   const audit = { write: vi.fn(async () => undefined) };
-  const service = new ContentService(store as never, audit as never);
-  return { service, store, audit };
+  const files = { assertVenueFile: vi.fn(async () => undefined) };
+  const service = new ContentService(store as never, audit as never, files as never);
+  return { service, store, audit, files };
 }
 
 describe("content announcement rules (domain)", () => {
@@ -118,6 +120,7 @@ describe("ContentService", () => {
     expect(store.insert).toHaveBeenCalledWith({
       title: "Hello",
       body: "World",
+      imageFileId: null,
       authorId: "actor-1",
     });
   });

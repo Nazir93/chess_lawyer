@@ -90,9 +90,11 @@ describe("EventsService", () => {
     matrix.allow.mockReturnValue(false);
     tournaments.getPublishedTop3ByEventIds.mockResolvedValue(new Map());
     ratingReads.listCurrentChromeByMemberIds.mockResolvedValue(new Map());
+    const files = { assertVenueFile: vi.fn(async () => undefined) };
     service = new EventsService(
       store as never,
       venues as never,
+      files as never,
       settings as never,
       audit as never,
       membership as never,

@@ -758,7 +758,13 @@ export const ru = {
     eventsOrganizerAssign: "Назначить организатора",
     eventsOrganizersTitle: "Организаторы",
     eventsCoverFromVenueHint:
-      "Обложка берётся с площадки — загрузите её в разделе «Площадки».",
+      "Если свою обложку не задать, на карточке будет фото площадки.",
+    eventsCover: "Обложка мероприятия",
+    eventsCoverClear: "Убрать обложку",
+    eventsCoverReady: "Обложка загружена.",
+    contentImage: "Картинка объявления",
+    contentImageClear: "Убрать картинку",
+    contentImageReady: "Картинка загружена.",
     eventsCheckinColTelegram: "Telegram",
     resultsTitle: "Результаты турниров",
     resultsHint:

@@ -5,6 +5,7 @@ import {
   UnprocessableEntityException,
 } from "@nestjs/common";
 import { AuditActions, AuditWriter } from "../../audit/index.js";
+import { FilesService } from "../../files/index.js";
 import {
   announcementStatus,
   bodyPreview,
@@ -20,12 +21,20 @@ export class ContentService {
   constructor(
     private readonly store: AnnouncementStore,
     private readonly audit: AuditWriter,
+    private readonly files: FilesService,
   ) {}
 
-  async createDraft(input: { title: string; body: string }, actorId: string) {
+  async createDraft(
+    input: { title: string; body: string; imageFileId?: string | null },
+    actorId: string,
+  ) {
+    if (input.imageFileId) {
+      await this.files.assertVenueFile(input.imageFileId);
+    }
     const row = await this.store.insert({
       title: input.title,
       body: input.body,
+      imageFileId: input.imageFileId ?? null,
       authorId: actorId,
     });
     return toDetail(row);
@@ -48,16 +57,28 @@ export class ContentService {
     return { items: page.map(toDetail), nextCursor: next };
   }
 
-  async patch(id: string, input: { title?: string; body?: string }, actorId: string) {
-    if (input.title === undefined && input.body === undefined) {
+  async patch(
+    id: string,
+    input: { title?: string; body?: string; imageFileId?: string | null },
+    actorId: string,
+  ) {
+    if (
+      input.title === undefined &&
+      input.body === undefined &&
+      input.imageFileId === undefined
+    ) {
       throw new UnprocessableEntityException({
         code: "announcement_empty_patch",
         message: "At least one field is required",
       });
     }
+    if (input.imageFileId) {
+      await this.files.assertVenueFile(input.imageFileId);
+    }
     const changed: string[] = [];
     if (input.title !== undefined) changed.push("title");
     if (input.body !== undefined) changed.push("body");
+    if (input.imageFileId !== undefined) changed.push("imageFileId");
     const row = await this.store.update(id, input, {
       afterWrite: async (tx) => {
         await this.audit.write(
@@ -166,6 +187,7 @@ export class ContentService {
         id: r.id,
         title: r.title,
         bodyPreview: bodyPreview(r.body),
+        imageFileId: r.imageFileId ?? null,
         publishedAt: r.publishedAt!.toISOString(),
       })),
       nextCursor: next,
@@ -201,6 +223,7 @@ function toDetail(row: AnnouncementRecord) {
     id: row.id,
     title: row.title,
     body: row.body,
+    imageFileId: row.imageFileId ?? null,
     status: announcementStatus(row),
     publishedAt: row.publishedAt?.toISOString() ?? null,
     unpublishedAt: row.unpublishedAt?.toISOString() ?? null,

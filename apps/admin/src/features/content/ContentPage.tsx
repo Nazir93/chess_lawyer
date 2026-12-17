@@ -18,6 +18,8 @@ import {
   unpublishAnnouncement,
 } from "./api.js";
 import { messageTemplateTitle } from "./template-titles.js";
+import { fileToBase64, uploadVenueCover } from "../venues/api.js";
+import { useFilePreview } from "../../lib/file-preview.js";
 
 const SAMPLE_PLACEHOLDER_KEYS: Record<string, MessageKey> = {
   title: "admin.contentSample.title",
@@ -57,9 +59,14 @@ export function ContentPage() {
   const [statusFilter, setStatusFilter] = useState<string>("");
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [imageFileId, setImageFileId] = useState<string | null>(null);
   const [editId, setEditId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editBodyAnn, setEditBodyAnn] = useState("");
+  const [editImageFileId, setEditImageFileId] = useState<string | null>(null);
+  const [imageBusy, setImageBusy] = useState(false);
+  const createImagePreview = useFilePreview(imageFileId);
+  const editImagePreview = useFilePreview(editImageFileId);
   const [notifyOnPublish, setNotifyOnPublish] = useState(false);
   const [templates, setTemplates] = useState<MessageTemplateItem[]>([]);
   const [editKey, setEditKey] = useState<string | null>(null);
@@ -105,15 +112,39 @@ export function ContentPage() {
     }
   }, [tab, statusFilter]);
 
+  async function uploadImage(fileList: FileList | null, target: "create" | "edit") {
+    const file = fileList?.[0];
+    if (!file) return;
+    setImageBusy(true);
+    setError(null);
+    try {
+      const { mime, contentBase64 } = await fileToBase64(file);
+      const res = await uploadVenueCover(mime, contentBase64);
+      if (!res.ok) {
+        setError(t("admin.contentActionError"));
+        return;
+      }
+      if (target === "create") setImageFileId(res.data.id);
+      else setEditImageFileId(res.data.id);
+    } finally {
+      setImageBusy(false);
+    }
+  }
+
   async function onCreate(e: React.FormEvent) {
     e.preventDefault();
-    const res = await createAnnouncement({ title, body });
+    const res = await createAnnouncement({
+      title,
+      body,
+      imageFileId,
+    });
     if (!res.ok) {
       setError(t("admin.contentActionError"));
       return;
     }
     setTitle("");
     setBody("");
+    setImageFileId(null);
     void loadAnnouncements();
   }
 
@@ -143,6 +174,7 @@ export function ContentPage() {
     const res = await patchAnnouncement(editId, {
       title: editTitle,
       body: editBodyAnn,
+      imageFileId: editImageFileId,
     });
     if (!res.ok) {
       setError(t("admin.contentActionError"));
@@ -283,6 +315,23 @@ export function ContentPage() {
               rows={4}
               maxLength={8000}
             />
+            <label className="admin-field">
+              {t("admin.contentImage")}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={imageBusy}
+                onChange={(e) => void uploadImage(e.target.files, "create")}
+              />
+            </label>
+            {imageFileId && createImagePreview ? (
+              <div className="venues-cover-preview">
+                <img className="venue-cover-thumb" src={createImagePreview} alt="" />
+                <button type="button" onClick={() => setImageFileId(null)}>
+                  {t("admin.contentImageClear")}
+                </button>
+              </div>
+            ) : null}
             <button type="submit">{t("admin.contentSaveDraft")}</button>
           </form>
           {editId ? (
@@ -301,8 +350,31 @@ export function ContentPage() {
                 rows={4}
                 maxLength={8000}
               />
+              <label className="admin-field">
+                {t("admin.contentImage")}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  disabled={imageBusy}
+                  onChange={(e) => void uploadImage(e.target.files, "edit")}
+                />
+              </label>
+              {editImageFileId && editImagePreview ? (
+                <div className="venues-cover-preview">
+                  <img className="venue-cover-thumb" src={editImagePreview} alt="" />
+                  <button type="button" onClick={() => setEditImageFileId(null)}>
+                    {t("admin.contentImageClear")}
+                  </button>
+                </div>
+              ) : null}
               <button type="submit">{t("actions.update")}</button>
-              <button type="button" onClick={() => setEditId(null)}>
+              <button
+                type="button"
+                onClick={() => {
+                  setEditId(null);
+                  setEditImageFileId(null);
+                }}
+              >
                 {t("actions.cancel")}
               </button>
             </form>
@@ -330,6 +402,7 @@ export function ContentPage() {
                       setEditId(row.id);
                       setEditTitle(row.title);
                       setEditBodyAnn(row.body);
+                      setEditImageFileId(row.imageFileId);
                     }}
                   >
                     {t("admin.contentEdit")}

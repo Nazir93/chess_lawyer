@@ -1,11 +1,15 @@
 import { pgTable, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import { consentDocumentEnum } from "./enums.js";
 import { users } from "./auth.js";
+import { files } from "./files.js";
 
 export const announcements = pgTable("announcements", {
   id: uuid("id").primaryKey(),
   title: text("title").notNull(),
   body: text("body").notNull(),
+  imageFileId: uuid("image_file_id").references(() => files.id, {
+    onDelete: "set null",
+  }),
   publishedAt: timestamp("published_at", { withTimezone: true }),
   unpublishedAt: timestamp("unpublished_at", { withTimezone: true }),
   authorId: uuid("author_id").references(() => users.id, {

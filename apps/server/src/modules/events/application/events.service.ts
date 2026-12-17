@@ -14,7 +14,9 @@ import { isListedInCatalog, ProfileSeedService } from "../../profiles/index.js";
 import { RatingReadService } from "../../rating/index.js";
 import { SettingsService } from "../../settings/index.js";
 import { TournamentsService } from "../../tournaments/index.js";
+import { FilesService } from "../../files/index.js";
 import { VenuesService } from "../../venues/index.js";
+import { resolveEventCoverFileId } from "../domain/event-cover.js";
 import { pickHostName } from "../domain/host-name.js";
 import { buildEventIcs } from "../domain/ics.js";
 import { denseWaitlistRank, type WaitlistPeer } from "../domain/dense-waitlist-rank.js";
@@ -49,6 +51,7 @@ export class EventsService {
   constructor(
     private readonly store: EventStore,
     private readonly venues: VenuesService,
+    private readonly files: FilesService,
     private readonly settings: SettingsService,
     private readonly audit: AuditWriter,
     private readonly membership: MembershipService,
@@ -70,6 +73,7 @@ export class EventsService {
       type: EventRecord["type"];
       title?: string;
       venueId: string;
+      coverFileId?: string | null;
       description?: string | null;
       startAt: string;
       cutoffAt?: string;
@@ -114,11 +118,15 @@ export class EventsService {
       });
     }
     const title = input.title?.trim() || defaultEventTitle(venue.name, startAt);
+    if (input.coverFileId) {
+      await this.files.assertVenueFile(input.coverFileId);
+    }
     const { event, tournament } = await this.store.insertEvent(
       {
         type: input.type,
         title,
         venueId: input.venueId,
+        coverFileId: input.coverFileId ?? null,
         description: input.description ?? null,
         startAt,
         cutoffAt,
@@ -207,6 +215,7 @@ export class EventsService {
     input: {
       title?: string;
       venueId?: string;
+      coverFileId?: string | null;
       description?: string | null;
       startAt?: string;
       cutoffAt?: string;
@@ -237,9 +246,13 @@ export class EventsService {
         });
       }
     }
+    if (input.coverFileId) {
+      await this.files.assertVenueFile(input.coverFileId);
+    }
     const patch: Parameters<EventStore["updateEvent"]>[1] = {};
     if (input.title !== undefined) patch.title = input.title;
     if (input.venueId !== undefined) patch.venueId = input.venueId;
+    if (input.coverFileId !== undefined) patch.coverFileId = input.coverFileId;
     if (input.description !== undefined) patch.description = input.description;
     if (input.startAt !== undefined) patch.startAt = new Date(input.startAt);
     if (input.cutoffAt !== undefined) patch.cutoffAt = new Date(input.cutoffAt);
@@ -1177,7 +1190,7 @@ export class EventsService {
               }
             : null,
         ),
-        coverFileId: row.venueCoverFileId,
+        coverFileId: resolveEventCoverFileId(row.coverFileId, row.venueCoverFileId),
         participantsPreview: previews.get(row.id) ?? [],
         hostName: hosts.get(row.id) ?? null,
         myRegistration: reg
@@ -1300,7 +1313,7 @@ export class EventsService {
           : null,
       ),
       cancelReason: row.cancelReason,
-      coverFileId: row.venueCoverFileId,
+      coverFileId: resolveEventCoverFileId(row.coverFileId, row.venueCoverFileId),
       participantsPreview: preview,
       hostName: extras?.hostName ?? null,
       myRegistration: extras?.myRegistration ?? null,

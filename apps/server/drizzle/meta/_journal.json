@@ -43,6 +43,13 @@
       "when": 1797000000000,
       "tag": "0005_admin_credentials",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797270000000,
+      "tag": "0006_event_announcement_media",
+      "breakpoints": true
     }
   ]
 }
