@@ -796,11 +796,14 @@ code {
   min-width: 0;
 }
 
-:where(button):not(.lcc-btn):not(.lcc-switch):not(.lcc-icon-btn):not(
-    .dashboard-kpi
-  ):not(.dashboard-row):not(.dashboard-quick__btn):not(.dashboard-card__link):not(
-    .admin-nav__link
-  ):not(.admin-icon-btn) {
+/* Zero-specificity skin so feature selectors (filters, tabs, KPIs) can override. */
+:where(
+  button:not(.lcc-btn):not(.lcc-switch):not(.lcc-icon-btn):not(.dashboard-kpi):not(
+      .dashboard-row
+    ):not(.dashboard-quick__btn):not(.dashboard-card__link):not(.admin-nav__link):not(
+      .admin-icon-btn
+    )
+) {
   font: inherit;
   font-weight: 600;
   padding: 0.55rem 1.1rem;
@@ -817,11 +820,13 @@ code {
     background 0.18s ease;
 }
 
-:where(button):not(.lcc-btn):not(.lcc-switch):not(.lcc-icon-btn):not(
-    .dashboard-kpi
-  ):not(.dashboard-row):not(.dashboard-quick__btn):not(.dashboard-card__link):not(
-    .admin-nav__link
-  ):not(.admin-icon-btn):hover:not(:disabled) {
+:where(
+  button:not(.lcc-btn):not(.lcc-switch):not(.lcc-icon-btn):not(.dashboard-kpi):not(
+      .dashboard-row
+    ):not(.dashboard-quick__btn):not(.dashboard-card__link):not(.admin-nav__link):not(
+      .admin-icon-btn
+    ):hover:not(:disabled)
+) {
   transform: translateY(-1px);
   box-shadow: 0 10px 22px color-mix(in srgb, var(--lcc-emerald) 24%, transparent);
 }
@@ -1765,17 +1770,19 @@ code {
     border-radius: 20px;
   }
 
-  :where(button):not(.lcc-switch):not(.lcc-icon-btn):not(.admin-nav__link):not(
-      .admin-icon-btn
-    ),
+  :where(
+    button:not(.lcc-switch):not(.lcc-icon-btn):not(.admin-nav__link):not(
+        .admin-icon-btn
+      )
+  ),
   .lcc-btn {
     min-height: 2.75rem;
     min-width: 2.75rem;
   }
 
   .admin-filters > button {
-    min-height: 0 !important;
-    min-width: 0 !important;
+    min-height: 0;
+    min-width: 0;
     padding: 0.4rem 0.75rem;
   }
 
