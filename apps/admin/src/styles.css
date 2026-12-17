@@ -606,13 +606,18 @@ code {
 }
 
 .admin-rail__foot {
-  display: grid;
-  gap: var(--lcc-space-3);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.65rem;
   padding: var(--lcc-space-3) var(--lcc-space-2) 0;
 }
 
 .admin-rail__foot .lcc-btn {
-  width: 100%;
+  flex: 1 1 auto;
+  min-width: 5.5rem;
+  width: auto;
   justify-content: center;
   background: color-mix(in srgb, var(--lcc-ivory) 10%, transparent);
   color: var(--lcc-ivory);
@@ -624,14 +629,16 @@ code {
 
 .admin-role-chip {
   display: inline-flex;
-  align-self: start;
-  justify-self: start;
-  padding: 0.25rem 0.65rem;
+  align-items: center;
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding: 0.35rem 0.65rem;
   border-radius: 999px;
   font-size: 0.66rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   font-weight: 700;
+  line-height: 1.2;
   color: var(--lcc-graphite);
   background: linear-gradient(
     120deg,
@@ -1596,8 +1603,6 @@ code {
   }
 
   .admin-rail__foot {
-    grid-template-columns: auto 1fr;
-    align-items: center;
     padding-top: 0;
   }
 
