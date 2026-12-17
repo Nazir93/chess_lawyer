@@ -1245,6 +1245,33 @@ code {
   margin: 0;
 }
 
+.admin-shell input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  padding: 0.35rem;
+  border: none;
+  border-radius: var(--lcc-radius-lg);
+  background: color-mix(in srgb, var(--lcc-primary) 6%, var(--lcc-surface));
+  outline: 1px dashed color-mix(in srgb, var(--lcc-emerald) 22%, transparent);
+  outline-offset: -1px;
+  color: var(--lcc-muted);
+  font: inherit;
+  font-size: var(--lcc-text-sm);
+  cursor: pointer;
+}
+
+.admin-shell input[type="file"]::file-selector-button {
+  margin-right: 0.75rem;
+  padding: 0.5rem 1rem;
+  border: none;
+  border-radius: var(--lcc-radius-md);
+  background: var(--lcc-primary);
+  color: var(--lcc-on-primary);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 .stack {
   display: grid;
   gap: var(--lcc-space-3);
