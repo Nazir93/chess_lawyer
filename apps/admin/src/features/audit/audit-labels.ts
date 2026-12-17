@@ -52,6 +52,36 @@ export function auditActionLabel(action: string): string {
   return key ? t(key) : action;
 }
 
+const ENTITY_KEYS: Record<string, MessageKey> = {
+  registrations: "admin.auditEntity.registrations",
+  auth_sessions: "admin.auditEntity.auth_sessions",
+  events: "admin.auditEntity.events",
+  memberships: "admin.auditEntity.memberships",
+  venues: "admin.auditEntity.venues",
+  applications: "admin.auditEntity.applications",
+  invites: "admin.auditEntity.invites",
+  announcements: "admin.auditEntity.announcements",
+  message_templates: "admin.auditEntity.message_templates",
+  roles: "admin.auditEntity.roles",
+  settings: "admin.auditEntity.settings",
+  business_rules: "admin.auditEntity.business_rules",
+  files: "admin.auditEntity.files",
+  tournaments: "admin.auditEntity.tournaments",
+  leads: "admin.auditEntity.leads",
+  erasure_request: "admin.auditEntity.erasure_request",
+  erasure_requests: "admin.auditEntity.erasure_requests",
+  broadcasts: "admin.auditEntity.broadcasts",
+  seat_offers: "admin.auditEntity.seat_offers",
+  users: "admin.auditEntity.users",
+  admin_mfa: "admin.auditEntity.admin_mfa",
+  consent: "admin.auditEntity.consent",
+};
+
+export function auditEntityLabel(entityType: string): string {
+  const key = ENTITY_KEYS[entityType];
+  return key ? t(key) : entityType;
+}
+
 export function erasureStatusLabel(status: string): string {
   switch (status) {
     case "requested":

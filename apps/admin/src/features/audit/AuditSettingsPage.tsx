@@ -22,7 +22,11 @@ import {
   businessRuleSummary,
   businessRuleTitle,
 } from "./BusinessRuleEditor.js";
-import { auditActionLabel, erasureStatusLabel } from "./audit-labels.js";
+import {
+  auditActionLabel,
+  auditEntityLabel,
+  erasureStatusLabel,
+} from "./audit-labels.js";
 
 type Tab = "journal" | "roles" | "settings" | "erasure";
 
@@ -64,6 +68,7 @@ export function AuditSettingsPage({
   const [roles, setRoles] = useState<AdminRoleItem[]>([]);
   const [rules, setRules] = useState<BusinessRuleItem[]>([]);
   const [erasures, setErasures] = useState<ErasureRequestItem[]>([]);
+  const [journalLoading, setJournalLoading] = useState(false);
   const [roleUserId, setRoleUserId] = useState("");
   const [roleKind, setRoleKind] = useState<"admin" | "superadmin">("admin");
   const [editCode, setEditCode] = useState<string | null>(null);
@@ -86,24 +91,30 @@ export function AuditSettingsPage({
 
   async function loadJournal(reset = false) {
     setError(null);
-    const res = await listAudit({
-      limit: 50,
-      cursor: reset ? null : cursor,
-      action: filterAction || undefined,
-      actorId: filterActorId.trim() || undefined,
-      entityType: filterEntityType.trim() || undefined,
-      entityId: filterEntityId.trim() || undefined,
-      from: filterFrom ? new Date(`${filterFrom}T00:00:00`).toISOString() : undefined,
-      to: filterTo ? new Date(`${filterTo}T23:59:59`).toISOString() : undefined,
-    });
-    if (!res.ok) {
-      setError(
-        res.status === 403 ? t("admin.auditForbidden") : t("admin.auditLoadError"),
-      );
-      return;
+    setJournalLoading(true);
+    try {
+      const res = await listAudit({
+        limit: 50,
+        cursor: reset ? null : cursor,
+        action: filterAction || undefined,
+        actorId: filterActorId.trim() || undefined,
+        entityType: filterEntityType.trim() || undefined,
+        entityId: filterEntityId.trim() || undefined,
+        from: filterFrom ? new Date(`${filterFrom}T00:00:00`).toISOString() : undefined,
+        to: filterTo ? new Date(`${filterTo}T23:59:59`).toISOString() : undefined,
+      });
+      if (!res.ok) {
+        setError(
+          res.status === 403 ? t("admin.auditForbidden") : t("admin.auditLoadError"),
+        );
+        if (reset) setLogs([]);
+        return;
+      }
+      setLogs((prev) => (reset ? res.data.items : [...prev, ...res.data.items]));
+      setCursor(res.data.nextCursor);
+    } finally {
+      setJournalLoading(false);
     }
-    setLogs((prev) => (reset ? res.data.items : [...prev, ...res.data.items]));
-    setCursor(res.data.nextCursor);
   }
 
   async function loadRoles() {
@@ -229,17 +240,21 @@ export function AuditSettingsPage({
             </label>
             <button type="submit">{t("admin.auditFilterApply")}</button>
           </form>
-          {logs.length === 0 ? (
+          {journalLoading && logs.length === 0 ? (
+            <p className="muted">{t("a11y.loading")}</p>
+          ) : null}
+          {!journalLoading && logs.length === 0 ? (
             <p className="muted">{t("admin.auditJournalEmpty")}</p>
           ) : null}
           <ul className="event-list">
             {logs.map((row) => (
               <li key={row.id}>
-                <strong>{auditActionLabel(row.action)}</strong> · {row.entityType}
+                <strong>{auditActionLabel(row.action)}</strong> ·{" "}
+                {auditEntityLabel(row.entityType)}
                 {row.entityId ? ` · ${row.entityId.slice(0, 8)}` : ""} ·{" "}
                 {new Date(row.createdAt).toLocaleString("ru-RU")}
                 <p className="muted">
-                  {row.actorId ? row.actorId.slice(0, 8) : "—"}
+                  {row.actorLabel ?? (row.actorId ? row.actorId.slice(0, 8) : "—")}
                   {row.reason ? ` · ${row.reason}` : ""}
                 </p>
               </li>

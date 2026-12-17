@@ -1,5 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { auditActionLabel, erasureStatusLabel } from "./audit-labels.js";
+import {
+  auditActionLabel,
+  auditEntityLabel,
+  erasureStatusLabel,
+} from "./audit-labels.js";
+
+describe("auditEntityLabel (0079 AC-2)", () => {
+  it("maps known entity types to Russian", () => {
+    expect(auditEntityLabel("registrations")).toBe("Записи");
+    expect(auditEntityLabel("auth_sessions")).toBe("Сессии входа");
+    expect(auditEntityLabel("events")).toBe("Мероприятия");
+  });
+
+  it("falls back to the raw type", () => {
+    expect(auditEntityLabel("mystery_table")).toBe("mystery_table");
+  });
+});
 
 describe("erasureStatusLabel (AC-7)", () => {
   it("maps known statuses to Russian copy", () => {

@@ -17,6 +17,7 @@ import {
   sendBroadcastTest,
   unpublishAnnouncement,
 } from "./api.js";
+import { messageTemplateTitle } from "./template-titles.js";
 
 const SAMPLE_PLACEHOLDER_KEYS: Record<string, MessageKey> = {
   title: "admin.contentSample.title",
@@ -345,10 +346,11 @@ export function ContentPage() {
           <ul className="event-list">
             {templates.map((row) => (
               <li key={row.key}>
-                <code>{row.key}</code>
-                {!row.wired ? (
-                  <span className="muted"> · {t("admin.contentUnwired")}</span>
-                ) : null}
+                <strong>{messageTemplateTitle(row.key)}</strong>
+                <p className="muted">
+                  <code>{row.key}</code>
+                  {!row.wired ? ` · ${t("admin.contentUnwired")}` : ""}
+                </p>
                 <pre className="muted">{row.body.slice(0, 160)}</pre>
                 <button
                   type="button"
@@ -367,8 +369,11 @@ export function ContentPage() {
           {editKey ? (
             <form onSubmit={onSaveTemplate} className="stack">
               <h3>
-                {t("admin.contentEditTemplate")}: {editKey}
+                {t("admin.contentEditTemplate")}: {messageTemplateTitle(editKey)}
               </h3>
+              <p className="muted">
+                <code>{editKey}</code>
+              </p>
               <p className="muted">
                 {t("admin.contentTemplateDefault")}: {editDefault}
               </p>

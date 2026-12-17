@@ -1306,6 +1306,8 @@ export type AdminDashboardResponse = z.infer<typeof AdminDashboardResponseSchema
 export const AuditLogItemSchema = z.object({
   id: z.string().uuid(),
   actorId: z.string().uuid().nullable(),
+  /** Display name or LCC number when known (spec 0079 AC-1). */
+  actorLabel: z.string().nullable(),
   action: z.string(),
   entityType: z.string(),
   entityId: z.string().nullable(),

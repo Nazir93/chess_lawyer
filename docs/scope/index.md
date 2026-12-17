@@ -48,6 +48,9 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 28  | Передача заказчику                            | Slice 5    | done        |
 | 34  | Пилот и приёмка на стенде                     | Pilot      | in-progress |
 | 73  | Admin desk for pilot evenings                 | Pilot      | done        |
+| 80  | Admin desk QA polish                          | Pilot      | in-progress |
+| 81  | Media on events and announcements             | Pilot      | planned     |
+| 82  | Desk extras (waitlist, metro, notes)          | Pilot      | planned     |
 | 35  | Live «Сейчас» и face-to-face часы             | Stage 2    | done        |
 | 36  | Тренажёры / спринт (рефы 40–41)               | Stage 2    | done        |
 | 37  | MVP UI polish (S06 / S08–09 / S12 / S13)      | Stage 2    | done        |
@@ -101,7 +104,7 @@ _Это рекомендации, чтобы сборка шла по поряд
 - [members.md](./members.md): фичи 17–20 и 30, срез 3, профиль, каталог, карта, проверка на входе, блокировка, Web Push (UC05, UC07). 5 из 5. Недели 5–7.
 - [chess.md](./chess.md): фичи 21–23, срез 4, турниры и рейтинг (UC04). 3 из 3. Неделя 8.
 - [operations.md](./operations.md): фичи 24–28, срез 5, админка, эксплуатация, приёмка. 5 из 5. Недели 9–12.
-- [pilot.md](./pilot.md): фичи 34 и 73. Пилот и акт (34 in-progress); admin desk for evenings (73 done, spec 0072). Staging на lawyerchess.com; parked для акта: Q33 / production S3 / Android·Desktop·PWA.
+- [pilot.md](./pilot.md): фичи 34, 73, 80–82. Пилот и акт (34 in-progress); admin desk (73 done); QA polish / media / desk extras (80–82 planned). Staging на lawyerchess.com; parked для акта: Q33 / production S3 / Android·Desktop·PWA.
 - [stage2.md](./stage2.md): 35–64 and reference gaps 74–79 done; 34 акт parked (Q33 / production S3 / device matrix).
 - [global.md](./global.md): фичи 65–72, один клуб на весь мир. 65 in-progress (0065, Q34/Q37 decided); 66–72 planned. **Порядок снова:** добить акт **34** → затем `/architect` 66…72 (дизайн 65 уже зафиксирован, код Global не начинаем до прогресса по акту).
 
@@ -115,8 +118,8 @@ _Это рекомендации, чтобы сборка шла по поряд
 
 - **Онлайн партии, движок, античит, трансляции** · needs a decision
 - **Автоматическая швейцарская жеребьёвка** · needs a decision · from spec 0072 (вне AC-8)
-- **Сегменты рассылки и отложенная отправка** · needs a decision · from spec 0072 (вне AC-8)
-- **Заметки админа / взносы / lineage приглашения в досье** · needs a decision · from spec 0072 (вне AC-8)
+- **Сегменты рассылки и отложенная отправка** · needs a decision · from spec 0072; частично UX рассылки → фича **80**, сегменты → отдельное решение при запросе ops
+- **Заметки админа / взносы / lineage приглашения в досье** → фича **82** (planned); взносы по ТЗ A06 «без взноса» в пилоте не вводим, пока нет правовой оценки
 - **Платное членство и платежи** (после правовой оценки) · needs a decision
 - **Английский язык интерфейса** → фича **67** (planned, Global)
 - **Вход по email** (связка с Telegram) → фича **66** (planned, Global); телефон OTP пока не в плане

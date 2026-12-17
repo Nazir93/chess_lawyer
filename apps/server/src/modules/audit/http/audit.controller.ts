@@ -7,11 +7,14 @@ import {
   UnprocessableEntityException,
 } from "@nestjs/common";
 import { Can } from "@nestjs/authorization";
-import { and, desc, eq, gte, lt, lte, ne, or } from "drizzle-orm";
+import { and, desc, eq, gte, inArray, lt, lte, ne, or } from "drizzle-orm";
 import { DB, type AppDatabase } from "../../../db/db.module.js";
 import { auditLogs } from "../../../db/schema/infra.js";
+import { memberships } from "../../../db/schema/membership.js";
+import { profiles } from "../../../db/schema/profiles.js";
 import { MatrixPolicy } from "../../access/index.js";
 import { AuditActions } from "../domain/actions.js";
+import { pickActorLabel } from "../domain/actor-label.js";
 import { decodeAuditCursor, encodeAuditCursor } from "../domain/audit-cursor.js";
 import { excludeDefaultAuditRead } from "../domain/journal-query.js";
 
@@ -97,10 +100,47 @@ export class AuditController {
         ? encodeAuditCursor(rows[rows.length - 1]!.createdAt, rows[rows.length - 1]!.id)
         : null;
 
+    const actorIds = [
+      ...new Set(
+        rows
+          .map((r) => r.actorId)
+          .filter((id): id is string => typeof id === "string" && id.length > 0),
+      ),
+    ];
+    const labels = new Map<string, string>();
+    if (actorIds.length > 0) {
+      const [nameRows, numberRows] = await Promise.all([
+        this.db
+          .select({
+            userId: profiles.userId,
+            displayName: profiles.displayName,
+          })
+          .from(profiles)
+          .where(inArray(profiles.userId, actorIds)),
+        this.db
+          .select({
+            userId: memberships.userId,
+            number: memberships.number,
+          })
+          .from(memberships)
+          .where(inArray(memberships.userId, actorIds)),
+      ]);
+      const names = new Map(nameRows.map((r) => [r.userId, r.displayName]));
+      const numbers = new Map(numberRows.map((r) => [r.userId, r.number]));
+      for (const id of actorIds) {
+        const label = pickActorLabel({
+          displayName: names.get(id),
+          membershipNumber: numbers.get(id),
+        });
+        if (label) labels.set(id, label);
+      }
+    }
+
     return {
       items: rows.map((r) => ({
         id: r.id,
         actorId: r.actorId,
+        actorLabel: r.actorId ? (labels.get(r.actorId) ?? null) : null,
         action: r.action,
         entityType: r.entityType,
         entityId: r.entityId,
