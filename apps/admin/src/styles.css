@@ -529,6 +529,50 @@ code {
   );
 }
 
+.admin-topbar__brand {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.admin-topbar__brand .lcc-brand__mark--light {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+
+.admin-topbar__brand .lcc-brand__mark--dark {
+  display: none;
+}
+
+.admin-drawer__brand {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.admin-drawer__brand .lcc-brand__mark--light {
+  display: none;
+}
+
+.admin-drawer__brand .lcc-brand__mark--dark {
+  display: block;
+  width: 36px;
+  height: 36px;
+  filter: drop-shadow(
+    0 4px 12px color-mix(in srgb, var(--lcc-champagne) 40%, transparent)
+  );
+}
+
+.admin-drawer__meta {
+  margin: 0;
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--lcc-champagne);
+}
+
 .admin-rail .lcc-brand__meta,
 .admin-rail .lcc-brand__title {
   display: none;
@@ -2566,9 +2610,11 @@ code {
   }
 
   .admin-drawer__title {
+    display: block;
     font-family: var(--lcc-font-display);
     font-size: 1.05rem;
     font-weight: 600;
+    color: var(--lcc-ivory);
   }
 
   .admin-drawer .admin-icon-btn {

@@ -328,7 +328,13 @@ export function AdminShell({
             aria-label={t("admin.menuSections")}
           >
             <div className="admin-drawer__head">
-              <span className="admin-drawer__title">{t("admin.menuSections")}</span>
+              <div className="admin-drawer__brand">
+                <BrandMark showWordmark={false} />
+                <div>
+                  <p className="admin-drawer__meta">{t("brand.meta")}</p>
+                  <span className="admin-drawer__title">{t("admin.menuSections")}</span>
+                </div>
+              </div>
               <button
                 type="button"
                 className="admin-icon-btn"
@@ -358,6 +364,11 @@ export function AdminShell({
               >
                 <HamburgerIcon />
               </button>
+            ) : null}
+            {mobile ? (
+              <div className="admin-topbar__brand" aria-hidden>
+                <BrandMark showWordmark={false} />
+              </div>
             ) : null}
             <div>
               <p className="eyebrow">{t("brand.name")}</p>
