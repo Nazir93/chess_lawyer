@@ -14,9 +14,9 @@ import { memberships } from "../../../db/schema/membership.js";
 import { profiles } from "../../../db/schema/profiles.js";
 import { MatrixPolicy } from "../../access/index.js";
 import { AuditActions } from "../domain/actions.js";
-import { pickActorLabel } from "../domain/actor-label.js";
 import { decodeAuditCursor, encodeAuditCursor } from "../domain/audit-cursor.js";
 import { excludeDefaultAuditRead } from "../domain/journal-query.js";
+import { mergeActorLabels } from "../domain/merge-actor-labels.js";
 
 @Controller("v1/admin")
 export class AuditController {
@@ -107,7 +107,7 @@ export class AuditController {
           .filter((id): id is string => typeof id === "string" && id.length > 0),
       ),
     ];
-    const labels = new Map<string, string>();
+    let labels = new Map<string, string>();
     if (actorIds.length > 0) {
       const [nameRows, numberRows] = await Promise.all([
         this.db
@@ -125,15 +125,11 @@ export class AuditController {
           .from(memberships)
           .where(inArray(memberships.userId, actorIds)),
       ]);
-      const names = new Map(nameRows.map((r) => [r.userId, r.displayName]));
-      const numbers = new Map(numberRows.map((r) => [r.userId, r.number]));
-      for (const id of actorIds) {
-        const label = pickActorLabel({
-          displayName: names.get(id),
-          membershipNumber: numbers.get(id),
-        });
-        if (label) labels.set(id, label);
-      }
+      labels = mergeActorLabels(
+        actorIds,
+        new Map(nameRows.map((r) => [r.userId, r.displayName])),
+        new Map(numberRows.map((r) => [r.userId, r.number])),
+      );
     }
 
     return {

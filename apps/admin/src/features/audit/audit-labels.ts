@@ -72,6 +72,7 @@ const ENTITY_KEYS: Record<string, MessageKey> = {
   leads: "admin.auditEntity.leads",
   erasure_request: "admin.auditEntity.erasure_request",
   erasure_requests: "admin.auditEntity.erasure_requests",
+  members_export: "admin.auditEntity.members_export",
   broadcasts: "admin.auditEntity.broadcasts",
   seat_offers: "admin.auditEntity.seat_offers",
   users: "admin.auditEntity.users",

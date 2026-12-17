@@ -252,6 +252,7 @@ export const ru = {
     auditFilterApply: "Применить",
     auditFilterAll: "Все",
     auditJournalEmpty: "Записей по фильтру нет",
+    auditActorFallback: "Администратор · {{id}}",
     auditForbidden: "Недостаточно прав для этого раздела",
     auditErasureHint:
       "Очередь запросов на удаление ПДн (152-ФЗ). Срок исполнения — BR14.",
@@ -334,6 +335,7 @@ export const ru = {
       leads: "Заявки интереса",
       erasure_request: "Запрос на удаление данных",
       erasure_requests: "Запросы на удаление данных",
+      members_export: "Экспорт членов",
       broadcasts: "Рассылки",
       seat_offers: "Предложения места",
       users: "Пользователи",

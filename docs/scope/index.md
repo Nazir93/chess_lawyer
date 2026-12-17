@@ -48,9 +48,9 @@ _Это рекомендации, чтобы сборка шла по поряд
 | 28  | Передача заказчику                            | Slice 5    | done        |
 | 34  | Пилот и приёмка на стенде                     | Pilot      | in-progress |
 | 73  | Admin desk for pilot evenings                 | Pilot      | done        |
-| 80  | Admin desk QA polish                          | Pilot      | in-progress |
+| 80  | Admin desk QA polish                          | Pilot      | done        |
 | 81  | Media on events and announcements             | Pilot      | in-progress |
-| 82  | Desk extras (waitlist, metro, notes)          | Pilot      | in-progress |
+| 82  | Desk extras (waitlist, metro, notes)          | Pilot      | done        |
 | 35  | Live «Сейчас» и face-to-face часы             | Stage 2    | done        |
 | 36  | Тренажёры / спринт (рефы 40–41)               | Stage 2    | done        |
 | 37  | MVP UI polish (S06 / S08–09 / S12 / S13)      | Stage 2    | done        |

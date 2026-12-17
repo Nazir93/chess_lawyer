@@ -1,5 +1,13 @@
 -- Staging pre-launch cleanup (feature 34 / docs/acceptance/pre-launch-cleanup.md).
 -- Keep real member LCC-0012. Soft-cancel seed noise; do not hard-delete audit history.
+-- SAFETY: run only after: SET app.allow_prelaunch_cleanup = '1';
+
+DO $$
+BEGIN
+  IF current_setting('app.allow_prelaunch_cleanup', true) IS DISTINCT FROM '1' THEN
+    RAISE EXCEPTION 'Refusing cleanup: SET app.allow_prelaunch_cleanup = ''1'' first (feature 34)';
+  END IF;
+END $$;
 
 BEGIN;
 

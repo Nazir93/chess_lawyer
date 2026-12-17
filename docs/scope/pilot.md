@@ -36,21 +36,21 @@ spec [0072](../specs/0072-admin-desk-for-pilot/index.md)
 - [x] Review it (fresh model): `/check review` → [r1](../reviews/2026-12-13-feat-admin-daily-ops.md) [r2](../reviews/2026-12-13-feat-admin-daily-ops-r2.md) [r3](../reviews/2026-12-13-feat-admin-daily-ops-r3.md); r3 initData denylist patched, BR schemas still duplicated
 - [x] Document it: `/document changelog` (feature 73 Unreleased)
 
-### 80. Admin desk QA polish · in-progress
+### 80. Admin desk QA polish · done
 
 Закрыть оставшийся шум админки без новых доменных таблиц: журнал с именами и RU подписями сущностей, автозагрузка без «Применить», человеческие тексты в настройках и шаблонах, отступ между кнопками рассылки. Чистка seed на staging относится к фиче 34 (чеклист `pre-launch-cleanup.md`).
 **Done when:** в журнале видны отображаемые имена (или LCC номер), а не только 8 знаков UUID; типы сущностей по-русски; список аудита загружается при открытии; подписи BR/шаблонов/settings без «фича 27» и сырых ключей как единственной подписи; кнопки теста и рассылки визуально разделены.
 spec [0079](../specs/0079-admin-desk-qa-polish.md)
 
 - [x] Design it (spec): `/architect admin desk QA polish`
-- [ ] Build it: `/develop admin desk QA polish`
-  - [ ] Audit actorLabel + entity RU labels → AC-1, AC-2
-  - [ ] Journal load/empty UX → AC-3
-  - [ ] Settings/templates copy + broadcast spacing → AC-4, AC-5
-- [ ] Verify it: `/check verify admin desk QA polish`
-- [ ] Test it: `/test admin desk QA polish`
-- [ ] Review it (fresh model): `/check review`
-- [x] Document it: `/document changelog` (Unreleased: desk extras 0081 + promote review fixes)
+- [x] Build it: `/develop admin desk QA polish`
+  - [x] Audit actorLabel + entity RU labels → AC-1, AC-2
+  - [x] Journal load/empty UX → AC-3
+  - [x] Settings/templates copy + broadcast spacing → AC-4, AC-5
+- [x] Verify it: `/check verify admin desk QA polish` → [verify](../specs/0079-admin-desk-qa-polish/verify.md) (**PASS** local 2026-12-17)
+- [x] Test it: `/test admin desk QA polish` · `actor-label` / `merge-actor-labels` / `audit-labels` / `template-titles`
+- [x] Review it (fresh model): `/check review` → [review](../reviews/2026-12-17-feat-admin-desk-qa-polish-0079.md) (Changes requested → journal UX + label merge tests + cleanup SQL guard)
+- [x] Document it: `/document changelog`
 
 ### 81. Media on events and announcements · in-progress
 
@@ -68,7 +68,7 @@ spec [0080](../specs/0080-event-announcement-media.md)
 - [ ] Review it (fresh model): `/check review`
 - [ ] Document it: `/document changelog`
 
-### 82. Desk extras (waitlist, metro, notes) · in-progress
+### 82. Desk extras (waitlist, metro, notes) · done
 
 То, что 0072 оставила Deferred: ручной вывод из листа ожидания, поле метро у площадки, заметки в досье члена. Взносы в пилот не входят (ТЗ A06 без взноса).
 **Done when:** по принятым в спеке решениям: либо promote API с аудитом и инвариантами 0016, либо явное «остаётся только FIFO»; метро сохраняется и показывается; заметки админа (если in scope) пишутся только сервером с RBAC и минимизацией ПДн.

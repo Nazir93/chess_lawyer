@@ -1,7 +1,7 @@
 # 0079. Admin desk QA polish
 
 **Date**: 2026-12-17
-**Status**: Proposed
+**Status**: Accepted
 **Scope feature**: 80
 
 ## Summary
@@ -32,12 +32,12 @@ Enrich the existing audit list response and admin i18n/UI. No migrations. No bro
 
 ## Build plan
 
-1. [ ] Extend `AuditLogItemSchema` with `actorLabel: z.string().nullable()`; OpenAPI regen if required. → **AC-1**
-2. [ ] In audit list, batch resolve actor labels from `profiles.displayName` and `memberships.number` (read only, no ProfilesModule import to avoid cycle). → **AC-1**
-3. [ ] Add `auditEntityLabel` (+ tests) and wire journal row; show actorLabel. → **AC-2**, **AC-1**
-4. [ ] Journal: loading flag so empty text waits for fetch; keep auto load on tab enter. → **AC-3**
-5. [ ] i18n polish for backup note and BR04/07/14; template title map in content UI. → **AC-4**
-6. [ ] Broadcast `.row-actions` gap already global; ensure broadcast actions use a spaced row (class or local style). → **AC-5**
+1. [x] Extend `AuditLogItemSchema` with `actorLabel: z.string().nullable()`; OpenAPI regen if required. → **AC-1**
+2. [x] In audit list, batch resolve actor labels from `profiles.displayName` and `memberships.number` (read only, no ProfilesModule import to avoid cycle). → **AC-1**
+3. [x] Add `auditEntityLabel` (+ tests) and wire journal row; show actorLabel. → **AC-2**, **AC-1**
+4. [x] Journal: loading flag so empty text waits for fetch; keep auto load on tab enter. → **AC-3**
+5. [x] i18n polish for backup note and BR04/07/14; template title map in content UI. → **AC-4**
+6. [x] Broadcast `.row-actions` gap already global; ensure broadcast actions use a spaced row (class or local style). → **AC-5**
 
 ## Consequences
 

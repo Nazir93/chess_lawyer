@@ -1,7 +1,7 @@
 # 0081. Desk extras (waitlist promote, metro, notes)
 
 **Date**: 2026-12-17
-**Status**: In Progress (verify PASS 2026-12-17; test/review owed)
+**Status**: Accepted
 **Scope feature**: 82
 
 ## Summary

@@ -69,7 +69,8 @@ export function AuditSettingsPage({
   const [roles, setRoles] = useState<AdminRoleItem[]>([]);
   const [rules, setRules] = useState<BusinessRuleItem[]>([]);
   const [erasures, setErasures] = useState<ErasureRequestItem[]>([]);
-  const [journalLoading, setJournalLoading] = useState(false);
+  const [journalLoading, setJournalLoading] = useState(initialTab === "journal");
+  const [journalLoaded, setJournalLoaded] = useState(false);
   const [roleUserId, setRoleUserId] = useState("");
   const [roleKind, setRoleKind] = useState<"admin" | "superadmin">("admin");
   const [editCode, setEditCode] = useState<string | null>(null);
@@ -113,6 +114,7 @@ export function AuditSettingsPage({
       }
       setLogs((prev) => (reset ? res.data.items : [...prev, ...res.data.items]));
       setCursor(res.data.nextCursor);
+      setJournalLoaded(true);
     } finally {
       setJournalLoading(false);
     }
@@ -236,12 +238,14 @@ export function AuditSettingsPage({
                 onChange={(e) => setFilterEntityId(e.target.value)}
               />
             </label>
-            <button type="submit">{t("admin.auditFilterApply")}</button>
+            <button type="submit" disabled={journalLoading}>
+              {t("admin.auditFilterApply")}
+            </button>
           </form>
           {journalLoading && logs.length === 0 ? (
             <p className="muted">{t("a11y.loading")}</p>
           ) : null}
-          {!journalLoading && logs.length === 0 ? (
+          {journalLoaded && !journalLoading && !error && logs.length === 0 ? (
             <p className="muted">{t("admin.auditJournalEmpty")}</p>
           ) : null}
           <ul className="event-list">
@@ -252,14 +256,23 @@ export function AuditSettingsPage({
                 {row.entityId ? ` · ${row.entityId.slice(0, 8)}` : ""} ·{" "}
                 {new Date(row.createdAt).toLocaleString("ru-RU")}
                 <p className="muted">
-                  {row.actorLabel ?? (row.actorId ? row.actorId.slice(0, 8) : "—")}
+                  {row.actorLabel ??
+                    (row.actorId
+                      ? t("admin.auditActorFallback", {
+                          id: row.actorId.slice(0, 8),
+                        })
+                      : "—")}
                   {row.reason ? ` · ${row.reason}` : ""}
                 </p>
               </li>
             ))}
           </ul>
           {cursor ? (
-            <button type="button" onClick={() => void loadJournal(false)}>
+            <button
+              type="button"
+              disabled={journalLoading}
+              onClick={() => void loadJournal(false)}
+            >
               {t("admin.auditLoadMore")}
             </button>
           ) : null}
