@@ -843,7 +843,7 @@ code {
   padding: 3px;
   border-radius: 12px;
   background: var(--admin-tone);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 10%, transparent);
+  box-shadow: none;
   overflow: visible;
 }
 
@@ -889,9 +889,7 @@ code {
   > button:not(.lcc-btn):not(.lcc-switch)[aria-current="page"] {
   background-color: var(--lcc-surface) !important;
   color: var(--lcc-fg) !important;
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--lcc-graphite) 8%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 12%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--lcc-graphite) 8%, transparent);
 }
 
 /* Form filter bars (search + select) — not a segment track. */
@@ -947,6 +945,7 @@ code {
   height: 2.5rem;
   padding: 0;
   border: none;
+  outline: none;
   border-radius: 10px;
   background: color-mix(in srgb, var(--lcc-emerald) 10%, var(--lcc-surface));
   color: var(--lcc-fg);
@@ -958,6 +957,11 @@ code {
   background: color-mix(in srgb, var(--lcc-emerald) 16%, var(--lcc-surface));
   transform: none;
   box-shadow: none;
+}
+
+.admin-icon-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--admin-glow);
 }
 
 .admin-icon-btn--menu {
@@ -1044,9 +1048,7 @@ code {
   > button:not(.lcc-btn):not(.lcc-switch)[aria-current="page"] {
   background-color: var(--lcc-surface) !important;
   color: var(--lcc-fg) !important;
-  box-shadow:
-    0 1px 2px color-mix(in srgb, var(--lcc-graphite) 8%, transparent),
-    0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 12%, transparent);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--lcc-graphite) 8%, transparent);
 }
 
 :where(button):disabled,
@@ -1363,8 +1365,6 @@ code {
   padding: 1.1rem 1.2rem;
   border-radius: 20px;
   border: none;
-  outline: 1px solid color-mix(in srgb, var(--lcc-emerald) 12%, transparent);
-  outline-offset: -1px;
   background:
     radial-gradient(
       circle at 8% 0%,
@@ -1406,8 +1406,6 @@ code {
   padding: 0.55rem 0.75rem;
   min-height: 2.35rem;
   border: none;
-  outline: 1px solid color-mix(in srgb, var(--lcc-emerald) 14%, transparent);
-  outline-offset: -1px;
   border-radius: 12px;
   background: color-mix(in srgb, var(--lcc-surface) 88%, transparent);
   color: var(--lcc-fg);
@@ -1421,7 +1419,6 @@ code {
 
 .dashboard-quick__btn:hover {
   background: var(--lcc-surface);
-  outline-color: color-mix(in srgb, var(--lcc-emerald) 28%, transparent);
   transform: translateY(-1px);
 }
 
@@ -1440,8 +1437,6 @@ code {
   width: 100%;
   padding: 0.65rem 0.8rem;
   border: none;
-  outline: 1px solid color-mix(in srgb, var(--lcc-emerald) 12%, transparent);
-  outline-offset: -1px;
   border-radius: 14px;
   background: var(--lcc-surface);
   color: var(--lcc-fg);
@@ -1462,7 +1457,6 @@ code {
 
 .dashboard-kpi--link:hover {
   transform: translateY(-2px);
-  outline-color: color-mix(in srgb, var(--lcc-emerald) 28%, transparent);
   box-shadow: var(--admin-shadow-md);
 }
 
@@ -1472,7 +1466,6 @@ code {
     color-mix(in srgb, var(--lcc-emerald) 78%, var(--lcc-graphite)),
     var(--lcc-emerald)
   );
-  outline-color: transparent;
   color: var(--lcc-ivory);
   box-shadow: 0 12px 28px color-mix(in srgb, var(--lcc-emerald) 22%, transparent);
 }
@@ -1517,8 +1510,6 @@ code {
   padding: 1rem 1.1rem;
   border-radius: 18px;
   border: none;
-  outline: 1px solid color-mix(in srgb, var(--lcc-emerald) 12%, transparent);
-  outline-offset: -1px;
   background: linear-gradient(
     180deg,
     color-mix(in srgb, var(--lcc-surface) 96%, transparent) 0%,
@@ -1575,8 +1566,6 @@ code {
   padding: 0.85rem 1rem;
   min-height: 2.75rem;
   border: none;
-  outline: 1px solid color-mix(in srgb, var(--lcc-emerald) 10%, transparent);
-  outline-offset: -1px;
   border-radius: 14px;
   background: var(--lcc-surface);
   color: var(--lcc-fg);
@@ -1591,7 +1580,6 @@ code {
 
 .dashboard-row:hover {
   background: color-mix(in srgb, var(--lcc-champagne) 12%, var(--lcc-surface));
-  outline-color: color-mix(in srgb, var(--lcc-emerald) 22%, transparent);
   transform: translateX(3px);
   box-shadow: var(--admin-shadow-sm);
 }
@@ -1702,9 +1690,9 @@ code {
   box-shadow: var(--admin-shadow-sm);
 }
 
-.events-checkin:focus {
-  outline: 2px solid color-mix(in srgb, var(--lcc-emerald) 45%, transparent);
-  outline-offset: 2px;
+.events-checkin:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--admin-glow);
 }
 
 .events-checkin-head {
@@ -1976,7 +1964,7 @@ code {
   padding: 0.3rem;
   border-radius: var(--lcc-radius-lg);
   background: color-mix(in srgb, var(--lcc-primary) 6%, var(--lcc-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 10%, transparent);
+  box-shadow: none;
 }
 
 @media (min-width: 480px) {
@@ -2092,8 +2080,6 @@ code {
   padding: var(--lcc-space-3);
   border-radius: var(--lcc-radius-xl, 16px);
   background: color-mix(in srgb, var(--lcc-primary) 4%, var(--lcc-surface));
-  outline: 1px solid color-mix(in srgb, var(--lcc-emerald) 10%, transparent);
-  outline-offset: -1px;
 }
 
 .results-game-row > label {

@@ -53,6 +53,8 @@ describe("admin visual parity CSS (spec 0058)", () => {
 
   it("draws surfaces without outlines", () => {
     expect(css).not.toMatch(/border:\s*1px solid/);
+    expect(css).not.toMatch(/outline:\s*1px solid/);
+    expect(css).not.toMatch(/box-shadow:\s*inset 0 0 0 1px/);
     expect(ruleBody(".admin-panel")).toMatch(/border:\s*none/);
     expect(ruleBody(".admin-auth-card")).toMatch(/border:\s*none/);
   });
