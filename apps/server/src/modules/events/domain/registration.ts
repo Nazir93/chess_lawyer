@@ -70,16 +70,32 @@ export function canOnsiteRegister(input: {
   return { ok: true };
 }
 
-/** Staff seat from waitlist: immediate register, capacity enforced, no offer. */
+/**
+ * Staff seat from waitlist/offer: immediate register, capacity enforced, no new offer.
+ * Pending offers reserve seats (`reservedOfferCount`); promoting an `offered` row
+ * must pass reservedOfferCount that excludes that registration's own offer.
+ */
 export function canPromoteFromWaitlist(input: {
   registrationStatus: string;
+  eventStatus: string;
   capacity: number | null;
   registeredCount: number;
+  reservedOfferCount: number;
 }): { ok: true } | { ok: false; code: string } {
-  if (input.registrationStatus !== "waitlisted") {
+  if (
+    input.eventStatus !== "published" &&
+    input.eventStatus !== "registration_closed"
+  ) {
+    return { ok: false, code: "event_not_open" };
+  }
+  if (
+    input.registrationStatus !== "waitlisted" &&
+    input.registrationStatus !== "offered"
+  ) {
     return { ok: false, code: "registration_not_waitlisted" };
   }
-  if (input.capacity !== null && input.registeredCount >= input.capacity) {
+  const occupied = input.registeredCount + input.reservedOfferCount;
+  if (input.capacity !== null && occupied >= input.capacity) {
     return { ok: false, code: "event_full" };
   }
   return { ok: true };

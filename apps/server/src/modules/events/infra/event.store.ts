@@ -901,20 +901,34 @@ export class EventStore {
         .limit(1);
       if (!reg) return { ok: false, code: "registration_not_found" };
 
+      const pendingOnEvent = await tx
+        .select({
+          id: seatOffers.id,
+          registrationId: seatOffers.registrationId,
+        })
+        .from(seatOffers)
+        .innerJoin(registrations, eq(registrations.id, seatOffers.registrationId))
+        .where(
+          and(
+            eq(registrations.eventId, input.eventId),
+            eq(seatOffers.status, "pending"),
+          ),
+        );
+      const reservedOfferCount = pendingOnEvent.filter(
+        (o) => o.registrationId !== reg.id,
+      ).length;
+
       const gate = canPromoteFromWaitlist({
         registrationStatus: reg.status,
+        eventStatus: event.status,
         capacity: event.capacity,
         registeredCount: event.registeredCount,
+        reservedOfferCount,
       });
       if (!gate.ok) return { ok: false, code: gate.code };
 
-      const pendingOffers = await tx
-        .select()
-        .from(seatOffers)
-        .where(
-          and(eq(seatOffers.registrationId, reg.id), eq(seatOffers.status, "pending")),
-        );
-      for (const offer of pendingOffers) {
+      const ownPending = pendingOnEvent.filter((o) => o.registrationId === reg.id);
+      for (const offer of ownPending) {
         await tx
           .update(seatOffers)
           .set({ status: "expired" })
@@ -932,6 +946,8 @@ export class EventStore {
         .set({ registeredCount: sql`${events.registeredCount} + 1` })
         .where(eq(events.id, input.eventId));
 
+      // Two-phase dense renumber so unique (event_id, waitlist_position) never
+      // collides with offered rows that still hold a ticket, or with peer swaps.
       const peers = await tx
         .select({
           id: registrations.id,
@@ -944,14 +960,22 @@ export class EventStore {
             eq(registrations.eventId, input.eventId),
             eq(registrations.status, "waitlisted"),
           ),
-        );
-      for (const peer of peers) {
-        const dense = denseWaitlistRank(peer.id, peers);
-        if (dense !== null && dense !== peer.waitlistPosition) {
+        )
+        .orderBy(asc(registrations.waitlistPosition), asc(registrations.createdAt));
+      const offset = 1_000_000;
+      for (let i = 0; i < peers.length; i++) {
+        await tx
+          .update(registrations)
+          .set({ waitlistPosition: offset + i })
+          .where(eq(registrations.id, peers[i]!.id));
+      }
+      for (let i = 0; i < peers.length; i++) {
+        const dense = denseWaitlistRank(peers[i]!.id, peers);
+        if (dense !== null) {
           await tx
             .update(registrations)
             .set({ waitlistPosition: dense })
-            .where(eq(registrations.id, peer.id));
+            .where(eq(registrations.id, peers[i]!.id));
         }
       }
 

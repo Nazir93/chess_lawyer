@@ -76,9 +76,15 @@ describe("canOnsiteRegister", () => {
 });
 
 describe("canPromoteFromWaitlist", () => {
-  it("allows waitlisted when seats remain", () => {
+  const open = {
+    eventStatus: "published",
+    reservedOfferCount: 0,
+  };
+
+  it("allows waitlisted or offered when seats remain", () => {
     expect(
       canPromoteFromWaitlist({
+        ...open,
         registrationStatus: "waitlisted",
         capacity: 10,
         registeredCount: 3,
@@ -86,6 +92,16 @@ describe("canPromoteFromWaitlist", () => {
     ).toEqual({ ok: true });
     expect(
       canPromoteFromWaitlist({
+        ...open,
+        registrationStatus: "offered",
+        capacity: 10,
+        registeredCount: 3,
+        reservedOfferCount: 0,
+      }),
+    ).toEqual({ ok: true });
+    expect(
+      canPromoteFromWaitlist({
+        ...open,
         registrationStatus: "waitlisted",
         capacity: null,
         registeredCount: 99,
@@ -93,19 +109,39 @@ describe("canPromoteFromWaitlist", () => {
     ).toEqual({ ok: true });
   });
 
-  it("rejects wrong status or full event", () => {
+  it("rejects wrong status, closed event, or full (including reserved offers)", () => {
     expect(
       canPromoteFromWaitlist({
-        registrationStatus: "offered",
+        ...open,
+        registrationStatus: "registered",
         capacity: 10,
         registeredCount: 1,
       }),
     ).toEqual({ ok: false, code: "registration_not_waitlisted" });
     expect(
       canPromoteFromWaitlist({
+        ...open,
+        eventStatus: "cancelled",
+        registrationStatus: "waitlisted",
+        capacity: 10,
+        registeredCount: 0,
+      }),
+    ).toEqual({ ok: false, code: "event_not_open" });
+    expect(
+      canPromoteFromWaitlist({
+        ...open,
         registrationStatus: "waitlisted",
         capacity: 2,
         registeredCount: 2,
+      }),
+    ).toEqual({ ok: false, code: "event_full" });
+    expect(
+      canPromoteFromWaitlist({
+        ...open,
+        registrationStatus: "waitlisted",
+        capacity: 2,
+        registeredCount: 1,
+        reservedOfferCount: 1,
       }),
     ).toEqual({ ok: false, code: "event_full" });
   });

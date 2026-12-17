@@ -50,7 +50,7 @@ spec [0079](../specs/0079-admin-desk-qa-polish.md)
 - [ ] Verify it: `/check verify admin desk QA polish`
 - [ ] Test it: `/test admin desk QA polish`
 - [ ] Review it (fresh model): `/check review`
-- [ ] Document it: `/document changelog`
+- [x] Document it: `/document changelog` (Unreleased: desk extras 0081 + promote review fixes)
 
 ### 81. Media on events and announcements · in-progress
 
@@ -80,7 +80,7 @@ spec: [docs/specs/0081-desk-extras-waitlist-metro-notes.md](../specs/0081-desk-e
   - [x] Migration metro + admin_note → AC-3, AC-4
   - [x] Promote API + CheckinPanel → AC-1, AC-2, AC-5
   - [x] Venue metro + member note UI → AC-3, AC-4
-- [ ] Verify it: `/check verify desk extras`
-- [ ] Test it: `/test desk extras`
-- [ ] Review it (fresh model): `/check review`
+- [x] Verify it: `/check verify desk extras` → [verify](../specs/0081-desk-extras-waitlist-metro-notes/verify.md) (**PASS** staging API + local UI 2026-12-17)
+- [x] Test it: `/test desk extras` · `desk-extras.test.ts` (contracts AC-1/3/4) + `registration.test.ts` promote gate AC-1/5
+- [x] Review it (fresh model): `/check review` → [review](../reviews/2026-12-17-feat-desk-extras-0081.md) (Blocked → promote fixes applied: reserved offers, offered promote, two-phase renumber, event status gate)
 - [ ] Document it: `/document changelog`

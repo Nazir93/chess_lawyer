@@ -623,6 +623,7 @@ export class EventsService {
   ) {
     this.assertCheckin(user, eventId);
     await this.requireEvent(eventId);
+    // Gate (status + reserved offers + capacity) runs inside the store txn.
     const result = await this.store.promoteFromWaitlist({
       eventId,
       registrationId,

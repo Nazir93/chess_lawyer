@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Desk extras for pilot evenings (feature 82, spec 0081): waitlist/offer «Посадить» with capacity that respects pending offers, venue `metro`, private member `adminNote` (admin dossier only); migration `0007_desk_extras_metro_notes`.
 - Reference gaps 74–79 (specs 0073–0078): A06 event form (venue preview, privacy ack on create, locked unrated for non-tournament); A08 results desk (round tabs, standings preview, CSV Fail.issues); S10 registration confirm / waitlist / offer-expired copy; S17 check-in scanner manual-first door UX; bot `/start` evening text card and `event.cancelled` reason in outbox; shell/onboarding BrandMark parity for Bootstrap, invite, application.
 - Admin desk for pilot evenings (feature 73, spec 0072): check-in with catalog Telegram + CSV, member hash dossier `#/members/:id`, invite plaintext in `sessionStorage`, MemberPicker and typed BR forms, rating board, broadcast test-to-self, hash routes. Assumed 0066–0071 superseded.
 - Staging UC API smoke scripts (pilot 34): `infra/scripts/staging-uc-smoke.mjs` + `staging-uc-smoke-setup.sql` (deadline / capacity waitlist / offer); run inside api container via SSH `id_ed25519_lcc` / Host `lcc-staging`.
@@ -15,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Promote from waitlist (0081 review): two-phase dense renumber so unique waitlist tickets do not collide with offered rows; pending offers reserve seats; `offered` can be seated; event must be `published` or `registration_closed`.
 - Trainers quiz / эрудиция review nits (feature 61): question copy in `@lcc/i18n`; finish count is first-try only; single-timeout wrong flash; broader reducer/bank tests.
 - Application rejected/withdrawn: no forbidden «create again» CTA (Q02); Russian hints instead (spec 0078).
 - Admin desk review (spec 0072): visual-parity CSS tokens so `@lcc/admin test` is green; page all active members for pickers; `userId` on event participants for Telegram; check-in contact cache and organizer 403 on venues; broadcast consumer `onlyUserIds` coverage; CSV BOM and formula prefix; invite storage try/catch.

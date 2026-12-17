@@ -106,10 +106,10 @@ describe("BroadcastService", () => {
       "actor-admin-id",
     );
     expect(result.recipientEstimate).toBe(1);
-    const payload = insertChain.values.mock.calls[0]?.[0]?.payload as {
-      onlyUserIds?: string[];
-    };
-    expect(payload.onlyUserIds).toEqual(["actor-admin-id"]);
+    const calls = insertChain.values.mock.calls as unknown as Array<
+      [{ payload?: { onlyUserIds?: string[] } }]
+    >;
+    expect(calls[0]?.[0]?.payload?.onlyUserIds).toEqual(["actor-admin-id"]);
     expect(tx.insert).toHaveBeenCalled();
     expect(audit.write).toHaveBeenCalledWith(
       expect.objectContaining({

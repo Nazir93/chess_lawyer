@@ -1,7 +1,7 @@
 # 0081. Desk extras (waitlist promote, metro, notes)
 
 **Date**: 2026-12-17
-**Status**: In Progress
+**Status**: In Progress (verify PASS 2026-12-17; test/review owed)
 **Scope feature**: 82
 
 ## Summary
@@ -18,8 +18,8 @@
 
 **Acceptance criteria**:
 
-- **AC-1**: `POST /v1/admin/events/:eventId/registrations/:registrationId/promote` (admin/organizer with event manage rights as today for check in desk): registration must be `waitlisted`; event must have a free seat (`capacity` null or `registeredCount < capacity`); atomically becomes `registered`, `waitlistPosition` null, `registeredCount+1`, remaining waitlist dense renumbered, pending seat offer for that registration cancelled/expired; audit action with reason optional. 409/422 with stable codes when full or wrong status.
-- **AC-2**: Check in waitlist table shows a «Посадить» button per row when a seat is free; after success the lists refresh.
+- **AC-1**: `POST /v1/admin/events/:eventId/registrations/:registrationId/promote` (admin/organizer with event manage rights as today for check in desk): registration must be `waitlisted` or `offered`; event status `published` or `registration_closed`; free seat means `capacity` null or `registeredCount + pendingOffersExcludingSelf < capacity` (Assumed: pending offers reserve seats so promote cannot steal an offered place); atomically becomes `registered`, `waitlistPosition` null, `registeredCount+1`, remaining waitlist dense renumbered (two-phase to respect unique index with offered tickets), pending seat offer for that registration cancelled/expired; audit action with reason optional. 409/422 with stable codes when full, not open, or wrong status.
+- **AC-2**: Check in waitlist table shows a «Посадить» button per `waitlisted` or `offered` row when a seat is free for that row; after success the lists refresh.
 - **AC-3**: `venues.metro` nullable text (max 80). Create/patch/list/detail admin + member venue payloads include it. Admin venue form has the field.
 - **AC-4**: `memberships.admin_note` nullable text (max 2000). `GET /v1/admin/members/:id` returns `adminNote`; `PATCH /v1/admin/members/:id/note` (or patch body) updates it for `members.read` / membership admin roles. Never returned on catalog or member self profile. Audit on change.
 - **AC-5**: No dues schema. Manual promote does not skip capacity and does not create a seat offer (staff seat is immediate).

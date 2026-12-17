@@ -138,19 +138,24 @@ export function CheckinPanel({
   const mainRows = useMemo(
     () =>
       participants.filter((p) =>
-        ["registered", "attended", "offered", "no_show"].includes(p.status),
+        ["registered", "attended", "no_show"].includes(p.status),
       ),
     [participants],
   );
   const waitlistRows = useMemo(
     () =>
       participants
-        .filter((p) => p.status === "waitlisted")
+        .filter((p) => p.status === "waitlisted" || p.status === "offered")
         .slice()
         .sort((a, b) => (a.waitlistPosition ?? 9999) - (b.waitlistPosition ?? 9999)),
     [participants],
   );
-  const seatAvailable = capacity === null || registeredCount < capacity;
+  const offeredCount = useMemo(
+    () => participants.filter((p) => p.status === "offered").length,
+    [participants],
+  );
+  const freeSeatForWaitlist =
+    capacity === null || registeredCount + offeredCount < capacity;
 
   async function onCheckinRow(p: EventParticipant) {
     if (p.status === "attended" || busyId) return;
@@ -197,13 +202,15 @@ export function CheckinPanel({
   }
 
   async function onPromote(p: EventParticipant) {
-    if (!seatAvailable || busyId) return;
+    const canSeat = p.status === "offered" || freeSeatForWaitlist;
+    if (!canSeat || busyId) return;
     setBusyId(p.registrationId);
     setError(null);
     setMsg(null);
     const res = await promoteFromWaitlist(eventId, p.registrationId);
     setBusyId(null);
     if (!res.ok) {
+      void refreshParticipants();
       setError(
         res.code === "event_full"
           ? t("admin.eventsCheckinPromoteFull")
@@ -385,7 +392,10 @@ export function CheckinPanel({
                     <Button
                       type="button"
                       variant="secondary"
-                      disabled={!seatAvailable || busyId === p.registrationId}
+                      disabled={
+                        (p.status !== "offered" && !freeSeatForWaitlist) ||
+                        busyId === p.registrationId
+                      }
                       onClick={() => void onPromote(p)}
                     >
                       {t("admin.eventsCheckinPromote")}
