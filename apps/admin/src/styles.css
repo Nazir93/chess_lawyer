@@ -722,10 +722,17 @@ code {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--lcc-emerald) 10%, transparent);
   justify-self: start;
   -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.admin-filters::-webkit-scrollbar {
+  display: none;
 }
 
 .admin-filters button,
 .admin-filters button:not(.lcc-btn):not(.lcc-switch) {
+  appearance: none;
+  -webkit-appearance: none;
   flex: 0 0 auto;
   font: inherit;
   font-size: 0.8rem;
@@ -833,6 +840,8 @@ code {
 
 /* Segment filters must win over the global primary button skin. */
 .admin-filters > button {
+  appearance: none;
+  -webkit-appearance: none;
   flex: 0 0 auto;
   font: inherit;
   font-size: 0.8rem;
